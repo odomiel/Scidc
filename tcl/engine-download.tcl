@@ -487,8 +487,12 @@ proc Unpack {entry build file} {
 		tar - tar.gz {
 			if {$e(Extract) eq "all"} {
 				# Arasan & Co. brauchen neben dem Programm ihre Netzdatei.
-				set path [file join $dir $member]
-				Run $path tar xf $file -C $dir
+				# Liegt das Programm im Archiv unter einem Verzeichnis (Arasan
+				# seit 26.1: 26.1/arasanx-64), werden so viele Stufen
+				# abgestreift, dass alles flach im Engine-Verzeichnis landet.
+				set strip [expr {[llength [file split $member]] - 1}]
+				set path [file join $dir [file tail $member]]
+				Run $path tar xf $file -C $dir --strip-components=$strip
 			} else {
 				set tmpdir [file join [TmpDir] "scidc-unpack-[pid]"]
 				file delete -force $tmpdir

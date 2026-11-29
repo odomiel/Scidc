@@ -8,6 +8,15 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.11.29
 
+- **b5** – Arasan 26.0 → 26.1 im Engine-Katalog. 26.1 packt sein Archiv anders: alles
+  liegt unter `26.1/`, während 26.0 flach war. Nur mit neu erzeugtem Katalog wäre der
+  Download gescheitert – `tar` entpackt fehlerfrei, das Programm liegt aber nicht
+  dort, wo `Unpack` es erwartet. Der Katalog nennt jetzt den Pfad im Archiv
+  (`%VER%/arasanx-64-…`), und `Unpack` streift bei `Extract all` so viele
+  Verzeichnisstufen ab (`--strip-components`), dass Programm und Netzdatei wie bisher
+  flach im Engine-Verzeichnis liegen. Geprüft mit dem echten Archiv: alle fünf
+  Varianten entpackt und ausführbar, `arasanx-64` meldet „Arasan v26.1“ und lädt
+  sein Netz.
 - **b4** – zlib 1.3.2 → 1.4 (`src/util/zlib`, unveränderte Kopie). Behoben sind u.a.
   ein Pufferüberlauf in `gzwrite()` (CVE-2026-85091), Schreibzugriffe hinter Puffer
   nach `inflateSync()`/`deflatePrime()` und in `inflateGetDictionary()` sowie

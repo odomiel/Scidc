@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.11.29 b4 Beta"
+	set version "26.11.29 b5 Beta"
 }
 
 
@@ -100016,8 +100016,9 @@ proc Unpack {entry build file} {
 
 		tar - tar.gz {
 			if {$e(Extract) eq "all"} {
-				set path [file join $dir $member]
-				Run $path tar xf $file -C $dir
+				set strip [expr {[llength [file split $member]] - 1}]
+				set path [file join $dir [file tail $member]]
+				Run $path tar xf $file -C $dir --strip-components=$strip
 			} else {
 				set tmpdir [file join [TmpDir] "scidc-unpack-[pid]"]
 				file delete -force $tmpdir

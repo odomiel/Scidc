@@ -98,13 +98,18 @@ SPECS = [
         id="arasan", name="Arasan", author="Jon Dart",
         home="https://www.arasanchess.org", repo="jdart1/arasan-chess",
         # Arasan braucht seine Netzdatei neben dem Programm, deshalb "all".
+        # Seit 26.1 liegt alles unter einem Verzeichnis <Version>/ (26.0 war
+        # flach); Unpack streift so viele Stufen ab, wie der Pfad hier hat.
+        # Packt ein spaeteres Release wieder anders, findet der Generator das
+        # NICHT -- er kennt nur die Anhangnamen. Vor dem Uebernehmen also
+        # "tar -tzf" ueber das Archiv laufen lassen.
         archive="tar.gz", extract="all", target="arasanx-64",
         builds=[
-            ("avx512",    "avx512f",       "arasan-linux-binaries-%VER%.tar.gz", "arasanx-64-avx512"),
-            ("avx2-bmi2", "avx2 bmi2",     "arasan-linux-binaries-%VER%.tar.gz", "arasanx-64-avx2-bmi2"),
-            ("avx2",      "avx2",          "arasan-linux-binaries-%VER%.tar.gz", "arasanx-64-avx2"),
-            ("modern",    "sse4_1 popcnt", "arasan-linux-binaries-%VER%.tar.gz", "arasanx-64-modern"),
-            ("generic",   "",              "arasan-linux-binaries-%VER%.tar.gz", "arasanx-64"),
+            ("avx512",    "avx512f",       "arasan-linux-binaries-%VER%.tar.gz", "%VER%/arasanx-64-avx512"),
+            ("avx2-bmi2", "avx2 bmi2",     "arasan-linux-binaries-%VER%.tar.gz", "%VER%/arasanx-64-avx2-bmi2"),
+            ("avx2",      "avx2",          "arasan-linux-binaries-%VER%.tar.gz", "%VER%/arasanx-64-avx2"),
+            ("modern",    "sse4_1 popcnt", "arasan-linux-binaries-%VER%.tar.gz", "%VER%/arasanx-64-modern"),
+            ("generic",   "",              "arasan-linux-binaries-%VER%.tar.gz", "%VER%/arasanx-64"),
         ]),
 ]
 
