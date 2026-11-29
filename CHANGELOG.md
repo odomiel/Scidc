@@ -8,6 +8,10 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.11.29
 
+- **b2** – `release.sh` liest den GitHub-Token jetzt zuerst aus
+  `~/.config/github/token` (überschreibbar mit `GITHUB_TOKEN_FILE`), erst danach aus
+  `~/.git-credentials` und `gh`. Ein Ort für den Token, getrennt von den
+  Git-Zugangsdaten; die Meldungen nennen die Quelle, aus der er kam.
 - **b1** – `release.sh` warnt, bevor der GitHub-Token abläuft. Der Push-Mirror nach
   GitHub läuft seit heute über einen SSH-Deploy-Key; der Fine-grained-Token wird nur
   noch für die Releases gebraucht (die REST-API kennt kein SSH) und wäre mit ihm

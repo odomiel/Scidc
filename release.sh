@@ -63,8 +63,10 @@
 #   dem Antwortkopf von GitHub und warnt, wenn es weniger als
 #   $GH_TOKEN_WARN_DAYS Tage (Vorgabe 30) entfernt ist. Ein abgelehnter Token
 #   (HTTP 401) wird als solcher gemeldet, nicht als unerreichbares Repo.
-#   Gesucht wird in dieser Reihenfolge: $GITHUB_TOKEN, die github.com-Zeile in
-#   ~/.git-credentials, "gh auth token". Findet sich keiner, wird Schritt 5
+#   Gesucht wird in dieser Reihenfolge: $GITHUB_TOKEN, die Datei
+#   ~/.config/github/token (Ort ueberschreibbar mit $GITHUB_TOKEN_FILE; genau
+#   ein Token in einer Zeile), die github.com-Zeile in ~/.git-credentials,
+#   "gh auth token". Findet sich keiner, wird Schritt 5
 #   uebersprungen und das ausdruecklich gemeldet -- das Forgejo-Release ist zu
 #   dem Zeitpunkt bereits veroeffentlicht und bleibt es. Der Token wird curl
 #   ebenfalls ueber --config gereicht, nie als Argument.
@@ -271,21 +273,28 @@ fi
 # --- GitHub: Token und Ziel ---------------------------------------------------
 # Beides wird aufgeloest, bevor der erste Schreibzugriff passiert, damit ein
 # fehlender Token nicht erst nach dem Forgejo-Release auffaellt.
-GH_TOKEN=""; GH_SLUG=""
+GH_TOKEN=""; GH_TOKEN_SRC=""; GH_SLUG=""
 
 find_gh_token() {
-	if [ -n "${GITHUB_TOKEN:-}" ]; then GH_TOKEN="$GITHUB_TOKEN"; return 0; fi
+	if [ -n "${GITHUB_TOKEN:-}" ]; then GH_TOKEN="$GITHUB_TOKEN"; GH_TOKEN_SRC='$GITHUB_TOKEN'; return 0; fi
+	local file="${GITHUB_TOKEN_FILE:-$HOME/.config/github/token}"
+	if [ -f "$file" ]; then
+		# Nur der abschliessende Zeilenumbruch faellt weg; zweite Zeilen oder
+		# Leerraum bleiben stehen und werden von check_gh_token abgewiesen.
+		GH_TOKEN=$(<"$file"); GH_TOKEN_SRC="$file"
+		[ -n "$GH_TOKEN" ] && return 0
+	fi
 	if [ -f "$HOME/.git-credentials" ]; then
 		local line cred
 		line=$(grep -m1 -E '^[a-z]+://[^@]*@github\.com' "$HOME/.git-credentials" || true)
 		if [ -n "$line" ]; then
 			cred=$(sed -E 's#^[a-z]+://([^@]*)@.*#\1#' <<<"$line")
-			GH_TOKEN="${cred#*:}"                      # Teil hinter dem Doppelpunkt
+			GH_TOKEN="${cred#*:}"; GH_TOKEN_SRC="github.com-Zeile in ~/.git-credentials"
 			[ -n "$GH_TOKEN" ] && return 0
 		fi
 	fi
 	if command -v gh >/dev/null 2>&1; then
-		GH_TOKEN=$(gh auth token 2>/dev/null || true)
+		GH_TOKEN=$(gh auth token 2>/dev/null || true); GH_TOKEN_SRC='gh auth token'
 		[ -n "$GH_TOKEN" ] && return 0
 	fi
 	return 1
@@ -296,7 +305,7 @@ find_gh_token() {
 # in ihrer Fehlermeldung. Darum vorher pruefen und ohne Inhalt abbrechen.
 check_gh_token() {
 	case "$GH_TOKEN" in
-		*[[:space:]]*) fail "GitHub-Token enthaelt Leerraum oder mehrere Zeilen - Quelle pruefen (\$GITHUB_TOKEN bzw. github.com-Zeile in ~/.git-credentials), genau ein Token" ;;
+		*[[:space:]]*) fail "GitHub-Token aus $GH_TOKEN_SRC enthaelt Leerraum oder mehrere Zeilen - genau ein Token in einer Zeile" ;;
 	esac
 }
 
@@ -311,9 +320,9 @@ warn_gh_token_expiry() {   # warn_gh_token_expiry KOPFZEILEN
 	if [ "$left" -lt "$days" ]; then
 		echo "WARNUNG: GitHub-Token laeuft in $left Tagen ab ($exp) - erneuern:" >&2
 		echo "         GitHub -> Settings -> Developer settings -> Fine-grained tokens," >&2
-		echo "         nur dieses Repo, Contents: Read and write; dann ~/.git-credentials anpassen." >&2
+		echo "         nur dieses Repo, Contents: Read and write; dann $GH_TOKEN_SRC anpassen." >&2
 	else
-		echo "GitHub-Token gueltig bis $exp ($left Tage)."
+		echo "GitHub-Token gueltig bis $exp ($left Tage, aus $GH_TOKEN_SRC)."
 	fi
 }
 
@@ -353,15 +362,15 @@ if [ "$GITHUB" != "no" ]; then
 				GITHUB=yes
 				warn_gh_token_expiry "$GH_HDRS"
 			elif [ "$(http_code "$RESP")" = "401" ]; then
-				[ "$GITHUB" = "yes" ] && fail "GitHub lehnt den Token ab (HTTP 401) - abgelaufen oder widerrufen, neuen Fine-grained-Token anlegen"
-				GITHUB=no; GH_REASON="GitHub lehnt den Token ab (HTTP 401) - abgelaufen oder widerrufen"
+				[ "$GITHUB" = "yes" ] && fail "GitHub lehnt den Token aus $GH_TOKEN_SRC ab (HTTP 401) - abgelaufen oder widerrufen, neuen Fine-grained-Token anlegen"
+				GITHUB=no; GH_REASON="GitHub lehnt den Token aus $GH_TOKEN_SRC ab (HTTP 401) - abgelaufen oder widerrufen"
 			else
 				[ "$GITHUB" = "yes" ] && fail "GitHub-Repo $GH_SLUG nicht erreichbar (HTTP $(http_code "$RESP"))"
 				GITHUB=no; GH_REASON="GitHub antwortet mit HTTP $(http_code "$RESP")"
 			fi
 		fi
 	else
-		[ "$GITHUB" = "yes" ] && fail "kein GitHub-Token - \$GITHUB_TOKEN setzen, github.com in ~/.git-credentials eintragen oder \"gh auth login\" ausfuehren"
+		[ "$GITHUB" = "yes" ] && fail "kein GitHub-Token - \$GITHUB_TOKEN setzen, ~/.config/github/token anlegen, github.com in ~/.git-credentials eintragen oder \"gh auth login\" ausfuehren"
 		GITHUB=no; GH_REASON="kein GitHub-Token gefunden"
 	fi
 fi
