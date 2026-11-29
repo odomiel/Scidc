@@ -17,7 +17,12 @@ include ../../../Makefile.in
 .SUFFIXES: .c
 
 OPTIMIZE	= -O2
-CFLAGS	+= $(OPTIMIZE) $(SYS_CFLAGS)
+
+# Seit 2.11.0 (#1495) setzen beide Bausysteme von expat wieder
+# -fno-strict-aliasing und empfehlen es jedem, der die Bibliothek einbettet:
+# im Code stehen Aliasing-Verstoesse, die -Wstrict-aliasing=3 nicht findet
+# und die unter -O2 falsch uebersetzt werden koennen.
+CFLAGS	+= $(OPTIMIZE) -fno-strict-aliasing $(SYS_CFLAGS)
 
 # xcs.o ist seit 2.9.0 dabei: dort wurde aus dem nur eingebundenen xcsinc.c
 # eine eigene Uebersetzungseinheit xcs.c (siehe libexpat_la_SOURCES in expats

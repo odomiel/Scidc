@@ -8,6 +8,15 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.11.29
 
+- **b3** – expat 2.9.0 → 2.11.0 (`src/util/expat`, `lib/` vollständig kopiert, neu ist
+  `entities.h`). Dazwischen liegen sieben CVEs; für den Baum zählen vor allem
+  CVE-2026-134703 (fehlerhaftes UTF-16 mit einzelnen hohen Surrogaten erreichte die
+  Zeichendaten-Handler) und CVE-2026-115506 (Billion Laughs schneller erkannt). Die
+  übrigen setzen `XML_SetUnknownEncodingHandler`, `XML_ParserReset`, das
+  Kommandozeilenwerkzeug `xmlwf` oder 32 Bit voraus – nichts davon benutzt der Baum.
+  Auf Empfehlung von upstream (#1495) baut `src/util/expat/Makefile` jetzt mit
+  `-fno-strict-aliasing`. `expat_config.h` unverändert. Tarball gegen das
+  `digest`-Feld und die GPG-Signatur von Sebastian Pipping geprüft.
 - **b2** – `release.sh` liest den GitHub-Token jetzt zuerst aus
   `~/.config/github/token` (überschreibbar mit `GITHUB_TOKEN_FILE`), erst danach aus
   `~/.git-credentials` und `gh`. Ein Ort für den Token, getrennt von den
