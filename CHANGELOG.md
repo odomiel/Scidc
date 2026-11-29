@@ -8,6 +8,12 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.11.29
 
+- **b6** – `build-appimage.sh` legt das fertige AppImage samt `.zsync` in `dist/` ab
+  statt im Wurzelverzeichnis (überschreibbar mit `DIST_DIR`); `release.sh` sucht es
+  dort. Gebaut wird weiterhin unter dem bloßen Namen und erst danach verschoben, weil
+  appimagetool den übergebenen Namen als `Filename:` in die `.zsync` schreibt – ein Pfad
+  dort ließe den Update-Verwalter eine Datei `dist/…` im Release suchen. Die Anhänge im
+  Release heißen unverändert nur nach dem Dateinamen. `dist/` ist gitignored.
 - **b5** – Arasan 26.0 → 26.1 im Engine-Katalog. 26.1 packt sein Archiv anders: alles
   liegt unter `26.1/`, während 26.0 flach war. Nur mit neu erzeugtem Katalog wäre der
   Download gescheitert – `tar` entpackt fehlerfrei, das Programm liegt aber nicht

@@ -172,6 +172,10 @@ SPACED="${FULL//-/ }"               # 26.08.02 b8 Beta
 BUILD="${BASE##*-}"                 # b8
 DATE="${BASE%-*}"                   # 26.08.02
 APPIMAGE="Scidc-${FULL}-x86_64.AppImage"
+# build-appimage.sh legt die Abbilder in dist/ ab ($DIST_DIR ueberschreibt
+# es, wie dort). Im Release heissen die Anhaenge nur nach dem Dateinamen.
+DIST="${DIST_DIR:-$ROOT/dist}"
+APPIMAGE_FILE="$DIST/$APPIMAGE"
 # Die zsync-Datei erzeugt build-appimage.sh zusammen mit dem AppImage (via
 # "appimagetool -u"). Sie ist der Anker der Aktualisierungspruefung: der im
 # AppImage eingebettete Suchausdruck endet auf ".zsync", und ein Verwalter wie
@@ -180,6 +184,7 @@ APPIMAGE="Scidc-${FULL}-x86_64.AppImage"
 # nichts -- auch wenn das AppImage selbst da ist. Optional: aeltere Staende
 # haben sie nicht, und ohne sie soll das Skript trotzdem durchlaufen.
 ZSYNC="${APPIMAGE}.zsync"
+ZSYNC_FILE="$DIST/$ZSYNC"
 if [ "$FULL" = "$BASE" ]; then RELEASE_NAME="Scidc $TAG"; else RELEASE_NAME="Scidc $TAG Beta"; fi
 
 echo "Version:  $FULL"
@@ -195,9 +200,9 @@ V_TCL=$(sed -n 's/^[ \t]*set version "\(.*\)".*/\1/p' tcl/exec.tcl | head -1)
 [ "$V_TCL" = "$SPACED" ] || fail "tcl/exec.tcl sagt \"$V_TCL\", erwartet \"$SPACED\""
 echo "Versionsdateien stimmen ueberein."
 
-[ -f "$APPIMAGE" ] || fail "AppImage fehlt: $APPIMAGE (erst 'bash build-appimage.sh')"
-SHA_LOCAL=$(sha256sum "$APPIMAGE" | cut -d' ' -f1)
-SIZE_LOCAL=$(stat -c %s "$APPIMAGE")
+[ -f "$APPIMAGE_FILE" ] || fail "AppImage fehlt: $APPIMAGE_FILE (erst 'bash build-appimage.sh')"
+SHA_LOCAL=$(sha256sum "$APPIMAGE_FILE" | cut -d' ' -f1)
+SIZE_LOCAL=$(stat -c %s "$APPIMAGE_FILE")
 echo "Groesse:  $SIZE_LOCAL Bytes"
 echo "SHA-256:  $SHA_LOCAL"
 
@@ -438,13 +443,13 @@ if [ -n "$OLD_ID" ]; then
 	fi
 fi
 
-RESP=$(api POST "/releases/$RELEASE_ID/assets?name=$APPIMAGE" -F "attachment=@$APPIMAGE")
+RESP=$(api POST "/releases/$RELEASE_ID/assets?name=$APPIMAGE" -F "attachment=@$APPIMAGE_FILE")
 [ "$(http_code "$RESP")" = "201" ] || fail "Anhang nicht hochgeladen (HTTP $(http_code "$RESP")): $(http_body "$RESP")"
 ASSET_ID=$(http_body "$RESP" | jq -r '.id')
 ASSET_URL=$(http_body "$RESP" | jq -r '.browser_download_url')
 echo "Hochgeladen (Anhang-ID $ASSET_ID)."
 
-if [ -f "$ZSYNC" ]; then
+if [ -f "$ZSYNC_FILE" ]; then
 	RESP=$(api GET "/releases/$RELEASE_ID/assets")
 	OLD_ID=$(http_body "$RESP" | jq -r --arg n "$ZSYNC" '.[] | select(.name==$n) | .id' | head -1)
 	if [ -n "$OLD_ID" ] && $FORCE; then
@@ -454,7 +459,7 @@ if [ -f "$ZSYNC" ]; then
 	if [ -n "$OLD_ID" ]; then
 		fail "Anhang $ZSYNC existiert bereits (ID $OLD_ID) - mit --force ersetzen"
 	fi
-	RESP=$(api POST "/releases/$RELEASE_ID/assets?name=$ZSYNC" -F "attachment=@$ZSYNC")
+	RESP=$(api POST "/releases/$RELEASE_ID/assets?name=$ZSYNC" -F "attachment=@$ZSYNC_FILE")
 	[ "$(http_code "$RESP")" = "201" ] \
 		|| fail "Anhang $ZSYNC nicht hochgeladen (HTTP $(http_code "$RESP")): $(http_body "$RESP")"
 	echo "Hochgeladen (Anhang-ID $(http_body "$RESP" | jq -r '.id'), $ZSYNC)."
@@ -567,13 +572,13 @@ if [ "$GITHUB" = "yes" ]; then
 	RESP=$(curl -sS --config <(printf 'header = "Authorization: Bearer %s"\n' "$GH_TOKEN") \
 	            -H 'Accept: application/vnd.github+json' \
 	            -H 'Content-Type: application/octet-stream' \
-	            -X POST -w '\n%{http_code}' --data-binary "@$APPIMAGE" \
+	            -X POST -w '\n%{http_code}' --data-binary "@$APPIMAGE_FILE" \
 	            "https://uploads.github.com/repos/$GH_SLUG/releases/$GH_RELEASE_ID/assets?name=$APPIMAGE")
 	[ "$(http_code "$RESP")" = "201" ] || fail "Anhang nicht hochgeladen (HTTP $(http_code "$RESP")): $(http_body "$RESP")"
 	GH_ASSET_ID=$(http_body "$RESP" | jq -r '.id')
 	echo "Hochgeladen (Anhang-ID $GH_ASSET_ID)."
 
-	if [ -f "$ZSYNC" ]; then
+	if [ -f "$ZSYNC_FILE" ]; then
 		RESP=$(gh_api GET "/repos/$GH_SLUG/releases/$GH_RELEASE_ID/assets")
 		GH_OLD_ID=$(http_body "$RESP" | jq -r --arg n "$ZSYNC" '.[] | select(.name==$n) | .id' | head -1)
 		if [ -n "$GH_OLD_ID" ] && $FORCE; then
@@ -586,7 +591,7 @@ if [ "$GITHUB" = "yes" ]; then
 		RESP=$(curl -sS --config <(printf 'header = "Authorization: Bearer %s"\n' "$GH_TOKEN") \
 		            -H 'Accept: application/vnd.github+json' \
 		            -H 'Content-Type: application/octet-stream' \
-		            -X POST -w '\n%{http_code}' --data-binary "@$ZSYNC" \
+		            -X POST -w '\n%{http_code}' --data-binary "@$ZSYNC_FILE" \
 		            "https://uploads.github.com/repos/$GH_SLUG/releases/$GH_RELEASE_ID/assets?name=$ZSYNC")
 		[ "$(http_code "$RESP")" = "201" ] \
 			|| fail "Anhang $ZSYNC nicht hochgeladen (HTTP $(http_code "$RESP")): $(http_body "$RESP")"

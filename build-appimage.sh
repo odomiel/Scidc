@@ -15,6 +15,8 @@
 set -e
 
 APPDIR="$(pwd)/AppDir"
+# Fertige Abbilder (AppImage + .zsync) landen hier; release.sh sucht dort.
+DIST="${DIST_DIR:-$(pwd)/dist}"
 TCLTKDIR="$(pwd)/deps/tcltk"
 ARCH=$(uname -m)
 SRCBIN="src/tkscidc-beta"
@@ -279,11 +281,19 @@ UPDATE_INFO="${APPIMAGE_UPDATE_INFO-gh-releases-zsync|odomiel|Scidc|latest-pre|S
 if [ -n "$UPDATE_INFO" ]; then
     # appimagetool erzeugt dabei zusaetzlich "$OUTNAME.zsync"; zsyncmake dafuer
     # liegt im appimagetool-Bundle (usr/bin), muss also nicht im PATH stehen.
+    # Gebaut wird im Wurzelverzeichnis unter dem blossen Namen und erst danach
+    # verschoben: appimagetool legt die .zsync ins aktuelle Verzeichnis und
+    # schreibt den uebergebenen Namen als "Filename:" hinein -- ein Pfad dort
+    # liesse den Verwalter eine Datei "dist/..." im Release suchen.
     ARCH="$ARCH" "$TOOL" -u "$UPDATE_INFO" "$APPDIR" "$OUTNAME"
 else
     ARCH="$ARCH" "$TOOL" "$APPDIR" "$OUTNAME"
 fi
 
+mkdir -p "$DIST"
+mv -f "$OUTNAME" "$DIST/"
+[ -f "$OUTNAME.zsync" ] && mv -f "$OUTNAME.zsync" "$DIST/"
+
 echo ""
 echo "=== Fertig! ==="
-echo "Starten mit: ./$OUTNAME"
+echo "Starten mit: ${DIST#$(pwd)/}/$OUTNAME"

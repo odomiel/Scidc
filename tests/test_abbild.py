@@ -27,6 +27,9 @@ import unittest
 
 from . import WURZEL, lies, pfad
 
+# build-appimage.sh legt die Abbilder hier ab, release.sh sucht sie dort.
+DIST = pfad("dist")
+
 
 def abbild():
     """Das Abbild zur **aktuellen** Version, oder None.
@@ -37,7 +40,9 @@ def abbild():
     """
     from .test_version import version_aus_makefile
     version = version_aus_makefile()
-    treffer = [n for n in os.listdir(WURZEL)
+    if not os.path.isdir(DIST):
+        return None
+    treffer = [n for n in os.listdir(DIST)
                if n.startswith("Scidc-") and n.endswith(".AppImage")
                and version and version in n]
     return sorted(treffer)[-1] if treffer else None
@@ -137,31 +142,31 @@ class TestGebautesAbbild(unittest.TestCase):
     def setUp(self):
         self.name = abbild()
         if not self.name:
-            self.skipTest("kein gebautes AppImage im Wurzelverzeichnis")
+            self.skipTest("kein gebautes AppImage in dist/")
 
     def test_es_gibt_nur_ein_abbild_zur_aktuellen_version(self):
         """Zwei Abbilder gleichen Namens kann es nicht geben, zwei zur
         gleichen Version schon -- dann weiss release.sh nicht, welches."""
         from .test_version import version_aus_makefile
         version = version_aus_makefile()
-        treffer = [n for n in os.listdir(WURZEL)
+        treffer = [n for n in os.listdir(DIST)
                    if n.startswith("Scidc-") and n.endswith(".AppImage")
                    and version in n]
         self.assertEqual(len(treffer), 1, "mehrdeutig: %s" % treffer)
 
     def test_die_zsync_datei_liegt_daneben(self):
         """Fehlt sie im Release, findet ein Verwalter nichts."""
-        self.assertTrue(os.path.isfile(pfad(self.name + ".zsync")),
+        self.assertTrue(os.path.isfile(os.path.join(DIST, self.name + ".zsync")),
                         "%s.zsync fehlt" % self.name)
 
     def test_die_zsync_datei_nennt_das_abbild(self):
-        with open(pfad(self.name + ".zsync"), "rb") as f:
+        with open(os.path.join(DIST, self.name + ".zsync"), "rb") as f:
             kopf = f.read(4096).decode("latin-1")
         self.assertIn(self.name, kopf)
 
     def test_das_abbild_traegt_die_update_information(self):
         """Der ELF-Abschnitt .upd_info -- ohne ihn sucht niemand."""
-        ergebnis = subprocess.run(["readelf", "-p", ".upd_info", pfad(self.name)],
+        ergebnis = subprocess.run(["readelf", "-p", ".upd_info", os.path.join(DIST, self.name)],
                                   capture_output=True)
         if ergebnis.returncode != 0:
             self.skipTest("readelf kann den Abschnitt nicht lesen")
@@ -173,6 +178,13 @@ class TestGebautesAbbild(unittest.TestCase):
 class TestReleaseskript(unittest.TestCase):
     def setUp(self):
         self.text = lies("release.sh")
+
+    def test_es_sucht_das_abbild_dort_wo_es_gebaut_wird(self):
+        """build-appimage.sh legt in dist/ ab; findet release.sh es dort
+        nicht, bricht es mit "AppImage fehlt" ab."""
+        for skript in ("release.sh", "build-appimage.sh"):
+            self.assertRegex(lies(skript), r'DIST="\$\{DIST_DIR:-[^}]*/dist\}"', skript)
+        self.assertIn('"@$APPIMAGE_FILE"', self.text)
 
     def test_die_instanz_kommt_aus_dem_remote(self):
         """Host, Eigentuemer und Repository stehen nicht im Skript."""
