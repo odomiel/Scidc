@@ -8,6 +8,15 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.11.29
 
+- **b4** – zlib 1.3.2 → 1.4 (`src/util/zlib`, unveränderte Kopie). Behoben sind u.a.
+  ein Pufferüberlauf in `gzwrite()` (CVE-2026-85091), Schreibzugriffe hinter Puffer
+  nach `inflateSync()`/`deflatePrime()` und in `inflateGetDictionary()` sowie
+  Kopien uninitialisierten Speichers in `inflateBack()`. In `zconf.h` ist `z_off_t`
+  jetzt `long` statt `long long` – auf x86_64 gleich breit, und kein eigener Code
+  benutzt den Typ. Die `DEFINES` im Makefile bleiben. Vollständiger Neubau;
+  `libz.a` führt jedes Symbol von `libz.so.1` (bis auf die Versionsknoten), und
+  `libtcl9.0.so` (zipfs), libpng und freetype binden nachweislich an die Kopie im
+  Baum. Tarball gegen `digest` und die GPG-Signatur von Mark Adler geprüft.
 - **b3** – expat 2.9.0 → 2.11.0 (`src/util/expat`, `lib/` vollständig kopiert, neu ist
   `entities.h`). Dazwischen liegen sieben CVEs; für den Baum zählen vor allem
   CVE-2026-134703 (fehlerhaftes UTF-16 mit einzelnen hohen Surrogaten erreichte die

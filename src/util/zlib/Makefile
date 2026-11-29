@@ -10,7 +10,7 @@ INCLUDE	= -I.
 DEBUG		= -DNDEBUG
 OPTIMIZE	= -O2
 
-# Die Quellen sind eine unveraenderte Kopie von zlib 1.3.2. Was zlibs
+# Die Quellen sind eine unveraenderte Kopie von zlib 1.4. Was zlibs
 # eigenes configure sonst in ein erzeugtes zconf.h schreiben wuerde,
 # steht deshalb hier:
 #
