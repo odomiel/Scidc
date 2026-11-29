@@ -56,8 +56,13 @@
 #   Befehlszeilenargument uebergeben (curl liest es ueber --config von einer
 #   Pipe, damit es nicht in "ps" auftaucht).
 #
-#   Schritt 5 braucht einen GitHub-Token mit "Contents: Read and write" -- das
-#   ist derselbe, den der Push-Mirror benutzt, ein zweiter ist nicht noetig.
+#   Schritt 5 braucht einen GitHub-Token mit "Contents: Read and write". Der
+#   Push-Mirror braucht ihn nicht mehr (er laeuft seit 29.11.2026 ueber einen
+#   SSH-Deploy-Key); der Token dient nur noch der REST-API, die kein SSH kennt.
+#   Weil ein Fine-grained-Token ablaeuft, liest das Skript das Ablaufdatum aus
+#   dem Antwortkopf von GitHub und warnt, wenn es weniger als
+#   $GH_TOKEN_WARN_DAYS Tage (Vorgabe 30) entfernt ist. Ein abgelehnter Token
+#   (HTTP 401) wird als solcher gemeldet, nicht als unerreichbares Repo.
 #   Gesucht wird in dieser Reihenfolge: $GITHUB_TOKEN, die github.com-Zeile in
 #   ~/.git-credentials, "gh auth token". Findet sich keiner, wird Schritt 5
 #   uebersprungen und das ausdruecklich gemeldet -- das Forgejo-Release ist zu
@@ -286,6 +291,32 @@ find_gh_token() {
 	return 1
 }
 
+# Ein Token mit Leerraum (etwa zwei Zeilen in der Quelle) wuerde curl einen
+# kaputten Kopf schicken -- und manche Werkzeuge zitieren den Kopf samt Token
+# in ihrer Fehlermeldung. Darum vorher pruefen und ohne Inhalt abbrechen.
+check_gh_token() {
+	case "$GH_TOKEN" in
+		*[[:space:]]*) fail "GitHub-Token enthaelt Leerraum oder mehrere Zeilen - Quelle pruefen (\$GITHUB_TOKEN bzw. github.com-Zeile in ~/.git-credentials), genau ein Token" ;;
+	esac
+}
+
+# Ablaufdatum des Tokens aus dem Antwortkopf lesen und rechtzeitig warnen.
+# GitHub schickt "github-authentication-token-expiration: 2026-12-08 20:40:45 UTC"
+# (oder mit Versatz wie "+0100"); Tokens ohne Ablauf schicken den Kopf nicht.
+warn_gh_token_expiry() {   # warn_gh_token_expiry KOPFZEILEN
+	local exp left days="${GH_TOKEN_WARN_DAYS:-30}"
+	exp=$(grep -i -m1 '^github-authentication-token-expiration:' <<<"$1" | cut -d: -f2- | tr -d '\r' | sed 's/^ *//' || true)
+	[ -n "$exp" ] || return 0
+	left=$(( ( $(date -d "$exp" +%s) - $(date +%s) ) / 86400 )) || return 0
+	if [ "$left" -lt "$days" ]; then
+		echo "WARNUNG: GitHub-Token laeuft in $left Tagen ab ($exp) - erneuern:" >&2
+		echo "         GitHub -> Settings -> Developer settings -> Fine-grained tokens," >&2
+		echo "         nur dieses Repo, Contents: Read and write; dann ~/.git-credentials anpassen." >&2
+	else
+		echo "GitHub-Token gueltig bis $exp ($left Tage)."
+	fi
+}
+
 # curl bekommt den Token ueber --config, damit er nicht in "ps" steht.
 gh_api() {   # gh_api METHODE PFAD [weitere curl-Argumente]
 	local method="$1" path="$2"; shift 2
@@ -297,6 +328,7 @@ gh_api() {   # gh_api METHODE PFAD [weitere curl-Argumente]
 
 if [ "$GITHUB" != "no" ]; then
 	if find_gh_token; then
+		check_gh_token
 		if [ -n "${GITHUB_REPO:-}" ]; then
 			GH_SLUG="$GITHUB_REPO"
 		else
@@ -314,9 +346,15 @@ if [ "$GITHUB" != "no" ]; then
 			[ "$GITHUB" = "yes" ] && fail "kein GitHub-Push-Mirror gefunden - \$GITHUB_REPO setzen"
 			GITHUB=no; GH_REASON="kein Push-Mirror nach GitHub eingerichtet"
 		else
-			RESP=$(gh_api GET "/repos/$GH_SLUG")
+			GH_HDR=$(mktemp)
+			RESP=$(gh_api GET "/repos/$GH_SLUG" -D "$GH_HDR")
+			GH_HDRS=$(cat "$GH_HDR"); rm -f "$GH_HDR"
 			if [ "$(http_code "$RESP")" = "200" ]; then
 				GITHUB=yes
+				warn_gh_token_expiry "$GH_HDRS"
+			elif [ "$(http_code "$RESP")" = "401" ]; then
+				[ "$GITHUB" = "yes" ] && fail "GitHub lehnt den Token ab (HTTP 401) - abgelaufen oder widerrufen, neuen Fine-grained-Token anlegen"
+				GITHUB=no; GH_REASON="GitHub lehnt den Token ab (HTTP 401) - abgelaufen oder widerrufen"
 			else
 				[ "$GITHUB" = "yes" ] && fail "GitHub-Repo $GH_SLUG nicht erreichbar (HTTP $(http_code "$RESP"))"
 				GITHUB=no; GH_REASON="GitHub antwortet mit HTTP $(http_code "$RESP")"

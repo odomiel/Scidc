@@ -6,6 +6,17 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 > mit der neuen Versionsnummer ergänzen – analog zum Versions-Bump in den drei Versionsdateien.
 > Reine Housekeeping-Commits ohne `bN` müssen nicht eingetragen werden.
 
+## 26.11.29
+
+- **b1** – `release.sh` warnt, bevor der GitHub-Token abläuft. Der Push-Mirror nach
+  GitHub läuft seit heute über einen SSH-Deploy-Key; der Fine-grained-Token wird nur
+  noch für die Releases gebraucht (die REST-API kennt kein SSH) und wäre mit ihm
+  zusammen bisher still ausgefallen. Das Skript liest jetzt den Kopf
+  `github-authentication-token-expiration` und warnt unter 30 Tagen
+  (`GH_TOKEN_WARN_DAYS`), meldet HTTP 401 als abgelehnten Token statt als
+  unerreichbares Repo und bricht ab, wenn der Token Leerraum oder mehrere Zeilen
+  enthält – ohne ihn auszugeben. Kopfkommentar zum Token berichtigt.
+
 ## 26.11.15
 
 - **b6** – ein Tor unter `-fsanitize=undefined` (`make -C src check-ubsan`,
