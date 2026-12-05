@@ -6,6 +6,10 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 > mit der neuen Versionsnummer ergänzen – analog zum Versions-Bump in den drei Versionsdateien.
 > Reine Housekeeping-Commits ohne `bN` müssen nicht eingetragen werden.
 
+## 26.12.06
+
+- **b1** – Start und erster Reiterwechsel ohne ibus-Wartezeit: Tk legt für jedes Fenster einen eigenen Eingabekontext an, und mit ibus über XIM kostete jeder davon Rundreisen zum Server – unter Xwayland je 55–70 ms. Gemessen: Start bis Hauptfenster 14,3 s → 1,5 s, erster Klick auf „Brett“ 4,2 s → 0,08 s, auf „Datenbank“ 1,7 s → 0,09 s. `AppRun` (aus `build-appimage.sh`) und `run-scidb.sh` setzen `XMODIFIERS=@im=none`; die in Xlib eingebaute Methode setzt Tot- und Compose-Tasten weiter zusammen (nachgeprüft: ´e `a ^o ¨u → éàôü, ohne Eingabekontext käme „´e`a^o¨u“). `exec.tcl` gibt den Wert der Sitzung an Kindprozesse zurück, `SCIDC_XIM=1` behält ibus. Lage 1 und 3 prüfen beides
+
 ## 26.12.05
 
 - **b17** – „Was ist neu?“ (de/en): veraltete Angaben zum Tip-des-Tages-Fenster entfernt – es steht nicht mehr in der Liste der Menüdialoge, und der Hinweis, es bleibe über das Hilfemenü erreichbar, entfällt

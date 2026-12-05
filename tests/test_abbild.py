@@ -138,6 +138,29 @@ class TestAppRun(unittest.TestCase):
         self.assertIn("usr/lib", self.text)
 
 
+class TestEingabemethode(unittest.TestCase):
+    """Beide Startwege schalten die Eingabemethode der Sitzung ab.
+
+    Tk legt fuer jedes Fenster einen Eingabekontext an; mit ibus ueber
+    XIM kostete das unter Xwayland gut 12 s beim Start und Sekunden beim
+    ersten Zeigen von Brett und Datenbank (gemessen 26.12.05). Die
+    Vorlage fuer AppRun steht in build-appimage.sh."""
+
+    def pruefe(self, text):
+        self.assertIn('export XMODIFIERS=@im=none', text)
+        self.assertIn('export SCIDC_XMODIFIERS="${XMODIFIERS:-}"', text)
+        self.assertIn('SCIDC_XIM', text)
+
+    def test_run_scidb(self):
+        self.pruefe(lies("run-scidb.sh"))
+
+    def test_apprun_vorlage(self):
+        self.pruefe(lies("build-appimage.sh"))
+
+    def test_exec_tcl_gibt_den_wert_zurueck(self):
+        self.assertIn("SCIDC_XMODIFIERS", lies("tcl/exec.tcl"))
+
+
 class TestGebautesAbbild(unittest.TestCase):
     def setUp(self):
         self.name = abbild()

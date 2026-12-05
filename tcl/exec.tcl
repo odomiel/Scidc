@@ -38,11 +38,24 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.05 b17 Beta"
+	set version "26.12.06 b1 Beta"
 }
 
 
 wm withdraw .
+
+
+# AppRun und run-scidb.sh schalten die Eingabemethode der Sitzung ab (Grund
+# siehe dort). Tk hat die Methode beim Start schon geoeffnet; Kindprozesse
+# (Browser, Engines, Skripte) bekommen den urspruenglichen Wert zurueck.
+if {[info exists ::env(SCIDC_XMODIFIERS)]} {
+	if {$::env(SCIDC_XMODIFIERS) eq ""} {
+		unset -nocomplain ::env(XMODIFIERS)
+	} else {
+		set ::env(XMODIFIERS) $::env(SCIDC_XMODIFIERS)
+	}
+	unset ::env(SCIDC_XMODIFIERS)
+}
 
 
 set nameofexecutable [info nameofexecutable]

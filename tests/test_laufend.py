@@ -75,6 +75,9 @@ exit
 """
 
 
+XMODIFIERS_PROBE = "@im=probe"
+
+
 class Instanz:
     """Gestartetes Programm samt Treiber fuer "send"."""
 
@@ -103,6 +106,12 @@ class Instanz:
         umgebung = dict(os.environ)
         umgebung["HOME"] = self.heim
         umgebung["SCIDB_SHAREDIR"] = pfad("AppDir", "usr", "share", "scidc-beta")
+        # Wie AppRun und run-scidb.sh: ohne Eingabemethode der Sitzung
+        # (mit ibus dauerte der Start hier sonst gut 12 s laenger). Der
+        # Probewert muss in der Instanz wieder ankommen, siehe
+        # test_eingabemethode_geht_an_kindprozesse_zurueck.
+        umgebung["SCIDC_XMODIFIERS"] = XMODIFIERS_PROBE
+        umgebung["XMODIFIERS"] = "@im=none"
 
         with open(self.protokoll, "wb") as log:
             self.programm = subprocess.Popen(
@@ -299,6 +308,12 @@ class TestLaufend(unittest.TestCase):
                         f"{benutzer} liegt nicht unter {INSTANZ.heim}")
         self.assertEqual(INSTANZ.frage("set ::scidc::dir::setup"), "0",
                          "Erststart erkannt -- die Dialoge haetten den Lauf angehalten")
+
+    def test_eingabemethode_geht_an_kindprozesse_zurueck(self):
+        # Tk hat beim Start schon @im=none geoeffnet; exec.tcl setzt den
+        # Wert der Sitzung zurueck, damit Browser und Engines ihn erben.
+        self.assertEqual(INSTANZ.frage("set ::env(XMODIFIERS)"), XMODIFIERS_PROBE)
+        self.assertEqual(INSTANZ.frage("info exists ::env(SCIDC_XMODIFIERS)"), "0")
 
     def test_startlauf_ohne_ausnahme(self):
         text = INSTANZ.startprotokoll()
