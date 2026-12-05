@@ -42,6 +42,8 @@
 #include "db_query.h"
 #include "db_search.h"
 #include "db_database.h"
+#include "db_game.h"
+#include "db_line.h"
 
 #include "u_match.h"
 
@@ -174,16 +176,16 @@ buildSearch(Database const& db, Tcl_Interp* ti, Tcl_Obj* query)
 	{
 		"OR", "AND", "NOT", "REMOVE", "RESET", "NULL",
 		"player", "event", "site", "gameevent", "annotator", "position",
-		nullptr
+		"board", nullptr
 	};
 	static char const* args[] =
 	{
-		"<query>+", "<query>+", "<query>+", "<string>", "<string>", "<string>", "<string>", "<string>",
+		"<query>+", "<query>+", "<query>+", "<string>", "<string>", "<string>", "<string>", "<string>", "<string>", "<int>", "current",
 		nullptr
 	};
 	enum
 	{
-		Or, And, Not, Remove, Reset, Null, Player, Event, Site, GameEvent, Annotator, Position
+		Or, And, Not, Remove, Reset, Null, Player, Event, Site, GameEvent, Annotator, Position, Board
 	};
 
 	SearchP search;
@@ -269,6 +271,37 @@ buildSearch(Database const& db, Tcl_Interp* ti, Tcl_Obj* query)
 				return search;
 			}
 			search = new SearchPosition(idn);
+			break;
+		}
+
+		case Board:
+		{
+			// board current: die Stellung der aktuellen Partie auf dem Brett,
+			// gesucht in der Hauptvariante (siehe SearchBoard)
+			if (objc != 2 || ::strcmp(Tcl_GetString(objv[1]), "current") != 0)
+			{
+				error(CmdSearch, "board", 0, "invalid query, 'current' expected");
+				return search;
+			}
+			// CBF hat keinen Stellungsleser (DatabaseCodec::findExactPosition wirft)
+			if (db.format() == format::ChessBaseDOS)
+			{
+				error(CmdSearch, "board", 0, "position search not supported for this format");
+				return search;
+			}
+			if (!scidb->haveCurrentGame())
+			{
+				error(CmdSearch, "board", 0, "no current game");
+				return search;
+			}
+			Game& game = scidb->game();
+			uint16_t buf[opening::Max_Line_Length];
+			Line line(buf);
+			uint16_t hpSig = game.currentLine(line);
+			search = new SearchBoard(	const_cast<Database&>(db),
+												game.currentBoard(),
+												game.idn() != 0,
+												hpSig);
 			break;
 		}
 

@@ -42,6 +42,8 @@ set GotoCurrentSelection	"Go to current selection"
 set UseVerticalScrollbar	"Use vertical scrollbar"
 set UseHorizontalScrollbar	"Use horizontal scrollbar"
 set GotoEnteredGameNumber	"Go to entered game number"
+set SearchBoardPosition		"Show only games whose main line contains the current board position"
+set NoGameWithPosition		"No game in this database contains the current board position in its main line."
 
 } ;# namespace mc
 
@@ -167,7 +169,12 @@ proc BuildPane {twm frame uid width height} {
 	set Vars(resizing)	0
 	set Vars(codec)		{}
 	set Vars(base)			""
+	set Vars(basename)	""
+	set Vars(variant)		""
 	set Vars(ready)		0
+	# Stellungsfilter: "<base>:<variant>", auf die er wirkt, sonst leer
+	set Vars(posfilter)	""
+	set Vars(posfilter:on) 0
 
 	set menucmd {}
 	if {[string match [::application::twm games].* $frame]} {
@@ -256,6 +263,12 @@ proc BuildPane {twm frame uid width height} {
 	]
 	bind $cb <<Find>> [namespace code [list Goto $tb %d]]
 	bind $cb <<FindNext>> [namespace code [list Goto $tb %d]]
+	::toolbar::add $tbGameNo checkbutton \
+		-image $::icon::toolbarSearch \
+		-variable [namespace current]::${tb}::Vars(posfilter:on) \
+		-tooltipvar [namespace current]::mc::SearchBoardPosition \
+		-command [namespace code [list TogglePositionFilter $tb]] \
+		;
 
 	::toolbar::add $tbLayout button \
 		-image $::icon::toolbarScrollbarRight \
@@ -291,7 +304,14 @@ proc HeaderMenu {menu} {
 }
 
 
+# Ohne Stellungsfilter zeigt die Liste Ansicht 0. Deren Filter wird nicht
+# angetastet: MultiCursor::copyGames kopiert ganze Datenbanken ueber ihn.
 proc View {pane base variant} {
+	variable ${pane}::Vars
+
+	if {$Vars(posfilter) eq "$base:$variant" && [info exists Vars(posview:$base:$variant)]} {
+		return $Vars(posview:$base:$variant)
+	}
 	return 0
 }
 
@@ -302,6 +322,23 @@ proc Update {path id base variant {view -1} {index -1}} {
 
 	if {$base ne $clipbaseName && [string length [file extension $base]] == 0} { return }
 	set Vars(base) "$base:$variant"
+	set Vars(basename) $base
+	set Vars(variant) $variant
+
+	if {[string length $Vars(posfilter)]} {
+		if {$Vars(posfilter) eq "$base:$variant" && $view == $Vars(posview:$base:$variant)} {
+			# Ergebnis der Stellungssuche
+			after cancel $Vars(after)
+			set n [::scidc::view::count games $base $variant $view]
+			set Vars(after) [after idle [list ::gamestable::update $path $base $variant $n]]
+			return
+		}
+		if {$view > 0} { return }
+		# andere Datenbank oder geaenderter Bestand: der Filter gilt nicht mehr
+		set Vars(posfilter) ""
+		set index -1
+	}
+	set Vars(posfilter:on) 0
 
 	if {$view <= 0} {
 		after cancel $Vars(after)
@@ -320,7 +357,62 @@ proc Update {path id base variant {view -1} {index -1}} {
 
 
 proc Close {path base variant} {
+	variable ${path}::Vars
+
+	if {$Vars(posfilter) eq "$base:$variant"} {
+		set Vars(posfilter) ""
+		set Vars(posfilter:on) 0
+	}
+	array unset Vars posview:$base:$variant
 	::gamestable::forget $path $base $variant
+}
+
+
+proc TogglePositionFilter {table} {
+	variable ${table}::Vars
+
+	set base $Vars(basename)
+	set variant $Vars(variant)
+	if {[string length $base] == 0} {
+		set Vars(posfilter:on) 0
+		return
+	}
+
+	::gamestable::activate $table none
+	::gamestable::select $table none
+	::gamestable::scroll $table home
+
+	if {!$Vars(posfilter:on)} {
+		set Vars(posfilter) ""
+		set n [::scidc::db::count games $base $variant]
+		::gamestable::update $table $base $variant $n
+		return
+	}
+
+	if {![info exists Vars(posview:$base:$variant)]} {
+		set Vars(posview:$base:$variant) \
+			[::scidc::view::new $base $variant unused unused unused unused unused slave]
+	}
+	set view $Vars(posview:$base:$variant)
+
+	# vor der Suche setzen: sie meldet ihr Ergebnis ueber Update
+	set Vars(posfilter) "$base:$variant"
+	::widget::busyCursor on
+	set rc [catch {::scidc::view::search $base $variant $view null none [list board current]} err]
+	::widget::busyCursor off
+
+	if {$rc} {
+		set Vars(posfilter) ""
+		set Vars(posfilter:on) 0
+		::dialog::error -parent $table -message $err
+		return
+	}
+
+	set n [::scidc::view::count games $base $variant $view]
+	::gamestable::update $table $base $variant $n
+	if {$n == 0} {
+		::dialog::info -parent $table -message $mc::NoGameWithPosition
+	}
 }
 
 
@@ -420,7 +512,8 @@ proc Goto {table number} {
 
 	if {[string is integer -strict $number]} {
 		if {$number > 0} {
-			set index [::scidc::db::get gameIndex [expr {$number - 1}] 0]
+			set view [View $table $Vars(basename) $Vars(variant)]
+			set index [::scidc::db::get gameIndex [expr {$number - 1}] $view]
 			if {$index >= 0} {
 				::gamestable::see $table $index
 				::gamestable::focus $table

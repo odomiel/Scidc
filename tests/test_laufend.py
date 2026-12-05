@@ -828,6 +828,89 @@ class TestSc7(unittest.TestCase):
         self.assertIn("OpenSc7", INSTANZ.frage("info body ::application::database::openBase"))
 
 
+#: Sechs Partien um die Stellung nach 1.e4 e5 2.Nf3 Nc6. A, B (ueber
+#: Zugumstellung) und F erreichen sie in der Hauptvariante; C nie, E nur
+#: mit vertauschten Springern, D nur in einer Variante.
+STELLUNG_PGN = "".join(
+    '[Event "%s"]\n[White "W"]\n[Black "S"]\n[Result "*"]\n\n%s *\n\n' % p
+    for p in (
+        ("A", "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6"),
+        ("B", "1. Nf3 Nc6 2. e4 e5 3. Bc4 Bc5"),
+        ("C", "1. d4 d5 2. c4 e6"),
+        ("D", "1. e4 c5 (1... e5 2. Nf3 Nc6 3. d4) 2. Nf3 d6"),
+        ("E", "1. e4 e5 2. Nf3 Nf6 3. Nc3 Nc6"),
+        ("F", "1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Nxd4 Nxd4 5. Qxd4"),
+    ))
+STELLUNG_FEN = "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"
+
+
+class TestStellungssuche(unittest.TestCase):
+    """Die Lupe der Partienliste: Partien mit der Brettstellung.
+
+    Geht den Weg der Oberflaeche -- Datenbank ueber openBase, Stellung
+    ueber ::game::load -fen aufs Brett, dann TogglePositionFilter -- und
+    liest die Treffer aus der Ansicht, die die Liste dabei zeigt. Die
+    Stellung kommt aus Partie B, die sie ueber eine Zugumstellung
+    erreicht: die Heimbauern-Signatur ist dann eine andere als bei A und
+    F, und beide muessen trotzdem durch den Vorfilter kommen.
+
+    D steht ausdruecklich *nicht* in der Erwartung. Die Decoder brechen
+    die Suche ab, wenn die Hauptvariante die Bauernstruktur verliert, und
+    sehen Varianten dann nicht mehr an -- die Suche gilt der
+    Hauptvariante (db_search.h, SearchBoard).
+    """
+
+    TABELLE = ".application.nb.database.contents.games.twm.games.table"
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+        with open(self.pgn, "w", encoding="utf-8") as f:
+            f.write(STELLUNG_PGN)
+
+    def test_findet_die_stellung_in_der_hauptvariante(self):
+        ns = "::application::database::games::%s::Vars" % self.TABELLE
+        for endung, _, _ in FORMATE:
+            ziel = TestDatenbank.datei(self, "stellung", endung)
+            with self.subTest(format=endung):
+                TestDatenbank.anlegen(self, ziel)
+                try:
+                    TestDatenbank.importieren(self, ziel)
+                finally:
+                    INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+                try:
+                    INSTANZ.frage(
+                        "::application::database::openBase .application {%s} no" % ziel)
+                    INSTANZ.frage(
+                        "::game::load .application [::scidc::game::current] {%s} "
+                        "-number 1 -fen {%s}" % (ziel, STELLUNG_FEN))
+                    INSTANZ.frage(
+                        "set %s(posfilter:on) 1; "
+                        "::application::database::games::TogglePositionFilter %s"
+                        % (ns, self.TABELLE))
+                    treffer = INSTANZ.frage(
+                        "set v [::application::database::games::View %s {%s} Normal]; "
+                        "set r {}; "
+                        "for {set i 0} {$i < [::scidc::view::count games {%s} Normal $v]} "
+                        "{incr i} { lappend r [lindex [::scidc::db::get gameInfo $i $v {%s} Normal] 19] }; "
+                        "list $v $r" % (self.TABELLE, ziel, ziel, ziel))
+                    ansicht, namen = treffer.split(" ", 1)
+                    self.assertNotEqual(ansicht, "0",
+                                        "der Filter von Ansicht 0 kopiert ganze Datenbanken")
+                    self.assertEqual(namen, "{A B F}")
+                    # Ausschalten zeigt wieder alles, Ansicht 0 blieb unberuehrt
+                    INSTANZ.frage(
+                        "set %s(posfilter:on) 0; "
+                        "::application::database::games::TogglePositionFilter %s"
+                        % (ns, self.TABELLE))
+                    self.assertEqual(INSTANZ.frage(
+                        "::application::database::games::View %s {%s} Normal"
+                        % (self.TABELLE, ziel)), "0")
+                    self.assertEqual(INSTANZ.frage(
+                        "::scidc::view::count games {%s} Normal 0" % ziel), "6")
+                finally:
+                    INSTANZ.roh("::application::database::closeBase .application {%s}" % ziel)
+
+
 class TestBeschaedigteDatenbank(unittest.TestCase):
     """Eine praeparierte Datei muss einen geordneten Fehler ergeben.
 

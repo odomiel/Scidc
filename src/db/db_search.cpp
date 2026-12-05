@@ -27,6 +27,10 @@
 #include "db_search.h"
 #include "db_game_info.h"
 #include "db_namebase_entry.h"
+#include "db_database.h"
+#include "db_database_codec.h"
+#include "db_signature.h"
+#include "db_exception.h"
 
 #include "m_utility.h"
 #include "m_assert.h"
@@ -153,6 +157,42 @@ bool
 SearchPosition::match(GameInfo const& info) const
 {
 	return info.idn() == m_idn;
+}
+
+
+SearchBoard::SearchBoard(Database& db, Board const& position, bool useHpSig, uint16_t hpSig)
+	:m_db(&db)
+	,m_position(position)
+	,m_useHpSig(useHpSig)
+	,m_hpSig(hpSig)
+{
+}
+
+
+bool
+SearchBoard::match(GameInfo const& info) const
+{
+	Signature const& sig = m_position.signature();
+
+	// dieselbe Wahl wie Tree::buildTree0: ohne Grundstellung (idn 0)
+	// sagen die Heimbauern der Partie nichts
+	bool reachable =
+		m_useHpSig && info.idn()
+			? Signature::isReachablePosition(sig, info.signature(), m_hpSig)
+			: Signature::isReachable(sig, info.signature());
+
+	if (!reachable)
+		return false;
+
+	try
+	{
+		return !m_db->codec().findExactPosition(info, m_position, true, nullptr).isInvalid();
+	}
+	catch (IOException const&)
+	{
+		// wie im Zugbaum: eine nicht lesbare Partie zaehlt nicht
+		return false;
+	}
 }
 
 // vi:set ts=3 sw=3:

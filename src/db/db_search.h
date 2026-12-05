@@ -28,6 +28,7 @@
 #define _db_search_included
 
 #include "db_date.h"
+#include "db_board.h"
 
 #include "m_string.h"
 #include "m_ref_counter.h"
@@ -40,6 +41,7 @@ class NamebasePlayer;
 class NamebaseEvent;
 class NamebaseSite;
 class NamebaseAnnotator;
+class Database;
 
 class Search : public mstl::ref_counter
 {
@@ -164,6 +166,35 @@ public:
 private:
 
 	uint16_t m_idn;
+};
+
+/// Partien, in deren Hauptvariante die Stellung vorkommt (Lage der
+/// Figuren, Zugrecht, Rochaderechte, en passant). Vorgefiltert wird wie im
+/// Zugbaum ueber die Signatur des Partieendes; dekodiert wird nur, was die
+/// Stellung erreichen kann.
+///
+/// Nur die Hauptvariante: die Decoder brechen findExactPosition ab, sobald
+/// die Hauptvariante die Bauernstruktur nicht mehr erreichen kann, und
+/// sehen anstehende Varianten dann nicht mehr an (sci_decoder.cpp,
+/// searchForPosition). Darum ist auch die Variantensuche im Zugbaum
+/// abgeschaltet (app-tree.tcl, "not yet working").
+class SearchBoard : public Search
+{
+public:
+
+	/// hpSig ist die Heimbauern-Signatur der Zugfolge zur Stellung
+	/// (Game::currentLine); ohne Zugfolge aus der Grundstellung
+	/// useHpSig = false, dann wird nur Material und Bauernstruktur verglichen.
+	SearchBoard(Database& db, Board const& position, bool useHpSig, uint16_t hpSig);
+
+	bool match(GameInfo const& info) const override;
+
+private:
+
+	Database*	m_db;
+	Board			m_position;
+	bool			m_useHpSig;
+	uint16_t		m_hpSig;
 };
 
 #if 0

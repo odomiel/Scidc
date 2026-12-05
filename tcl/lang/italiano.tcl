@@ -706,6 +706,8 @@
 ::application::database::games::mc::UseVerticalScrollbar		"Usa scrollbar verticale"
 ::application::database::games::mc::UseHorizontalScrollbar	"Usa scrollbar orizzontale"
 ::application::database::games::mc::GotoEnteredGameNumber	"Vai alla partita numero..."
+::application::database::games::mc::SearchBoardPosition	"Show only games whose main line contains the current board position"
+::application::database::games::mc::NoGameWithPosition	"No game in this database contains the current board position in its main line."
 
 ### application::database::players #####################################
 ::application::database::player::mc::EditPlayer			"Modifica Giocatore"

@@ -8,6 +8,19 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.05
 
+- **b7** – Stellungssuche in der Partienliste: eine Lupe neben dem Feld
+  „Partiennummer" filtert die Liste auf Partien, deren Hauptvariante die Stellung
+  der aktuellen Partie auf dem Brett enthält. Neue Suchklasse `db::SearchBoard`
+  (`db_search.cpp`) mit dem Vorfilter des Zugbaums über die Signatur des
+  Partieendes, Abfrage `board current` in `::scidc::view::search`. Die Liste
+  schaltet dafür auf eine eigene Ansicht um – der Filter von Ansicht 0 bleibt
+  unberührt, weil `MultiCursor::copyGames` ganze Datenbanken über ihn kopiert.
+  Nur Hauptvariante: die Decoder brechen `findExactPosition` ab, sobald die
+  Hauptvariante die Bauernstruktur verliert, und sehen Varianten dann nicht mehr
+  an (deshalb ist auch die Variantensuche im Zugbaum abgeschaltet). CBF hat
+  keinen Stellungsleser und meldet das. Lage 3: `TestStellungssuche` über alle
+  vier Formate, mit Zugumstellung als Treffer.
+
 - **b6** – Toter Code entfernt, gefunden per Skript: Verweise aus `namespace code`
   gegen die Befehlsliste einer laufenden Instanz geprüft, dazu Prozeduren, deren Name
   sonst nirgends vorkommt (Tcl, C++, Datendateien, `~/.scidc-beta`). Entfernt:

@@ -719,6 +719,8 @@
 ::application::database::games::mc::UseVerticalScrollbar		"Benutze vertikale Bildlaufleiste"
 ::application::database::games::mc::UseHorizontalScrollbar	"Benutze horizontale Bildlaufleiste"
 ::application::database::games::mc::GotoEnteredGameNumber	"Gehe zur eingegeben Partiennummer"
+::application::database::games::mc::SearchBoardPosition	"Nur Partien zeigen, deren Hauptvariante die aktuelle Brettstellung enthält"
+::application::database::games::mc::NoGameWithPosition	"Keine Partie dieser Datenbank enthält die aktuelle Brettstellung in der Hauptvariante."
 
 ### application::database::players #####################################
 ::application::database::player::mc::EditPlayer			"Spieler bearbeiten"
