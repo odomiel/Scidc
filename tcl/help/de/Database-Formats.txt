@@ -20,6 +20,8 @@ INDEX Datenbankformate
 INDEX Dateiformate
 INDEX Datenbankarchiv#Database-Archive
 INDEX Archiv#Database-Archive
+INDEX SC7-Archiv#SC7
+INDEX Scidc2go#SC7
 TITLE Datenbankformate
 
 <p>
@@ -50,6 +52,10 @@ Scidc unterstützt folgende Formate:
   <li>
     <img src="../images/ft-archive.png" />
     <a href="#Database-Archive">Datenbankarchiv</a>
+  </li>
+  <li>
+    <img src="../images/ft-archive.png" />
+    <a href="#SC7">SC7-Archiv (Scidc2go)</a>
   </li>
 </dir>
 
@@ -336,6 +342,42 @@ gebunden.
 <p>
 Eine nährere Beschreibung diese Formats gibt es auf der Seite
 <a href="Database-Archive.html">Spezifikation des Datenbankarchivs</a>.
+</p>
+
+<h2 id="SC7">
+<img src="../images/ft-archive.png" />
+SC7-Archiv (<abbr>.sc7</abbr>)
+</h2>
+
+<p>
+Das SC7-Archiv ist das Archivformat von Scidc2go, dem Begleitprogramm von Scidc
+für Android. Es ist ein gewöhnliches 7z-Archiv mit den unveränderten Dateien
+<b>genau einer</b> Datenbank: Scid (<abbr>.si5</abbr>, <abbr>.si4</abbr>,
+<abbr>.si3</abbr>), Scidb (<abbr>.sci</abbr>) oder <abbr>PGN</abbr>. Jedes
+Programm, das 7z entpacken kann, kommt deshalb auch an die Datenbank heran.
+</p>
+
+<p>
+Beim Öffnen einer <abbr>.sc7</abbr>-Datei entpackt Scidc die Datenbank in das
+Verzeichnis des Archivs und öffnet sie von dort. Liegen dort bereits Dateien
+gleichen Namens, wird vorher nachgefragt; ist die Datenbank gerade geöffnet, wird
+nichts überschrieben. Alle Änderungen betreffen danach die entpackte Datenbank,
+nicht das Archiv.
+</p>
+
+<p>
+Ein Archiv legt der Eintrag <b>Als SC7-Archiv speichern</b> im Kontextmenü einer
+Datenbank im Datenbankumschalter an. Er steht für Scid-, Scidb- und
+<abbr>PGN</abbr>-Datenbanken zur Verfügung, nicht für die Ablage-Datenbank und
+nicht für eine <abbr>PGN</abbr>-Datei mit ungespeicherten Änderungen. Gepackt
+wird mit LZMA2, jede Datei für sich &ndash; so liest Scidc2go das Archiv.
+</p>
+
+<p>
+Ordner im Archiv werden nicht berücksichtigt, es zählt nur der Dateiname. Fehlt
+eine Datei der Datenbank (etwa die <abbr>.sn5</abbr> zu einer <abbr>.si5</abbr>),
+wird das Archiv abgewiesen. Verschlüsselte Archive sowie die Verfahren BZip2 und
+Deflate werden nicht unterstützt.
 </p>
 
 END

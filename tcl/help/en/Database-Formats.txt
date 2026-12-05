@@ -20,6 +20,8 @@ INDEX Database formats
 INDEX File formats
 INDEX Database archive#Database-Archive
 INDEX Archive#Database-Archive
+INDEX SC7 archive#SC7
+INDEX Scidc2go#SC7
 TITLE Database formats
 
 <p>
@@ -50,6 +52,10 @@ Scidc supports the following formats:
   <li>
     <img src="../images/ft-archive.png" />
     <a href="#Database-Archive">Database archive</a>
+  </li>
+  <li>
+    <img src="../images/ft-archive.png" />
+    <a href="#SC7">SC7 archive (Scidc2go)</a>
   </li>
 </dir>
 
@@ -336,6 +342,42 @@ A detailed description of this format is on page
 <!-- NOTE for translators: only German and English specification will be available -->
 <!-- This means: do not translate next line -->
 <a href="../en/Database-Archive.html">Specification of database archive</a>.
+</p>
+
+<h2 id="SC7">
+<img src="../images/ft-archive.png" />
+SC7 archive (<abbr>.sc7</abbr>)
+</h2>
+
+<p>
+The SC7 archive is the archive format of Scidc2go, the Android companion of
+Scidc. It is an ordinary 7z archive holding the unchanged files of <b>exactly
+one</b> database: Scid (<abbr>.si5</abbr>, <abbr>.si4</abbr>, <abbr>.si3</abbr>),
+Scidb (<abbr>.sci</abbr>) or <abbr>PGN</abbr>. Any program that can unpack 7z
+can therefore get at the database.
+</p>
+
+<p>
+When opening a <abbr>.sc7</abbr> file, Scidc extracts the database into the
+directory of the archive and opens it from there. If files with the same names
+already exist, it asks first; a database that is currently open is never
+overwritten. All changes afterwards affect the extracted database, not the
+archive.
+</p>
+
+<p>
+To create an archive, use <b>Save as SC7 Archive</b> in the context menu of a
+database in the database switcher. It is available for Scid, Scidb and
+<abbr>PGN</abbr> databases, but not for the Clipbase, nor for a <abbr>PGN</abbr>
+file with unsaved changes. Each file is packed on its own with LZMA2 &ndash; this
+is what Scidc2go reads.
+</p>
+
+<p>
+Folders inside the archive are ignored, only the file name counts. If a file of
+the database is missing (for example the <abbr>.sn5</abbr> belonging to a
+<abbr>.si5</abbr>), the archive is rejected. Encrypted archives as well as the
+methods BZip2 and Deflate are not supported.
 </p>
 
 END

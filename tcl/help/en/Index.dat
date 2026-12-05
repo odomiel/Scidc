@@ -105,6 +105,8 @@ set Index {
   }
   { S
     {
+      {{SC7 archive} {Database-Formats.html} {SC7}}
+      {{Scidc2go} {Database-Formats.html} {SC7}}
       {{Shredder FEN} {FEN.html} {}}
       {{Square designators (CQL)} {CQL-Square-Designators.html} {}}
       {{Suicide} {Chess-Variants.html} {}}

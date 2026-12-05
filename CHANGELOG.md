@@ -8,6 +8,11 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.05
 
+- **b2** – Hilfe zu SC7: neuer Abschnitt „SC7-Archiv“ in *Datenbankformate*
+  (de/en, `.txt` und `.html`) – Inhalt, Öffnen durch Entpacken neben das Archiv,
+  „Als SC7-Archiv speichern“, Grenzen (Ordner zählen nicht, fehlende Pflichtdatei,
+  kein BZip2/Deflate/Verschlüsselung). Dazu Einträge im Stichwortverzeichnis
+  (`Index.dat`, „SC7-Archiv“ und „Scidc2go“) und in *Was ist neu?*.
 - **b1** – SC7-Archive (Scidc2go) lesen und schreiben. Eine `.sc7` ist ein
   gewöhnliches 7z-Archiv mit genau einer Datenbank (SI5, SI4, SI3, SCI oder PGN).
   Geöffnet wird sie wie ein `.scv`-Archiv: Datei → Öffnen (oder Ziehen, oder

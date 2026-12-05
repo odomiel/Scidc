@@ -110,6 +110,8 @@ set Index {
   }
   { S
     {
+      {{SC7-Archiv} {Database-Formats.html} {SC7}}
+      {{Scidc2go} {Database-Formats.html} {SC7}}
       {{Schachdatenbanksprache} {CQL-Index.html} {}}
       {{Schachformen} {Chess-Variants.html} {}}
       {{Schlagschach} {Chess-Variants.html} {}}
