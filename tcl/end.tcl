@@ -45,8 +45,6 @@ proc welcomeToScidb {parent} {
 		set Welcome 1
 	} elseif {$WhatsNew} {
 		::help::open .application Whats-New -center 1
-	} else {
-		::tips::show .application
 	}
 }
 

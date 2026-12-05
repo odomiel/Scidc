@@ -8,6 +8,15 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.05
 
+- **b16** – Das Fenster „Tip des Tages“ ist entfernt; der Tipp steht nur noch auf der
+  Startseite. `tcl/dialogs/tip-of-the-day.tcl` behält, was die Startseite braucht
+  (`startPageTip`, Einlesen von `Tip-of-the-Day.html`, `Options(history)`); weg sind
+  `open`/`show`, die Anzeige-Einstellungen („periodisch“, „nicht mehr anzeigen“ – die
+  Startseite folgte dem bisher auch, ließ sich danach aber nicht mehr zurückstellen), die
+  Mausbehandlung, neun Sprachschlüssel je Sprache, der Aufruf in `beta::welcomeToScidb` und
+  die 31 Motiv-Bilder `tcl/images/Motive-*.png` (nur dort benutzt, ohne Herkunftsangabe;
+  Abschnitt in `COPYRIGHT` entfernt). Alte Einstellungen in `options.dat` räumt
+  `WriteOptions` beim nächsten Speichern weg.
 - **b15** – Menüpunkt „Tip des Tages“ aus dem Hauptmenü entfernt, samt Schlüssel
   `::menu::mc::TipOfTheDay` (de/en) und dem nur dort benutzten Symbol `postIt`. Der Tipp
   steht weiter auf der Startseite (seit b3).

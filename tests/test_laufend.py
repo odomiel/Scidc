@@ -472,8 +472,8 @@ class TestLaufend(unittest.TestCase):
         vorher = INSTANZ.frage("set ::tips::Priv(startpage)")
         INSTANZ.frage("::tips::startPageTip 1")
         self.assertNotEqual(vorher, INSTANZ.frage("set ::tips::Priv(startpage)"))
-        self.assertEqual(INSTANZ.frage("winfo exists .application.tipoftheday"), "0",
-                         "das Tipp-Fenster geht beim Start nicht mehr auf")
+        # Seit 26.12.05-b16 gibt es das Fenster nicht mehr.
+        self.assertEqual(INSTANZ.frage("info commands ::tips::open"), "")
 
     def test_menuedialoge_sind_reiter(self):
         """Seit 26.12.05-b4 gehen nichtmodale Menuedialoge als schliessbarer
@@ -485,7 +485,6 @@ class TestLaufend(unittest.TestCase):
         vorher = INSTANZ.frage(f"llength [{nb} tabs]")
         for oeffnen, dlg in (
                 ("::info::openDialog .application", ".application.infoDialog"),
-                ("::tips::open .application", ".application.tipoftheday"),
                 ("::playerdict::open .application", ".application.playerDict")):
             with self.subTest(dlg=dlg):
                 INSTANZ.frage(f"{oeffnen}; update")

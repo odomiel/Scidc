@@ -164,10 +164,6 @@ themes look.
 No designer is named. The About dialog defines a heading for icon design
 ("Icon design") but never renders it -- there is nobody to credit it to.
 
-** Decorative motives (tcl/images/, "Motive-*.png")
-No statement of origin. The files carry no author metadata, only timestamps
-and "Adobe ImageReady".
-
 ** Mouse cursors (tcl/cursor/)
 No statement of origin.
 

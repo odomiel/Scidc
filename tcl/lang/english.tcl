@@ -381,17 +381,7 @@
 ### tip of the day #####################################################
 ::tips::mc::TipOfTheDay				"Tip of the Day"
 ::tips::mc::FurtherInformation	"Further information"
-::tips::mc::CouldNotOpenFile		"Could not open file %s."
-::tips::mc::CouldNotFindAnyTip	"Could not find any tip."
-::tips::mc::RepeatAllTips			"Repeat all tips (restart from the beginning)"
 ::tips::mc::NextTip					"Next Tip"
-::tips::mc::FirstTip					"<p>The Tip-of-the-Day information serves to a better insight into the functioning of this application. Furthermore it will give useful hints that will help to know what is possible.</p><p color='darkgreen'><b>Have joy with Scidc!</b></p>"
-
-::tips::mc::Choice(everytime)					"Show everytime"
-::tips::mc::Choice(periodically)				"Show periodically"
-::tips::mc::Choice(everytimeWhenNew)		"Show everytime, but only new tips"
-::tips::mc::Choice(periodicallyWhenNew)	"Show periodically, but only new tips"
-::tips::mc::Choice(neverShow)					"Don't show anymore"
 
 ### twm - tiled window manager #########################################
 ::twm::mc::Close				"Close"

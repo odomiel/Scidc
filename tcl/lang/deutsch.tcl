@@ -390,17 +390,7 @@
 ### tip of the day #####################################################
 ::tips::mc::TipOfTheDay				"Tip des Tages"
 ::tips::mc::FurtherInformation	"Weitere Informationen"
-::tips::mc::CouldNotOpenFile		"Die Datei %s konnte nicht geöffnet werden."
-::tips::mc::CouldNotFindAnyTip	"Es konnte kein Tip gefunden werden."
-::tips::mc::RepeatAllTips			"Alle Tips wiederholen (erneut von vorne starten)"
 ::tips::mc::NextTip					"Nächster Tip"
-::tips::mc::FirstTip					"<p>Die Tip-des-Tages-Informationen dienen zu einem besseren Verständnis zur Arbeitsweise mit dieser Applikation. Weiterhin werden nützliche Hinweise gegeben, um zu wissen was mit Scidc möglich ist.</p><p color='darkgreen'><b>Viel Freude mit Scidc!</b></p>"
-
-::tips::mc::Choice(everytime)					"Immer anzeigen"
-::tips::mc::Choice(periodically)				"Periodisch anzeigen"
-::tips::mc::Choice(everytimeWhenNew)		"Immer anzeigen, aber nur neue Tips"
-::tips::mc::Choice(periodicallyWhenNew)	"Periodisch anzeigen, aber nur neue Tips"
-::tips::mc::Choice(neverShow)					"Nicht mehr anzeigen"
 
 ### twm - tiled window manager #########################################
 ::twm::mc::Close				"Schliessen"

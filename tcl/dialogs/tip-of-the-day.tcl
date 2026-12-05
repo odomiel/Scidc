@@ -26,174 +26,38 @@
 
 ::util::source tip-of-the-day-dialog
 
+# Der Tipp des Tages steht seit 26.12.05-b3 auf der Startseite
+# (app-information.tcl). Das eigene Fenster samt seinen Anzeige-Einstellungen
+# und den Motiv-Bildern ist in 26.12.05-b16 entfallen; geblieben ist, was die
+# Startseite braucht: die Tipps aus Tip-of-the-Day.html lesen und reihum
+# einen auswaehlen.
+
 namespace eval tips {
 namespace eval mc {
 
 set TipOfTheDay			"Tip of the Day"
 set FurtherInformation	"Further information"
-set CouldNotOpenFile		"Could not open file %s."
-set CouldNotFindAnyTip	"Could not find any tip."
-set RepeatAllTips			"Repeat all tips (restart from the beginning)"
-set NextTip					"Next Tip" ;# Unused
-set FirstTip				"<p>The Tip-of-the-Day information serves to a better insight into the functioning of this application. Furthermore it will give useful hints that will help to know what is possible.</p><p color='darkgreen'><b>Have joy with Scidc!</b></p>"
-
-set Choice(everytime)				"Show everytime"
-set Choice(periodically)			"Show periodically"
-set Choice(everytimeWhenNew)		"Show everytime, but only new tips"
-set Choice(periodicallyWhenNew)	"Show periodically, but only new tips"
-set Choice(neverShow)				"Don't show anymore"
+set NextTip					"Next Tip"
 
 } ;# namespace mc
 
+# history: die schon gezeigten Tipps; aeltere Konfigurationen fuehren hier
+# noch die Einstellungen des Fensters (WriteOptions raeumt sie weg).
 array set Options {
-	firstTime	1
-	textalign	justify
-	mode			periodicallyWhenNew
-	lastDay		0
-	counter		3
-	history		{}
-	motives		{}
+	history {}
 }
 
 
-proc open {parent} {
-	variable Options
-	variable Priv
-
-	set dlg .application.tipoftheday
-	if {[winfo exists $dlg]} {
-		::widget::dialogRaise $dlg
-		return $dlg
-	}
-
-	set Options(lastDay) [::scidc::misc::julianDay]
-	set Options(counter) 3
-	::scidc::misc::html cache on
-	Setup
-
-	tk::toplevel $dlg -class Scidc
-	wm protocol $dlg WM_DELETE_WINDOW [list destroy $dlg]
-	wm withdraw $dlg
-
-	set top [ttk::frame $dlg.top]
-	pack $top -fill both -expand yes
-
-	::font::html::setupFonts tips
-	set css [DefaultCSS]
-	set html $top.html
-
-	::html $html \
-		-imagecmd [namespace code GetImage] \
-		-center yes \
-		-fittowidth yes \
-		-fittoheight yes \
-		-borderwidth 1 \
-		-relief sunken \
-		-doublebuffer yes \
-		-exportselection yes \
-		-css $css \
-		-showhyphens 1 \
-		-fontsize [::font::html::fontSize tips] \
-		-textalign $Options(textalign) \
-		-importdir [file join $::scidc::dir::help $Priv(lang)] \
-		-width 560 \
-		-usevertscroll no \
-		-usehorzscroll no \
-		;
-	pack $html -fill both -expand yes
-	bind $html <<FontSizeChanged>> [namespace code { FontSizeChanged %W }]
-	# XXX not working, why?
-	::font::html::addChangeFontSizeBindings tips \
-		[winfo parent [$html drawable]] [namespace current]::ChangeFontSize
-
-	$html handler node a [namespace current]::A_NodeHandler
- 
-	$html onmouseover  [namespace current]::MouseEnter
-	$html onmouseout   [namespace current]::MouseLeave
-	$html onmouseup1   [namespace current]::Mouse1Up
-	$html onmousedown3 [namespace current]::Mouse3Down
-
-	set Priv(html) $html
-
-	bind $dlg <Control-Shift-N> [namespace code ShowNextTip] ;# developer only
-	bind $dlg <Control-Shift-I> [namespace code ShowNextImage] ;# developer only
-	bind $top <Destroy> [list ::scidc::misc::html cache off]
-
-	set Priv(mode) $mc::Choice($Options(mode))
-	set options [ttk::combobox $dlg.options \
-		-textvariable [namespace current]::Priv(mode) \
-		-state readonly \
-		-width 32 \
-		-justify center \
-	]
-	bind $options <<LanguageChanged>> [namespace code { LanguageChanged %W }]
-	bind $options <<ComboboxSelected>> [namespace code { SetChoice %W }]
-	FillCombobox $options
-
-	::widget::dialogButtons $dlg {close} -alignment right
-#	::widget::dialogButtons $dlg {revert} -alignment right -side left -position start
-#	::widget::dialogButtonAdd $dlg next [namespace current]::mc::NextTip {} -justify right -position start
-	::widget::dialogButtonsPack $options -justify left -position start
-	$dlg.close configure -command [list destroy $dlg]
-#	$dlg.revert configure -command [namespace code [list RepeatAllTips]]
-#	$dlg.next configure -command [namespace code [list ShowNextTip]]
-#	::tooltip::tooltip $dlg.revert [namespace current]::mc::RepeatAllTips
-
-	ShowNextTip
-
-	wm protocol $dlg WM_DELETE_WINDOW [$dlg.close cget -command]
-	wm title $dlg $mc::TipOfTheDay
-	# seit 26.12.05-b4 ein Reiter im Hauptfenster statt eines Fensters
-	::application::embedDialog $dlg -titlecmd [list set [namespace current]::mc::TipOfTheDay]
-	return $dlg
-}
-
-
-proc show {parent} {
-	variable Options
-	variable Priv
-
-	if {$Options(mode) eq "neverShow"} { return }
-
-	Setup
-
-	if {!$Options(firstTime)} {
-		if {[string match periodically* $Options(mode)]} {
-			if {$Options(counter) > 0 && [incr Options(counter) -1] > 0} { return }
-			set today [::scidc::misc::julianDay]
-			# Ein gespeicherter Tag in der Zukunft kann nicht stimmen. Bis
-			# 26.10.26-b1 rechnete Date::julianDay fuer Januar und Februar
-			# um knapp zwei Jahre zu hoch; eine zurueckgestellte Uhr wirkt
-			# genauso. Ohne diesen Riegel bliebe der Tipp danach bis zu
-			# zwei Jahre aus.
-			if {$Options(lastDay) > $today} { set Options(lastDay) $today }
-			if {$Options(lastDay) + 7 > $today} { return }
-		}
-	}
-
-	if {[llength [FindTips]] == 0} {
-		if {[string match *WhenNew $Options(mode)]} { return }
-	}
-
-	after 100 [namespace code [list open $parent]]
-}
-
-
-# Der Tipp fuer die Startseite (app-information.tcl), als HTML-Ausschnitt
-# ohne Kopf und Rumpf. Gewaehlt wird einmal je Programmlauf, ueber dieselbe
-# Buchfuehrung wie im Dialog (Options(history)): wer die Tipps im Dialog
-# durchgesehen hat, bekommt auf der Startseite einen neuen. Mit next schaltet
-# "Naechster Tipp" weiter. Liefert "", wenn es keinen Tipp gibt oder der
-# Benutzer "Nicht mehr anzeigen" gewaehlt hat.
+# Der Tipp fuer die Startseite, als HTML-Ausschnitt ohne Kopf und Rumpf.
+# Gewaehlt wird einmal je Programmlauf; Options(history) merkt sich die
+# gezeigten, damit der naechste Lauf einen neuen bringt. Mit next schaltet
+# "Naechster Tipp" weiter. Liefert "", wenn es keinen Tipp gibt.
 #
 # Nach einem Sprachwechsel wird die Datei der neuen Sprache gelesen und
 # derselbe Tipp gezeigt; fehlt er dort (de fuehrt einen mehr als en), der
 # naechste.
 proc startPageTip {{next 0}} {
-	variable Options
 	variable Priv
-
-	if {$Options(mode) eq "neverShow"} { return "" }
 
 	if {[info exists Priv(requested)] && $Priv(requested) ne $::mc::langID} {
 		unset Priv(lang)
@@ -205,7 +69,6 @@ proc startPageTip {{next 0}} {
 		set number [FindNextTip]
 		if {$number == -1} { return "" }
 		set Priv(startpage) $number
-		set Options(firstTime) 0
 	}
 
 	return $Priv($Priv(startpage))
@@ -228,89 +91,7 @@ proc Setup {} {
 		array unset Priv {[0-9][0-9][0-9]}
 		set Priv(tips) {}
 		set Priv(new-tips) {}
-		set Priv(html-header) ""
-		set Priv(html-trailer) ""
 	}
-}
-
-
-proc LanguageChanged {cb} {
-	variable Priv
-
-	unset Priv(lang)
-	Setup
-	FillCombobox $cb
-}
-
-
-proc FillCombobox {cb} {
-	set index [$cb current]
-	set values {}
-	foreach what {everytime periodically everytimeWhenNew periodicallyWhenNew neverShow} {
-		lappend values $mc::Choice($what)
-	}
-	$cb configure -values $values
-	if {$index >= 0} { $cb current $index }
-}
-
-
-proc SetChoice {cb} {
-	variable Options
-	variable Priv
-
-	foreach what {everytime periodically everytimeWhenNew periodicallyWhenNew neverShow} {
-		if {$mc::Choice($what) eq [$cb get]} {
-			set Options(mode) $what
-			return
-		}
-	}
-}
-
-
-proc ShowNextTip {} {
-	variable Links
-	variable ExternalLinks
-	variable Options
-	variable Priv
-
-	if {$Options(firstTime)} {
-		FindTips
-		set content $Priv(html-header)
-		append content "<div class='body'>"
-		append content $mc::FirstTip
-		append content "\n</div>"
-		append content $Priv(html-trailer)
-	} else {
-		set number [FindNextTip]
-
-		if {$number == -1} {
-			if {[string length $Priv(html-header)] == 0} {
-				set error [format $mc::CouldNotOpenFile $Priv(file)]
-			} else {
-				set error $mc::CouldNotFindAnyTip
-			}
-			append content "<h2><span color='darkred'>$error</span></h2><p>_</p>"
-		} else {
-			set content $Priv(html-header)
-			append content $Priv($number)
-			append content $Priv(html-trailer)
-		}
-	}
-
-	array set Links {}
-	array set ExternalLinks {}
-
-	set Priv(content) [::html::hyphenate $Priv(lang) $content]
-	$Priv(html) parse $Priv(content)
-	set Options(firstTime) 0
-}
-
-
-proc ShowNextImage {} {
-	variable Priv
-
-	unset Priv(motive)
-	$Priv(html) parse $Priv(content)
 }
 
 
@@ -351,7 +132,7 @@ proc FindTips {} {
 			close $fd
 		}
 
-		set dest Priv(html-header)
+		set dest ""
 		set number "000"
 		set level 0
 
@@ -367,13 +148,6 @@ proc FindTips {} {
 					set Priv($number) $tip
 					lappend section($level) $number
 					set dest ""
-				} elseif {[string match {*</body>*} $line]} {
-					set dest Priv(html-trailer)
-					append  Priv(html-trailer) $line \n
-				} elseif {[string match {*<h1 class=\"title\">*} $line]} {
-					set subst {{<h1 class="title">} {<h1 class='title'><img src='motive' align='left'/>}}
-					set line [string map $subst $line]
-					append Priv(html-header) $line \n
 				} elseif {[string length $dest]} {
 					append $dest $line \n
 				}
@@ -394,206 +168,12 @@ proc FindTips {} {
 }
 
 
-proc RepeatAllTips {} {
-	variable Options
-	variable Priv
-
-	set Options(firstTime) 1
-	set Options(lastDay) 0
-	set Options(counter) 4
-	set Options(history) {}
-
-	ShowNextTip
-}
-
-
-proc GetNextMotiveFile {} {
-	variable Options
-	variable Priv
-
-	if {$Options(firstTime)} { return [file join $::scidc::dir::images Scidb-Logo-128.png] }
-
-	while {1} {
-		if {[llength $Options(motives)] == 0} {
-			set Options(motives) \
-				[glob -nocomplain -directory $::scidc::dir::images -types f -tails Motive-*.*]
-			lappend Options(motives) Scidb-Logo-128.png
-		}
-		set rand [expr {min([llength $Options(motives)] - 1, int(rand()*[llength $Options(motives)]))}]
-		set file [lindex $Options(motives) $rand]
-		set Options(motives) [lreplace $Options(motives) $rand $rand]
-		set Priv(motive) [file join $::scidc::dir::images $file]
-		if {[file readable $Priv(motive)]} { return $Priv(motive) }
-	}
-}
-
-
-proc FindMotiveFile {} {
-	variable Priv
-
-	if {![info exists Priv(motive)]} { set Priv(motive) [GetNextMotiveFile] }
-	return $Priv(motive)
-}
-
-
-proc FullPath {file} {
-	variable Priv
-
-	if {[string length $file] == 0} { return "" }
-	if {[string length [file extension $file]] == 0} { append file .html }
-	return [file normalize [file join $::scidc::dir::help $Priv(lang) $file]]
-}
-
-
-proc MouseEnter {nodes} {
-	variable Nodes
-	variable Priv
-
-	foreach node $nodes {
-		if {[info exists Nodes($node)]} {
-			$node dynamic set hover
-			ttk::setCursor [$Priv(html) drawable] link
-		}
-	}
-}
-
-
-proc MouseLeave {nodes} {
-	variable Nodes
-	variable Priv
-
-	foreach node $nodes {
-		if {[info exists Nodes($node)]} {
-			$node dynamic clear hover
-			ttk::setCursor [$Priv(html) drawable] {}
-		}
-	}
-}
-
-
-proc Mouse1Up {nodes} {
-	variable Nodes
-	variable Links
-	variable ExternalLinks
-	variable Priv
-
-	foreach node $nodes {
-		if {[info exists Nodes($node)]} {
-			set Nodes($node) 1
-			$node dynamic clear link
-			$node dynamic set visited
-
-			set href [$node attribute -default {} href]
-
-			if {[::web::isExternalLink $href]} {
-				::web::open $Priv(html) $href
-				set ExternalLinks($href) 1
-			} elseif {[string length $href]} {
-				lassign [split $href \#] file fragment
-				set Links($file) [::help::open .application $href]
-			}
-		}
-	}
-}
-
-
-proc Mouse3Down {{nodes {}}} {
-	variable Priv
-
-	::tooltip::hide
-
-	set menu $Priv(html).__menu__
-	catch { destroy $menu }
-	menu $menu
-	catch { wm attributes $m -type popup_menu }
-
-	::font::html::addChangeFontSizeToMenu tips $menu \
-		[namespace code ChangeFontSize] [::html::minFontSize] [::html::maxFontSize] no
-
-	tk_popup $menu {*}[winfo pointerxy $Priv(html)]
-}
-
-
-proc A_NodeHandler {node} {
-	variable Nodes
-	variable Links
-	variable ExternalLinks
-
-	set href [$node attribute -default {} href]
-
-	if {[::web::isExternalLink $href]} {
-		$node dynamic set user
-		$node attribute class external
-
-		if {[info exists ExternalLinks($href)]} {
-			$node dynamic clear link
-			$node dynamic set user2
-		}
-	} else {
-		$node dynamic set link
-
-		if {[string length $href]} {
-			set file [FullPath $href]
-			if {[info exists Links($file)]} {
-				$node dynamic set visited
-			}
-		}
-	}
-
-	set Nodes($node) 0
-}
-
-
-proc DefaultCSS {} {
-	set fixedFonts [::font::html::defaultFixedFonts tips]
-	set textFonts [::font::html::defaultTextFonts tips]
-	set css [::html::defaultCSS $fixedFonts $textFonts]
-	append css "div.body { margin-left: 140px; }\n"
-	append css "div.title { margin-left: 0; }\n"
-	append css "ol { padding-left: 5px; }\n"
-	append css "ul { padding-left: 5px; }\n"
-	return $css
-}
-
-
-proc FontSizeChanged {w} {
-	variable Priv
-
-	if {$w eq $Priv(html)} {
-		ChangeFontSize [::font::html::fontSize tips]
-	}
-}
-
-
-proc ChangeFontSize {size} {
-	variable Priv
-
-	$Priv(html) css [DefaultCSS]
-	$Priv(html) fontsize $size
-	$Priv(html) parse $Priv(content)
-	return $size
-}
-
-
-proc GetImage {file} {
-	variable Options
-	variable Priv
-
-	if {$file eq "motive"} { set file [FindMotiveFile] }
-
-	set file [file join $::scidc::dir::help $Priv(lang) $file]
-
-	if {[catch { set img [image create photo -file $file] }]} {
-		set src $::help::icon::16x16::broken
-		set img [image create photo -width [image width $src] -height [image height $src]]
-		$img copy $src
-	}
-
-	return $img
-}
-
-
 proc WriteOptions {chan} {
+	variable Options
+
+	foreach key [array names Options] {
+		if {$key ne "history"} { unset Options($key) }
+	}
 	::options::writeItem $chan [namespace current]::Options
 }
 
