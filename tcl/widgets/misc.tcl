@@ -253,6 +253,14 @@ proc dialogGeometry {dlg parent args} {
 proc dialogRaise {dlg} {
 	variable Priv
 
+	if {[winfo toplevel $dlg] ne $dlg} {
+		# als Reiter eingehaengt (::application::embedDialog)
+		foreach t [winfo children [winfo toplevel $dlg]] {
+			if {[winfo class $t] eq "TNotebook" && $dlg in [$t tabs]} { $t select $dlg; return }
+		}
+		return
+	}
+
 	switch [wm state $dlg] {
 		withdrawn - iconic - icon {
 			wm deiconify $dlg

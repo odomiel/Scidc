@@ -8,6 +8,20 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.05
 
+- **b4** – Menüdialoge als schließbare Reiter im Hauptfenster, erster Schritt: *Über Scidc*,
+  *Tip des Tages* und *Spielerlexikon* öffnen nicht mehr als eigenes Fenster, sondern als
+  Reiter in `.application.nb` mit Schließen-Symbol (Klick aufs Symbol oder Mittelklick
+  schließt, danach kehrt die Auswahl zum vorigen Reiter zurück). Neues Grundgerüst
+  `::application::embedDialog` in `application.tcl`: der Dialog wird wie bisher als
+  toplevel gebaut und dann per `wm forget` eingehängt – kein Dialog muss seinen Aufbau
+  ändern; der frühere `WM_DELETE_WINDOW`-Befehl wird zum Schließbefehl, `-titlecmd` hält
+  die Beschriftung beim Sprachwechsel nach. `::widget::dialogRaise` wählt bei einem
+  eingehängten Dialog den Reiter. Ein Notebook nimmt nur Fenster seines eigenen toplevel
+  auf – der Tip des Tages liegt deshalb jetzt unter `.application.tipoftheday`; scheitert
+  das Einhängen, bleibt der Dialog Fenster. Ausgelassen: modale Dialoge (Engine-Verwaltung,
+  PGN-Optionen – ihr grab sperrte die Reiterleiste), Hilfe und Protokoll (beide gehen auch
+  aus modalen Dialogen auf) und die unfertige *Private Spielerkarte* (ihre Schaltflächen
+  rufen nicht vorhandene Prozeduren). Lage 3: `test_menuedialoge_sind_reiter`.
 - **b3** – Der Tipp des Tages steht auf der Startseite (Reiter *Information*) unter
   den bisherigen Texten, mit „Nächster Tip“ zum Weiterschalten; das Fenster beim
   Programmstart entfällt (Hilfemenü öffnet es weiterhin). Neue Schnittstelle

@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.05 b3 Beta"
+	set version "26.12.05 b4 Beta"
 }
 
 
@@ -4519,6 +4519,13 @@ proc dialogGeometry {dlg parent args} {
 
 proc dialogRaise {dlg} {
 	variable Priv
+
+	if {[winfo toplevel $dlg] ne $dlg} {
+		foreach t [winfo children [winfo toplevel $dlg]] {
+			if {[winfo class $t] eq "TNotebook" && $dlg in [$t tabs]} { $t select $dlg; return }
+		}
+		return
+	}
 
 	switch [wm state $dlg] {
 		withdrawn - iconic - icon {
@@ -40434,7 +40441,7 @@ proc open {parent} {
 	variable Options
 	variable Priv
 
-	set dlg .tipoftheday
+	set dlg .application.tipoftheday
 	if {[winfo exists $dlg]} {
 		::widget::dialogRaise $dlg
 		return $dlg
@@ -40510,10 +40517,8 @@ proc open {parent} {
 	ShowNextTip
 
 	wm protocol $dlg WM_DELETE_WINDOW [$dlg.close cget -command]
-	wm resizable $dlg no no
 	wm title $dlg $mc::TipOfTheDay
-	::util::place $dlg -position center -parent $parent
-	wm deiconify $dlg
+	::application::embedDialog $dlg -titlecmd [list set [namespace current]::mc::TipOfTheDay]
 	return $dlg
 }
 
@@ -100886,12 +100891,8 @@ proc open {parent args} {
 	set minheight  [expr {$minheight + [::scrolledtable::computeHeight $table 5]}]
 
 	SetDialogHeader $dlg
-	wm resizable $dlg yes yes
 	wm protocol $dlg WM_DELETE_WINDOW [list destroy $dlg]
-	wm geometry $dlg ${minsize}x${height}
-	wm minsize $dlg $minsize $minheight
-	::util::place $dlg -parent [winfo toplevel $parent] -position center
-	wm deiconify $dlg
+	::application::embedDialog $dlg -titlecmd [list set [namespace current]::mc::PlayerDictionary]
 
 	::scrolledtable::update $table "" "" [::scidc::player::count]
 	::scrolledtable::activate $table 0
@@ -101659,7 +101660,7 @@ proc RefreshHeader {number} {
 
 
 proc SetDialogHeader {dlg} {
-	wm title $dlg $mc::PlayerDictionary
+	if {[winfo toplevel $dlg] eq $dlg} { wm title $dlg $mc::PlayerDictionary }
 }
 
 
@@ -102134,6 +102135,8 @@ proc open {} {
 
 	::ttk::notebook::enableTraversal $nb
 	bind $nb <<NotebookTabChanged>> [namespace code [list TabChanged $nb]]
+	bind $nb <ButtonPress-1> [namespace code [list DialogTabPress $nb %x %y 1]]
+	bind $nb <ButtonPress-2> [namespace code [list DialogTabPress $nb %x %y 2]]
 	set info [::ttk::frame $nb.information]
 	set db [::ttk::frame $nb.database]
 
@@ -102535,6 +102538,116 @@ proc switchTab {which} {
 proc ready? {} {
 	variable Vars
 	return $Vars(ready)
+}
+
+
+
+proc embedDialog {dlg args} {
+	variable Vars
+
+	array set opts { -title {} -titlecmd {} }
+	array set opts $args
+	set nb $Vars(notebook)
+
+	if {$dlg in [$nb tabs]} {
+		$nb select $dlg
+		return
+	}
+
+	set closecmd [wm protocol $dlg WM_DELETE_WINDOW]
+	if {[string length $closecmd] == 0} { set closecmd [list destroy $dlg] }
+	set title $opts(-title)
+	if {[string length $opts(-titlecmd)]} { set title [{*}$opts(-titlecmd)] }
+	if {[string length $title] == 0} { set title [wm title $dlg] }
+
+	set Vars(dialog:close:$dlg) $closecmd
+	set Vars(dialog:previous:$dlg) [$nb select]
+
+	wm forget $dlg
+	if {[catch {
+			$nb add $dlg \
+				-sticky nsew \
+				-text $title \
+				-image $::icon::16x16::close \
+				-compound right \
+				;
+		} err]} {
+		array unset Vars dialog:*:$dlg
+		wm manage $dlg
+		wm protocol $dlg WM_DELETE_WINDOW $closecmd
+		wm title $dlg $title
+		wm deiconify $dlg
+		return -code error $err
+	}
+	if {[string length $opts(-titlecmd)]} {
+		bind $dlg <<LanguageChanged>> +[namespace code [list UpdateDialogTitle $dlg $opts(-titlecmd)]]
+	}
+	bind $dlg <Destroy> +[namespace code [list DialogDestroyed $dlg %W]]
+	$nb select $dlg
+}
+
+
+proc isEmbeddedDialog {dlg} {
+	variable Vars
+	return [info exists Vars(dialog:close:$dlg)]
+}
+
+
+proc closeDialog {dlg} {
+	variable Vars
+
+	if {![info exists Vars(dialog:close:$dlg)]} { return }
+	uplevel #0 $Vars(dialog:close:$dlg)
+}
+
+
+proc UpdateDialogTitle {dlg cmd} {
+	variable Vars
+
+	if {[winfo exists $dlg] && $dlg in [$Vars(notebook) tabs]} {
+		$Vars(notebook) tab $dlg -text [{*}$cmd]
+	}
+}
+
+
+proc DialogDestroyed {dlg w} {
+	variable Vars
+
+	if {$w ne $dlg} { return }
+	set nb $Vars(notebook)
+	if {![winfo exists $nb]} { return }
+	set prev $Vars(dialog:previous:$dlg)
+	array unset Vars dialog:*:$dlg
+	if {[winfo exists $prev] && $prev in [$nb tabs]} {
+		after idle [list if [list [winfo exists $prev]] [list $nb select $prev]]
+	}
+}
+
+
+proc DialogTabAt {nb x y} {
+	set index [$nb index @$x,$y]
+	if {[llength $index] == 0 || $index < 0} { return {} }
+	set w [lindex [$nb tabs] $index]
+	if {![isEmbeddedDialog $w]} { return {} }
+	return $w
+}
+
+
+proc DialogTabCloseHit {nb x y} {
+	if {[$nb identify $x $y] ne "label"} { return 0 }
+	set x1 $x
+	while {[$nb identify [expr {$x1 + 1}] $y] eq "label"} { incr x1 }
+	return [expr {$x1 - 16 <= $x}]
+}
+
+
+proc DialogTabPress {nb x y button} {
+	set w [DialogTabAt $nb $x $y]
+	if {[string length $w] == 0} { return }
+	if {$button == 2 || [DialogTabCloseHit $nb $x $y]} {
+		after idle [namespace code [list closeDialog $w]]
+		return -code break
+	}
 }
 
 
@@ -145463,12 +145576,15 @@ proc openDialog {parent} {
 		BuildDialog $dlg
 		wm protocol $dlg WM_DELETE_WINDOW [list destroy $dlg]
 		wm title $dlg [format [set [namespace current]::mc::InfoTitle] $::scidc::app]
-		wm resizable $dlg 0 0
-		util::place $dlg -parent [winfo toplevel $parent] -position center
-		wm deiconify $dlg
+		::application::embedDialog $dlg -titlecmd [namespace code TabTitle]
 	}
 
 	focus $dlg.top.nb
+}
+
+
+proc TabTitle {} {
+	return [format [set [namespace current]::mc::InfoTitle] $::scidc::app]
 }
 
 

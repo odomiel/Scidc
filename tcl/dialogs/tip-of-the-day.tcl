@@ -60,7 +60,7 @@ proc open {parent} {
 	variable Options
 	variable Priv
 
-	set dlg .tipoftheday
+	set dlg .application.tipoftheday
 	if {[winfo exists $dlg]} {
 		::widget::dialogRaise $dlg
 		return $dlg
@@ -142,10 +142,9 @@ proc open {parent} {
 	ShowNextTip
 
 	wm protocol $dlg WM_DELETE_WINDOW [$dlg.close cget -command]
-	wm resizable $dlg no no
 	wm title $dlg $mc::TipOfTheDay
-	::util::place $dlg -position center -parent $parent
-	wm deiconify $dlg
+	# seit 26.12.05-b4 ein Reiter im Hauptfenster statt eines Fensters
+	::application::embedDialog $dlg -titlecmd [list set [namespace current]::mc::TipOfTheDay]
 	return $dlg
 }
 

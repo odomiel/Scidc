@@ -162,6 +162,8 @@ proc open {} {
 
 	::ttk::notebook::enableTraversal $nb
 	bind $nb <<NotebookTabChanged>> [namespace code [list TabChanged $nb]]
+	bind $nb <ButtonPress-1> [namespace code [list DialogTabPress $nb %x %y 1]]
+	bind $nb <ButtonPress-2> [namespace code [list DialogTabPress $nb %x %y 2]]
 	set info [::ttk::frame $nb.information]
 	set db [::ttk::frame $nb.database]
 
@@ -572,6 +574,135 @@ proc switchTab {which} {
 proc ready? {} {
 	variable Vars
 	return $Vars(ready)
+}
+
+
+# Dialoge als Reiter im Hauptfenster (seit 26.12.05-b4)
+#
+# Ein Dialog wird wie bisher als eigenes toplevel gebaut und danach mit
+# "wm forget" in .application.nb eingehaengt. Damit muss kein Dialog
+# seinen Aufbau aendern. Zu beachten:
+#   * Nach dem Einhaengen ist $dlg kein toplevel mehr; "wm ..." auf $dlg
+#     scheitert. Ein erneutes Oeffnen geht ueber ::widget::dialogRaise,
+#     das den Reiter waehlt.
+#   * Geschlossen wird ueber das Symbol im Reiter oder mit Mittelklick.
+#     Dabei laeuft der Befehl, der vorher unter WM_DELETE_WINDOW stand,
+#     sonst "destroy". Ein zerstoerter Dialog verschwindet von selbst aus
+#     der Reiterleiste.
+#   * Modale Dialoge (grab/tkwait) eignen sich nicht: ein grab im Reiter
+#     sperrte die Reiterleiste.
+
+proc embedDialog {dlg args} {
+	variable Vars
+
+	array set opts { -title {} -titlecmd {} }
+	array set opts $args
+	set nb $Vars(notebook)
+
+	if {$dlg in [$nb tabs]} {
+		$nb select $dlg
+		return
+	}
+
+	set closecmd [wm protocol $dlg WM_DELETE_WINDOW]
+	if {[string length $closecmd] == 0} { set closecmd [list destroy $dlg] }
+	set title $opts(-title)
+	if {[string length $opts(-titlecmd)]} { set title [{*}$opts(-titlecmd)] }
+	if {[string length $title] == 0} { set title [wm title $dlg] }
+
+	set Vars(dialog:close:$dlg) $closecmd
+	set Vars(dialog:previous:$dlg) [$nb select]
+
+	wm forget $dlg
+	# Ein Notebook nimmt nur Fenster aus seinem eigenen toplevel auf; der
+	# Dialog muss also unter .application liegen. Sonst bleibt er Fenster.
+	if {[catch {
+			$nb add $dlg \
+				-sticky nsew \
+				-text $title \
+				-image $::icon::16x16::close \
+				-compound right \
+				;
+		} err]} {
+		array unset Vars dialog:*:$dlg
+		wm manage $dlg
+		wm protocol $dlg WM_DELETE_WINDOW $closecmd
+		wm title $dlg $title
+		wm deiconify $dlg
+		return -code error $err
+	}
+	if {[string length $opts(-titlecmd)]} {
+		bind $dlg <<LanguageChanged>> +[namespace code [list UpdateDialogTitle $dlg $opts(-titlecmd)]]
+	}
+	bind $dlg <Destroy> +[namespace code [list DialogDestroyed $dlg %W]]
+	$nb select $dlg
+}
+
+
+proc isEmbeddedDialog {dlg} {
+	variable Vars
+	return [info exists Vars(dialog:close:$dlg)]
+}
+
+
+proc closeDialog {dlg} {
+	variable Vars
+
+	if {![info exists Vars(dialog:close:$dlg)]} { return }
+	uplevel #0 $Vars(dialog:close:$dlg)
+}
+
+
+proc UpdateDialogTitle {dlg cmd} {
+	variable Vars
+
+	if {[winfo exists $dlg] && $dlg in [$Vars(notebook) tabs]} {
+		$Vars(notebook) tab $dlg -text [{*}$cmd]
+	}
+}
+
+
+proc DialogDestroyed {dlg w} {
+	variable Vars
+
+	if {$w ne $dlg} { return }
+	set nb $Vars(notebook)
+	if {![winfo exists $nb]} { return }
+	set prev $Vars(dialog:previous:$dlg)
+	array unset Vars dialog:*:$dlg
+	# Zurueck zum Reiter, aus dem der Dialog geoeffnet wurde.
+	if {[winfo exists $prev] && $prev in [$nb tabs]} {
+		after idle [list if [list [winfo exists $prev]] [list $nb select $prev]]
+	}
+}
+
+
+proc DialogTabAt {nb x y} {
+	set index [$nb index @$x,$y]
+	if {[llength $index] == 0 || $index < 0} { return {} }
+	set w [lindex [$nb tabs] $index]
+	if {![isEmbeddedDialog $w]} { return {} }
+	return $w
+}
+
+
+proc DialogTabCloseHit {nb x y} {
+	# Das Symbol steht rechts im Reiter (-compound right): die letzten
+	# 16 Pixel, in denen identify noch "label" liefert.
+	if {[$nb identify $x $y] ne "label"} { return 0 }
+	set x1 $x
+	while {[$nb identify [expr {$x1 + 1}] $y] eq "label"} { incr x1 }
+	return [expr {$x1 - 16 <= $x}]
+}
+
+
+proc DialogTabPress {nb x y button} {
+	set w [DialogTabAt $nb $x $y]
+	if {[string length $w] == 0} { return }
+	if {$button == 2 || [DialogTabCloseHit $nb $x $y]} {
+		after idle [namespace code [list closeDialog $w]]
+		return -code break
+	}
 }
 
 

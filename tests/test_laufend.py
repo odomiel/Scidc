@@ -442,8 +442,35 @@ class TestLaufend(unittest.TestCase):
         vorher = INSTANZ.frage("set ::tips::Priv(startpage)")
         INSTANZ.frage("::tips::startPageTip 1")
         self.assertNotEqual(vorher, INSTANZ.frage("set ::tips::Priv(startpage)"))
-        self.assertEqual(INSTANZ.frage("winfo exists .tipoftheday"), "0",
+        self.assertEqual(INSTANZ.frage("winfo exists .application.tipoftheday"), "0",
                          "das Tipp-Fenster geht beim Start nicht mehr auf")
+
+    def test_menuedialoge_sind_reiter(self):
+        """Seit 26.12.05-b4 gehen nichtmodale Menuedialoge als schliessbarer
+        Reiter im Hauptfenster auf (::application::embedDialog). Erneutes
+        Oeffnen waehlt den Reiter, statt einen zweiten anzulegen; Schliessen
+        entfernt ihn und kehrt zum vorigen Reiter zurueck."""
+        nb = ".application.nb"
+        INSTANZ.frage(f"{nb} select {nb}.board; update")
+        vorher = INSTANZ.frage(f"llength [{nb} tabs]")
+        for oeffnen, dlg in (
+                ("::info::openDialog .application", ".application.infoDialog"),
+                ("::tips::open .application", ".application.tipoftheday"),
+                ("::playerdict::open .application", ".application.playerDict")):
+            with self.subTest(dlg=dlg):
+                INSTANZ.frage(f"{oeffnen}; update")
+                self.assertEqual(INSTANZ.frage(f"{nb} select"), dlg)
+                self.assertEqual(INSTANZ.frage(f"winfo toplevel {dlg}"), ".application",
+                                 "der Dialog ist ein Reiter, kein eigenes Fenster")
+                self.assertEqual(INSTANZ.frage(f"{nb} tab {dlg} -image"),
+                                 INSTANZ.frage("set ::icon::16x16::close"))
+                INSTANZ.frage(f"{nb} select {nb}.board; {oeffnen}; update")
+                self.assertEqual(INSTANZ.frage(f"{nb} select"), dlg)
+                self.assertEqual(INSTANZ.frage(f"llength [{nb} tabs]"), str(int(vorher) + 1))
+                INSTANZ.frage(f"::application::closeDialog {dlg}; update; after 20; update")
+                self.assertEqual(INSTANZ.frage(f"winfo exists {dlg}"), "0")
+                self.assertEqual(INSTANZ.frage(f"llength [{nb} tabs]"), vorher)
+                self.assertEqual(INSTANZ.frage(f"{nb} select"), f"{nb}.board")
 
     def test_die_bruecke_antwortet(self):
         # Stichproben in die C++-Bruecke: sie ist kein Auto-Binding,

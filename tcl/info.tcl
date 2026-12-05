@@ -77,13 +77,16 @@ proc openDialog {parent} {
 		BuildDialog $dlg
 		wm protocol $dlg WM_DELETE_WINDOW [list destroy $dlg]
 		wm title $dlg [format [set [namespace current]::mc::InfoTitle] $::scidc::app]
-		wm resizable $dlg 0 0
-#		wm transient $dlg [winfo toplevel $parent]
-		util::place $dlg -parent [winfo toplevel $parent] -position center
-		wm deiconify $dlg
+		# seit 26.12.05-b4 ein Reiter im Hauptfenster statt eines Fensters
+		::application::embedDialog $dlg -titlecmd [namespace code TabTitle]
 	}
 
 	focus $dlg.top.nb
+}
+
+
+proc TabTitle {} {
+	return [format [set [namespace current]::mc::InfoTitle] $::scidc::app]
 }
 
 

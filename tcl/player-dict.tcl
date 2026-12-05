@@ -504,12 +504,9 @@ proc open {parent args} {
 	set minheight  [expr {$minheight + [::scrolledtable::computeHeight $table 5]}]
 
 	SetDialogHeader $dlg
-	wm resizable $dlg yes yes
 	wm protocol $dlg WM_DELETE_WINDOW [list destroy $dlg]
-	wm geometry $dlg ${minsize}x${height}
-	wm minsize $dlg $minsize $minheight
-	::util::place $dlg -parent [winfo toplevel $parent] -position center
-	wm deiconify $dlg
+	# seit 26.12.05-b4 ein Reiter im Hauptfenster statt eines Fensters
+	::application::embedDialog $dlg -titlecmd [list set [namespace current]::mc::PlayerDictionary]
 
 	::scrolledtable::update $table "" "" [::scidc::player::count]
 	::scrolledtable::activate $table 0
@@ -1312,7 +1309,8 @@ proc RefreshHeader {number} {
 
 
 proc SetDialogHeader {dlg} {
-	wm title $dlg $mc::PlayerDictionary
+	# als Reiter setzt ::application::embedDialog die Beschriftung
+	if {[winfo toplevel $dlg] eq $dlg} { wm title $dlg $mc::PlayerDictionary }
 }
 
 
