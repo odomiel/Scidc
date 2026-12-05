@@ -8,6 +8,13 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.05
 
+- **b11** – Überholte TODOs entfernt. In `app_winboard_engine.cpp` standen fünf „handle …“
+  für Züge, Aufgabe und Ergebnisse der Engine – das gehört zum Spiel gegen die Engine, das
+  es nicht gibt; ein Kommentar sagt das jetzt einmal. Dabei aufgefallen: der Zweig für
+  „0-1“ verglich mit `"resign"` und traf nie; er prüft jetzt `"0-1"` wie sein Gegenstück
+  `"1-0"`. In der deutschen CQL-Hilfe stand „TODO: wird nicht benötigt …“ sichtbar im Text,
+  mit einem Verweis auf `position::cut`, der ins Leere führte – jetzt ein Satz mit gültigem
+  Verweis.
 - **b10** – SCV-Archive schreiben beim Öffnen nicht mehr außerhalb ihres Ordners. Der Name
   jedes Eintrags kam ungeprüft aus dem Archiv: `../x` und absolute Namen landeten außerhalb
   des Zielordners, und ein Kopfeintrag `<destDir>` lenkte über `set $attr $value` das ganze

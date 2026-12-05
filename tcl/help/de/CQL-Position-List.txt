@@ -5171,7 +5171,7 @@ Somit ist diese Version unter Umständen erheblich schneller in der Suche.
 </p>
 
 <p>
-TODO: wird nicht benötigt, denn dies kann mit <cql>position::cut</cql> realisiert werden:
+Dasselbe lässt sich ohne diese Version auch mit <cql>position:cut</cql> erreichen:
 </p>
 
 <verbatim>

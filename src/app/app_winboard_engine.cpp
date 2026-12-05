@@ -900,39 +900,28 @@ winboard::Engine::processMessage(mstl::string const& message)
 						return;
 					}
 
-					// TODO: do something with move
-					// skip possible colon after " is".
+					// Zuege, Aufgabe und Ergebnisse gehoeren zum Spiel gegen
+					// die Engine, das es nicht gibt; in der Analyse werden sie
+					// uebergangen.
 					return;
 				}
 				break;
 
 			case 'r':
 				if (::strncmp(msg, "resign", 6) == 0)
-				{
-					// TODO: handle resign
 					return;
-				}
 				break;
 
 			case '1':
-				if (::strncmp(msg, "1-0", 3) == 0)
-				{
-					// TODO: handle "White wins"
+				if (::strncmp(msg, "1-0", 3) == 0 || ::strncmp(msg, "1/2-1/2", 7) == 0)
 					return;
-				}
-				else if (::strncmp(msg, "1/2-1/2", 7) == 0)
-				{
-					// TODO: handle "Engine declares draw"
-					return;
-				}
 				break;
 
 			case '0':
-				if (::strncmp(msg, "resign", 6) == 0)
-				{
-					// TODO: handle "Black wins"
+				// Hier stand "resign" -- eine Meldung, die mit '0' beginnt, traf
+				// das nie, und "0-1" fiel bis ans Ende durch.
+				if (::strncmp(msg, "0-1", 3) == 0)
 					return;
-				}
 				break;
 
 			case 'I':
