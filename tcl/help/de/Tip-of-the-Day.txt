@@ -290,10 +290,6 @@ liegt einer der folgenden Fälle vor:
 
 <ul>
   <li><p>
-    Es ist eine ChessBase-Datenbank. Scidc kann keine ChessBase-Datenbanken
-    schreiben bzw. modifizieren.
-  </p></li>
-  <li><p>
     Es ist eine Zip-Datei, diese können geöffnet, aber nicht modifiziert
     werden.
   </p></li>
@@ -407,25 +403,6 @@ eines Unix-Programms, Scidc erkennt selbsttätig, wie der Motor zu starten ist.
 #<furtherinfo href="Comment-Editor-Dialog#Text:Hyperlinks"/>
 #
 #</TIP>
-<!-- NEXT TIP ========================================================= -->
-<TIP number="026" level="1">
-
-<p>
-Scidc öffnet auch ChessBase-Datenbanken, sowohl das neue Format (.cbh), als
-auch das alte DOS-Format (.cbf). Jedoch können ChessBase-Datenbanken nicht
-als Referenzdatenbank verwendet werden. Deshalb wird ein Export in das
-Scidb-Format (.sci) empfohlen. Dazu kann das Zusatzprogramm <em>cdb2sci</em>
-verwendet werden, es ist aber auch mit der grafischen Oberfläche möglich.
-</p>
-
-<p>
-In seltenen Fällen kommt es vor, daß in einer ChessBase-Datenbank eine Partie
-nicht gelesen werden kann (in der <i>Mega DataBase 2014</i> sind es 11 von
-5.7 Mio. Partien). ChessBase hält sein Datenformat geheim, und Scidc kann
-noch nicht alle Informationen lesen.
-</p>
-
-</TIP>
 <!-- NEXT TIP ========================================================= -->
 #<TIP number="027" level="3">
 #

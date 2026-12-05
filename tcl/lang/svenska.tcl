@@ -273,7 +273,6 @@
 ::menu::mc::AllScidbBases					"Alla Scidc databaser"
 ::menu::mc::ScidBases						"Scid databaser"
 ::menu::mc::ScidbBases						"Scidb databaser"
-::menu::mc::ChessBaseBases					"ChessBase databaser"
 ::menu::mc::ScidbArchives					"Scidb arkiv"
 ::menu::mc::PGNFilesArchives				"PGN filer/arkiv"
 ::menu::mc::PGNFiles							"PGN filer"
@@ -862,7 +861,7 @@
 ::database::switcher::mc::Failed								"misslyckades"
 
 ::database::switcher::mc::UriRejectedDetail(open)		"Bara Scidc databaser kan öppnas:"
-::database::switcher::mc::UriRejectedDetail(import)	"Bara Scidc databaser, men inga ChessBase databaser, kan importeras:"
+::database::switcher::mc::UriRejectedDetail(import)	"Only Scidc databases can be imported:"
 ::database::switcher::mc::EmptyUriList						"Innehåll som släpps är tomt."
 ::database::switcher::mc::CopyGames							"Kopiera partier"
 ::database::switcher::mc::CopyGamesFromTo					"Kopiera partier från '%src' till '%dst'"
@@ -2546,7 +2545,6 @@
 ### fileselectionbox ###################################################
 ::dialog::fsbox::mc::ScidbDatabase			"Scidb databas"
 ::dialog::fsbox::mc::ScidDatabase			"Scid databas"
-::dialog::fsbox::mc::ChessBaseDatabase		"ChessBase databas"
 ::dialog::fsbox::mc::PortableGameFile		"Flyttbar partifil"
 ::dialog::fsbox::mc::PortableGameFileCompressed "Flyttbar partifil (gzip-komprimerat)"
 ::dialog::fsbox::mc::BughousePortableGameFile "Bughouse portabel partifil"

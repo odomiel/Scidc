@@ -8,6 +8,15 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.05
 
+- **b8** – Unterstützung für ChessBase-Datenbanken entfernt. Die Codecs `src/db/cbh/` und
+  `src/db/cbf/`, das Werkzeug `cbh2si4` samt Man-Page, die Formatwerte `format::ChessBase`/
+  `ChessBaseDOS` und ihre Zweige in DB-Schicht, Brücke und `cdb2sci` sind weg, ebenso die
+  Lage-2-Fälle `t_cbh_decoder`/`t_cbf_decoder`. In der Oberfläche fallen `.cbh`/`.cbf` aus
+  Dateifiltern, Dateiauswahl, Drag-and-drop, Spieltabelle und MIME-Zuordnung; Einträge aus
+  älteren Sitzungen werden beim Start und im Verlauf übergangen (`IsRemovedFormat`). Hilfe
+  (Datenbankformate, Willkommen, Tipp des Tages, Schreibschutz), README/LIESMICH und die
+  freedesktop-Dateien angepasst. Erhalten bleiben ChessBase-Bezüge im PGN (Exportformat,
+  Ländercodes, Markierungen, Kommentar-NAGs), die ChessBase-Schriften und CTG-Eröffnungsbücher.
 - **b7** – Stellungssuche in der Partienliste: eine Lupe neben dem Feld
   „Partiennummer" filtert die Liste auf Partien, deren Hauptvariante die Stellung
   der aktuellen Partie auf dem Brett enthält. Neue Suchklasse `db::SearchBoard`

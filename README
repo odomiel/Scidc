@@ -14,7 +14,6 @@ Supported formats
 -----------------
 - SI5 / SI4 / SI3  (Scid formats, read/write)
 - SCI / SCV        (Scidb formats, read/write)
-- CBH / CBF        (ChessBase, read only)
 - PGN              (import/export)
 
 Requirements

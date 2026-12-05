@@ -625,7 +625,6 @@ Tree::makeTree(TreeP& tree,
 					rating::Type ratingType,
 					util::Progress& progress)
 {
-	M_REQUIRE(!format::isChessBaseFormat(base.format()));
 	M_REQUIRE(base.variant() == variant::Normal);
 
 	typedef bool (Tree::*BuildMeth)(	unsigned,

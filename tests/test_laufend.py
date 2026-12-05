@@ -649,7 +649,7 @@ class TestDatenbank(unittest.TestCase):
         """
         rumpf = INSTANZ.frage("info body ::application::database::openBase")
 
-        self.assertIn("sci - si3 - si4 - si5 - cbh - cbf", rumpf,
+        self.assertIn("sci - si3 - si4 - si5 {", rumpf,
                       "der Format-Zweig von openBase sieht anders aus")
         self.assertIn('$ext ne "sci" && $ext ne "si5"', rumpf,
                       "die Unterscheidung schreibbar/nur lesend fehlt")

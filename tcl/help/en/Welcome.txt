@@ -32,11 +32,6 @@ possible &ndash; feedback is welcome.
     The new default format is the <abbr>.si5</abbr> format from Scid.
     However, support for it is still under development.
   </li>
-
-  <li class="space">
-    Support for the ChessBase format (<abbr>.cbh</abbr>) is also
-    frozen at its current state and will not be extended further.
-  </li>
 </ul>
 
 <h2>Links</h2>

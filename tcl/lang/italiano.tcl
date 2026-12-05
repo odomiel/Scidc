@@ -273,7 +273,6 @@
 ::menu::mc::AllScidbBases					"Tutti i Database Scidc"
 ::menu::mc::ScidBases						"Database Scid"
 ::menu::mc::ScidbBases						"Database Scidb"
-::menu::mc::ChessBaseBases					"Database ChessBase"
 ::menu::mc::ScidbArchives					"Archivi Scidb"
 ::menu::mc::PGNFilesArchives				"File/Archivi PGN"
 ::menu::mc::PGNFiles							"File PGN"
@@ -862,7 +861,7 @@
 ::database::switcher::mc::Failed								"fallito"
 
 ::database::switcher::mc::UriRejectedDetail(open)		"Solo database Scidc possono essere aperti:"
-::database::switcher::mc::UriRejectedDetail(import)	"Solo database Scidc, ma non database ChessBase, possono essere importati"
+::database::switcher::mc::UriRejectedDetail(import)	"Only Scidc databases can be imported:"
 ::database::switcher::mc::EmptyUriList						"Gli archivi trascinati sono vuoti."
 ::database::switcher::mc::CopyGames							"Copia partite"
 ::database::switcher::mc::CopyGamesFromTo					"Copia partite da '%src' a '%dst'"
@@ -2545,7 +2544,6 @@
 ### fileselectionbox ###################################################
 ::dialog::fsbox::mc::ScidbDatabase			"Database Scidb"
 ::dialog::fsbox::mc::ScidDatabase			"Database Scidb"
-::dialog::fsbox::mc::ChessBaseDatabase		"Database ChessBase"
 ::dialog::fsbox::mc::PortableGameFile		"File Portatile di partita" ;# Notazione partita a scacchi PGN
 ::dialog::fsbox::mc::PortableGameFileCompressed "File Portatile di partita (compresso con gzip)"
 ::dialog::fsbox::mc::BughousePortableGameFile "File Portatile di Partita Mangia-Passa" ;# Notazione partita a Mangia-Passa BPGN

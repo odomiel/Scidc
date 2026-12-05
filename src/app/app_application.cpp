@@ -1152,7 +1152,6 @@ void
 Application::setReferenceBase(Cursor* cursor, bool isUserSet)
 {
 	M_REQUIRE(!cursor || !cursor->isScratchbase());
-	M_REQUIRE(!cursor || !format::isChessBaseFormat(cursor->format()));
 	M_REQUIRE(!cursor || cursor->variant() == variant::Normal);
 
 	m_isUserSet = isUserSet;
@@ -1207,7 +1206,6 @@ Application::switchBase(Cursor& cursor)
 	setActiveBase(&cursor);
 
 	if (	(m_switchReference || (!m_isUserSet && m_referenceBase && m_referenceBase->isClipbase()))
-		&& !format::isChessBaseFormat(cursor.format())
 		&& cursor.variant() == variant::Normal)
 	{
 		setReferenceBase(m_current, false);
@@ -1397,8 +1395,6 @@ Application::recode(Cursor& cursor, mstl::string const& encoding, util::Progress
 		case format::Scid3:
 		case format::Scid4:
 		case format::Scid5:
-		case format::ChessBase:
-		case format::ChessBaseDOS:
 			stopAllThreads(cursor);
 			if (base.namebases().isOriginal())
 				base.recode(encoding, progress);

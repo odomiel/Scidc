@@ -12,7 +12,7 @@ cdb2sci - Chess database to Scidb converter
 .SH DESCRIPTION
 .\" --------------------------------------------------------------------------
 .B cdb2sci
-is converting any chess database (.si4, .si3, .sci, .cbh, .pgn, .pgn.gz, .zip)
+is converting any chess database (.si4, .si3, .sci, .pgn, .pgn.gz, .zip)
 to databases in Scidb's format (.sci).
 .\" ==========================================================================
 .SH USAGE

@@ -49,6 +49,7 @@ geändert oder behoben:</p>
   <li class="space">Engine-Konsole aus dem Menü entfernt</li>
   <li class="space">Motorenlexikon entfernt</li>
   <li class="space">Men&uuml; &bdquo;Thema&ldquo; entfernt: das Erscheinungsbild folgt jetzt dem Farbschema (Nachtmodus dunkel, sonst hell). Die Themen <i>clearlooks</i> und <i>scidblue</i> sowie die Eintr&auml;ge &bdquo;Scidc&rsquo;s Men&uuml;stil&ldquo; und &bdquo;Standard-Men&uuml;stil&ldquo; sind entfallen; die beiden hellen Farbschemata tragen jetzt den Zusatz &bdquo;(Hell)&ldquo;</li>
+  <li class="space">ChessBase-Datenbanken (<abbr>.cbh</abbr>, <abbr>.cbf</abbr>) werden nicht mehr gelesen; das Zusatzprogramm <em>cbh2si4</em> entf&auml;llt. ChessBase-Partien lassen sich weiter als PGN einlesen</li>
 </ul>
 
 <h3>Behobene Fehler</h3>

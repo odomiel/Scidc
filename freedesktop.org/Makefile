@@ -29,12 +29,6 @@ install-mime-icons:
 					--size $$size ./$$app-ft-$$size.png application-x-chess-$$app;                \
 			fi;                                                                                 \
 		done;                                                                                  \
-		if [ -f chessbase-ft-$$size.png ]; then                                                \
-			xdg-icon-resource install --noupdate --novendor --context mimetypes                 \
-				--size $$size ./chessbase-ft-$$size.png application-x-chess-chessbase;           \
-			xdg-icon-resource install --noupdate --novendor --context mimetypes                 \
-				--size $$size ./chessbase-ft-$$size.png application-x-chess-chessbasedos;        \
-		fi;                                                                                    \
 		if [ -f scid-ft-$$size.png ]; then                                                     \
 			xdg-icon-resource install --noupdate --novendor --context mimetypes                 \
 				--size $$size ./scid-ft-$$size.png application-x-chess-scid3;                    \

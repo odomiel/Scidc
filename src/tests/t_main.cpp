@@ -25,7 +25,7 @@
 #include <vector>
 
 // sys::utf8::Codec greift ueber sys_base.ipp auf tcl::bits::interp zu.
-// Dieselbe Loesung wie in cbh2si4.cpp: das Symbol hier bereitstellen und
+// Dieselbe Loesung wie in cdb2sci.cpp: das Symbol hier bereitstellen und
 // einen echten Interpreter anlegen -- die Kodierungstabellen von Tcl
 // haengen daran.
 namespace tcl { namespace bits { Tcl_Interp* interp; } }

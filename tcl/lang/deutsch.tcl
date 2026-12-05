@@ -272,7 +272,6 @@
 ::menu::mc::AllScidbBases					"Alle Scidc Datenbanken"
 ::menu::mc::ScidBases						"Scid Datenbanken"
 ::menu::mc::ScidbBases						"Scidb Datenbanken"
-::menu::mc::ChessBaseBases					"ChessBase Datenbanken"
 ::menu::mc::ScidbArchives					"Scidb Archive"
 ::menu::mc::Sc7Archives						"SC7-Archive (Scidc2go)"
 ::menu::mc::PGNFilesArchives				"PGN Dateien/Archive"
@@ -875,7 +874,7 @@
 ::database::switcher::mc::Failed								"fehlgeschlagen"
 
 ::database::switcher::mc::UriRejectedDetail(open)		"Nur Scidc-Datenbanken können geöffnet werden:"
-::database::switcher::mc::UriRejectedDetail(import)	"Nur Scidc-Datenbanken, aber keine ChessBase-Datenbanken, können importiert werden:"
+::database::switcher::mc::UriRejectedDetail(import)	"Nur Scidc-Datenbanken können importiert werden:"
 ::database::switcher::mc::EmptyUriList						"Der Drop-Inhalt ist leer."
 ::database::switcher::mc::CopyGames							"Partien kopieren"
 ::database::switcher::mc::CopyGamesFromTo					"Partien kopieren von '%src' nach '%dst'"
@@ -2566,7 +2565,6 @@
 ### fileselectionbox ###################################################
 ::dialog::fsbox::mc::ScidbDatabase			"Scidb-Datenbank"
 ::dialog::fsbox::mc::ScidDatabase			"Scid-Datenbank"
-::dialog::fsbox::mc::ChessBaseDatabase		"ChessBase-Datenbank"
 ::dialog::fsbox::mc::PortableGameFile		"PGN-Schachspielnotation"
 ::dialog::fsbox::mc::PortableGameFileCompressed "PGN-Schachspielnotation (gzip-komprimiert)"
 ::dialog::fsbox::mc::BughousePortableGameFile "BPGN-Tandemschachspielnotation"

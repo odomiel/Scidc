@@ -27,8 +27,6 @@ array set order {
     application/x-chess-scid4           after:scidvspc;scid
     application/x-chess-scid3           default
     application/x-chess-archive         default
-    application/x-chess-chessbase       default
-    application/x-chess-chessbasedos    default
 }
 
 set myapp scidb

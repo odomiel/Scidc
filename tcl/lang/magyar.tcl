@@ -274,7 +274,6 @@
 ::menu::mc::AllScidbBases		"Minde Scidc adatbázis"
 ::menu::mc::ScidBases			"Scid adatbázisok"
 ::menu::mc::ScidbBases			"Scidb adatbázisok"
-::menu::mc::ChessBaseBases		"ChessBase adatbázisok"
 ::menu::mc::ScidbArchives		"Scidb archívumok"
 ::menu::mc::PGNFilesArchives		"PGN fájlok/arhívumok"
 ::menu::mc::PGNFiles			"PGN fájlok"
@@ -864,7 +863,7 @@
 ::database::switcher::mc::Failed			"meghiúsult"
 
 ::database::switcher::mc::UriRejectedDetail(open)	"Csak Scidc adabázisok nyithatóak meg:"
-::database::switcher::mc::UriRejectedDetail(import)	"Only Scidc databases, but no ChessBase databases, can be imported:" ;# NEW
+::database::switcher::mc::UriRejectedDetail(import)	"Only Scidc databases can be imported:"
 ::database::switcher::mc::EmptyUriList			"Drop content is empty." ;# NEW
 ::database::switcher::mc::CopyGames			"Játszmák másolása"
 ::database::switcher::mc::CopyGamesFromTo		"Játszmák másolása '%src'-ból/-ből '%dst'-ba/-be"
@@ -2551,7 +2550,6 @@
 ### fileselectionbox ###################################################
 ::dialog::fsbox::mc::ScidbDatabase		"Scidb adatbázis"
 ::dialog::fsbox::mc::ScidDatabase		"Scid adatbázis"
-::dialog::fsbox::mc::ChessBaseDatabase		"ChessBase adatbázis"
 ::dialog::fsbox::mc::PortableGameFile		"PGN fájl" ;# PGN sakkfeljegyzés
 ::dialog::fsbox::mc::PortableGameFileCompressed "PGN fájl (gzip-pel tömörítve)"
 ::dialog::fsbox::mc::BughousePortableGameFile "Bughouse PGN fájl"

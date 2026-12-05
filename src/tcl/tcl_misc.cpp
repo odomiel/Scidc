@@ -71,7 +71,7 @@
 #include <fcntl.h>
 
 #ifdef CODEBLOCKS
-# define SCIDB_VERSION	"26.12.05 b7 Beta"
+# define SCIDB_VERSION	"26.12.05 b8 Beta"
 # define SCIDB_REVISION	"1532"
 #endif
 
@@ -1351,7 +1351,7 @@ cmdSuffixes(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 static int
 cmdMapExtension(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 {
-	static char const* Extensions[] = { "sci", "si3", "si4", "si5", "cbh", "cbf", "CBF" };
+	static char const* Extensions[] = { "sci", "si3", "si4", "si5" };
 
 	char const* extension = stringFromObj(objc, objv, 1);
 

@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.05 b7 Beta"
+	set version "26.12.05 b8 Beta"
 }
 
 
@@ -1170,7 +1170,7 @@ set SelectionOwnerDidntRespond   "Timeout during drop action: selection owner di
 
 }
 
-set Extensions		{.sci .scv .sc7 .si5 .si4 .si3 .cbh .cbf .CBF .pgn .PGN .zip}
+set Extensions		{.sci .scv .sc7 .si5 .si4 .si3 .pgn .PGN .zip}
 set clipbaseName	Clipbase
 
 set shiftMask		[::scidc::tk::misc shiftMask?]
@@ -22930,22 +22930,6 @@ namespace eval 16x16 {
 	}]
 
 
-	set filetypeChessBase [image create photo -data {
-		iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACQUlEQVQ4y62ST0tUcRSGn/O7
-		944zXkVnKnJmrLmSSRslIr9C2Ub9CCW0lITWEiTiLqggXSYuQslaVB/CdKRwUbbyVgsXNTVz
-		J2nuv9NCJYVa1QvncDbn5X0OB/5RAuD1ntHZuTl6ikVuT01x78F91tZe82R+nusdefKWhR7f
-		axHHSxPv3t4UgMXHi+r7O6BQKpXwfZ92t51T2Ryy8gxp/gCR3+uqINKa2KpmDYDneSRxgu/7
-		lMol6vU6QRDgVSq0ZxyM6p/StwEYgFuTk3iex9WREWbvzjA6Nkqp3Mud6WnqX2s4Ihj07zfY
-		WF/X1aerBEHA2Pg4K8vLlHvLDA9cYO/hI9JGQGSESARFDhGY2KqKDbBRrdJdKGBnMrzf3qbS
-		10eSpvi+z+k0xUJBBQVi0WNZDMDSzCzns1muDQ3xcn6BK4OD9LsuzxcWCOsNMirYqjiq2HoQ
-		+yjCZmVAc52d4Dh8CRrkurtpJQnfm00yxpAYQ4gQGYhECBESEW4cIvQoRI2ASOCksQhr30CE
-		E8YQKkSqqMBB20c4iGED2JqiIqgKmiaoCBiBVFExKPv8mIPZwOEhbABLFXv4Mm2FPK2Pn/hZ
-		q2GJwUJxK2cxxR5qm28IVXEEwjhhrxn8NkAMVqmI5bo4ly7i2jZRo0ESRkghD50d5PrPkaqi
-		jkN9x8d/8eqIQZqQ7vhIVxfq+6SuSxpFpI5D8rmNGCURQxxFpLZNa3cXhyMIuC7p9gfCMCSO
-		YxLZf5pjZYRQDJFALAa1DP9FvwCukf19pHFc/gAAAABJRU5ErkJggg==
-	}]
-
-
 	set filetypeArchive [image create photo -data {
 		iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAQAAAC1+jfqAAAA0ElEQVQoz42R0QmDMBRFHzGK
 		0g+hH4VCIYqFqmDRCTKCIziCIziCI2QER3AER8gIjvD62qoNxo/mQJJz3/1KAP5fpSi7SldY
@@ -37108,7 +37092,6 @@ namespace eval mc {
 
 set ScidbDatabase					"Scidb Database"
 set ScidDatabase					"Scid Database"
-set ChessBaseDatabase			"ChessBase Database"
 set PortableGameFile				"Portable Game File"
 set PortableGameFileCompressed "Portable Game File (gzip compressed)"
 set BughousePortableGameFile	"Bughouse Portable Game File"
@@ -37154,9 +37137,6 @@ array set LastFolders {}
 set FileIcons [list                           \
 	.bpgn		$::icon::16x16::filetypeBPGN      \
 	.bpgn.gz	$::icon::16x16::filetypeBPGN      \
-	.cbf		$::icon::16x16::filetypeChessBase \
-	.CBF		$::icon::16x16::filetypeChessBase \
-	.cbh		$::icon::16x16::filetypeChessBase \
 	.htm		$::icon::16x16::filetypeHTML      \
 	.html		$::icon::16x16::filetypeHTML      \
 	.ltx		$::icon::16x16::filetypeTeX       \
@@ -37178,9 +37158,6 @@ set FileIcons [list                           \
 set FileEncodings [list                    \
 	.bpgn 	1 $::encoding::defaultEncoding \
 	.bpgn.gz 1 $::encoding::defaultEncoding \
-	.cbf 		1 $::encoding::dosEncoding     \
-	.CBF 		1 $::encoding::dosEncoding     \
-	.cbh 		1 $::encoding::windowsEncoding \
 	.pgn 		1 $::encoding::defaultEncoding \
 	.PGN 		1 $::encoding::defaultEncoding \
 	.pgn.gz  1 $::encoding::defaultEncoding \
@@ -37193,16 +37170,11 @@ set FileEncodings [list                    \
 	.zip  	1 $::encoding::defaultEncoding \
 	.ZIP  	1 $::encoding::defaultEncoding \
 ]
-if {$::tcl_platform(platform) eq "windows"} {
-	set FileEncodings(.cbh) [list 1 $::encoding::systemEncoding] ;# XXX ok?
-}
 
 array set FileType [list                       \
 	.bin		BinaryFile                         \
 	.bpgn		BughousePortableGameFile           \
 	.bpgn.gz	BughousePortableGameFileCompressed \
-	.cbf		ChessBaseDatabase                  \
-	.cbh		ChessBaseDatabase                  \
 	.exe		Executable                         \
 	.gif		ImageFile                          \
 	.htm		HypertextFile                      \
@@ -37310,7 +37282,7 @@ proc dragCursors {{ext ""}} {
 	if {![info exists DragCursor]} {
 		set DragCursor {}
 
-		foreach {filetypes name} {	{.sci .si4 .si3 .scv .sc7 .cbh .cbf .pgn .pgn.gz .bpgn .bpgn.gz .zip} db
+		foreach {filetypes name} {	{.sci .si4 .si3 .scv .sc7 .pgn .pgn.gz .bpgn .bpgn.gz .zip} db
 											{.pdf .html .htm .tex .ltx .bin .txt} document
 											{.ppm .png .gif .jpg .jpeg} image
 											{folder} folder } {
@@ -37725,8 +37697,6 @@ proc FormatNumGames {filename count} {
 				append result "~ "
 				if {$count <= 3} { set count 1 }
 			}
-
-			.cbh { append result "\u2264 " }
 		}
 	}
 	append result [::locale::formatNumber $count]
@@ -37744,7 +37714,7 @@ proc IsUsed {file} {
 		.pgn - .pgn.gz - .bpgn - .bpgn.gz - .zip {
 		}
 
-		.sci - .si3 - .si4 - .si5 - .cbh - .cbf {
+		.sci - .si3 - .si4 - .si5 {
 			if {[::scidc::db::get open? [file normalize $file]]} { return yes }
 		}
 	}
@@ -37762,7 +37732,7 @@ proc MapExtension {extension} {
 	set result [::scidc::misc::mapExtension $extension]
 	if {[string length $result]} { set result ".$result" }
 	if {$result ne $extension} { return $result }
-	if {$result in {.sci .scv .sc7 .si3 .si4 .si5 .cbh .cbf .pgn .pgn.gz .bpgn .bpgn.gz .zip .CBF .PGN .ZIP}} {
+	if {$result in {.sci .scv .sc7 .si3 .si4 .si5 .pgn .pgn.gz .bpgn .bpgn.gz .zip .PGN .ZIP}} {
 		return $result
 	}
 	return ""
@@ -37816,7 +37786,6 @@ proc Inspect {parent {folder ""} {filename ""} {originalPath ""} {deletionDate "
 				set size [::locale::formatFileSize $stat(size)]
 				set fileType [set mc::$FileType($ext)]
 				if {$type eq "link"} { set fileType [format $mc::LinkTo $fileType] }
-				if {$ext eq ".cbf"} { append fileType " (DOS)" }
 				set readonly no
 				foreach ext [::scidc::misc::suffixes $filename] {
 					if {[file exists $filename] && ![file writable $filename]} { set readonly yes }
@@ -37838,7 +37807,7 @@ proc Inspect {parent {folder ""} {filename ""} {originalPath ""} {deletionDate "
 				tk::label $f.treadonly -text $readonly
 
 				switch $ext {
-					.sci - .si3 - .si4 - .si5 - .cbh - .cbf - .pgn - .pgn.gz - .bpgn - .bpgn.gz - .zip {
+					.sci - .si3 - .si4 - .si5 - .pgn - .pgn.gz - .bpgn - .bpgn.gz - .zip {
 						lassign [::scidc::misc::attributes $filename] numGames type variant created descr
 						if {[string length $descr] == 0} { set descr "\u2014" }
 						set numGames [FormatNumGames $filename $numGames]
@@ -37893,7 +37862,7 @@ proc Inspect {parent {folder ""} {filename ""} {originalPath ""} {deletionDate "
 								lassign $pair attr value
 								if {$attr eq "FileName"} {
 									switch [string tolower [file extension $value]] {
-										.sci - .si3 - .si4 - .cbh - .cbf - .pgn - .pgn.gz - .bpgn - .bpgn.gz {
+										.sci - .si3 - .si4 - .pgn - .pgn.gz - .bpgn - .bpgn.gz {
 											if {[string length $bases] > 0} { append bases \n }
 											set file [file tail $value]
 											append bases $file
@@ -75553,7 +75522,7 @@ proc OpenUri {w uriFiles} {
 	variable ${w}::Vars
 
 	set parent $w.content
-	set allowedExtensions {.sci .scv .sc7 .si3 .si4 .cbh .cbf .pgn .pgn.gz .bpgn .bpgn.gz .zip .CBF .PGN .ZIP}
+	set allowedExtensions {.sci .scv .sc7 .si3 .si4 .pgn .pgn.gz .bpgn .bpgn.gz .zip .PGN .ZIP}
 	set databaseList [ParseUriFiles $parent $uriFiles $allowedExtensions open]
 
 	if {[::remote::blocked?]} {
@@ -79177,34 +79146,30 @@ proc TableFill {path args} {
 				
 				switch $id {
 					acv {
-						if {$codec eq "cbf"} {
-							lappend text $::mc::NotAvailableSign
+						if {$Options(transparent)} {
+							set image [lindex $unused $count]
 						} else {
-							if {$Options(transparent)} {
+							set image $Vars(crosshand)
+						}
+						set usage 0
+						foreach j {0 1 2} {
+							if {[lindex $item $j] == 0} {
+								::scidc::tk::image alpha 0 $image -area {*}$Vars(area:$j)
+							} else {
+								set a [expr {([lindex $item $j]*17)/255.0}]
+								::scidc::tk::image alpha $a $image -area {*}$Vars(area:$j)
+								incr usage
+							}
+						}
+						if {$usage} {
+							if {!$Options(transparent)} {
 								set image [lindex $unused $count]
-							} else {
-								set image $Vars(crosshand)
+								::scidc::tk::image recolor white $image -composite set
+								$image copy $Vars(crosshand)
 							}
-							set usage 0
-							foreach j {0 1 2} {
-								if {[lindex $item $j] == 0} {
-									::scidc::tk::image alpha 0 $image -area {*}$Vars(area:$j)
-								} else {
-									set a [expr {([lindex $item $j]*17)/255.0}]
-									::scidc::tk::image alpha $a $image -area {*}$Vars(area:$j)
-									incr usage
-								}
-							}
-							if {$usage} {
-								if {!$Options(transparent)} {
-									set image [lindex $unused $count]
-									::scidc::tk::image recolor white $image -composite set
-									$image copy $Vars(crosshand)
-								}
-								lappend text [list @ $image]
-							} else {
-								lappend text [list @ {}]
-							}
+							lappend text [list @ $image]
+						} else {
+							lappend text [list @ {}]
 						}
 					}
 
@@ -79263,12 +79228,8 @@ proc TableFill {path args} {
 					}
 
 					promotion - underPromo {
-						if {[string match cb? $codec]} {
-							lappend text [list @ $NotAvailable]
-						} else {
-							if {$item} { set image $Check } else { set image {} }
-							lappend text [list @ $image]
-						}
+						if {$item} { set image $Check } else { set image {} }
+						lappend text [list @ $image]
 					}
 
 					standardPos - chess960Pos - added {
@@ -79356,7 +79317,7 @@ proc TableFill {path args} {
 					}
 
 					annotator {
-						if {$codec eq "sci" || $codec eq "cbh"} {
+						if {$codec eq "sci"} {
 							lappend text $item
 						} else {
 							lappend text $::mc::NotAvailableSign
@@ -79383,9 +79344,7 @@ proc TableFill {path args} {
 					}
 
 					flags {
-						if {$codec eq "cbf"} {
-							lappend text $::mc::NotAvailableSign
-						} elseif {[llength $item]} {
+						if {[llength $item]} {
 							if {![info exist GameFlags($item)]} {
 								set n [llength $item]
 								set width [expr {$n*12 + ($n ? ($n - 1)*2 : 0)}]
@@ -79405,19 +79364,11 @@ proc TableFill {path args} {
 					}
 
 					material {
-						if {[string match cb? $codec]} {
-							lappend text $::mc::NotAvailableSign
-						} else {
-							lappend text [::font::translate [string map {: " - "} $item]]
-						}
+						lappend text [::font::translate [string map {: " - "} $item]]
 					}
 
 					key {
-						if {[string match cb? $codec]} {
-							lappend text $::mc::NotAvailableSign
-						} else {
-							lappend text $item
-						}
+						lappend text $item
 					}
 
 					opening {
@@ -79605,7 +79556,7 @@ proc TableVisit {table data} {
 	set codec [::scidc::db::get codec $base $variant]
 
 	switch $id {
-		acv - key - opening { if {[string match cb? $codec]} { return } }
+		acv - key - opening {}
 		idn - termination { if {$codec ne "sci"} { return } }
 		eventType { if {[string match si? $codec]} { return } }
 		eco - eventMode - timeMode - flags {}
@@ -106309,6 +106260,7 @@ proc preOpen {parent} {
 	if {![::process::testOption re-open]} { return }
 
 	foreach file $PreOpen {
+		if {[IsRemovedFormat $file]} { continue }
 		set i [FindRecentFile $file]
 		lassign [lindex $RecentFiles $i] type file encoding readonly
 		if {[llength $encoding] && $encoding ni [encoding names]} {
@@ -106424,12 +106376,12 @@ proc openBase {parent file byUser args} {
 		set msg [format $mc::LoadMessage $name]
 		if {[llength $opts(-encoding)] == 0} {
 			switch $ext {
-				sci - si3 - si4 - si5 - cbh - cbf		{ set opts(-encoding) auto }
+				sci - si3 - si4 - si5						{ set opts(-encoding) auto }
 				pgn - pgn.gz - bpgn - bpgn.gz - zip	{ set opts(-encoding) $::encoding::defaultEncoding }
 			}
 		}
 		switch $ext {
-			sci - si3 - si4 - si5 - cbh - cbf {
+			sci - si3 - si4 - si5 {
 				set args {}
 				if {$ext ne "sci" && $ext ne "si5"} {
 					set opts(-readonly) 1
@@ -106606,6 +106558,7 @@ proc recentFiles {} {
 	set recentFiles {}
 	foreach entry $RecentFiles {
 		set file [lindex $entry 1]
+		if {[IsRemovedFormat $file]} { continue }
 		if {![$Vars(switcher) contains? $file]} {
 			lassign $entry type file encoding readonly
 			if {[string match $::scidc::dir::home* $file]} {
@@ -106730,7 +106683,7 @@ proc OpenArchive {parent file byUser args} {
 			lassign $pair attr value
 			if {$attr eq "FileName"} {
 				switch [string tolower [file extension $value]] {
-					.sci - .si3 - .si4 - .cbh - .cbf - .pgn - .pgn.gz - .bpgn - .bpgn.gz {
+					.sci - .si3 - .si4 - .pgn - .pgn.gz - .bpgn - .bpgn.gz {
 						lappend bases $value
 						if {[file exists $value]} { lappend overwrite "\u26ab [file tail $value]" }
 					}
@@ -107077,18 +107030,13 @@ proc CheckTabState {} {
 	set codec [::scidc::db::get codec]
 
 	if {[winfo toplevel $Vars(annotator)] ne $Vars(annotator)} {
-		if {$codec eq "sci" || $codec eq "cbh"} { set state normal } else { set state hidden }
+		if {$codec eq "sci"} { set state normal } else { set state hidden }
 		$Vars(contents) tab $Vars(annotator) -state $state
 	}
 
 	if {[winfo toplevel $Vars(position)] ne $Vars(position)} {
 		if {$codec eq "sci"} { set state normal } else { set state hidden }
 		$Vars(contents) tab $Vars(position) -state $state
-	}
-
-	if {[winfo toplevel $Vars(site)] ne $Vars(site)} {
-		if {$codec eq "cbf"} { set state hidden } else { set state normal }
-		$Vars(contents) tab $Vars(site) -state $state
 	}
 }
 
@@ -107440,7 +107388,7 @@ proc PopupMenu {parent x y {base ""}} {
 				;
 		}
 		switch $ext {
-			si3 - si4 - si5 - cbh - cbf - pgn - pgn.gz - bpgn - bpgn.gz {
+			si3 - si4 - si5 - pgn - pgn.gz - bpgn - bpgn.gz {
 				if {[file readable $base] && ![::scidc::db::get unsaved? $base]} {
 					set state normal
 				} else {
@@ -108056,11 +108004,7 @@ proc Recode {file parent} {
 
 	set enc [::scidc::db::get usedencoding $file]
 	set ext [string tolower [$Vars(switcher) extension $file]]
-	switch $ext {
-		cbh 		{ set defaultEncoding $::encoding::windowsEncoding }
-		cbf		{ set defaultEncoding $::encoding::dosEncoding }
-		default	{ set defaultEncoding utf-8 }
-	}
+	set defaultEncoding utf-8
 	set encoding [::encoding::choose $parent $enc $defaultEncoding]
 	if {[llength $encoding] == 0 || $encoding eq $enc} { return }
 
@@ -108212,11 +108156,16 @@ proc GetRecentState {} {
 
 	foreach entry $RecentFiles {
 		set file [lindex $entry 1]
-		if {![$Vars(switcher) contains? $file]} { incr count }
+		if {![IsRemovedFormat $file] && ![$Vars(switcher) contains? $file]} { incr count }
 	}
 
 	if {$count == 0} { return disabled }
 	return normal
+}
+
+
+proc IsRemovedFormat {file} {
+	return [expr {[string tolower [file extension $file]] in {.cbh .cbf}}]
 }
 
 
@@ -148938,7 +148887,6 @@ set AllScidbFiles					"All Scidb files"
 set AllScidbBases					"All Scidb databases"
 set ScidBases						"Scid databases"
 set ScidbBases						"Scidb databases"
-set ChessBaseBases				"ChessBase databases"
 set ScidbArchives					"Scidb archives"
 set Sc7Archives						"SC7 archives (Scidc2go)"
 set CreateSc7						"Save as SC7 Archive"
@@ -149431,11 +149379,10 @@ proc dbOpen {parent} {
 	set FileSelBoxInUse 1
 
 	set filetypes [list                                                                               \
-		[list $mc::AllScidbFiles	{.sci .si5 .si4 .si3 .cbh .cbf .scv .sc7 .pgn .pgn.gz .zip} {.CBF .PGN .ZIP}] \
-		[list $mc::AllScidbBases	{.sci .si5 .si4 .si3 .cbh .cbf .scv .sc7} {.CBF}]                        \
+		[list $mc::AllScidbFiles	{.sci .si5 .si4 .si3 .scv .sc7 .pgn .pgn.gz .zip} {.PGN .ZIP}]           \
+		[list $mc::AllScidbBases	{.sci .si5 .si4 .si3 .scv .sc7}]                                         \
 		[list $mc::ScidbBases		{.sci}]                                                             \
 		[list $mc::ScidBases			{.si5 .si4 .si3}]                                                        \
-		[list $mc::ChessBaseBases	{.cbh .cbf} {.CBF}]                                                 \
 		[list $mc::ScidbArchives	{.scv}]                                                             \
 		[list $mc::Sc7Archives		{.sc7}]                                                             \
 		[list $mc::PGNFilesArchives {.pgn .pgn.gz .zip} {.ZIP}]                                        \
@@ -149452,7 +149399,7 @@ proc dbOpen {parent} {
 		-customicon $::icon::16x16::filetypeArchive \
 		-customtooltip $mc::Archiving \
 		-customcommand [namespace code [list CreateArchive]] \
-		-customfiletypes {.sci .si4 .si3 .cbh .cbf .pgn .pgn.gz .bpgn .bpgn.gz .zip .CBF .PGN .ZIP} \
+		-customfiletypes {.sci .si4 .si3 .pgn .pgn.gz .bpgn .bpgn.gz .zip .PGN .ZIP} \
 	]
 	set FileSelBoxInUse 0
 
@@ -149716,7 +149663,7 @@ if {[tk windowingsystem] eq "x11" && [string length [auto_execok xdg-mime]]} {
 
 		set xdgmime [auto_execok xdg-mime]
 
-		foreach filetype {scidb scid3 scid4 scid5 chessbase chessbasedos pgn gzpgn} {
+		foreach filetype {scidb scid3 scid4 scid5 pgn gzpgn} {
 			set cmd [list $xdgmime query default application/x-chess-$filetype]
 			set dfltApp ""
 			catch { set dfltApp [exec {*}$cmd] }
@@ -149738,7 +149685,6 @@ if {[tk windowingsystem] eq "x11" && [string length [auto_execok xdg-mime]]} {
 				scid4 {.si4} ScidBases
 				scid3 {.si3} ScidBases
 				scid5 {.si5} ScidBases
-				chessbase {.cbh .cbf} ChessBaseBases
 				pgn {.pgn} PGNFiles
 				gzpgn {.pgn.gz} PGNFilesCompressed} {
 			set k [lsearch -exact $::dialog::fsbox::FileIcons [lindex $extensions 0]]
@@ -149791,10 +149737,9 @@ if {[tk windowingsystem] eq "x11" && [string length [auto_execok xdg-mime]]} {
 
 		set mimetypes {}
 		if {$Action_ eq "ok"} {
-			foreach filetype {scidb scid4 scid3 scid5 chessbase pgn gzpgn} {
+			foreach filetype {scidb scid4 scid3 scid5 pgn gzpgn} {
 				if {!$default($filetype) && $Assign_($filetype)} {
 					lappend mimetypes application/x-chess-$filetype
-					if {$filetype eq "chessbase"} { lappend mimetypes application/x-chess-chessbasedos }
 				}
 			}
 		}
@@ -149871,7 +149816,7 @@ proc GetCompressionMethod {ext} {
 
 proc GetCount {file} {
 	switch [string tolower [file extension $file]] {
-		.sci - .si3 - .si4 - .cbh - .cbf - .pgn - .pgn.gz - .bpgn - .bpgn.gz {
+		.sci - .si3 - .si4 - .pgn - .pgn.gz - .bpgn - .bpgn.gz {
 			return [::scidc::misc::size $file]
 		}
 	}

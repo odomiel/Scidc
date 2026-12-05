@@ -365,9 +365,6 @@ getFormat(mstl::string& path)
 		if			(ext == "si4") fmt = format::Scid4;
 		else if	(ext == "si3") fmt = format::Scid3;
 		else if	(ext == "sci") fmt = format::Scidb;
-		else if	(ext == "cbh") fmt = format::ChessBase;
-		else if	(ext == "cbf") fmt = format::ChessBaseDOS;
-		else if	(ext == "CBF") fmt = format::ChessBaseDOS;
 		else if	(ext == "pgn") fmt = format::Pgn;
 		else if	(ext == "PGN") fmt = format::Pgn;
 		else if	(ext == "zip") fmt = format::Pgn;
@@ -392,9 +389,6 @@ stripSuffix(mstl::string& path)
 		if (	strcmp(s, ".si4") == 0
 			|| strcmp(s, ".si3") == 0
 			|| strcmp(s, ".sci") == 0
-			|| strcmp(s, ".cbh") == 0
-			|| strcmp(s, ".cbf") == 0
-			|| strcmp(s, ".CBF") == 0
 			|| strcmp(s, ".pgn") == 0
 			|| strcmp(s, ".PGN") == 0
 			|| strcmp(s, ".zip") == 0

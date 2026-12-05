@@ -7,7 +7,6 @@ src/tkscidc-beta
 src/tclscidb-beta
 src/tclscidc-beta
 src/cdb2sci
-src/cbh2si4
 build.log
 Scidb-x86_64.AppImage
 Scidc-*.AppImage

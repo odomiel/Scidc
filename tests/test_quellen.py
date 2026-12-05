@@ -58,7 +58,6 @@ SCID4_OHNE_SCID5 = {
 # Kommentaren). Sie duerfen nur ueber Python-Binary-I/O bearbeitet
 # werden, niemals mit dem Edit-Werkzeug.
 LATIN1_QUELLEN = {
-    "src/db/cbh/cbh_codec.cpp",     # "Dgernesy" im Kommentar
     "src/db/db_site.cpp",           # Ortsname
     "src/sys/sys_utf8_codec.cpp",   # Beispielbytes im Kommentar
     "src/util/u_emoticons.cpp",     # Zeichentabelle

@@ -1130,35 +1130,31 @@ proc TableFill {path args} {
 				
 				switch $id {
 					acv {
-						if {$codec eq "cbf"} {
-							lappend text $::mc::NotAvailableSign
+						if {$Options(transparent)} {
+							set image [lindex $unused $count]
 						} else {
-							if {$Options(transparent)} {
-								set image [lindex $unused $count]
+							set image $Vars(crosshand)
+						}
+						set usage 0
+						foreach j {0 1 2} {
+							if {[lindex $item $j] == 0} {
+								::scidc::tk::image alpha 0 $image -area {*}$Vars(area:$j)
 							} else {
-								set image $Vars(crosshand)
-							}
-							set usage 0
-							foreach j {0 1 2} {
-								if {[lindex $item $j] == 0} {
-									::scidc::tk::image alpha 0 $image -area {*}$Vars(area:$j)
-								} else {
-									set a [expr {([lindex $item $j]*17)/255.0}]
+								set a [expr {([lindex $item $j]*17)/255.0}]
 #									set a [expr {sqrt([lindex $item $j]*4335)/255.0}]
-									::scidc::tk::image alpha $a $image -area {*}$Vars(area:$j)
-									incr usage
-								}
+								::scidc::tk::image alpha $a $image -area {*}$Vars(area:$j)
+								incr usage
 							}
-							if {$usage} {
-								if {!$Options(transparent)} {
-									set image [lindex $unused $count]
-									::scidc::tk::image recolor white $image -composite set
-									$image copy $Vars(crosshand)
-								}
-								lappend text [list @ $image]
-							} else {
-								lappend text [list @ {}]
+						}
+						if {$usage} {
+							if {!$Options(transparent)} {
+								set image [lindex $unused $count]
+								::scidc::tk::image recolor white $image -composite set
+								$image copy $Vars(crosshand)
 							}
+							lappend text [list @ $image]
+						} else {
+							lappend text [list @ {}]
 						}
 					}
 
@@ -1221,14 +1217,10 @@ proc TableFill {path args} {
 					}
 
 					promotion - underPromo {
-						if {[string match cb? $codec]} {
-							lappend text [list @ $NotAvailable]
-						} else {
-							# TODO: only for 12pt; use U+2714 for other sizes
-							# TODO: or use icon font
-							if {$item} { set image $Check } else { set image {} }
-							lappend text [list @ $image]
-						}
+						# TODO: only for 12pt; use U+2714 for other sizes
+						# TODO: or use icon font
+						if {$item} { set image $Check } else { set image {} }
+						lappend text [list @ $image]
 					}
 
 					standardPos - chess960Pos - added {
@@ -1318,7 +1310,7 @@ proc TableFill {path args} {
 					}
 
 					annotator {
-						if {$codec eq "sci" || $codec eq "cbh"} {
+						if {$codec eq "sci"} {
 							lappend text $item
 						} else {
 							lappend text $::mc::NotAvailableSign
@@ -1345,9 +1337,7 @@ proc TableFill {path args} {
 					}
 
 					flags {
-						if {$codec eq "cbf"} {
-							lappend text $::mc::NotAvailableSign
-						} elseif {[llength $item]} {
+						if {[llength $item]} {
 							if {![info exist GameFlags($item)]} {
 								set n [llength $item]
 								set width [expr {$n*12 + ($n ? ($n - 1)*2 : 0)}]
@@ -1367,19 +1357,11 @@ proc TableFill {path args} {
 					}
 
 					material {
-						if {[string match cb? $codec]} {
-							lappend text $::mc::NotAvailableSign
-						} else {
-							lappend text [::font::translate [string map {: " - "} $item]]
-						}
+						lappend text [::font::translate [string map {: " - "} $item]]
 					}
 
 					key {
-						if {[string match cb? $codec]} {
-							lappend text $::mc::NotAvailableSign
-						} else {
-							lappend text $item
-						}
+						lappend text $item
 					}
 
 					opening {
@@ -1567,7 +1549,7 @@ proc TableVisit {table data} {
 	set codec [::scidc::db::get codec $base $variant]
 
 	switch $id {
-		acv - key - opening { if {[string match cb? $codec]} { return } }
+		acv - key - opening {}
 		idn - termination { if {$codec ne "sci"} { return } }
 		eventType { if {[string match si? $codec]} { return } }
 		eco - eventMode - timeMode - flags {}

@@ -4830,12 +4830,6 @@ format::fromString(mstl::string const& extension)
 			if (extension == "sg5") return Scid5;
 			if (extension == "sn5") return Scid5;
 			break;
-
-		case 'c':
-			if (extension == "cbh") return ChessBase;
-			if (extension == "cbf") return ChessBaseDOS;
-			if (extension == "CBF") return ChessBaseDOS;
-			break;
 	}
 
 	return Invalid;

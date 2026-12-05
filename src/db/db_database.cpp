@@ -203,9 +203,7 @@ Database::Database(	mstl::string const& name,
 
 		case format::Scid3: // fallthru
 		case format::Scid4:
-		case format::Scid5: // fallthru
-		case format::ChessBase:	// fallthru
-		case format::ChessBaseDOS:
+		case format::Scid5:
 			M_REQUIRE(variant == variant::Normal || variant == variant::ThreeCheck);
 			m_variant = variant::Normal;
 			break;
@@ -1545,8 +1543,6 @@ Database::exportGames(	Destination& destination,
 
 	if (dstFormat == format::Pgn)
 		minFrequency = 25;
-	else if (format::isChessBaseFormat(srcFormat))
-		minFrequency = 50;
 	else
 		minFrequency = 300;
 

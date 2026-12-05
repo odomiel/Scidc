@@ -1080,8 +1080,6 @@ namespace format
 		Scid3				= 1 << 1,
 		Scid4				= 1 << 2,
 		Scid5				= 1 << 7,	// Scid 5 format (si5/sg5/sn5)
-		ChessBase		= 1 << 3,
-		ChessBaseDOS	= 1 << 4,
 		Pgn				= 1 << 5,
 		LaTeX				= 1 << 6,
 
@@ -1089,7 +1087,6 @@ namespace format
 	};
 
 	bool isScidFormat(Type type);
-	bool isChessBaseFormat(Type type);
 	bool isPGNArchive(Type type);
 	bool isWritable(Type type);
 

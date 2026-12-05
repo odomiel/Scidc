@@ -35,8 +35,6 @@
 
 #include "sci_codec.h"
 #include "si3_codec.h"
-#include "cbh_codec.h"
-#include "cbf_codec.h"
 
 #include "u_byte_stream.h"
 #include "u_block_file.h"
@@ -317,7 +315,7 @@ bool
 DatabaseCodec::hasCodecFor(mstl::string const& suffix)
 {
 	format::Type format = format::fromString(suffix);
-	return format == format::Scidb || format::isScidFormat(format) || format::isChessBaseFormat(format);
+	return format == format::Scidb || format::isScidFormat(format);
 }
 
 
@@ -339,8 +337,6 @@ DatabaseCodec::makeCodec(mstl::string const& name, Mode mode)
 		case format::Scid5:
 			return new si3::Codec(nullptr, true);
 
-		case format::ChessBase:		return new cbh::Codec;
-		case format::ChessBaseDOS:	return new cbf::Codec;
 		case format::Pgn:				return new sci::Codec;
 		case format::Scidb:			return mode == Existing ? sci::Codec::makeCodec(name) : new sci::Codec;
 		case format::Scid3:			return new si3::Codec;
@@ -374,12 +370,6 @@ DatabaseCodec::getAttributes(	mstl::string const& filename,
 		case format::Scidb:
 			return sci::Codec::getAttributes(filename, numGames, type, variant, creationTime, description);
 
-		case format::ChessBase:
-			return cbh::Codec::getAttributes(filename, numGames, type, description);
-
-		case format::ChessBaseDOS:
-			return cbf::Codec::getAttributes(filename, numGames, type, description);
-
 		case format::Scid3:
 		case format::Scid4:
 		case format::Scid5:
@@ -405,8 +395,6 @@ DatabaseCodec::getSuffixes(mstl::string const& filename, StringList& result)
 	switch (format::fromString(ext))
 	{
 		case format::Scidb:			sci::Codec::getSuffixes(filename, result); break;
-		case format::ChessBase:		cbh::Codec::getSuffixes(filename, result); break;
-		case format::ChessBaseDOS:	cbf::Codec::getSuffixes(filename, result); break;
 		case format::Scid3:			// fallthru
 		case format::Scid4:			// fallthru
 		case format::Scid5:			si3::Codec::getSuffixes(filename, result); break;
@@ -893,7 +881,6 @@ DatabaseCodec::encodeGame(	util::ByteStream& strm,
 									bool allowExtraTags)
 {
 	M_REQUIRE(isOpen());
-	M_REQUIRE(!format::isChessBaseFormat(format()));
 
 	doEncoding(strm, data, signature, langFlags, allowedTags, allowExtraTags);
 }

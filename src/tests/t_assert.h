@@ -2,7 +2,7 @@
 // Minimale Pruefhilfe fuer die Tests der DB-Schicht.
 //
 // Kein Framework: die Tests binden gegen dieselben .a-Bibliotheken wie
-// cbh2si4, und ein Fremdpaket haette hier nichts zu suchen. Ein Fall
+// cdb2sci, und ein Fremdpaket haette hier nichts zu suchen. Ein Fall
 // meldet sich selbst an, ein fehlgeschlagener Vergleich nennt Datei,
 // Zeile, Erwartung und Befund; nach dem ersten Fehler laeuft der Fall
 // weiter, damit ein Lauf alles zeigt.

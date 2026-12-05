@@ -58,7 +58,6 @@ endif
 
 SRC = \
 	best_move.cpp \
-	cbh2si4.cpp \
 	cdb2sci.cpp \
 	code2eco.cpp \
 	dump_eco.cpp \
@@ -76,10 +75,10 @@ ALL_TK_LIBS = $(TCL_LIBS) $(TK_LIBS) $(TK_LIBRARY) $(X_LIBRARY)
 
 SUBDIRS = db app mstl sys tcl tk/jpeg tk/svg/agg tk/svg tk/treectrl tk/html tk/text tk/tkdnd tk util util/minizip util/libTeXt util/libharu util/universalchardet util/libhyphenate util/lzma $(LIB_SUBDIRS)
 
-TARGETS = extend_eco dump_eco code2eco eco2code best_move guess_move pawn_progress cbh2si4 cdb2sci $(TK_PROGRAM) $(TCL_PROGRAM)
+TARGETS = extend_eco dump_eco code2eco eco2code best_move guess_move pawn_progress cdb2sci $(TK_PROGRAM) $(TCL_PROGRAM)
 
 # Tests der DB-Schicht (Lage 2). Sie binden dieselben Bibliotheken wie
-# cbh2si4 und brauchen weder Tcl-Oberflaeche noch Bildschirm.
+# cdb2sci und brauchen weder Tcl-Oberflaeche noch Bildschirm.
 TEST_PROGRAM	= dbtest
 TEST_SRC = \
 	tests/t_main.cpp \
@@ -89,8 +88,6 @@ TEST_SRC = \
 	tests/t_board.cpp \
 	tests/t_signature.cpp \
 	tests/t_sci_decoder.cpp \
-	tests/t_cbf_decoder.cpp \
-	tests/t_cbh_decoder.cpp \
 	tests/t_si5_name_list.cpp \
 	tests/t_mark.cpp \
 	tests/t_bit_functions.cpp \
@@ -98,7 +95,7 @@ TEST_SRC = \
 
 TEST_OBJ = $(TEST_SRC:.cpp=.o)
 
-all: check-mtime recursive cbh2si4 cdb2sci $(TK_PROGRAM) $(TCL_PROGRAM)
+all: check-mtime recursive cdb2sci $(TK_PROGRAM) $(TCL_PROGRAM)
 tkscidc-only: recursive $(TK_PROGRAM)
 
 check-mtime:
@@ -112,19 +109,17 @@ check-mtime:
 		fi                                                      \
 	fi
 
-install-executables: recursive cbh2si4 cdb2sci $(TK_PROGRAM)
+install-executables: recursive cdb2sci $(TK_PROGRAM)
 	@echo "Install executables"
 	@install -m 755 -d $(BINDIR)
 	@install -m 755 -p $(TK_PROGRAM) $(BINDIR)
 	@install -m 755 -p $(TCL_PROGRAM) $(BINDIR)
-	@install -m 755 -p cbh2si4 $(BINDIR)
 	@install -m 755 -p cdb2sci $(BINDIR)
 
 uninstall-executables:
 	@echo "Uninstall executables"
 	@rm -f $(BINDIR)/$(TK_PROGRAM)
 	@rm -f $(BINDIR)/$(TCL_PROGRAM)
-	@rm -f $(BINDIR)/cbh2si4
 	@rm -f $(BINDIR)/cdb2sci
 
 install-scripts:
@@ -322,10 +317,6 @@ pgn_split_eco: pgn_split_eco.o $(LIBS)
 	@echo "Building $@"
 	@$(CXX) -o $@ $< $(LDFLAGS) $(ALL_LIBS)
 
-cbh2si4: cbh2si4.o $(LIBS)
-	@echo "Building $@"
-	@$(CXX) -o $@ $< $(LDFLAGS) $(PROFILING) $(ALL_LIBS)
-
 cdb2sci: cdb2sci.o $(LIBS)
 	@echo "Building $@"
 	@$(CXX) -o $@ $< $(LDFLAGS) $(PROFILING) $(ALL_LIBS)
@@ -473,179 +464,6 @@ best_move.o: mstl/m_ostream.ipp
 best_move.o: mstl/m_ifstream.h
 best_move.o: mstl/m_file.h
 best_move.o: mstl/m_file.ipp
-cbh2si4.o: db/db_eco_table.h
-cbh2si4.o: db/db_eco.h
-cbh2si4.o: util/u_base.h
-cbh2si4.o: mstl/m_types.h
-cbh2si4.o: mstl/m_string.h
-cbh2si4.o: mstl/m_string.ipp
-cbh2si4.o: mstl/m_utility.h
-cbh2si4.o: mstl/m_type_traits.h
-cbh2si4.o: mstl/m_type_traits.ipp
-cbh2si4.o: mstl/m_utility.ipp
-cbh2si4.o: mstl/m_limits.h
-cbh2si4.o: mstl/m_bit_functions.h
-cbh2si4.o: mstl/m_bit_functions.ipp
-cbh2si4.o: mstl/m_uint128_t.h
-cbh2si4.o: mstl/m_uint128.h
-cbh2si4.o: mstl/m_assert.h
-cbh2si4.o: mstl/m_exception.h
-cbh2si4.o: mstl/m_backtrace.h
-cbh2si4.o: mstl/m_exception.ipp
-cbh2si4.o: db/db_eco.ipp
-cbh2si4.o: db/db_line.h
-cbh2si4.o: db/db_common.h
-cbh2si4.o: mstl/m_bitfield.h
-cbh2si4.o: mstl/m_bitfield.ipp
-cbh2si4.o: mstl/m_bitfield128.h
-cbh2si4.o: db/db_common.ipp
-cbh2si4.o: db/db_line.ipp
-cbh2si4.o: db/db_home_pawns.h
-cbh2si4.o: db/db_home_pawns.ipp
-cbh2si4.o: mstl/m_map.h
-cbh2si4.o: mstl/m_vector.h
-cbh2si4.o: mstl/m_memblock.h
-cbh2si4.o: mstl/m_memblock.ipp
-cbh2si4.o: mstl/m_pointer_iterator.h
-cbh2si4.o: mstl/m_pointer_iterator.ipp
-cbh2si4.o: mstl/m_iterator.h
-cbh2si4.o: mstl/m_iterator.ipp
-cbh2si4.o: mstl/m_vector.ipp
-cbh2si4.o: mstl/m_uninitialized.h
-cbh2si4.o: mstl/m_uninitialized.ipp
-cbh2si4.o: mstl/m_algobase.h
-cbh2si4.o: mstl/m_algobase.ipp
-cbh2si4.o: mstl/m_construct.h
-cbh2si4.o: mstl/m_construct.ipp
-cbh2si4.o: mstl/m_algorithm.h
-cbh2si4.o: mstl/m_algorithm.ipp
-cbh2si4.o: mstl/m_pair.h
-cbh2si4.o: mstl/m_pair.ipp
-cbh2si4.o: mstl/m_map.ipp
-cbh2si4.o: mstl/m_hash.h
-cbh2si4.o: mstl/m_hash.ipp
-cbh2si4.o: mstl/m_list.h
-cbh2si4.o: mstl/m_list_node.h
-cbh2si4.o: mstl/m_list_node.ipp
-cbh2si4.o: mstl/m_list.ipp
-cbh2si4.o: mstl/m_bitset.h
-cbh2si4.o: mstl/m_bitset_iterator.h
-cbh2si4.o: mstl/m_bitset_iterator.ipp
-cbh2si4.o: mstl/m_bitset.ipp
-cbh2si4.o: mstl/m_chunk_allocator.h
-cbh2si4.o: mstl/m_stack.h
-cbh2si4.o: mstl/m_stack.ipp
-cbh2si4.o: mstl/m_chunk_allocator.ipp
-cbh2si4.o: db/db_eco_table.ipp
-cbh2si4.o: db/db_database.h
-cbh2si4.o: db/db_database_content.h
-cbh2si4.o: db/db_namebases.h
-cbh2si4.o: db/db_namebase.h
-cbh2si4.o: db/db_namebase_entry.h
-cbh2si4.o: db/db_date.h
-cbh2si4.o: util/u_crc.h
-cbh2si4.o: util/u_crc.ipp
-cbh2si4.o: mstl/m_byte_order.h
-cbh2si4.o: mstl/m_byte_order.ipp
-cbh2si4.o: db/db_date.ipp
-cbh2si4.o: db/db_namebase_entry.ipp
-cbh2si4.o: db/db_player.h
-cbh2si4.o: db/db_player.ipp
-cbh2si4.o: db/db_namebase.ipp
-cbh2si4.o: mstl/m_cast.h
-cbh2si4.o: mstl/m_cast.ipp
-cbh2si4.o: db/db_namebases.ipp
-cbh2si4.o: db/db_game_info.h
-cbh2si4.o: db/db_signature.h
-cbh2si4.o: db/db_signature.ipp
-cbh2si4.o: db/db_game_info.ipp
-cbh2si4.o: db/db_move.h
-cbh2si4.o: db/db_move.ipp
-cbh2si4.o: db/db_statistic.h
-cbh2si4.o: db/db_statistic.ipp
-cbh2si4.o: db/db_time.h
-cbh2si4.o: sys/sys_time.h
-cbh2si4.o: db/db_time.ipp
-cbh2si4.o: mstl/m_chunk_vector.h
-cbh2si4.o: mstl/m_chunk_vector.ipp
-cbh2si4.o: db/db_database_content.ipp
-cbh2si4.o: db/db_tree_cache.h
-cbh2si4.o: db/db_board.h
-cbh2si4.o: db/db_move_list.h
-cbh2si4.o: db/db_move_list.ipp
-cbh2si4.o: db/db_board.ipp
-cbh2si4.o: db/db_tree_cache.ipp
-cbh2si4.o: db/db_consumer.h
-cbh2si4.o: db/db_provider.h
-cbh2si4.o: db/db_provider.ipp
-cbh2si4.o: db/db_move_info_set.h
-cbh2si4.o: db/db_move_info.h
-cbh2si4.o: db/db_clock.h
-cbh2si4.o: db/db_clock.ipp
-cbh2si4.o: db/db_move_info.ipp
-cbh2si4.o: db/db_move_info_set.ipp
-cbh2si4.o: db/db_engine_list.h
-cbh2si4.o: db/db_engine_list.ipp
-cbh2si4.o: db/db_time_table.h
-cbh2si4.o: db/db_time_table.ipp
-cbh2si4.o: db/db_consumer.ipp
-cbh2si4.o: db/db_database.ipp
-cbh2si4.o: db/db_database_codec.h
-cbh2si4.o: db/db_database_codec.ipp
-cbh2si4.o: db/db_pgn_reader.h
-cbh2si4.o: db/db_reader.h
-cbh2si4.o: db/db_producer.h
-cbh2si4.o: db/db_producer.ipp
-cbh2si4.o: db/db_reader.ipp
-cbh2si4.o: db/db_annotation.h
-cbh2si4.o: db/db_annotation.ipp
-cbh2si4.o: db/db_tag_set.h
-cbh2si4.o: db/db_tag_set.ipp
-cbh2si4.o: db/db_mark_set.h
-cbh2si4.o: db/db_mark.h
-cbh2si4.o: db/db_mark.ipp
-cbh2si4.o: db/db_mark_set.ipp
-cbh2si4.o: db/db_comment.h
-cbh2si4.o: db/db_comment.ipp
-cbh2si4.o: db/db_file_offsets.h
-cbh2si4.o: db/db_file_offsets.ipp
-cbh2si4.o: db/db_exception.h
-cbh2si4.o: util/u_exception.h
-cbh2si4.o: db/db_log.h
-cbh2si4.o: db/si3/si3_consumer.h
-cbh2si4.o: db/si3/si3_encoder.h
-cbh2si4.o: db/si3/si3_encoder_position.h
-cbh2si4.o: db/si3/si3_encoder_position.ipp
-cbh2si4.o: db/si3/si3_encoder.ipp
-cbh2si4.o: db/si3/si3_common.h
-cbh2si4.o: util/u_byte_stream.h
-cbh2si4.o: util/u_byte_stream.ipp
-cbh2si4.o: db/si3/si3_encoder.h
-cbh2si4.o: db/si3/si3_codec.h
-cbh2si4.o: util/universalchardet/nsUniversalDetector.h
-cbh2si4.o: util/universalchardet/nstypes.h
-cbh2si4.o: mstl/m_fstream.h
-cbh2si4.o: mstl/m_ifstream.h
-cbh2si4.o: mstl/m_istream.h
-cbh2si4.o: mstl/m_ios.h
-cbh2si4.o: mstl/m_ios.ipp
-cbh2si4.o: mstl/m_istream.ipp
-cbh2si4.o: mstl/m_file.h
-cbh2si4.o: mstl/m_file.ipp
-cbh2si4.o: mstl/m_ofstream.h
-cbh2si4.o: mstl/m_ostream.h
-cbh2si4.o: mstl/m_ostream.ipp
-cbh2si4.o: db/si3/si3_codec.ipp
-cbh2si4.o: util/u_progress.h
-cbh2si4.o: util/u_progress.ipp
-cbh2si4.o: sys/sys_utf8_codec.h
-cbh2si4.o: sys/sys_utf8_codec.ipp
-cbh2si4.o: sys/sys_file.h
-cbh2si4.o: sys/sys_file.ipp
-cbh2si4.o: tcl/tcl_base.h
-cbh2si4.o: tcl/tcl_base.ipp
-cbh2si4.o: mstl/m_carray.h
-cbh2si4.o: mstl/m_carray.ipp
 cdb2sci.o: db/db_eco_table.h
 cdb2sci.o: db/db_eco.h
 cdb2sci.o: util/u_base.h

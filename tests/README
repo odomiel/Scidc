@@ -145,7 +145,7 @@ Aufruf:   make -C src check      (baut die Bibliotheken, dann ./src/dbtest)
 Einzeln:  ./src/dbtest ByteStream        bzw.  ./src/dbtest Decoder.deep_nesting_is_rejected
 
 Kein Rahmenwerk: t_assert.h bringt TEST/CHECK/CHECK_EQ/CHECK_THROWS, t_main.cpp
-den Laeufer. Gebunden wird gegen dieselben .a wie cbh2si4.
+den Laeufer. Gebunden wird gegen dieselben .a wie cdb2sci.
 
   t_byte_stream.cpp   util::ByteStream: Grenzen, uint24, basisrelative capacity(),
                       Fensterstroeme, Zeichenketten ohne Abschluss
@@ -158,8 +158,6 @@ den Laeufer. Gebunden wird gegen dieselben .a wie cbh2si4.
   t_sci_decoder.cpp   zweierlei fuer die SCI-Decoder: MaxVariationLevel aller
                       vier (aktuell, v91, v92, v93) und die Grenzen des
                       Datenbereichs-Versatzes (sectionPtr) bei drei von ihnen
-  t_cbf_decoder.cpp   MaxVariationLevel des CBF-Decoders
-  t_cbh_decoder.cpp   MaxVariationDepth des CBH-Decoders
   t_si5_name_list.cpp db::si3::NameList unter SI5: die ID ist eine
                       Dateiposition, keine sortierte Listenposition --
                       Alias-Positionen, neue Eintraege, und dass
@@ -198,7 +196,8 @@ liefern sie EndOfStream statt Corrupted -- der Decoder liest dann ausserhalb des
 Datensatzes weiter, und genau das soll der Waechter verhindern. Ein Fall, der
 auch ohne Waechter gruen waere, wuerde nichts belegen.
 
-Damit ist der Deckel in allen **sechs** Decodern geprueft. Jeder Strom wird von
+Damit ist der Deckel in allen Decodern geprueft -- SI3 und die vier SCI-Decoder
+(CBH/CBF sind seit 26.12.05-b8 entfernt). Jeder Strom wird von
 Hand gebaut, und jedes Format hat seine eigene Falle:
 
   * ByteStream liest **grossendig** (data[0] << 8 | data[1]). Kleinendig
@@ -206,14 +205,6 @@ Hand gebaut, und jedes Format hat seine eigene Falle:
     zu 589824, und sectionPtr bricht ab, bevor ein Zug gelesen ist.
   * v92 liest nach der Variante den Rest des Datenbereichs als Tag-Bereich.
     Bleibt dort ein Byte uebrig, scheitert jeder Satz.
-  * CBF verschleiert den Zugbereich (xorBuffer, Schluessel mal 7 von hinten),
-    braucht die Stellung ausdruecklich mitgegeben (ohne Bit 0 in Kopfbyte 10
-    bleibt das Brett leer und *jedes* Zugbyte meldet "corrupt data") und fuehrt
-    die Laenge des Zugbereichs als 16-Bit-Zahl -- mehr als 32767 Ebenen lassen
-    sich dort nicht ausdruecken.
-  * CBH verschiebt jedes Byte gegen den Zugzaehler (Lookup[byte - count]), und
-    Push nimmt den Zug **nicht** zurueck. Darum Nullzuege: in jeder Stellung
-    zulaessig und beliebig wiederholbar.
 
 Die drei SI5-Regeln der Namensliste sind auf zwei Lagen verteilt, weil sie
 zwei verschiedene Dinge behaupten: t_si5_name_list.cpp misst, wie sich

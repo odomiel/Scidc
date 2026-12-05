@@ -40,10 +40,6 @@ Scidc supporta i seguenti formati:
     <a href="#Scid">Scid (.si4, .si3)</a>
   </li>
   <li>
-    <img src="../images/ft-chessbase.png" />
-    <a href="#ChessBase">ChessBase</a>
-  </li>
-  <li>
     <img src="../images/ft-pgn.png" />
     <a href="#PGN">PGN</a>
   </li>
@@ -192,66 +188,6 @@ Questo formato ricorda per struttura il formato Scidc:
 (Scid Tree Mask File) non appartengono esplicitamente al database
 e non saranno considerati da Scidc.
 Allo stesso modo ogni lista di partite salvate (suffisso <code>.txt</code>) non sarà considerata.</note>
-
-<h2 id="ChessBase">
-<img src="../images/ft-chessbase.png" />
-ChessBase (<abbr>.cbh</abbr>, <abbr>.cbf</abbr>)
-</h2>
-
-L'azienda <a href="http://www.chessbase.de">ChessBase</a> mantiene questo formato segreto,
-per questo solo la lettura è supportata. Non tutti i dati della partita possono essere
-letti correttamente, con alcune partite apparirà il messaggio che comunica la non riuscita
-dell'operazione di decodifica.
-
-<annotation>
-I database ChessBase non possono essere usati come databases di riferimento.
-</annotation>
-
-<p>
-Generalmente, questo database ha codifica con set caratteri CP1252
-(o CP850 con vecchi formati), ma in alcuni casi una selezione manuale del
-set caratteri durante l'apertura del database può essere necessaria, per assicurare
-una corretta visualizzazione dei nomi e di altro testo.
-</p>
-
-<annotation>
-Il supporto per il formato ChessBase (.cbh) è congelato al suo stato attuale e non verrà ulteriormente sviluppato.
-</annotation>
-
-<p>
-Il formato database di ChessBase è diviso in diversi file separati, quelli più importanti sono:
-</p>
-
-<box>
-  <table style="margin-top: 0.5em; margin-bottom: 0.5em;">
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbh </kbd></td><td>=&nbsp;</td><td>Dati partita</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbg </kbd></td><td>=&nbsp;</td><td>Mosse e varianti</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cba </kbd></td><td>=&nbsp;</td><td>Commenti e annotazioni</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbs </kbd></td><td>=&nbsp;</td><td>Indice delle fonti</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbp </kbd></td><td>=&nbsp;</td><td>Indice giocatori</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbc </kbd></td><td>=&nbsp;</td><td>Indice commentatori</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbt </kbd></td><td>=&nbsp;</td><td>Indice tornei</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbe </kbd></td><td>=&nbsp;</td><td>Indice squadre</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbj </kbd></td><td>=&nbsp;</td><td>Informazioni squadra</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cko </kbd></td><td>=&nbsp;</td><td>Opening keys</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cpo </kbd></td><td>=&nbsp;</td><td>Opening keys</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.ini </kbd></td><td>=&nbsp;</td><td>File di inizializzazione per il database</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.html</kbd></td><td>=&nbsp;</td><td>Documento HTML</td></tr>
-  </table>
-</box>
-
-<p>
-Un database nel vecchio formato consiste di quattro file:
-</p>
-
-<box>
-  <table style="margin-top: 0.5em; margin-bottom: 0.5em;">
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbf</kbd></td><td>=&nbsp;</td><td>Dati partita e mosse</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbi</kbd></td><td>=&nbsp;</td><td>Indice</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cko</kbd></td><td>=&nbsp;</td><td>Chiavi di apertura</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cpo</kbd></td><td>=&nbsp;</td><td>Chiavi di apertura</td></tr>
-  </table>
-</box>
 
 <h2 id="PGN">
 <img src="../images/ft-pgn.png" />

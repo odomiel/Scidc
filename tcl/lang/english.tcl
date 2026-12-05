@@ -272,7 +272,6 @@
 ::menu::mc::AllScidbBases					"All Scidc databases"
 ::menu::mc::ScidBases						"Scid databases"
 ::menu::mc::ScidbBases						"Scidb databases"
-::menu::mc::ChessBaseBases					"ChessBase databases"
 ::menu::mc::ScidbArchives					"Scidb archives"
 ::menu::mc::Sc7Archives						"SC7 archives (Scidc2go)"
 ::menu::mc::PGNFilesArchives				"PGN files/archives"
@@ -865,7 +864,7 @@
 ::database::switcher::mc::Failed								"failed"
 
 ::database::switcher::mc::UriRejectedDetail(open)		"Only Scidc databases can be opened:"
-::database::switcher::mc::UriRejectedDetail(import)	"Only Scidc databases, but no ChessBase databases, can be imported:"
+::database::switcher::mc::UriRejectedDetail(import)	"Only Scidc databases can be imported:"
 ::database::switcher::mc::EmptyUriList						"Drop content is empty."
 ::database::switcher::mc::CopyGames							"Copy games"
 ::database::switcher::mc::CopyGamesFromTo					"Copy games from '%src' to '%dst'"
@@ -2567,7 +2566,6 @@
 ### fileselectionbox ###################################################
 ::dialog::fsbox::mc::ScidbDatabase			"Scidb Database"
 ::dialog::fsbox::mc::ScidDatabase			"Scid Database"
-::dialog::fsbox::mc::ChessBaseDatabase		"ChessBase Database"
 ::dialog::fsbox::mc::PortableGameFile		"Portable Game File"
 ::dialog::fsbox::mc::PortableGameFileCompressed "Portable Game File (gzip compressed)"
 ::dialog::fsbox::mc::BughousePortableGameFile "Bughouse Portable Game File"

@@ -283,12 +283,6 @@ buildSearch(Database const& db, Tcl_Interp* ti, Tcl_Obj* query)
 				error(CmdSearch, "board", 0, "invalid query, 'current' expected");
 				return search;
 			}
-			// CBF hat keinen Stellungsleser (DatabaseCodec::findExactPosition wirft)
-			if (db.format() == format::ChessBaseDOS)
-			{
-				error(CmdSearch, "board", 0, "position search not supported for this format");
-				return search;
-			}
 			if (!scidb->haveCurrentGame())
 			{
 				error(CmdSearch, "board", 0, "no current game");

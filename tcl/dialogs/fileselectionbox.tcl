@@ -50,7 +50,6 @@ namespace eval mc {
 
 set ScidbDatabase					"Scidb Database"
 set ScidDatabase					"Scid Database"
-set ChessBaseDatabase			"ChessBase Database"
 set PortableGameFile				"Portable Game File"
 set PortableGameFileCompressed "Portable Game File (gzip compressed)"
 set BughousePortableGameFile	"Bughouse Portable Game File"
@@ -96,9 +95,6 @@ array set LastFolders {}
 set FileIcons [list                           \
 	.bpgn		$::icon::16x16::filetypeBPGN      \
 	.bpgn.gz	$::icon::16x16::filetypeBPGN      \
-	.cbf		$::icon::16x16::filetypeChessBase \
-	.CBF		$::icon::16x16::filetypeChessBase \
-	.cbh		$::icon::16x16::filetypeChessBase \
 	.htm		$::icon::16x16::filetypeHTML      \
 	.html		$::icon::16x16::filetypeHTML      \
 	.ltx		$::icon::16x16::filetypeTeX       \
@@ -120,9 +116,6 @@ set FileIcons [list                           \
 set FileEncodings [list                    \
 	.bpgn 	1 $::encoding::defaultEncoding \
 	.bpgn.gz 1 $::encoding::defaultEncoding \
-	.cbf 		1 $::encoding::dosEncoding     \
-	.CBF 		1 $::encoding::dosEncoding     \
-	.cbh 		1 $::encoding::windowsEncoding \
 	.pgn 		1 $::encoding::defaultEncoding \
 	.PGN 		1 $::encoding::defaultEncoding \
 	.pgn.gz  1 $::encoding::defaultEncoding \
@@ -135,16 +128,11 @@ set FileEncodings [list                    \
 	.zip  	1 $::encoding::defaultEncoding \
 	.ZIP  	1 $::encoding::defaultEncoding \
 ]
-if {$::tcl_platform(platform) eq "windows"} {
-	set FileEncodings(.cbh) [list 1 $::encoding::systemEncoding] ;# XXX ok?
-}
 
 array set FileType [list                       \
 	.bin		BinaryFile                         \
 	.bpgn		BughousePortableGameFile           \
 	.bpgn.gz	BughousePortableGameFileCompressed \
-	.cbf		ChessBaseDatabase                  \
-	.cbh		ChessBaseDatabase                  \
 	.exe		Executable                         \
 	.gif		ImageFile                          \
 	.htm		HypertextFile                      \
@@ -252,7 +240,7 @@ proc dragCursors {{ext ""}} {
 	if {![info exists DragCursor]} {
 		set DragCursor {}
 
-		foreach {filetypes name} {	{.sci .si4 .si3 .scv .sc7 .cbh .cbf .pgn .pgn.gz .bpgn .bpgn.gz .zip} db
+		foreach {filetypes name} {	{.sci .si4 .si3 .scv .sc7 .pgn .pgn.gz .bpgn .bpgn.gz .zip} db
 											{.pdf .html .htm .tex .ltx .bin .txt} document
 											{.ppm .png .gif .jpg .jpeg} image
 											{folder} folder } {
@@ -668,8 +656,6 @@ proc FormatNumGames {filename count} {
 				append result "~ "
 				if {$count <= 3} { set count 1 }
 			}
-
-			.cbh { append result "\u2264 " }
 		}
 	}
 	append result [::locale::formatNumber $count]
@@ -689,7 +675,7 @@ proc IsUsed {file} {
 #			if {![::scidc::db::get readonly? $file]} { return yes }
 		}
 
-		.sci - .si3 - .si4 - .si5 - .cbh - .cbf {
+		.sci - .si3 - .si4 - .si5 {
 			if {[::scidc::db::get open? [file normalize $file]]} { return yes }
 		}
 	}
@@ -707,7 +693,7 @@ proc MapExtension {extension} {
 	set result [::scidc::misc::mapExtension $extension]
 	if {[string length $result]} { set result ".$result" }
 	if {$result ne $extension} { return $result }
-	if {$result in {.sci .scv .sc7 .si3 .si4 .si5 .cbh .cbf .pgn .pgn.gz .bpgn .bpgn.gz .zip .CBF .PGN .ZIP}} {
+	if {$result in {.sci .scv .sc7 .si3 .si4 .si5 .pgn .pgn.gz .bpgn .bpgn.gz .zip .PGN .ZIP}} {
 		return $result
 	}
 	return ""
@@ -762,7 +748,6 @@ proc Inspect {parent {folder ""} {filename ""} {originalPath ""} {deletionDate "
 				set size [::locale::formatFileSize $stat(size)]
 				set fileType [set mc::$FileType($ext)]
 				if {$type eq "link"} { set fileType [format $mc::LinkTo $fileType] }
-				if {$ext eq ".cbf"} { append fileType " (DOS)" }
 				set readonly no
 				foreach ext [::scidc::misc::suffixes $filename] {
 					if {[file exists $filename] && ![file writable $filename]} { set readonly yes }
@@ -784,7 +769,7 @@ proc Inspect {parent {folder ""} {filename ""} {originalPath ""} {deletionDate "
 				tk::label $f.treadonly -text $readonly
 
 				switch $ext {
-					.sci - .si3 - .si4 - .si5 - .cbh - .cbf - .pgn - .pgn.gz - .bpgn - .bpgn.gz - .zip {
+					.sci - .si3 - .si4 - .si5 - .pgn - .pgn.gz - .bpgn - .bpgn.gz - .zip {
 						lassign [::scidc::misc::attributes $filename] numGames type variant created descr
 						if {[string length $descr] == 0} { set descr "\u2014" }
 #						set type [set ::application::database::mc::T_$type]
@@ -844,7 +829,7 @@ proc Inspect {parent {folder ""} {filename ""} {originalPath ""} {deletionDate "
 									# fuer Scidb leer. .si5 ist hier also bewusst nicht aufgezaehlt und darf
 									# bei einer SI5-Durchsicht nicht "nachgetragen" werden.
 									switch [string tolower [file extension $value]] {
-										.sci - .si3 - .si4 - .cbh - .cbf - .pgn - .pgn.gz - .bpgn - .bpgn.gz {
+										.sci - .si3 - .si4 - .pgn - .pgn.gz - .bpgn - .bpgn.gz {
 											if {[string length $bases] > 0} { append bases \n }
 											set file [file tail $value]
 											append bases $file

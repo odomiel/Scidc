@@ -397,6 +397,7 @@ proc preOpen {parent} {
 	if {![::process::testOption re-open]} { return }
 
 	foreach file $PreOpen {
+		if {[IsRemovedFormat $file]} { continue }
 		set i [FindRecentFile $file]
 		lassign [lindex $RecentFiles $i] type file encoding readonly
 		if {[llength $encoding] && $encoding ni [encoding names]} {
@@ -517,12 +518,12 @@ proc openBase {parent file byUser args} {
 		set msg [format $mc::LoadMessage $name]
 		if {[llength $opts(-encoding)] == 0} {
 			switch $ext {
-				sci - si3 - si4 - si5 - cbh - cbf		{ set opts(-encoding) auto }
+				sci - si3 - si4 - si5						{ set opts(-encoding) auto }
 				pgn - pgn.gz - bpgn - bpgn.gz - zip	{ set opts(-encoding) $::encoding::defaultEncoding }
 			}
 		}
 		switch $ext {
-			sci - si3 - si4 - si5 - cbh - cbf {
+			sci - si3 - si4 - si5 {
 				set args {}
 				if {$ext ne "sci" && $ext ne "si5"} {
 					set opts(-readonly) 1
@@ -700,6 +701,7 @@ proc recentFiles {} {
 	set recentFiles {}
 	foreach entry $RecentFiles {
 		set file [lindex $entry 1]
+		if {[IsRemovedFormat $file]} { continue }
 		if {![$Vars(switcher) contains? $file]} {
 			lassign $entry type file encoding readonly
 			if {[string match $::scidc::dir::home* $file]} {
@@ -830,7 +832,7 @@ proc OpenArchive {parent file byUser args} {
 				# fuer Scidb leer. .si5 ist hier also bewusst nicht aufgezaehlt und darf
 				# bei einer SI5-Durchsicht nicht "nachgetragen" werden.
 				switch [string tolower [file extension $value]] {
-					.sci - .si3 - .si4 - .cbh - .cbf - .pgn - .pgn.gz - .bpgn - .bpgn.gz {
+					.sci - .si3 - .si4 - .pgn - .pgn.gz - .bpgn - .bpgn.gz {
 						lappend bases $value
 						if {[file exists $value]} { lappend overwrite "\u26ab [file tail $value]" }
 					}
@@ -1183,18 +1185,13 @@ proc CheckTabState {} {
 	set codec [::scidc::db::get codec]
 
 	if {[winfo toplevel $Vars(annotator)] ne $Vars(annotator)} {
-		if {$codec eq "sci" || $codec eq "cbh"} { set state normal } else { set state hidden }
+		if {$codec eq "sci"} { set state normal } else { set state hidden }
 		$Vars(contents) tab $Vars(annotator) -state $state
 	}
 
 	if {[winfo toplevel $Vars(position)] ne $Vars(position)} {
 		if {$codec eq "sci"} { set state normal } else { set state hidden }
 		$Vars(contents) tab $Vars(position) -state $state
-	}
-
-	if {[winfo toplevel $Vars(site)] ne $Vars(site)} {
-		if {$codec eq "cbf"} { set state hidden } else { set state normal }
-		$Vars(contents) tab $Vars(site) -state $state
 	}
 }
 
@@ -1548,7 +1545,7 @@ proc PopupMenu {parent x y {base ""}} {
 				;
 		}
 		switch $ext {
-			si3 - si4 - si5 - cbh - cbf - pgn - pgn.gz - bpgn - bpgn.gz {
+			si3 - si4 - si5 - pgn - pgn.gz - bpgn - bpgn.gz {
 				if {[file readable $base] && ![::scidc::db::get unsaved? $base]} {
 					set state normal
 				} else {
@@ -2172,11 +2169,7 @@ proc Recode {file parent} {
 
 	set enc [::scidc::db::get usedencoding $file]
 	set ext [string tolower [$Vars(switcher) extension $file]]
-	switch $ext {
-		cbh 		{ set defaultEncoding $::encoding::windowsEncoding }
-		cbf		{ set defaultEncoding $::encoding::dosEncoding }
-		default	{ set defaultEncoding utf-8 }
-	}
+	set defaultEncoding utf-8
 	set encoding [::encoding::choose $parent $enc $defaultEncoding]
 	if {[llength $encoding] == 0 || $encoding eq $enc} { return }
 
@@ -2329,11 +2322,19 @@ proc GetRecentState {} {
 
 	foreach entry $RecentFiles {
 		set file [lindex $entry 1]
-		if {![$Vars(switcher) contains? $file]} { incr count }
+		if {![IsRemovedFormat $file] && ![$Vars(switcher) contains? $file]} { incr count }
 	}
 
 	if {$count == 0} { return disabled }
 	return normal
+}
+
+
+# ChessBase-Datenbanken (.cbh/.cbf) werden seit 26.12.05-b8 nicht mehr
+# gelesen. Eintraege aus aelteren Sitzungen sollen weder beim Start eine
+# Fehlermeldung ausloesen noch im Verlauf angeboten werden.
+proc IsRemovedFormat {file} {
+	return [expr {[string tolower [file extension $file]] in {.cbh .cbf}}]
 }
 
 

@@ -32,11 +32,6 @@ A Scidc még béta stádiumban van. Hibák és hiányos funkciók lehetségesek
     Az új alapértelmezett formátum a Scid <abbr>.si5</abbr> formátuma.
     A támogatás azonban még fejlesztés alatt áll.
   </li>
-
-  <li class="space">
-    A ChessBase formátum (<abbr>.cbh</abbr>) támogatása szintén
-    befagyasztásra kerül jelenlegi állapotában és nem bővül tovább.
-  </li>
 </ul>
 
 <h2>Links</h2>

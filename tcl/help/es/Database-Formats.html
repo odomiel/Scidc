@@ -60,10 +60,6 @@ Scidc supports following formats:
     <a href="#Scid">Scid (.si4, .si3)</a>
   </li>
   <li>
-    <img src="../images/ft-chessbase.png" alt="" />
-    <a href="#ChessBase">ChessBase</a>
-  </li>
-  <li>
     <img src="../images/ft-pgn.png" alt="" />
     <a href="#PGN">PGN</a>
   </li>
@@ -220,71 +216,6 @@ no pertenecen explícitamente a una base de datos y no serán tenidos en cuenta 
 Scidc.
 <span class='NEW'>Likewise any saved game list (file suffix <code>.txt</code>) will be
 disregarded.</span></p>
-
-<h2 id="ChessBase">
-<img src="../images/ft-chessbase.png" alt="" />
-ChessBase (<abbr>.cbh</abbr>, <abbr>.cbf</abbr>)
-</h2>
-
-<p>
-La compañía ChessBase mantiene su formato en secreto, motivo por el cual sólo se
-contempla el modo sólo-lectura. No toda la información de las partidas puede ser
-leída en forma correcta; en algunas partidas puede aparecer el mensaje de
-decodificación fallida.
-</p>
-
-<div class='annotation'><img src='../images/annotation.png' style='float:left; margin:0 1em 0 0' alt='annotation' />
-El soporte del formato ChessBase (.cbh) est&#225; congelado en su estado actual y no se desarrollar&#225; m&#225;s.
-</div>
-
-<div class='annotation'><img src='../images/annotation.png' style='float:left; margin:0 1em 0 0' alt='annotation' />
-Las bases de datos ChessBase no podrán utilizarse como bases de referencia.
-</div>
-
-<p>
-Habitualmente estas bases se codifican con el grupo de caracteres CP1252
-<span class='NEW'>(or CP850 with old format)</span>, pero en algunos casos
-puede requerirse una selección manual del grupo de caracteres al abrir la base de datos para
-asegurar una correcta exhibición de los nombres y de otro tipo de texto.
-</p>
-
-<p>
-Una base de datos en formato ChessBase se encuentra dividida en varios archivos separados, los más importantes de
-los cuales son:
-</p>
-
-<div class='box'>
-  <table style="margin-top: 0.5em; margin-bottom: 0.5em;">
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbh </kbd></td><td>=&nbsp;</td><td>Información de las partidas</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbg </kbd></td><td>=&nbsp;</td><td>Jugadas y variantes de las partidas</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cba </kbd></td><td>=&nbsp;</td><td>Comentarios y anotaciones</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbs </kbd></td><td>=&nbsp;</td><td>Índice principal</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbp </kbd></td><td>=&nbsp;</td><td>Índice de jugadores</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbc </kbd></td><td>=&nbsp;</td><td>Índice de comentaristas</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbt </kbd></td><td>=&nbsp;</td><td>Índice de torneos</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbe </kbd></td><td>=&nbsp;</td><td>Índice de equipos</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbj </kbd></td><td>=&nbsp;</td><td>Información de los equipos</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cko </kbd></td><td>=&nbsp;</td><td>Opening keys</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cpo </kbd></td><td>=&nbsp;</td><td>Opening keys</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.ini </kbd></td><td>=&nbsp;</td><td>Archivo de inicialización de la base de datos</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.html</kbd></td><td>=&nbsp;</td><td>Carpeta de documentos HTML</td></tr>
-  </table>
-</div>
-
-<span class='NEW'>
-<p>
-A database in old format consists of only four files:
-</p>
-
-<div class='box'>
-  <table style="margin-top: 0.5em; margin-bottom: 0.5em;">
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbf</kbd></td><td>=&nbsp;</td><td>Game data and moves</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cbi</kbd></td><td>=&nbsp;</td><td>Index data</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cko</kbd></td><td>=&nbsp;</td><td>Opening keys</td></tr>
-    <tr valign="top"><td nowrap="nowrap"><kbd>.cpo</kbd></td><td>=&nbsp;</td><td>Opening keys</td></tr>
-  </table>
-</div>
-</span>
 
 <h2 id="PGN">
 <img src="../images/ft-pgn.png" alt="" />
