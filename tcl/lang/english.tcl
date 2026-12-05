@@ -266,6 +266,7 @@
 ::menu::mc::OrdinaryMonitor				"Ordinary Monitor (Light)"
 ::menu::mc::HighQualityMonitor			"High Quality Monitor (Light)"
 ::menu::mc::NightMode					"Night Mode (Dark)"
+::menu::mc::SystemScheme				"Like the System (Light/Dark)"
 ::menu::mc::RestartRequired				"A restart of the application is required before this change can be applied everyplace."
 
 ::menu::mc::AllScidbFiles					"All Scidc files"

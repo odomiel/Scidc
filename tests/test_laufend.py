@@ -511,8 +511,66 @@ class TestLaufend(unittest.TestCase):
         self.assertEqual(INSTANZ.frage("::scidc::misc::suffixes x.si5"), "si5 sg5 sn5")
 
 
+class TestFarbschema(unittest.TestCase):
+    """Farbschema "Wie das System" (seit 26.12.05-b13).
+
+    Die Instanz laeuft mit vorhandener options.dat, also nicht als
+    Erststart: FollowSystem muss aus sein, sonst stellte ein Update
+    jedem Benutzer das gespeicherte Schema um. Gemessen wird die Wahl
+    ueber dieselbe Prozedur, die Menue und Assistent rufen; danach wird
+    der Ausgangszustand wiederhergestellt.
+    """
+
+    def setUp(self):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        self.vorher = INSTANZ.frage(
+            "list $::colors::Scheme $::colors::FollowSystem")
+
+    def tearDown(self):
+        if INSTANZ is not None:
+            schema, folgen = self.vorher.split()
+            INSTANZ.frage(f"set ::colors::Scheme {schema}; "
+                          f"set ::colors::FollowSystem {folgen}")
+
+    def test_kein_erststart_folgt_nicht_dem_system(self):
+        self.assertEqual(self.vorher.split()[1], "0")
+        self.assertEqual(INSTANZ.frage("::menu::schemeChoice"),
+                         self.vorher.split()[0])
+
+    def test_menue_fuehrt_vier_punkte(self):
+        antwort = INSTANZ.frage(
+            "catch {destroy .probeM}; menu .probeM; ::menu::build .probeM; "
+            "set m .probeM.mColors; set r {}; "
+            "for {set i 0} {$i <= [$m index end]} {incr i} "
+            "{ lappend r [$m entrycget $i -value] }; destroy .probeM; set r")
+        self.assertEqual(antwort.split(), ["dark", "lite", "night", "system"])
+
+    def test_system_wird_gemerkt_und_wieder_verlassen(self):
+        erkannt = INSTANZ.frage("::colors::systemScheme")
+        self.assertIn(erkannt, ("", "dark", "night"))
+
+        INSTANZ.frage("::menu::switchColorScheme system")
+        self.assertEqual(INSTANZ.frage("::menu::schemeChoice"), "system")
+        self.assertEqual(INSTANZ.frage("set ::colors::FollowSystem"), "1")
+        if erkannt:
+            self.assertEqual(INSTANZ.frage("set ::colors::Scheme"), erkannt)
+
+        INSTANZ.frage("::menu::switchColorScheme lite")
+        self.assertEqual(INSTANZ.frage("list $::colors::FollowSystem "
+                                       "$::colors::Scheme [::menu::schemeChoice]"),
+                         "0 lite lite")
+
+    def test_neustart_nur_bei_anderem_schema(self):
+        start = INSTANZ.frage("set ::colors::StartScheme")
+        anderes = "night" if start != "night" else "lite"
+        self.assertEqual(INSTANZ.frage(f"::menu::switchColorScheme {start}"), "0")
+        self.assertEqual(INSTANZ.frage(f"::menu::switchColorScheme {anderes}"), "1")
+
+
 if __name__ == "__main__":
     unittest.main()
+
 
 
 # ----------------------------------------------------------------------

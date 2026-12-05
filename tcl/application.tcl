@@ -1016,14 +1016,40 @@ proc Welcome {parent} {
 	grid [ttk::separator $top.sep1 -orient horizontal] \
 		-row 3 -column 0 -columnspan 4 -sticky ew -pady {0 8}
 
+	### Farbschema ########################################################
+	# Dieselbe Wahl wie im Menue Einstellungen, Farbschema. Vorgewaehlt ist
+	# "Wie das System" (colors::FollowSystem steht beim Erststart auf 1).
+	ttk::label $top.lscheme
+	grid $top.lscheme -row 4 -column 0 -columnspan 4 -sticky w -pady {0 2}
+
+	set Vars(welcome:scheme) [::menu::schemeChoice]
+	set sf [tk::frame $top.schemes -takefocus 0]
+	grid $sf -row 5 -column 0 -columnspan 4 -sticky w
+	set r 0
+	foreach choice {system dark lite night} {
+		ttk::radiobutton $sf.$choice \
+			-variable [namespace current]::Vars(welcome:scheme) \
+			-value $choice \
+			-command [namespace code [list WelcomeSetScheme $dlg $choice]] \
+			;
+		grid $sf.$choice -row [expr {$r / 2}] -column [expr {$r % 2}] -sticky w -padx {0 16}
+		incr r
+	}
+	ttk::label $top.schemehint -wraplength 420 -justify left
+	grid $top.schemehint -row 6 -column 0 -columnspan 4 -sticky w -pady {2 0}
+	set Vars(welcome:restart) 0
+
+	grid [ttk::separator $top.sep3 -orient horizontal] \
+		-row 7 -column 0 -columnspan 4 -sticky ew -pady {8 8}
+
 	### Motoren ###########################################################
 	ttk::label $top.lengines
-	grid $top.lengines -row 4 -column 0 -columnspan 4 -sticky w
+	grid $top.lengines -row 8 -column 0 -columnspan 4 -sticky w
 
 	ttk::label $top.hint -wraplength 420 -justify left
-	grid $top.hint -row 5 -column 0 -columnspan 4 -sticky w -pady {2 6}
+	grid $top.hint -row 9 -column 0 -columnspan 4 -sticky w -pady {2 6}
 
-	set row 6
+	set row 10
 	set Vars(welcome:ids) {}
 	if {[::engine::download::loadCatalog]} {
 		foreach entry [::engine::download::catalog] {
@@ -1132,12 +1158,29 @@ proc WelcomeRelabel {dlg} {
 	set top $dlg.top
 	catch { $top.title configure -text $mc::WelcomeTitle }
 	catch { $top.llang configure -text "$mc::WelcomeLanguage:" }
+	catch { $top.lscheme configure -text "$::menu::mc::ColorScheme:" }
+	foreach {choice var} {
+			system SystemScheme dark OrdinaryMonitor lite HighQualityMonitor night NightMode} {
+		catch { $top.schemes.$choice configure -text [set ::menu::mc::$var] }
+	}
+	set hint [expr {$Vars(welcome:restart) ? $::menu::mc::RestartRequired : ""}]
+	catch { $top.schemehint configure -text $hint }
 	catch { $top.lengines configure -text "$mc::WelcomeEngines:" }
 	catch { $top.hint configure -text $mc::WelcomeEngineHint }
 	catch { $top.nocat configure -text $mc::WelcomeNoCatalog }
 	catch { $Vars(welcome:button:download) configure -text $mc::WelcomeDownload }
 	catch { $Vars(welcome:button:later) configure -text $mc::WelcomeLater }
 	catch { wm title $dlg $mc::WelcomeTitle }
+}
+
+
+# Wie im Menue; statt eines Meldungsfensters erscheint der Neustart-Hinweis
+# im Assistenten selbst.
+proc WelcomeSetScheme {dlg choice} {
+	variable Vars
+
+	set Vars(welcome:restart) [::menu::switchColorScheme $choice]
+	WelcomeRelabel $dlg
 }
 
 

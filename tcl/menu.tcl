@@ -33,6 +33,7 @@ set ColorScheme					"Color Scheme"
 set OrdinaryMonitor				"Ordinary Monitor (Light)"
 set HighQualityMonitor			"High Quality Monitor (Light)"
 set NightMode					"Night Mode (Dark)"
+set SystemScheme				"Like the System (Light/Dark)"
 set RestartRequired				"A restart of the application is required before this change can be applied everyplace."
 
 set AllScidbFiles					"All Scidb files"
@@ -145,9 +146,9 @@ proc setup {} {
 
 proc build {menu} {
 	variable Fullscreen
-	variable ColorScheme_
+	variable SchemeChoice_
 
-	if {![info exists ColorScheme_]} { set ColorScheme_ $::colors::Scheme }
+	set SchemeChoice_ [schemeChoice]
 
 	### languages ############################################################
 	set m [menu $menu.mLanguages]
@@ -203,33 +204,20 @@ proc build {menu} {
 		-image $::icon::16x16::none \
 		-compound left \
 		;
-	$m add radiobutton \
-		-label $mc::OrdinaryMonitor \
-		-variable ::colors::Scheme \
-		-value dark \
-		;
-	if {$ColorScheme_ ne "dark"} {
-		$m entryconfigure [$m index end] -command [namespace code [list SwitchColorScheme dark $cmd]]
+	foreach {choice label} [list \
+			dark $mc::OrdinaryMonitor \
+			lite $mc::HighQualityMonitor \
+			night $mc::NightMode \
+			system $mc::SystemScheme \
+		] {
+		$m add radiobutton \
+			-label $label \
+			-variable [namespace current]::SchemeChoice_ \
+			-value $choice \
+			-command [namespace code [list switchColorScheme $choice $cmd]] \
+			;
+		::theme::configureRadioEntry $m
 	}
-	::theme::configureRadioEntry $m
-	$m add radiobutton \
-		-label $mc::HighQualityMonitor \
-		-variable ::colors::Scheme \
-		-value lite \
-		;
-	if {$ColorScheme_ ne "lite"} {
-		$m entryconfigure [$m index end] -command [namespace code [list SwitchColorScheme lite $cmd]]
-	}
-	::theme::configureRadioEntry $m
-	$m add radiobutton \
-		-label $mc::NightMode \
-		-variable ::colors::Scheme \
-		-value night \
-		;
-	if {$ColorScheme_ ne "night"} {
-		$m entryconfigure [$m index end] -command [namespace code [list SwitchColorScheme night $cmd]]
-	}
-	::theme::configureRadioEntry $m
 
 	### toolbars #############################################################
 	set activeParents [::toolbar::activeParents]
@@ -1087,12 +1075,31 @@ proc Progress {cmd w {value 0}} {
 } ;# namespace archive
 
 
-proc SwitchColorScheme {scheme restartCmd} {
-	set ::colors::Scheme $scheme
-	# Das passende ttk-Thema zieht der naechste Start aus dem Schema nach
-	# (end.tcl); nur das Schema selbst wird gespeichert.
-	uplevel #0 $restartCmd
+# Die Wahl im Menue: eines der drei Schemata oder "system".
+proc schemeChoice {} {
+	if {$::colors::FollowSystem} { return system }
+	return $::colors::Scheme
 }
+
+
+# "system" uebernimmt das Schema des Desktops und folgt ihm bei jedem Start
+# (colors::applySystemScheme). Der Neustart-Hinweis kommt nur, wenn sich das
+# Schema gegenueber dem Aufbau der Oberflaeche tatsaechlich aendert.
+proc switchColorScheme {choice {restartCmd {}}} {
+	if {$choice eq "system"} {
+		set ::colors::FollowSystem 1
+		::colors::applySystemScheme
+	} else {
+		set ::colors::FollowSystem 0
+		set ::colors::Scheme $choice
+	}
+	# Das passende ttk-Thema zieht der naechste Start aus dem Schema nach
+	# (end.tcl); gespeichert werden nur Schema und FollowSystem.
+	set restart [expr {$::colors::Scheme ne $::colors::StartScheme}]
+	if {$restart && [llength $restartCmd]} { uplevel #0 $restartCmd }
+	return $restart
+}
+
 
 } ;# namespace menu
 

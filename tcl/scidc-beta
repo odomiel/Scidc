@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.05 b12 Beta"
+	set version "26.12.05 b13 Beta"
 }
 
 
@@ -2264,6 +2264,66 @@ array set Colors {
 }
 
 set Scheme dark
+
+set FollowSystem [expr {[info exists ::scidc::dir::setup] && $::scidc::dir::setup}]
+
+set StartScheme dark
+
+
+proc systemScheme {} {
+	set saved [array get ::env LD_LIBRARY_PATH]
+	unset -nocomplain ::env(LD_LIBRARY_PATH)
+	try {
+		return [SystemScheme]
+	} finally {
+		array set ::env $saved
+	}
+}
+
+
+proc SystemScheme {} {
+	if {[llength [auto_execok gdbus]] && ![catch {
+			exec gdbus call --session --timeout 2 \
+				--dest org.freedesktop.portal.Desktop \
+				--object-path /org/freedesktop/portal/desktop \
+				--method org.freedesktop.portal.Settings.Read \
+				org.freedesktop.appearance color-scheme 2>@1
+		} result]} {
+		if {[regexp {uint32 ([0-9]+)} $result -> value]} {
+			switch -- $value {
+				1 { return night }
+				2 { return dark }
+			}
+		}
+	}
+
+	if {[llength [auto_execok gsettings]]} {
+		if {![catch { exec gsettings get org.gnome.desktop.interface color-scheme 2>@1 } result]} {
+			switch -glob -- $result {
+				*prefer-dark*	{ return night }
+				*prefer-light*	{ return dark }
+			}
+		}
+		if {![catch { exec gsettings get org.gnome.desktop.interface gtk-theme 2>@1 } result]} {
+			if {[string match -nocase *dark* $result]} { return night }
+			if {[string length [string trim $result "' \n"]]} { return dark }
+		}
+	}
+
+	return ""
+}
+
+
+proc applySystemScheme {} {
+	variable FollowSystem
+	variable Scheme
+
+	if {$FollowSystem} {
+		set scheme [systemScheme]
+		if {[string length $scheme]} { set Scheme $scheme }
+	}
+	return $Scheme
+}
 
 proc lookup {color} {
 	variable Colors
@@ -102730,14 +102790,38 @@ proc Welcome {parent} {
 	grid [ttk::separator $top.sep1 -orient horizontal] \
 		-row 3 -column 0 -columnspan 4 -sticky ew -pady {0 8}
 
+	### Farbschema ########################################################
+	ttk::label $top.lscheme
+	grid $top.lscheme -row 4 -column 0 -columnspan 4 -sticky w -pady {0 2}
+
+	set Vars(welcome:scheme) [::menu::schemeChoice]
+	set sf [tk::frame $top.schemes -takefocus 0]
+	grid $sf -row 5 -column 0 -columnspan 4 -sticky w
+	set r 0
+	foreach choice {system dark lite night} {
+		ttk::radiobutton $sf.$choice \
+			-variable [namespace current]::Vars(welcome:scheme) \
+			-value $choice \
+			-command [namespace code [list WelcomeSetScheme $dlg $choice]] \
+			;
+		grid $sf.$choice -row [expr {$r / 2}] -column [expr {$r % 2}] -sticky w -padx {0 16}
+		incr r
+	}
+	ttk::label $top.schemehint -wraplength 420 -justify left
+	grid $top.schemehint -row 6 -column 0 -columnspan 4 -sticky w -pady {2 0}
+	set Vars(welcome:restart) 0
+
+	grid [ttk::separator $top.sep3 -orient horizontal] \
+		-row 7 -column 0 -columnspan 4 -sticky ew -pady {8 8}
+
 	### Motoren ###########################################################
 	ttk::label $top.lengines
-	grid $top.lengines -row 4 -column 0 -columnspan 4 -sticky w
+	grid $top.lengines -row 8 -column 0 -columnspan 4 -sticky w
 
 	ttk::label $top.hint -wraplength 420 -justify left
-	grid $top.hint -row 5 -column 0 -columnspan 4 -sticky w -pady {2 6}
+	grid $top.hint -row 9 -column 0 -columnspan 4 -sticky w -pady {2 6}
 
-	set row 6
+	set row 10
 	set Vars(welcome:ids) {}
 	if {[::engine::download::loadCatalog]} {
 		foreach entry [::engine::download::catalog] {
@@ -102843,12 +102927,27 @@ proc WelcomeRelabel {dlg} {
 	set top $dlg.top
 	catch { $top.title configure -text $mc::WelcomeTitle }
 	catch { $top.llang configure -text "$mc::WelcomeLanguage:" }
+	catch { $top.lscheme configure -text "$::menu::mc::ColorScheme:" }
+	foreach {choice var} {
+			system SystemScheme dark OrdinaryMonitor lite HighQualityMonitor night NightMode} {
+		catch { $top.schemes.$choice configure -text [set ::menu::mc::$var] }
+	}
+	set hint [expr {$Vars(welcome:restart) ? $::menu::mc::RestartRequired : ""}]
+	catch { $top.schemehint configure -text $hint }
 	catch { $top.lengines configure -text "$mc::WelcomeEngines:" }
 	catch { $top.hint configure -text $mc::WelcomeEngineHint }
 	catch { $top.nocat configure -text $mc::WelcomeNoCatalog }
 	catch { $Vars(welcome:button:download) configure -text $mc::WelcomeDownload }
 	catch { $Vars(welcome:button:later) configure -text $mc::WelcomeLater }
 	catch { wm title $dlg $mc::WelcomeTitle }
+}
+
+
+proc WelcomeSetScheme {dlg choice} {
+	variable Vars
+
+	set Vars(welcome:restart) [::menu::switchColorScheme $choice]
+	WelcomeRelabel $dlg
 }
 
 
@@ -148872,6 +148971,7 @@ set ColorScheme					"Color Scheme"
 set OrdinaryMonitor				"Ordinary Monitor (Light)"
 set HighQualityMonitor			"High Quality Monitor (Light)"
 set NightMode					"Night Mode (Dark)"
+set SystemScheme				"Like the System (Light/Dark)"
 set RestartRequired				"A restart of the application is required before this change can be applied everyplace."
 
 set AllScidbFiles					"All Scidb files"
@@ -148968,9 +149068,9 @@ proc setup {} {
 
 proc build {menu} {
 	variable Fullscreen
-	variable ColorScheme_
+	variable SchemeChoice_
 
-	if {![info exists ColorScheme_]} { set ColorScheme_ $::colors::Scheme }
+	set SchemeChoice_ [schemeChoice]
 
 	### languages ############################################################
 	set m [menu $menu.mLanguages]
@@ -149023,33 +149123,20 @@ proc build {menu} {
 		-image $::icon::16x16::none \
 		-compound left \
 		;
-	$m add radiobutton \
-		-label $mc::OrdinaryMonitor \
-		-variable ::colors::Scheme \
-		-value dark \
-		;
-	if {$ColorScheme_ ne "dark"} {
-		$m entryconfigure [$m index end] -command [namespace code [list SwitchColorScheme dark $cmd]]
+	foreach {choice label} [list \
+			dark $mc::OrdinaryMonitor \
+			lite $mc::HighQualityMonitor \
+			night $mc::NightMode \
+			system $mc::SystemScheme \
+		] {
+		$m add radiobutton \
+			-label $label \
+			-variable [namespace current]::SchemeChoice_ \
+			-value $choice \
+			-command [namespace code [list switchColorScheme $choice $cmd]] \
+			;
+		::theme::configureRadioEntry $m
 	}
-	::theme::configureRadioEntry $m
-	$m add radiobutton \
-		-label $mc::HighQualityMonitor \
-		-variable ::colors::Scheme \
-		-value lite \
-		;
-	if {$ColorScheme_ ne "lite"} {
-		$m entryconfigure [$m index end] -command [namespace code [list SwitchColorScheme lite $cmd]]
-	}
-	::theme::configureRadioEntry $m
-	$m add radiobutton \
-		-label $mc::NightMode \
-		-variable ::colors::Scheme \
-		-value night \
-		;
-	if {$ColorScheme_ ne "night"} {
-		$m entryconfigure [$m index end] -command [namespace code [list SwitchColorScheme night $cmd]]
-	}
-	::theme::configureRadioEntry $m
 
 	### toolbars #############################################################
 	set activeParents [::toolbar::activeParents]
@@ -149854,10 +149941,25 @@ proc Progress {cmd w {value 0}} {
 } ;# namespace archive
 
 
-proc SwitchColorScheme {scheme restartCmd} {
-	set ::colors::Scheme $scheme
-	uplevel #0 $restartCmd
+proc schemeChoice {} {
+	if {$::colors::FollowSystem} { return system }
+	return $::colors::Scheme
 }
+
+
+proc switchColorScheme {choice {restartCmd {}}} {
+	if {$choice eq "system"} {
+		set ::colors::FollowSystem 1
+		::colors::applySystemScheme
+	} else {
+		set ::colors::FollowSystem 0
+		set ::colors::Scheme $choice
+	}
+	set restart [expr {$::colors::Scheme ne $::colors::StartScheme}]
+	if {$restart && [llength $restartCmd]} { uplevel #0 $restartCmd }
+	return $restart
+}
+
 
 } ;# namespace menu
 
@@ -150025,6 +150127,7 @@ proc WriteOptions {chan} {
 	options::writeList $chan ::dialog::choosecolor::userColorList
 	options::writeItem $chan ::table::options
 	options::writeItem $chan ::colors::Scheme
+	options::writeItem $chan ::colors::FollowSystem
 	options::writeItem $chan ::toolbar::Options
 	options::writeItem $chan ::fsbox::bookmarks::Bookmarks
 	options::writeItem $chan ::fsbox::Options
@@ -150094,6 +150197,8 @@ proc ::toolbar::setOptions {id options} {
 proc dialog::fsbox::setBookmarks {args} {}
 
 options::sourceFile
+colors::applySystemScheme
+set colors::StartScheme $::colors::Scheme
 debug::init
 
 if {[catch {

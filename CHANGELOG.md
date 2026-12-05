@@ -8,6 +8,16 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.05
 
+- **b13** – Farbschema „Wie das System (Hell/Dunkel)“: vierter Punkt unter Einstellungen,
+  Farbschema, und dieselbe Wahl im Willkommensfenster beim ersten Start (dort vorgewählt). Das
+  Schema folgt dann bei jedem Start dem Desktop – Nachtmodus bei dunkler, gewöhnlicher Monitor
+  bei heller Einstellung. Gefragt wird das freedesktop-Portal (`org.freedesktop.appearance
+  color-scheme` über `gdbus`, GNOME, KDE u.a.), danach GNOME direkt (`gsettings`:
+  `color-scheme`, dann ein „dark“ im GTK-Thema); ohne Ergebnis bleibt das gespeicherte Schema.
+  Im AppImage läuft die Abfrage ohne dessen `LD_LIBRARY_PATH`. Neu gespeichert wird
+  `::colors::FollowSystem`; es steht nur beim allerersten Start auf 1, wer schon ein Schema
+  hat, behält es. Der Neustart-Hinweis kommt nur, wenn sich das Schema gegenüber dem Start
+  wirklich ändert, im Assistenten als Zeile statt als Meldungsfenster. Lage 3: `TestFarbschema`.
 - **b12** – Toter Code samt seinen TODOs entfernt. C++: `src/tk/ogl/` (wird nirgends gebaut),
   der nie aktive `TK_9_0_COMPAT`-Block in `tk_compat.h` mit fünf leeren Platzhaltern,
   `Cursor::gameIndex` (warf „not yet implemented“, kein Aufrufer), `MultiCursor::famChanged`/

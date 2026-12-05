@@ -569,6 +569,78 @@ array set Colors {
 
 set Scheme dark
 
+# FollowSystem: das Schema folgt beim Start der Hell/Dunkel-Einstellung des
+# Desktops (siehe systemScheme). Vorgabe nur beim allerersten Start - wer schon
+# ein Schema gespeichert hat, behaelt es.
+set FollowSystem [expr {[info exists ::scidc::dir::setup] && $::scidc::dir::setup}]
+
+# Das Schema, mit dem die Oberflaeche aufgebaut wurde (end.tcl). Ein davon
+# abweichendes Schema greift erst nach einem Neustart vollstaendig.
+set StartScheme dark
+
+
+# Hell oder dunkel nach Wunsch des Desktops: "night" fuer dunkel, "dark" (der
+# gewoehnliche helle Monitor, die Vorgabe) fuer hell, "" wenn sich nichts
+# ermitteln laesst. Gefragt wird zuerst das freedesktop-Portal (GNOME, KDE,
+# Xfce u.a.: 1 = dunkel, 2 = hell, 0 = keine Vorliebe), dann GNOME direkt.
+proc systemScheme {} {
+	# Im AppImage zeigt LD_LIBRARY_PATH auf die mitgelieferten Bibliotheken;
+	# die Hilfsprogramme des Systems sollen ihre eigenen laden.
+	set saved [array get ::env LD_LIBRARY_PATH]
+	unset -nocomplain ::env(LD_LIBRARY_PATH)
+	try {
+		return [SystemScheme]
+	} finally {
+		array set ::env $saved
+	}
+}
+
+
+proc SystemScheme {} {
+	if {[llength [auto_execok gdbus]] && ![catch {
+			exec gdbus call --session --timeout 2 \
+				--dest org.freedesktop.portal.Desktop \
+				--object-path /org/freedesktop/portal/desktop \
+				--method org.freedesktop.portal.Settings.Read \
+				org.freedesktop.appearance color-scheme 2>@1
+		} result]} {
+		if {[regexp {uint32 ([0-9]+)} $result -> value]} {
+			switch -- $value {
+				1 { return night }
+				2 { return dark }
+			}
+		}
+	}
+
+	if {[llength [auto_execok gsettings]]} {
+		if {![catch { exec gsettings get org.gnome.desktop.interface color-scheme 2>@1 } result]} {
+			switch -glob -- $result {
+				*prefer-dark*	{ return night }
+				*prefer-light*	{ return dark }
+			}
+		}
+		if {![catch { exec gsettings get org.gnome.desktop.interface gtk-theme 2>@1 } result]} {
+			if {[string match -nocase *dark* $result]} { return night }
+			if {[string length [string trim $result "' \n"]]} { return dark }
+		}
+	}
+
+	return ""
+}
+
+
+# Das Schema nach FollowSystem festlegen; ohne Ergebnis bleibt das gespeicherte.
+proc applySystemScheme {} {
+	variable FollowSystem
+	variable Scheme
+
+	if {$FollowSystem} {
+		set scheme [systemScheme]
+		if {[string length $scheme]} { set Scheme $scheme }
+	}
+	return $Scheme
+}
+
 proc lookup {color} {
 	variable Colors
 	variable Scheme

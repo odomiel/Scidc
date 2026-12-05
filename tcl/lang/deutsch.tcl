@@ -266,6 +266,7 @@
 ::menu::mc::OrdinaryMonitor				"Gewöhnlicher Monitor (Hell)"
 ::menu::mc::HighQualityMonitor			"Hochwertiger Monitor (Hell)"
 ::menu::mc::NightMode					"Nachtmodus (Dunkel)"
+::menu::mc::SystemScheme				"Wie das System (Hell/Dunkel)"
 ::menu::mc::RestartRequired				"Ein Neustart dieser Applikation ist erforderlich bevor diese Änderung durchgehend angewendet werden kann."
 
 ::menu::mc::AllScidbFiles					"Alle Scidc Dateien"

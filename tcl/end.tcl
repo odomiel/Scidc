@@ -193,6 +193,7 @@ proc WriteOptions {chan} {
 	# ::menu::Theme wird nicht mehr gespeichert - das ttk-Thema wird beim Start
 	# aus ::colors::Scheme abgeleitet (::menu::themeForScheme).
 	options::writeItem $chan ::colors::Scheme
+	options::writeItem $chan ::colors::FollowSystem
 	options::writeItem $chan ::toolbar::Options
 	options::writeItem $chan ::fsbox::bookmarks::Bookmarks
 	options::writeItem $chan ::fsbox::Options
@@ -269,6 +270,8 @@ proc ::toolbar::setOptions {id options} {
 proc dialog::fsbox::setBookmarks {args} {}
 
 options::sourceFile
+colors::applySystemScheme
+set colors::StartScheme $::colors::Scheme
 debug::init
 
 # START OF MIGRATION ################################################################

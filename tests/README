@@ -363,6 +363,13 @@ Zielordner landen muessen (beide Seiten geprueft); unbrauchbare Namen, Groessen
 und ein abgebrochenes Archiv, die mit 0 enden statt zu haengen; und die Pruefung
 "schon offen" in OpenArchive. Gegengeprobt: am alten Stand scheitern alle vier.
 
+Dazu vier Faelle um das Farbschema "Wie das System" (TestFarbschema, seit
+26.12.05-b13): ohne Erststart bleibt FollowSystem aus, das Menue fuehrt vier
+Punkte, die Wahl "system" wird gemerkt und wieder verlassen, und der
+Neustart-Hinweis kommt nur bei einem anderen Schema als dem beim Start. Die
+Erkennung selbst haengt am Desktop und wird nur auf ein gueltiges Ergebnis
+geprueft; der Assistent beim Erststart ist von Hand gemessen.
+
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine
 SCI-Datenbank an, verfaelscht in der .scn den Index des ersten Spielers und
