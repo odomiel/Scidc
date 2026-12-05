@@ -28,7 +28,7 @@ test_version.py   Die Version an ihren drei Stellen, das Schema, das
                   Abschnitten, Zaehler absteigend und ohne
                   Wiederholung -- release.sh sucht den Eintrag nur bis
                   zur naechsten "## "-Zeile.
-test_sprachen.py  Die sechs Sprachdateien: Kodierung gegen die
+test_sprachen.py  Die beiden Sprachdateien: Kodierung gegen die
                   Deklaration in localization.tcl, Zeilenformat,
                   doppelte Schluessel, Namensraeume.
 test_hilfe.py     Inhaltsverzeichnisse, Rueckfall auf en/de, die
@@ -323,8 +323,9 @@ frischer Klon meldet keinen Fehler.
 
 Geprueft werden zehn Dinge, die nur zur Laufzeit messbar sind: die
 Version der antwortenden Instanz, die Trennung vom Benutzerbestand, ein
-Start ohne Ausnahme auf stderr, dass alle sechs Sprachen angenommen
-werden und das Umschalten in beide Richtungen ankommt, die in CLAUDE.md
+Start ohne Ausnahme auf stderr, dass beide Sprachen angenommen
+werden, das Umschalten in beide Richtungen ankommt und eine entfernte
+Sprache (es/it/hu/sv, seit 26.12.05-b9) still auf Englisch zurueckfaellt, die in CLAUDE.md
 genannten Widgetpfade, die Ziehbarkeit der Elo-Spalten (Rueckfallprobe
 zu 26.09.18-b5), die Farbaufloesung im Nachtmodus, das SCV-Archiv ohne
 SI5 (26.10.26-b1) und zwei Stichproben in die C++-Bruecke.

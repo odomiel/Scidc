@@ -434,8 +434,15 @@ proc selectLang {{lang {}}} {
 	if {[llength $lang]} { set Language $lang }
 
 	if {![info exists ::mc::lang$Language]} {
-		set msg "Language '$Language' is currently not supported, a volunteer is wanted who likes to finish the translation for '$Language'."
-		after idle [list ::dialog::info -message $msg]
+		# Seit 26.12.05-b9 gibt es nur noch Deutsch und Englisch. Wer zuvor
+		# Espanol, Italiano, Magyar oder Svenska eingestellt hatte, landet
+		# still bei Englisch -- ein Aufruf nach Freiwilligen fuer eine
+		# bewusst entfernte Sprache waere irrefuehrend.
+		set removed [list Espa\u00f1ol Italiano Magyar Svenska]
+		if {$Language ni $removed} {
+			set msg "Language '$Language' is currently not supported, a volunteer is wanted who likes to finish the translation for '$Language'."
+			after idle [list ::dialog::info -message $msg]
+		}
 		set Language English
 	}
 

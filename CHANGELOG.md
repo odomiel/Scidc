@@ -8,6 +8,13 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.05
 
+- **b9** – Nur noch Deutsch und Englisch: die Sprachdateien Español, Italiano, Magyar und
+  Svenska (samt ihren ECO- und NAG-Übersetzungen) und die Hilfeverzeichnisse `es/`, `it/`,
+  `hu/`, `sv/` sind entfernt, ebenso die Einträge in `localization.tcl` und die spanischen und
+  italienischen Texte in `end.tcl`. Wer eine der vier Sprachen eingestellt hatte, landet beim
+  Start still bei Englisch; `selectLang` plant den Aufruf nach Freiwilligen nur noch für
+  wirklich unbekannte Sprachen ein. Prüfreihe auf zwei Sprachen umgestellt, neuer Lage-3-Fall
+  samt Gegenprobe.
 - **b8** – Unterstützung für ChessBase-Datenbanken entfernt. Die Codecs `src/db/cbh/` und
   `src/db/cbf/`, das Werkzeug `cbh2si4` samt Man-Page, die Formatwerte `format::ChessBase`/
   `ChessBaseDOS` und ihre Zweige in DB-Schicht, Brücke und `cdb2sci` sind weg, ebenso die

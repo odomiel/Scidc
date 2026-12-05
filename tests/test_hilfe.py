@@ -19,7 +19,7 @@ from html import unescape
 
 from . import ist_utf8, lies_bytes, pfad
 
-SPRACHEN = ("de", "en", "es", "it", "hu", "sv")
+SPRACHEN = ("de", "en")   # es/it/hu/sv entfernt in 26.12.05-b9
 
 #: Rueckfallkette aus tcl/dialogs/help.tcl (~Zeile 367).
 RUECKFALL = ("en", "de")
@@ -31,9 +31,6 @@ LATIN1_AUSNAHMEN = {
     "en/CQL-File-Format.txt",
     "en/ECO-Code.txt",
     "en/Tip-of-the-Day.txt",
-    "es/File-Selection-Dialog.txt",
-    "es/Overview.txt",
-    "it/Clipbase.txt",
 }
 
 
@@ -150,7 +147,7 @@ def txt_dateien():
 
 class TestInhaltsverzeichnis(unittest.TestCase):
     def test_jede_sprache_hat_ein_verzeichnis_oder_keines(self):
-        """sv hat keines -- das ist bekannt und kein Fehler."""
+        """Beide gepflegten Sprachen fuehren eines."""
         mit = [s for s in SPRACHEN if os.path.isfile(hilfepfad(s, "Contents.dat"))]
         self.assertIn("de", mit)
         self.assertIn("en", mit)
@@ -259,8 +256,9 @@ class TestErzeugbarkeit(unittest.TestCase):
     sind davon abgewichen (ihr Kopf wurde von Hand modernisiert, der
     Generator steht noch auf dem Scidb-Stand mit
     sourceforge-Verweisen), 36 Quellen fuehren kein END, und drei
-    scheitern an ihrer Kodierung (es/File-Selection-Dialog,
-    es/Overview, it/Clipbase sind Latin-1 ohne CHARSET-Zeile).
+    scheiterten an ihrer Kodierung (es/File-Selection-Dialog,
+    es/Overview, it/Clipbase, Latin-1 ohne CHARSET-Zeile; mit den
+    Sprachen es/it in 26.12.05-b9 entfernt).
     Nachmessen laesst sich das nur mit dem Generator selbst:
 
         cd tcl/help/de && LD_LIBRARY_PATH=../../../deps/tcltk/lib \\

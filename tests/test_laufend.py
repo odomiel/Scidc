@@ -5,7 +5,7 @@
 # das Programm wirklich gestartet und von aussen befragt: ueber Tk
 # "send" an die Anwendungskennung Scidc. Nur so laesst sich pruefen, was
 # erst zur Laufzeit entsteht -- dass C++, Tcl und Bundle dieselbe
-# Version melden, dass Tcl 9 alle sechs Sprachdateien annimmt, dass die
+# Version melden, dass Tcl 9 beide Sprachdateien annimmt, dass die
 # dokumentierten Widgetpfade stimmen und die Spalten ziehbar sind.
 #
 # Drei Vorsichtsmassnahmen:
@@ -312,7 +312,7 @@ class TestLaufend(unittest.TestCase):
         # zusammen, bricht Tcl 9 die komplette Uebersetzung ab. Das zeigt
         # sich nur hier.
         tabelle = sprachen()
-        self.assertGreaterEqual(len(tabelle), 6)
+        self.assertEqual(len(tabelle), 2)
 
         try:
             for name, kuerzel, _, datei in tabelle:
@@ -320,6 +320,36 @@ class TestLaufend(unittest.TestCase):
                 self.assertTrue(gut, f"{name} ({datei}): {text}")
                 self.assertEqual(INSTANZ.frage("set ::mc::langID"), kuerzel, name)
         finally:
+            INSTANZ.frage("::mc::setLang en")
+
+    def test_entfernte_sprache_faellt_still_auf_englisch(self):
+        """Espanol, Italiano, Magyar, Svenska gibt es seit 26.12.05-b9
+        nicht mehr. Steht eine davon noch in options.dat, soll der Start
+        bei Englisch landen -- ohne den Aufruf nach Freiwilligen, den
+        selectLang fuer unbekannte Sprachen per "after idle" einplant.
+
+        ::dialog::info wird dafuer kurz durch eine Aufzeichnung ersetzt:
+        ein echter Dialog ist modal und haelt die Instanz an. Gegenprobe
+        mit einer erfundenen Sprache: dort muss der Aufruf weiter kommen,
+        sonst belegte der erste Teil nichts.
+        """
+        INSTANZ.frage("rename ::dialog::info ::dialog::__info_probe; "
+                      "set ::__probeInfo 0; "
+                      "proc ::dialog::info {args} { incr ::__probeInfo }")
+        try:
+            INSTANZ.frage("::mc::selectLang Espa\u00f1ol; update idletasks")
+            self.assertEqual(INSTANZ.frage("set ::mc::langID"), "en")
+            self.assertEqual(INSTANZ.frage("set ::__probeInfo"), "0",
+                             "fuer eine entfernte Sprache kam der Freiwilligen-Aufruf")
+
+            INSTANZ.frage("::mc::selectLang Klingonisch; update idletasks")
+            self.assertEqual(INSTANZ.frage("set ::mc::langID"), "en")
+            self.assertEqual(INSTANZ.frage("set ::__probeInfo"), "1",
+                             "Gegenprobe: fuer eine unbekannte Sprache kam kein Aufruf")
+        finally:
+            INSTANZ.frage("rename ::dialog::info {}; "
+                          "rename ::dialog::__info_probe ::dialog::info; "
+                          "unset -nocomplain ::__probeInfo")
             INSTANZ.frage("::mc::setLang en")
 
     def test_umschalten_aendert_die_texte_wirklich(self):

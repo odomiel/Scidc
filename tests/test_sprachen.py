@@ -50,7 +50,7 @@ class TestTabelle(unittest.TestCase):
     """localization.tcl ist die Vorschrift, nach der geladen wird."""
 
     def test_die_tabelle_laesst_sich_lesen(self):
-        self.assertEqual(len(sprachen()), 6, "Es sind sechs Sprachen")
+        self.assertEqual(len(sprachen()), 2, "Es sind zwei Sprachen (seit 26.12.05-b9)")
 
     def test_jede_eingetragene_datei_liegt_da(self):
         for _, _, _, datei in sprachen():
@@ -148,7 +148,7 @@ class TestZeilen(unittest.TestCase):
         """Ein Schluessel in einem geloeschten Namensraum bricht den Start ab.
 
         Tcl: can't set "::x::mc::Key": parent namespace doesn't exist.
-        Beim Entfernen eines Features muessen darum alle sechs
+        Beim Entfernen eines Features muessen darum beide
         Sprachdateien mitgeraeumt werden.
         """
         bekannt = namensraeume()

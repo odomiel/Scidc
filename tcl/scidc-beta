@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.05 b8 Beta"
+	set version "26.12.05 b9 Beta"
 }
 
 
@@ -18232,8 +18232,11 @@ proc selectLang {{lang {}}} {
 	if {[llength $lang]} { set Language $lang }
 
 	if {![info exists ::mc::lang$Language]} {
-		set msg "Language '$Language' is currently not supported, a volunteer is wanted who likes to finish the translation for '$Language'."
-		after idle [list ::dialog::info -message $msg]
+		set removed [list Espa\u00f1ol Italiano Magyar Svenska]
+		if {$Language ni $removed} {
+			set msg "Language '$Language' is currently not supported, a volunteer is wanted who likes to finish the translation for '$Language'."
+			after idle [list ::dialog::info -message $msg]
+		}
 		set Language English
 	}
 
@@ -149906,13 +149909,9 @@ proc notYetImplemented {parent what} {
 
 	set hdr(de) "Noch nicht implementiert."
 	set hdr(en) "Not yet implemented."
-	set hdr(es) "Aún no implementado."
-	set hdr(it) "Non ancora implementato."
 
 	set msg(de) "Diese Funktionalität ist noch nicht implementiert worden, sie dient nur zur Voransicht."
 	set msg(en) "This functionality is not yet implemented. This is only a preview."
-	set msg(es) "Esta función aún no fue implementada. Esta es sólo una muestra preliminar."
-	set msg(it) "Questa funzione non è ancora implementata. Questa è solo un'anteprima."
 
 	::dialog::info -message $hdr($::mc::langID) -detail $msg($::mc::langID) -parent $parent
 }
