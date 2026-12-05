@@ -1281,7 +1281,7 @@ proc OpenUri {w uriFiles} {
 	variable ${w}::Vars
 
 	set parent $w.content
-	set allowedExtensions {.sci .scv .si3 .si4 .cbh .cbf .pgn .pgn.gz .bpgn .bpgn.gz .zip .CBF .PGN .ZIP}
+	set allowedExtensions {.sci .scv .sc7 .si3 .si4 .cbh .cbf .pgn .pgn.gz .bpgn .bpgn.gz .zip .CBF .PGN .ZIP}
 	set databaseList [ParseUriFiles $parent $uriFiles $allowedExtensions open]
 
 	# take into account that the application is currently loading a database

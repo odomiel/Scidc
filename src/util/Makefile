@@ -22,6 +22,7 @@ SRC_CXX = \
 	u_piped_progress.cpp \
 	u_progress.cpp \
 	u_rkiss.cpp \
+	u_sevenzip.cpp \
 	u_zlib_ostream.cpp\
 	u_zstream.cpp \
 
@@ -433,3 +434,12 @@ u_zstream.o: minizip/mz.h
 u_zstream.o: minizip/mz_strm.h
 u_zstream.o: minizip/mz_zip.h
 u_zstream.o: minizip/mz_zip_rw.h
+u_sevenzip.o: u_sevenzip.h
+u_sevenzip.o: ../mstl/m_string.h
+u_sevenzip.o: ../mstl/m_vector.h
+u_sevenzip.o: lzma/7z.h
+u_sevenzip.o: lzma/7zTypes.h
+u_sevenzip.o: lzma/7zCrc.h
+u_sevenzip.o: lzma/Alloc.h
+u_sevenzip.o: lzma/Lzma2Enc.h
+u_sevenzip.o: lzma/LzmaEnc.h

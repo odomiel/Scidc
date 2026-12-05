@@ -38,6 +38,7 @@ LIBS = \
 	mstl/libmstl.a \
 	util/libhyphenate/libhyphenate.a \
 	util/universalchardet/libchardet.a \
+	util/lzma/liblzma7z.a \
 
 TCL_LIBS = \
 	tcl/libtcl.a \
@@ -73,7 +74,7 @@ ALL_LIBS = $(LIBS) $(TCL_LIBRARY) $(ZZIPLIB_LIB) $(MINIZIP_LIB) $(ZLIB_LIB) $(EX
 ALL_TK_LIBS = $(TCL_LIBS) $(TK_LIBS) $(TK_LIBRARY) $(X_LIBRARY)
 #ALL_TK_LIBS = $(TCL_LIBS) $(TK_LIBS) -L/usr/local/lib -ltk $(X_LIBRARY)
 
-SUBDIRS = db app mstl sys tcl tk/jpeg tk/svg/agg tk/svg tk/treectrl tk/html tk/text tk/tkdnd tk util util/minizip util/libTeXt util/libharu util/universalchardet util/libhyphenate $(LIB_SUBDIRS)
+SUBDIRS = db app mstl sys tcl tk/jpeg tk/svg/agg tk/svg tk/treectrl tk/html tk/text tk/tkdnd tk util util/minizip util/libTeXt util/libharu util/universalchardet util/libhyphenate util/lzma $(LIB_SUBDIRS)
 
 TARGETS = extend_eco dump_eco code2eco eco2code best_move guess_move pawn_progress cbh2si4 cdb2sci $(TK_PROGRAM) $(TCL_PROGRAM)
 
@@ -93,6 +94,7 @@ TEST_SRC = \
 	tests/t_si5_name_list.cpp \
 	tests/t_mark.cpp \
 	tests/t_bit_functions.cpp \
+	tests/t_sevenzip.cpp \
 
 TEST_OBJ = $(TEST_SRC:.cpp=.o)
 
@@ -251,6 +253,9 @@ util/universalchardet/chardet.a:
 
 util/libhyphenate/libhyphenate.a:
 	$(MAKE) -C util/libhyphenate
+
+util/lzma/liblzma7z.a:
+	$(MAKE) -C util/lzma
 
 tcl/libtcl.a:
 	$(MAKE) -C tcl

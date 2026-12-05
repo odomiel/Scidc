@@ -36,7 +36,14 @@ BIBLIOTHEKEN = (
       r"^#define\s+HPDF_BUGFIX_VERSION\s+(\d+)")),
     ("zziplib", "src/util/zzip/_config.h",
      (r'^#define\s+ZZIP_VERSION\s+"([^"]+)"',)),
+    ("LZMA SDK", "src/util/lzma/7zVersion.h",
+     (r'^#define\s+MY_VERSION_NUMBERS\s+"([^"]+)"',)),
 )
+
+#: Dateien aus dem LZMA SDK ohne Lizenzkopf. 7zVersion.h ist nur die
+#: Versionsmarke fuer tools/check-updates.py, wird nirgends eingebunden und
+#: fuehrt ihren Vermerk als Zeichenkette (MY_COPYRIGHT_PD "Public domain").
+LZMA_OHNE_KOPF = {"7zVersion.h"}
 
 
 class TestLizenztexte(unittest.TestCase):
@@ -129,6 +136,38 @@ class TestMitgelieferteBibliotheken(unittest.TestCase):
         text = lies("src/util/zlib/Makefile")
         self.assertIn("Z_HAVE_UNISTD_H", text)
         self.assertIn("_LARGEFILE64_SOURCE", text)
+
+    def test_aus_dem_lzma_sdk_kommt_nur_gemeinfreies(self):
+        """Laut DOC/License.txt von 7-Zip ist nur gemeinfrei, was es selbst
+        erklaert; alles andere steht unter der LGPL, Xxh64.c und
+        ZstdDec.c unter BSD. Eine beim Nachziehen mitkopierte Datei ohne
+        den Vermerk faellt hier auf."""
+        ordner = pfad("src/util/lzma")
+        for name in sorted(os.listdir(ordner)):
+            if not name.endswith((".c", ".h")):
+                continue
+            if name in LZMA_OHNE_KOPF:
+                with self.subTest(datei=name):
+                    self.assertIn('"Igor Pavlov : Public domain"',
+                                  lies(os.path.join("src/util/lzma", name)))
+                    for andere in os.listdir(ordner):
+                        if andere.endswith((".c", ".h")) and andere != name:
+                            self.assertNotIn(name, lies(os.path.join("src/util/lzma", andere),
+                                                        "latin-1"),
+                                             "%s bindet %s ein" % (andere, name))
+                continue
+            with self.subTest(datei=name):
+                kopf = lies(os.path.join("src/util/lzma", name), "latin-1")[:400]
+                self.assertIn("public domain", kopf.lower(),
+                              "%s erklaert sich nicht als gemeinfrei" % name)
+
+    def test_das_lzma_sdk_wird_einfaedig_gebaut(self):
+        """Ohne Z7_ST braeuchte Lzma2Enc MtCoder und Threads, die nicht
+        mitkopiert sind; ohne Z7_PPMD_SUPPORT liest 7zDec kein PPMd."""
+        text = lies("src/util/lzma/Makefile")
+        self.assertIn("-DZ7_ST", text)
+        self.assertIn("-DZ7_PPMD_SUPPORT", text)
+        self.assertIn("liblzma7z", lies("src/Makefile"))
 
     def test_minizip_wird_ohne_aes_gebaut(self):
         """Die AES-Verschluesselung ist nicht gebuendelt.

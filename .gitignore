@@ -49,3 +49,4 @@ __pycache__/
 src/dbtest
 src/tests/*.o
 src/tests/*.d
+src/util/lzma/*.d

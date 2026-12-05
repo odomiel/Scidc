@@ -648,6 +648,142 @@ class TestDatenbank(unittest.TestCase):
                     INSTANZ.roh("::scidc::db::close {%s}" % ziel)
 
 
+class TestSc7(unittest.TestCase):
+    """SC7-Archive (Scidc2go): Packen, Erkennen, Entpacken, Oeffnen.
+
+    Lage 2 (`src/tests/t_sevenzip.cpp`) prueft den 7z-Container gegen die
+    Testdateien von Scidc2go und gegen praeparierte Archive. Hier geht es
+    um das, was erst im Programm zusammenkommt: dass die Dateien, die der
+    DB-Schreiber jedes Formats erzeugt, ueber die Bruecke durch ein
+    Archiv kommen und danach wieder als Datenbank aufgehen -- und dass
+    `openBase` eine .sc7 neben sich entpackt und die Datenbank oeffnet.
+    """
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+
+    def ordner(self, name):
+        pfadname = os.path.join(INSTANZ.heim, "sc7", name)
+        os.makedirs(pfadname, exist_ok=True)
+        return pfadname
+
+    def datenbank(self, ordner, endung):
+        ziel = os.path.join(ordner, "partien.%s" % endung)
+        TestDatenbank.anlegen(self, ziel)
+        try:
+            TestDatenbank.importieren(self, ziel)
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+        return ziel
+
+    @staticmethod
+    def tcl_liste(dateien):
+        return " ".join("{%s}" % d for d in dateien)
+
+    def test_jedes_format_ueberlebt_den_umlauf_durch_sc7(self):
+        """Erst die Prueffolge belegt etwas: packen, die Hauptdatei
+        erkennen, entpacken, byteweise vergleichen und **wieder
+        oeffnen**. SI5 ist das Format, das Scidc2go selbst schreibt."""
+        for endung, beschreibbar, teile in FORMATE + (("pgn", True, ("pgn",)),):
+            with self.subTest(format=endung):
+                quelle = self.ordner("quelle-" + endung)
+                ziel = self.ordner("ziel-" + endung)
+
+                if endung == "pgn":
+                    shutil.copy(self.pgn, os.path.join(quelle, "partien.pgn"))
+                else:
+                    self.datenbank(quelle, endung)
+
+                dateien = [os.path.join(quelle, "partien.%s" % t) for t in teile]
+                archiv = os.path.join(INSTANZ.heim, "sc7", "partien-%s.sc7" % endung)
+
+                INSTANZ.frage("::scidc::misc::sc7 create {%s} [list %s]"
+                              % (archiv, self.tcl_liste(dateien)))
+
+                with open(archiv, "rb") as f:
+                    self.assertEqual(f.read(6), b"7z\xbc\xaf\x27\x1c")
+
+                namen = INSTANZ.frage("::scidc::misc::sc7 inspect {%s}" % archiv).split()
+                self.assertEqual(namen, ["partien.%s" % t for t in teile])
+
+                INSTANZ.frage("::scidc::misc::sc7 extract {%s} {%s} [list %s]"
+                              % (archiv, ziel, " ".join(namen)))
+
+                for t in teile:
+                    with open(os.path.join(quelle, "partien.%s" % t), "rb") as a, \
+                         open(os.path.join(ziel, "partien.%s" % t), "rb") as b:
+                        self.assertEqual(a.read(), b.read(), "partien.%s" % t)
+
+                self.assertEqual(sorted(os.listdir(ziel)),
+                                 sorted("partien.%s" % t for t in teile),
+                                 "Zwischendateien zurueckgeblieben")
+
+                if endung != "pgn":
+                    db = os.path.join(ziel, "partien.%s" % endung)
+                    try:
+                        INSTANZ.frage("::scidc::db::load {%s} ::probeProgress {} -readonly %d"
+                                      % (db, 0 if beschreibbar else 1))
+                        self.assertEqual(TestDatenbank.partien(self, db), "2")
+                    finally:
+                        INSTANZ.roh("::scidc::db::close {%s}" % db)
+
+    def test_openbase_entpackt_neben_das_archiv_und_oeffnet(self):
+        """Der Weg ueber die Oberflaeche, wie bei .scv."""
+        quelle = self.ordner("quelle-open")
+        self.datenbank(quelle, "si5")
+        dateien = [os.path.join(quelle, "partien.%s" % t) for t in ("si5", "sg5", "sn5")]
+
+        ablage = self.ordner("ablage")
+        archiv = os.path.join(ablage, "Turnier.SC7")   # Endung in Grossbuchstaben
+        INSTANZ.frage("::scidc::misc::sc7 create {%s} [list %s]"
+                      % (archiv, self.tcl_liste(dateien)))
+
+        db = os.path.join(ablage, "partien.si5")
+        try:
+            INSTANZ.frage("::application::database::openBase .application {%s} no" % archiv)
+            self.assertEqual(INSTANZ.frage("::scidc::db::get open? {%s}" % db), "1")
+            self.assertEqual(TestDatenbank.partien(self, db), "2")
+            self.assertEqual(sorted(os.listdir(ablage)),
+                             ["Turnier.SC7", "partien.sg5", "partien.si5", "partien.sn5"])
+        finally:
+            INSTANZ.roh("::application::database::closeBase .application {%s}" % db)
+
+    def test_unbrauchbare_archive_werden_mit_grund_abgewiesen(self):
+        ordner = self.ordner("kaputt")
+
+        kein7z = os.path.join(ordner, "zip.sc7")
+        with open(kein7z, "wb") as f:
+            f.write(b"PK\x03\x04 kein 7z")
+        ok, text = INSTANZ.roh("::scidc::misc::sc7 inspect {%s}" % kein7z)
+        self.assertFalse(ok)
+        self.assertIn("not a 7z archive", text)
+
+        notiz = os.path.join(ordner, "liesmich.txt")
+        with open(notiz, "w") as f:
+            f.write("keine Datenbank\n")
+        nurtext = os.path.join(ordner, "text.sc7")
+        INSTANZ.frage("::scidc::misc::sc7 create {%s} [list {%s}]" % (nurtext, notiz))
+        ok, text = INSTANZ.roh("::scidc::misc::sc7 inspect {%s}" % nurtext)
+        self.assertFalse(ok)
+        self.assertIn("no database", text)
+
+        # Eine SI5 ohne Namensdatei ist ungueltig, nicht etwa eine halbe Datenbank.
+        quelle = self.ordner("quelle-halb")
+        self.datenbank(quelle, "si5")
+        halb = os.path.join(ordner, "halb.sc7")
+        INSTANZ.frage("::scidc::misc::sc7 create {%s} [list {%s} {%s}]"
+                      % (halb, os.path.join(quelle, "partien.si5"),
+                         os.path.join(quelle, "partien.sg5")))
+        ok, text = INSTANZ.roh("::scidc::misc::sc7 inspect {%s}" % halb)
+        self.assertFalse(ok)
+        self.assertIn("partien.sn5", text)
+
+    def test_der_menueeintrag_ist_verdrahtet(self):
+        self.assertIn("dbCreateSc7", INSTANZ.frage("info body ::application::database::PopupMenu"))
+        self.assertIn("sc7 create", INSTANZ.frage("info body ::menu::dbCreateSc7"))
+        self.assertIn("OpenSc7", INSTANZ.frage("info body ::application::database::openBase"))
+
+
 class TestBeschaedigteDatenbank(unittest.TestCase):
     """Eine praeparierte Datei muss einen geordneten Fehler ergeben.
 

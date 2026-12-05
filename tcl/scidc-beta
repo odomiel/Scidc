@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.11.29 b6 Beta"
+	set version "26.12.05 b1 Beta"
 }
 
 
@@ -1190,7 +1190,7 @@ set SelectionOwnerDidntRespond   "Timeout during drop action: selection owner di
 
 }
 
-set Extensions		{.sci .scv .si5 .si4 .si3 .cbh .cbf .CBF .pgn .PGN .zip}
+set Extensions		{.sci .scv .sc7 .si5 .si4 .si3 .cbh .cbf .CBF .pgn .PGN .zip}
 set clipbaseName	Clipbase
 
 set shiftMask		[::scidc::tk::misc shiftMask?]
@@ -37237,6 +37237,7 @@ set BughousePortableGameFile	"Bughouse Portable Game File"
 set BughousePortableGameFileCompressed "Bughouse Portable Game File (gzip compressed)"
 set ZipArchive						"ZIP Archive"
 set ScidbArchive					"Scidb Arvchive"
+set Sc7Archive						"SC7 Archive (Scidc2go)"
 set PortableDocumentFile		"Portable Document File"
 set HypertextFile					"Hypertext File"
 set TypesettingFile				"Typesetting File"
@@ -37286,6 +37287,7 @@ set FileIcons [list                           \
 	.PGN		$::icon::16x16::filetypePGN       \
 	.pgn.gz	$::icon::16x16::filetypePGN       \
 	.sci		$::icon::16x16::filetypeScidbBase \
+	.sc7 		$::icon::16x16::filetypeArchive   \
 	.scv 		$::icon::16x16::filetypeArchive   \
 	.si3		$::icon::16x16::filetypeScid3Base \
 	.si4		$::icon::16x16::filetypeScid4Base \
@@ -37305,6 +37307,7 @@ set FileEncodings [list                    \
 	.PGN 		1 $::encoding::defaultEncoding \
 	.pgn.gz  1 $::encoding::defaultEncoding \
 	.sci  	0 utf-8                        \
+	.sc7 		0 utf-8                        \
 	.scv 		0 utf-8                        \
 	.si3 		1 utf-8                        \
 	.si4 		1 utf-8                        \
@@ -37336,6 +37339,7 @@ array set FileType [list                       \
 	.png		ImageFile                          \
 	.ppm		ImageFile                          \
 	.sci		ScidbDatabase                      \
+	.sc7 		Sc7Archive                         \
 	.scv 		ScidbArchive                       \
 	.sh		ShellScript                        \
 	.si3		ScidDatabase                       \
@@ -37428,7 +37432,7 @@ proc dragCursors {{ext ""}} {
 	if {![info exists DragCursor]} {
 		set DragCursor {}
 
-		foreach {filetypes name} {	{.sci .si4 .si3 .scv .cbh .cbf .pgn .pgn.gz .bpgn .bpgn.gz .zip} db
+		foreach {filetypes name} {	{.sci .si4 .si3 .scv .sc7 .cbh .cbf .pgn .pgn.gz .bpgn .bpgn.gz .zip} db
 											{.pdf .html .htm .tex .ltx .bin .txt} document
 											{.ppm .png .gif .jpg .jpeg} image
 											{folder} folder } {
@@ -37880,7 +37884,7 @@ proc MapExtension {extension} {
 	set result [::scidc::misc::mapExtension $extension]
 	if {[string length $result]} { set result ".$result" }
 	if {$result ne $extension} { return $result }
-	if {$result in {.sci .scv .si3 .si4 .si5 .cbh .cbf .pgn .pgn.gz .bpgn .bpgn.gz .zip .CBF .PGN .ZIP}} {
+	if {$result in {.sci .scv .sc7 .si3 .si4 .si5 .cbh .cbf .pgn .pgn.gz .bpgn .bpgn.gz .zip .CBF .PGN .ZIP}} {
 		return $result
 	}
 	return ""
@@ -75708,7 +75712,7 @@ proc OpenUri {w uriFiles} {
 	variable ${w}::Vars
 
 	set parent $w.content
-	set allowedExtensions {.sci .scv .si3 .si4 .cbh .cbf .pgn .pgn.gz .bpgn .bpgn.gz .zip .CBF .PGN .ZIP}
+	set allowedExtensions {.sci .scv .sc7 .si3 .si4 .cbh .cbf .pgn .pgn.gz .bpgn .bpgn.gz .zip .CBF .PGN .ZIP}
 	set databaseList [ParseUriFiles $parent $uriFiles $allowedExtensions open]
 
 	if {[::remote::blocked?]} {
@@ -106034,6 +106038,7 @@ set FileExport							"Export"
 set FileImport(pgn)					"Import PGN files"
 set FileImport(db)					"Import Databases"
 set FileCreate							"Create Archive"
+set FileCreateSc7						"Save as SC7 Archive"
 set FileSaveChanges					"Save Changes"
 set FileClose							"Close"
 set FileMaintenance					"Maintenance"
@@ -106065,6 +106070,8 @@ set HardLinkDetectedDetail			"If we load this database twice the application may
 set OverwriteExistingFiles			"Overwrite exisiting files in directory '%s'?"
 set SelectDatabases					"Select the databases to be opened"
 set ExtractArchive					"Extract archive %s"
+set CannotOpenSc7						"Cannot open SC7 archive '%s'."
+set Sc7AlreadyOpen						"Database '%s' from this archive is already open. Close it before extracting the archive again."
 set SelectVariant						"Select Variant"
 set Example								"Example"
 set UnsavedFiles						"This PGN file is unsaved."
@@ -106462,6 +106469,9 @@ proc openBase {parent file byUser args} {
 
 	if {[file extension $file] eq ".scv"} {
 		return [::remote::busyOperation { OpenArchive $parent $file $byUser {*}$args }]
+	}
+	if {[string tolower [file extension $file]] eq ".sc7"} {
+		return [::remote::busyOperation { OpenSc7 $parent $file $byUser {*}$args }]
 	}
 
 	array set opts { -readonly -1 -encoding "" -switchToBase 1 -variant Undetermined }
@@ -106883,6 +106893,51 @@ proc OpenArchive {parent file byUser args} {
 	tkwait window $dlg
 	::ttk::releaseGrab $dlg
 	return 1
+}
+
+
+proc OpenSc7 {parent file byUser args} {
+	variable Vars
+
+	if {[catch { ::scidc::misc::sc7 inspect $file } files]} {
+		::dialog::error -parent $parent -message [format $mc::CannotOpenSc7 $file] -detail $files
+		return 0
+	}
+
+	set dirname [file dirname $file]
+	set main [file join $dirname [lindex $files 0]]
+
+	if {[$Vars(switcher) contains? $main]} {
+		::dialog::error -parent $parent -message [format $mc::Sc7AlreadyOpen [file tail $main]]
+		return 0
+	}
+
+	set overwrite {}
+	foreach f $files {
+		if {[file exists [file join $dirname $f]]} { lappend overwrite "\u26ab $f" }
+	}
+	if {[llength $overwrite] > 0} {
+		append msg [format $mc::OverwriteExistingFiles $dirname]
+		append msg "\n\n"
+		append msg [join $overwrite \n]
+		set answer [::dialog::question -parent $parent -message $msg -default no]
+		if {$answer eq "no"} { return 0 }
+	}
+
+	set progress $parent.__progress
+	::dialog::progressbar::open $progress \
+		-mode indeterminate \
+		-message [format $mc::ExtractArchive [file rootname [file tail $file]]] \
+		;
+	update idletasks
+	set rc [catch { ::scidc::misc::sc7 extract $file $dirname $files } err]
+	destroy $progress
+	if {$rc} {
+		::dialog::error -parent $parent -message [format $mc::CannotOpenSc7 $file] -detail $err
+		return 0
+	}
+
+	return [openBase $parent $main $byUser {*}$args]
 }
 
 
@@ -107373,6 +107428,17 @@ proc PopupMenu {parent x y {base ""}} {
 			-compound left \
 			-command [list ::menu::dbCreateArchive $top $base] \
 			-state [expr {$ext eq "si5" ? "disabled" : "normal"}] \
+			;
+		set sc7State disabled
+		if {!$isClipbase && $ext in {sci si3 si4 si5 pgn} && ![::scidc::db::get memoryOnly? $base]} {
+			set sc7State normal
+		}
+		$menu add command \
+			-label " $mc::FileCreateSc7..." \
+			-image $::icon::16x16::filetypeArchive \
+			-compound left \
+			-command [list ::menu::dbCreateSc7 $top $base] \
+			-state $sc7State \
 			;
 
 		$menu add separator
@@ -149097,6 +149163,9 @@ set ScidBases						"Scid databases"
 set ScidbBases						"Scidb databases"
 set ChessBaseBases				"ChessBase databases"
 set ScidbArchives					"Scidb archives"
+set Sc7Archives						"SC7 archives (Scidc2go)"
+set CreateSc7						"Save as SC7 Archive"
+set CannotCreateSc7					"Cannot create SC7 archive '%s'."
 set PGNFilesArchives				"PGN files/archives"
 set PGNFiles						"PGN files"
 set PGNFilesCompressed			"PGN files (compressed)"
@@ -149597,12 +149666,13 @@ proc dbOpen {parent} {
 	set FileSelBoxInUse 1
 
 	set filetypes [list                                                                               \
-		[list $mc::AllScidbFiles	{.sci .si5 .si4 .si3 .cbh .cbf .scv .pgn .pgn.gz .zip} {.CBF .PGN .ZIP}] \
-		[list $mc::AllScidbBases	{.sci .si5 .si4 .si3 .cbh .cbf .scv} {.CBF}]                             \
+		[list $mc::AllScidbFiles	{.sci .si5 .si4 .si3 .cbh .cbf .scv .sc7 .pgn .pgn.gz .zip} {.CBF .PGN .ZIP}] \
+		[list $mc::AllScidbBases	{.sci .si5 .si4 .si3 .cbh .cbf .scv .sc7} {.CBF}]                        \
 		[list $mc::ScidbBases		{.sci}]                                                             \
 		[list $mc::ScidBases			{.si5 .si4 .si3}]                                                        \
 		[list $mc::ChessBaseBases	{.cbh .cbf} {.CBF}]                                                 \
 		[list $mc::ScidbArchives	{.scv}]                                                             \
+		[list $mc::Sc7Archives		{.sc7}]                                                             \
 		[list $mc::PGNFilesArchives {.pgn .pgn.gz .zip} {.ZIP}]                                        \
 		[list $mc::PGNArchives		{.zip} {.ZIP}]                                                      \
 	]
@@ -149694,6 +149764,65 @@ proc dbCreateArchive {parent {base ""}} {
 			return {*}$options $result
 		}
 		destroy $progress
+	}
+}
+
+
+proc dbCreateSc7 {parent {base ""}} {
+	if {[string length $base] == 0} { set base [::scidc::db::get name] }
+	if {$base eq $::scidc::clipbaseName} { return }
+	if {[::scidc::db::get open? $base] && [::scidc::db::get memoryOnly? $base]} { return }
+
+	set rootname [file rootname $base]
+	switch -- [string tolower [file extension $base]] {
+		.si5 { set exts {si5 sg5 sn5} }
+		.si4 { set exts {si4 sg4 sn4} }
+		.si3 { set exts {si3 sg3 sn3} }
+		.sci { set exts {sci scg scn} }
+		.pgn { set exts {pgn} }
+		default { return }
+	}
+
+	if {[::scidc::db::get open? $base] && [::scidc::db::get unsaved? $base]} {
+		::dialog::error -parent $parent -message $::application::database::mc::UnsavedFiles
+		return
+	}
+
+	set files {}
+	foreach ext $exts {
+		set f "$rootname.$ext"
+		if {![file readable $f]} {
+			::dialog::error -parent $parent -message [format $::application::database::mc::CannotOpenFile $f]
+			return
+		}
+		lappend files $f
+	}
+
+	set result [::dialog::saveFile \
+		-parent $parent \
+		-class database \
+		-filetypes [list [list $mc::Sc7Archives {.sc7}]] \
+		-defaultextension .sc7 \
+		-needencoding 0 \
+		-geometry last \
+		-title $mc::CreateSc7 \
+		-directory [file dirname $base] \
+		-initialfile [file tail $rootname] \
+		-customcommand {} \
+	]
+	if {[llength $result] == 0} { return }
+
+	set arch [lindex $result 0]
+	set progress $parent.__p__
+	::dialog::progressbar::open $progress \
+		-mode indeterminate \
+		-message [format $mc::BuildArchive [file rootname [file tail $arch]]] \
+		;
+	update idletasks
+	set rc [catch { ::scidc::misc::sc7 create $arch $files } err]
+	destroy $progress
+	if {$rc} {
+		::dialog::error -parent $parent -message [format $mc::CannotCreateSc7 $arch] -detail $err
 	}
 }
 

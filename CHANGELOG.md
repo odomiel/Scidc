@@ -6,6 +6,30 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 > mit der neuen Versionsnummer ergänzen – analog zum Versions-Bump in den drei Versionsdateien.
 > Reine Housekeeping-Commits ohne `bN` müssen nicht eingetragen werden.
 
+## 26.12.05
+
+- **b1** – SC7-Archive (Scidc2go) lesen und schreiben. Eine `.sc7` ist ein
+  gewöhnliches 7z-Archiv mit genau einer Datenbank (SI5, SI4, SI3, SCI oder PGN).
+  Geöffnet wird sie wie ein `.scv`-Archiv: Datei → Öffnen (oder Ziehen, oder
+  Kommandozeile) entpackt die Datenbank neben das Archiv – nach Rückfrage, falls dort
+  schon Dateien gleichen Namens liegen – und öffnet sie von dort. Geschrieben wird
+  über „Als SC7-Archiv speichern…“ im Kontextmenü einer Datenbank (sci/si3/si4/si5/pgn,
+  nicht Clipbase, keine ungespeicherte PGN). Grundlage ist ein Auszug aus dem
+  **LZMA SDK von 7-Zip 26.06** in `src/util/lzma` (nur gemeinfreie Dateien,
+  einfädig gebaut); einen 7z-Schreiber hat das C-SDK nicht, den Container schreibt
+  `util::sevenzip` (`src/util/u_sevenzip.cpp`) selbst: je Datei ein LZMA2-Block,
+  Kopf unkomprimiert, Wörterbuch 16 MiB, das Archiv erst unter Zwischennamen.
+  Leseregeln der Formatbeschreibung: Ordner zählen nicht, `..` führt nicht aus dem
+  Zielordner, der erste von zwei gleichen Namen gilt, Hauptdatei in der Reihenfolge
+  si5 si4 si3 sci pgn. Entpackt wird erst unter Zwischennamen und dann umbenannt –
+  ein CRC-Fehler hinterlässt nichts. Eine schon geöffnete Datenbank wird nicht
+  überschrieben. Geprüft: Lage 2 (`t_sevenzip.cpp`, 11 Fälle, u.a. die beiden
+  Testdateien von Scidc2go byte-genau und präparierte Archive), Lage 3 (`TestSc7`:
+  Umlauf jedes Formats durch ein Archiv mit Wiederöffnen, `openBase` auf eine `.sc7`);
+  ein mit Scidc geschriebenes Archiv lesen **libarchive** und **Apache Commons
+  Compress 1.28** (der Leser von Scidc2go) byte-gleich. Bekannte Grenze: ein Block
+  wird beim Entpacken ganz im Speicher gehalten.
+
 ## 26.11.29
 
 - **b6** – `build-appimage.sh` legt das fertige AppImage samt `.zsync` in `dist/` ab

@@ -46,6 +46,7 @@
 #include "u_zstream.h"
 #include "u_emoticons.h"
 #include "u_misc.h"
+#include "u_sevenzip.h"
 
 #include "sys_utf8_codec.h"
 #include "sys_utf8.h"
@@ -70,7 +71,7 @@
 #include <fcntl.h>
 
 #ifdef CODEBLOCKS
-# define SCIDB_VERSION	"26.11.29 b6 Beta"
+# define SCIDB_VERSION	"26.12.05 b1 Beta"
 # define SCIDB_REVISION	"1532"
 #endif
 
@@ -104,6 +105,7 @@ static char const* CmdNumberOfProcessors	= "::scidc::misc::numberOfProcessors";
 static char const* CmdPredPow2				= "::scidc::misc::predPow2";
 static char const* CmdRevision				= "::scidc::misc::revision";
 static char const* CmdSetLogFile				= "::scidc::misc::setLogFile";
+static char const* CmdSc7						= "::scidc::misc::sc7";
 static char const* CmdSetModTime				= "::scidc::misc::setModTime";
 static char const* CmdSize						= "::scidc::misc::size";
 static char const* CmdSort						= "::scidc::misc::sort";
@@ -1079,6 +1081,79 @@ cmdXml(ClientData clientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 }
 
 
+// SC7-Archive (Scidc2go): ein 7z-Archiv mit genau einer Datenbank.
+//
+//   sc7 inspect <archiv>               -> Datenbankdateien, Hauptdatei zuerst
+//   sc7 extract <archiv> <ordner> <dateien>
+//   sc7 create  <archiv> <dateien>
+//
+// Fehler (kein 7z, fehlende Pflichtdatei, CRC, Schreibfehler) kommen als
+// Tcl-Fehler mit lesbarem Text zurueck.
+static int
+cmdSc7(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
+{
+	static char const* Subcommands[] = { "inspect", "extract", "create", 0 };
+	static char const* Args[] = { "<archive>", "<archive> <dir> <files>", "<archive> <files>", 0 };
+
+	if (objc < 3)
+		return usage(CmdSc7, 0, 0, Subcommands, Args);
+
+	char const* command = stringFromObj(objc, objv, 1);
+	mstl::string archive(stringFromObj(objc, objv, 2));
+	mstl::string msg;
+
+	if (strcmp(command, "inspect") == 0 && objc == 3)
+	{
+		sevenzip::Entries entries;
+		sevenzip::StringList files;
+
+		if (!sevenzip::list(archive, entries, msg) || !sevenzip::findDatabase(entries, files, msg))
+			return error(CmdSc7, command, 0, "%s", msg.c_str());
+
+		Tcl_Obj* objs[files.size()];
+
+		for (unsigned i = 0; i < files.size(); ++i)
+			objs[i] = Tcl_NewStringObj(files[i], Tcl_SizeFromSizeT(files[i].size()));
+
+		setResult(files.size(), objs);
+		return TCL_OK;
+	}
+
+	if (strcmp(command, "extract") == 0 && objc == 5)
+	{
+		mstl::string dir(stringFromObj(objc, objv, 3));
+		Tcl_Obj** elems;
+		unsigned n = getElements(objv[4], elems);
+		sevenzip::StringList names;
+
+		for (unsigned i = 0; i < n; ++i)
+			names.push_back(Tcl_GetString(elems[i]));
+
+		if (!sevenzip::extract(archive, dir, names, msg))
+			return error(CmdSc7, command, 0, "%s", msg.c_str());
+
+		return TCL_OK;
+	}
+
+	if (strcmp(command, "create") == 0 && objc == 4)
+	{
+		Tcl_Obj** elems;
+		unsigned n = getElements(objv[3], elems);
+		sevenzip::StringList files;
+
+		for (unsigned i = 0; i < n; ++i)
+			files.push_back(Tcl_GetString(elems[i]));
+
+		if (!sevenzip::create(archive, files, msg))
+			return error(CmdSc7, command, 0, "%s", msg.c_str());
+
+		return TCL_OK;
+	}
+
+	return usage(CmdSc7, 0, 0, Subcommands, Args);
+}
+
+
 static int
 cmdCrc32(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 {
@@ -1872,6 +1947,7 @@ init(Tcl_Interp* ti)
 	createCommand(ti, CmdNumberOfProcessors,	cmdNumberOfProcessors);
 	createCommand(ti, CmdPredPow2,				cmdPredPow2);
 	createCommand(ti, CmdRevision,				cmdRevision);
+	createCommand(ti, CmdSc7,						cmdSc7);
 	createCommand(ti, CmdSetLogFile,				cmdSetLogFile);
 	createCommand(ti, CmdSetModTime,				cmdSetModTime);
 	createCommand(ti, CmdSize,						cmdSize);

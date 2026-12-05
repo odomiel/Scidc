@@ -18,7 +18,7 @@
 #
 # Instrumentiert wird nur eigener Code (mstl, sys, util, db, app). Die
 # Fremdbibliotheken (libTeXt, libharu, libhyphenate, minizip, expat, zlib,
-# zziplib) kommen gebaut aus dem echten Baum: der Sanitizer wirkt je
+# zziplib, LZMA SDK) kommen gebaut aus dem echten Baum: der Sanitizer wirkt je
 # Uebersetzungseinheit, und ihre Treffer waeren hier nicht zu verantworten.
 #
 # Aufruf: bash tools/check-ubsan.sh [Gruppe ...]
@@ -55,7 +55,8 @@ BASIS=$(sed -n 's/^EXTRA_CXXFLAGS *= *//p' Makefile.in)
 # nur verlinkt, nicht uebersetzt.
 FREMD=""
 for lib in util/libTeXt/libTeXt.a util/libharu/libharu.a \
-           util/libhyphenate/libhyphenate.a util/minizip/libminizip.a; do
+           util/libhyphenate/libhyphenate.a util/minizip/libminizip.a \
+           util/lzma/liblzma7z.a; do
 	if [ ! -f "src/$lib" ]; then
 		echo "src/$lib fehlt -- zuerst einmal make im echten Baum laufen lassen." >&2
 		exit 1

@@ -1,0 +1,30 @@
+LZMA SDK -- Auszug aus den C-Quellen von 7-Zip 26.06
+====================================================
+
+Herkunft:  https://github.com/ip7z/7zip/releases/tag/26.06, 7z2606-src.tar.xz,
+           Verzeichnis C/ (Pruefsumme gegen das digest-Feld der GitHub-API
+           geprueft). Die Dateien sind unveraendert.
+Version:   7zVersion.h, MY_VERSION_NUMBERS
+Lizenz:    Public domain. Jede uebernommene Datei sagt das in ihrem Kopf
+           ("Igor Pavlov : Public domain"). Laut DOC/License.txt gilt das nur
+           fuer Dateien, die es selbst erklaeren -- alle anderen stehen unter
+           der LGPL. Darum sind Xxh64.c (BSD-2) und ZstdDec.c (BSD-3) sowie
+           alles aus CPP/ nicht dabei. Beim Nachziehen jede neue Datei
+           daraufhin pruefen. Einzige Ausnahme ist 7zVersion.h: ohne Kopf,
+           aber nirgends eingebunden -- sie ist nur die Versionsmarke und
+           fuehrt den Vermerk als MY_COPYRIGHT_PD.
+
+Wozu:      Lesen und Schreiben von SC7-Archiven (scidc2go, docs/sc7.md):
+           ein gewoehnliches 7z-Archiv mit genau einer Datenbank.
+             Lesen:     7zArcIn, 7zDec (LZMA, LZMA2, PPMd, BCJ, BCJ2, Delta,
+                        Zweigfilter ARM/ARM64/PPC/IA64/SPARC/RISCV)
+             Schreiben: LzmaEnc, Lzma2Enc, LzFind. Das C-SDK hat keinen
+                        7z-Archivschreiber; den Container schreibt
+                        src/util/u_sevenzip.cpp selbst.
+           Uebersetzt wird einfaedig (-DZ7_ST) und mit -DZ7_PPMD_SUPPORT.
+           BZip2 und Deflate kann 7zDec nicht -- solche Archive weist der
+           Leser mit einer Meldung ab.
+
+Nachziehen: C/<Datei> aus dem neuen Quellpaket ueber jede Datei hier
+            kopieren, 7zVersion.h mitnehmen; tools/check-updates.py meldet
+            neue Fassungen.

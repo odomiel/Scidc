@@ -57,6 +57,7 @@ set BughousePortableGameFile	"Bughouse Portable Game File"
 set BughousePortableGameFileCompressed "Bughouse Portable Game File (gzip compressed)"
 set ZipArchive						"ZIP Archive"
 set ScidbArchive					"Scidb Arvchive"
+set Sc7Archive						"SC7 Archive (Scidc2go)"
 set PortableDocumentFile		"Portable Document File"
 set HypertextFile					"Hypertext File"
 set TypesettingFile				"Typesetting File"
@@ -106,6 +107,7 @@ set FileIcons [list                           \
 	.PGN		$::icon::16x16::filetypePGN       \
 	.pgn.gz	$::icon::16x16::filetypePGN       \
 	.sci		$::icon::16x16::filetypeScidbBase \
+	.sc7 		$::icon::16x16::filetypeArchive   \
 	.scv 		$::icon::16x16::filetypeArchive   \
 	.si3		$::icon::16x16::filetypeScid3Base \
 	.si4		$::icon::16x16::filetypeScid4Base \
@@ -125,6 +127,7 @@ set FileEncodings [list                    \
 	.PGN 		1 $::encoding::defaultEncoding \
 	.pgn.gz  1 $::encoding::defaultEncoding \
 	.sci  	0 utf-8                        \
+	.sc7 		0 utf-8                        \
 	.scv 		0 utf-8                        \
 	.si3 		1 utf-8                        \
 	.si4 		1 utf-8                        \
@@ -156,6 +159,7 @@ array set FileType [list                       \
 	.png		ImageFile                          \
 	.ppm		ImageFile                          \
 	.sci		ScidbDatabase                      \
+	.sc7 		Sc7Archive                         \
 	.scv 		ScidbArchive                       \
 	.sh		ShellScript                        \
 	.si3		ScidDatabase                       \
@@ -248,7 +252,7 @@ proc dragCursors {{ext ""}} {
 	if {![info exists DragCursor]} {
 		set DragCursor {}
 
-		foreach {filetypes name} {	{.sci .si4 .si3 .scv .cbh .cbf .pgn .pgn.gz .bpgn .bpgn.gz .zip} db
+		foreach {filetypes name} {	{.sci .si4 .si3 .scv .sc7 .cbh .cbf .pgn .pgn.gz .bpgn .bpgn.gz .zip} db
 											{.pdf .html .htm .tex .ltx .bin .txt} document
 											{.ppm .png .gif .jpg .jpeg} image
 											{folder} folder } {
@@ -703,7 +707,7 @@ proc MapExtension {extension} {
 	set result [::scidc::misc::mapExtension $extension]
 	if {[string length $result]} { set result ".$result" }
 	if {$result ne $extension} { return $result }
-	if {$result in {.sci .scv .si3 .si4 .si5 .cbh .cbf .pgn .pgn.gz .bpgn .bpgn.gz .zip .CBF .PGN .ZIP}} {
+	if {$result in {.sci .scv .sc7 .si3 .si4 .si5 .cbh .cbf .pgn .pgn.gz .bpgn .bpgn.gz .zip .CBF .PGN .ZIP}} {
 		return $result
 	}
 	return ""

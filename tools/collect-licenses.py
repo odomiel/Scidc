@@ -59,6 +59,10 @@ FROM_TREE = [
     ("expat.txt", "src/util/expat/COPYING", ["libexpat.so.1 (fontconfig) und die "
                                              "statisch gebundene Kopie im Programm"]),
     ("tcltk.txt", "src/tk/license.terms",   ["libtcl9.0.so", "libtcl9tk9.0.so"]),
+    # Gemeinfrei, verlangt also keinen Vermerk -- der Text sagt aber, welche
+    # Dateien uebernommen sind und warum die uebrigen des SDK fehlen.
+    ("lzma-sdk.txt", "src/util/lzma/README", ["LZMA SDK (7-Zip), statisch gebunden, "
+                                              "fuer SC7-Archive"]),
 ]
 
 # zlib fuehrt seine Lizenz nur im Kopf von zlib.h -- dort steht der

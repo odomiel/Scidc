@@ -37,6 +37,7 @@ set FileExport							"Export"
 set FileImport(pgn)					"Import PGN files"
 set FileImport(db)					"Import Databases"
 set FileCreate							"Create Archive"
+set FileCreateSc7						"Save as SC7 Archive"
 set FileSaveChanges					"Save Changes"
 set FileClose							"Close"
 set FileMaintenance					"Maintenance"
@@ -68,6 +69,8 @@ set HardLinkDetectedDetail			"If we load this database twice the application may
 set OverwriteExistingFiles			"Overwrite exisiting files in directory '%s'?"
 set SelectDatabases					"Select the databases to be opened"
 set ExtractArchive					"Extract archive %s"
+set CannotOpenSc7						"Cannot open SC7 archive '%s'."
+set Sc7AlreadyOpen						"Database '%s' from this archive is already open. Close it before extracting the archive again."
 set SelectVariant						"Select Variant"
 set Example								"Example"
 set UnsavedFiles						"This PGN file is unsaved."
@@ -476,6 +479,9 @@ proc openBase {parent file byUser args} {
 	if {[file extension $file] eq ".scv"} {
 		# TODO: check if already open
 		return [::remote::busyOperation { OpenArchive $parent $file $byUser {*}$args }]
+	}
+	if {[string tolower [file extension $file]] eq ".sc7"} {
+		return [::remote::busyOperation { OpenSc7 $parent $file $byUser {*}$args }]
 	}
 
 	array set opts { -readonly -1 -encoding "" -switchToBase 1 -variant Undetermined }
@@ -904,6 +910,57 @@ proc OpenArchive {parent file byUser args} {
 	tkwait window $dlg
 	::ttk::releaseGrab $dlg
 	return 1
+}
+
+
+# SC7 (Scidc2go) wird wie ein .scv-Archiv behandelt: die Datenbank wird neben
+# das Archiv entpackt und von dort geoeffnet. Welche Dateien dazugehoeren,
+# entscheidet ::scidc::misc::sc7 nach den Leseregeln der Formatbeschreibung
+# (Ordner zaehlen nicht, erste Hauptdatei in der Reihenfolge si5 si4 si3 sci
+# pgn, Pflichtdateien mit gleichem Basisnamen).
+proc OpenSc7 {parent file byUser args} {
+	variable Vars
+
+	if {[catch { ::scidc::misc::sc7 inspect $file } files]} {
+		::dialog::error -parent $parent -message [format $mc::CannotOpenSc7 $file] -detail $files
+		return 0
+	}
+
+	set dirname [file dirname $file]
+	set main [file join $dirname [lindex $files 0]]
+
+	# Eine geoeffnete Datenbank darf nicht unter dem Programm ausgetauscht werden.
+	if {[$Vars(switcher) contains? $main]} {
+		::dialog::error -parent $parent -message [format $mc::Sc7AlreadyOpen [file tail $main]]
+		return 0
+	}
+
+	set overwrite {}
+	foreach f $files {
+		if {[file exists [file join $dirname $f]]} { lappend overwrite "\u26ab $f" }
+	}
+	if {[llength $overwrite] > 0} {
+		append msg [format $mc::OverwriteExistingFiles $dirname]
+		append msg "\n\n"
+		append msg [join $overwrite \n]
+		set answer [::dialog::question -parent $parent -message $msg -default no]
+		if {$answer eq "no"} { return 0 }
+	}
+
+	set progress $parent.__progress
+	::dialog::progressbar::open $progress \
+		-mode indeterminate \
+		-message [format $mc::ExtractArchive [file rootname [file tail $file]]] \
+		;
+	update idletasks
+	set rc [catch { ::scidc::misc::sc7 extract $file $dirname $files } err]
+	destroy $progress
+	if {$rc} {
+		::dialog::error -parent $parent -message [format $mc::CannotOpenSc7 $file] -detail $err
+		return 0
+	}
+
+	return [openBase $parent $main $byUser {*}$args]
 }
 
 
@@ -1394,6 +1451,17 @@ proc PopupMenu {parent x y {base ""}} {
 			-compound left \
 			-command [list ::menu::dbCreateArchive $top $base] \
 			-state [expr {$ext eq "si5" ? "disabled" : "normal"}] \
+			;
+		set sc7State disabled
+		if {!$isClipbase && $ext in {sci si3 si4 si5 pgn} && ![::scidc::db::get memoryOnly? $base]} {
+			set sc7State normal
+		}
+		$menu add command \
+			-label " $mc::FileCreateSc7..." \
+			-image $::icon::16x16::filetypeArchive \
+			-compound left \
+			-command [list ::menu::dbCreateSc7 $top $base] \
+			-state $sc7State \
 			;
 
 		$menu add separator

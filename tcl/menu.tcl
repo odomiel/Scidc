@@ -41,6 +41,9 @@ set ScidBases						"Scid databases"
 set ScidbBases						"Scidb databases"
 set ChessBaseBases				"ChessBase databases"
 set ScidbArchives					"Scidb archives"
+set Sc7Archives						"SC7 archives (Scidc2go)"
+set CreateSc7						"Save as SC7 Archive"
+set CannotCreateSc7					"Cannot create SC7 archive '%s'."
 set PGNFilesArchives				"PGN files/archives"
 set PGNFiles						"PGN files"
 set PGNFilesCompressed			"PGN files (compressed)"
@@ -563,12 +566,13 @@ proc dbOpen {parent} {
 #											{.CBF .PGN .ZIP}]
 #		[list $mc::BPGNFilesArchives	{.bpgn .bpgn.gz .zip} {.ZIP}]
 	set filetypes [list                                                                               \
-		[list $mc::AllScidbFiles	{.sci .si5 .si4 .si3 .cbh .cbf .scv .pgn .pgn.gz .zip} {.CBF .PGN .ZIP}] \
-		[list $mc::AllScidbBases	{.sci .si5 .si4 .si3 .cbh .cbf .scv} {.CBF}]                             \
+		[list $mc::AllScidbFiles	{.sci .si5 .si4 .si3 .cbh .cbf .scv .sc7 .pgn .pgn.gz .zip} {.CBF .PGN .ZIP}] \
+		[list $mc::AllScidbBases	{.sci .si5 .si4 .si3 .cbh .cbf .scv .sc7} {.CBF}]                        \
 		[list $mc::ScidbBases		{.sci}]                                                             \
 		[list $mc::ScidBases			{.si5 .si4 .si3}]                                                        \
 		[list $mc::ChessBaseBases	{.cbh .cbf} {.CBF}]                                                 \
 		[list $mc::ScidbArchives	{.scv}]                                                             \
+		[list $mc::Sc7Archives		{.sc7}]                                                             \
 		[list $mc::PGNFilesArchives {.pgn .pgn.gz .zip} {.ZIP}]                                        \
 		[list $mc::PGNArchives		{.zip} {.ZIP}]                                                      \
 	]
@@ -664,6 +668,69 @@ proc dbCreateArchive {parent {base ""}} {
 			return {*}$options $result
 		}
 		destroy $progress
+	}
+}
+
+
+# SC7 (Scidc2go): ein 7z-Archiv mit genau einer Datenbank. Gepackt werden die
+# Pflichtdateien des Formats in der Reihenfolge der Formatbeschreibung --
+# weitere Dateien (etwa .ssc) waeren erlaubt, werden von Scidc2go aber
+# ignoriert und blieben nur Ballast.
+proc dbCreateSc7 {parent {base ""}} {
+	if {[string length $base] == 0} { set base [::scidc::db::get name] }
+	if {$base eq $::scidc::clipbaseName} { return }
+	if {[::scidc::db::get open? $base] && [::scidc::db::get memoryOnly? $base]} { return }
+
+	set rootname [file rootname $base]
+	switch -- [string tolower [file extension $base]] {
+		.si5 { set exts {si5 sg5 sn5} }
+		.si4 { set exts {si4 sg4 sn4} }
+		.si3 { set exts {si3 sg3 sn3} }
+		.sci { set exts {sci scg scn} }
+		.pgn { set exts {pgn} }
+		default { return }
+	}
+
+	if {[::scidc::db::get open? $base] && [::scidc::db::get unsaved? $base]} {
+		::dialog::error -parent $parent -message $::application::database::mc::UnsavedFiles
+		return
+	}
+
+	set files {}
+	foreach ext $exts {
+		set f "$rootname.$ext"
+		if {![file readable $f]} {
+			::dialog::error -parent $parent -message [format $::application::database::mc::CannotOpenFile $f]
+			return
+		}
+		lappend files $f
+	}
+
+	set result [::dialog::saveFile \
+		-parent $parent \
+		-class database \
+		-filetypes [list [list $mc::Sc7Archives {.sc7}]] \
+		-defaultextension .sc7 \
+		-needencoding 0 \
+		-geometry last \
+		-title $mc::CreateSc7 \
+		-directory [file dirname $base] \
+		-initialfile [file tail $rootname] \
+		-customcommand {} \
+	]
+	if {[llength $result] == 0} { return }
+
+	set arch [lindex $result 0]
+	set progress $parent.__p__
+	::dialog::progressbar::open $progress \
+		-mode indeterminate \
+		-message [format $mc::BuildArchive [file rootname [file tail $arch]]] \
+		;
+	update idletasks
+	set rc [catch { ::scidc::misc::sc7 create $arch $files } err]
+	destroy $progress
+	if {$rc} {
+		::dialog::error -parent $parent -message [format $mc::CannotCreateSc7 $arch] -detail $err
 	}
 }
 

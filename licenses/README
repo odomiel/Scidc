@@ -22,8 +22,9 @@ benutzt, wird der passende Lizenzabsatz herausgeloest; wo nicht (die
 X.Org-Bibliotheken, libstdc++), wird die copyright-Datei vollstaendig
 uebernommen, denn sie ist der Vermerk.
 
-expat, zlib und Tcl/Tk kommen aus dem Baum selbst (src/util/expat/COPYING,
-src/util/zlib/zlib.h, src/tk/license.terms).
+expat, zlib, Tcl/Tk und das LZMA SDK kommen aus dem Baum selbst
+(src/util/expat/COPYING, src/util/zlib/zlib.h, src/tk/license.terms,
+src/util/lzma/README).
 
 Nachziehen
 ----------
