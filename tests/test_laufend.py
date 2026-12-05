@@ -858,6 +858,174 @@ class TestSc7(unittest.TestCase):
         self.assertIn("OpenSc7", INSTANZ.frage("info body ::application::database::openBase"))
 
 
+def scv_archiv(eintraege, kopf=()):
+    """Ein SCV-Archiv von Hand, so wie packFiles es schreibt.
+
+    `eintraege` sind Paare (Attributzeilen, Daten); `kopf` sind
+    zusaetzliche Kopfzeilen. Die Attribute stehen hier ausdruecklich,
+    damit ein Fall auch Unsinn hineinschreiben kann.
+    """
+    teile = [b"iveArch\n<TotalSize> 0\n<Format> sci\n"]
+    teile += [z.encode("utf-8") + b"\n" for z in kopf]
+    teile.append(b"<Type> single")
+    for attribute, daten in eintraege:
+        teile.append(b"\n<-- H E A D -->\n")
+        teile += [z.encode("utf-8") + b"\n" for z in attribute]
+        teile.append(b"<-- D A T A -->\n")
+        teile.append(daten)
+    return b"".join(teile)
+
+
+class TestScvArchiv(unittest.TestCase):
+    """SCV-Archive (`tcl/utils/archive.tcl`) sind fremde Dateien.
+
+    Bis 26.12.05-b10 kam der Name jedes Eintrags ungeprueft aus dem
+    Archiv und wurde mit `file join` zum Zielpfad -- `../x` und
+    absolute Namen schrieben ausserhalb des Zielordners, und ein
+    Kopfeintrag `<destDir>` lenkte ueber `set $attr $value` das ganze
+    Ziel um. Jetzt gilt die SC7-Regel: nur der Dateiname zaehlt, und
+    angenommen werden nur bekannte Attribute.
+
+    Jeder Angriffsfall prueft beide Seiten: draussen liegt nichts,
+    **und** drinnen liegt die Datei -- sonst belegte der Fall nur, dass
+    das Archiv abgewiesen wurde.
+    """
+
+    def setUp(self):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+
+        # Die Fortschritts- und Protokollrueckrufe des Archivs gehoeren der
+        # Oberflaeche; fuer den Fall werden sie ersetzt und danach
+        # wiederhergestellt.
+        INSTANZ.frage(r"""
+            foreach p {tick setMaxTick setInformation logError} {
+                rename ::archive::$p ::archive::__probe_$p
+            }
+            proc ::archive::tick {args} {}
+            proc ::archive::setMaxTick {args} {}
+            proc ::archive::setInformation {args} {}
+            proc ::archive::logError {msg detail} { lappend ::__probeLog $msg $detail }
+            proc ::__probeName {n} { return $n }
+            proc ::__probeZlib {ext} { return zlib }
+            proc ::__probeRaw {ext} { return raw }
+            set ::__probeLog {}
+        """)
+        self.ordner = tempfile.mkdtemp(prefix="scv-", dir=INSTANZ.heim)
+
+    def tearDown(self):
+        INSTANZ.frage(r"""
+            foreach p {tick setMaxTick setInformation logError} {
+                rename ::archive::$p {}
+                rename ::archive::__probe_$p ::archive::$p
+            }
+        """)
+
+    def schreiben(self, name, inhalt):
+        pfad = os.path.join(self.ordner, name)
+        with open(pfad, "wb") as f:
+            f.write(inhalt)
+        return pfad
+
+    def entpacken(self, archiv, ziel):
+        os.makedirs(ziel, exist_ok=True)
+        return INSTANZ.frage(
+            "::archive::unpack {%s} ::__probeName {} {%s}" % (archiv, ziel))
+
+    def test_ein_gepacktes_archiv_ueberlebt_den_umlauf(self):
+        """Gegenprobe: was packFiles schreibt, kommt byteweise zurueck --
+        komprimiert und roh. Roh war unter Tcl 9 kaputt: der Kanal las die
+        Daten als UTF-8 und brach am ersten fremden Byte ab."""
+        quelle = os.path.join(self.ordner, "quelle")
+        os.makedirs(quelle)
+        daten = bytes(range(256)) * 64
+        with open(os.path.join(quelle, "partien.bin"), "wb") as f:
+            f.write(daten)
+
+        for art in ("Zlib", "Raw"):
+            with self.subTest(art=art):
+                archiv = os.path.join(self.ordner, "%s.scv" % art)
+                INSTANZ.frage(
+                    "::archive::packFiles {%s} {%s} {partien.bin} {} ::__probe%s ::__probeName"
+                    % (archiv, quelle, art))
+                ziel = os.path.join(self.ordner, "ziel-" + art)
+                self.assertEqual(self.entpacken(archiv, ziel), "1",
+                                 INSTANZ.frage("set ::__probeLog"))
+                with open(os.path.join(ziel, "partien.bin"), "rb") as f:
+                    self.assertEqual(f.read(), daten)
+
+    def test_kein_eintrag_verlaesst_den_zielordner(self):
+        draussen = os.path.join(self.ordner, "draussen")
+        umgelenkt = os.path.join(self.ordner, "umgelenkt")
+        os.makedirs(draussen)
+        os.makedirs(umgelenkt)
+        archiv = self.schreiben("boese.scv", scv_archiv(
+            [
+                (["<FileName> ../flucht.txt", "<Size> 2"], b"aa"),
+                (["<FileName> %s" % os.path.join(draussen, "absolut.txt"),
+                  "<Size> 2"], b"bb"),
+                (["<FileName> unter/ordner.txt", "<Size> 2"], b"cc"),
+                (["<FileName> ..\\rueck.txt", "<Size> 2"], b"dd"),
+            ],
+            kopf=["<destDir> %s" % umgelenkt]))
+        ziel = os.path.join(self.ordner, "ziel")
+
+        self.assertEqual(self.entpacken(archiv, ziel), "1",
+                         INSTANZ.frage("set ::__probeLog"))
+
+        self.assertEqual(os.listdir(draussen), [])
+        self.assertEqual(os.listdir(umgelenkt), [])
+        self.assertFalse(os.path.exists(os.path.join(self.ordner, "flucht.txt")))
+        self.assertEqual(
+            sorted(os.listdir(ziel)),
+            ["absolut.txt", "flucht.txt", "ordner.txt", "rueck.txt"])
+
+        # inspect nennt dieselben Ziele wie unpack -- danach fragt
+        # OpenArchive nach dem Ueberschreiben.
+        namen = INSTANZ.frage(
+            "set r {}; foreach e [lindex [::archive::inspect {%s} {%s}] 1] {"
+            " foreach p $e { if {[lindex $p 0] eq {FileName}} { lappend r [lindex $p 1] } } };"
+            " join $r \\n" % (archiv, ziel)).split("\n")
+        self.assertEqual(namen, [os.path.join(ziel, n) for n in
+                                 ("flucht.txt", "absolut.txt", "ordner.txt", "rueck.txt")])
+
+    def test_unbrauchbare_eintraege_werden_abgewiesen(self):
+        """Jeder Fall endet mit 0 und einer Meldung, und keiner haengt:
+        frueher las die Kopfschleife hinter dem Dateiende ewig weiter,
+        und eine negative Groesse sprang zurueck."""
+        faelle = {
+            "punktpunkt": [(["<FileName> ..", "<Size> 2"], b"aa")],
+            "leer": [(["<FileName> unter/", "<Size> 2"], b"aa")],
+            "ohnename": [(["<Size> 2"], b"aa")],
+            "negativ": [(["<FileName> a.txt", "<Size> -20"], b"aa")],
+            "keinezahl": [(["<FileName> a.txt", "<Size> [exit]"], b"aa")],
+            "zugross": [(["<FileName> a.txt", "<Size> 99999"], b"aa")],
+        }
+        for name, eintraege in faelle.items():
+            with self.subTest(fall=name):
+                INSTANZ.frage("set ::__probeLog {}")
+                archiv = self.schreiben(name + ".scv", scv_archiv(eintraege))
+                ziel = os.path.join(self.ordner, "ziel-" + name)
+                self.assertEqual(self.entpacken(archiv, ziel), "0")
+                self.assertNotEqual(INSTANZ.frage("set ::__probeLog"), "")
+                self.assertEqual(INSTANZ.frage(
+                    "llength [::archive::inspect {%s} {%s}]" % (archiv, ziel)), "0")
+                self.assertEqual(os.listdir(ziel), [])
+
+        # Ohne Datenmarke endet die Datei mitten im Eintrag.
+        abgebrochen = self.schreiben("abgebrochen.scv",
+            b"iveArch\n<Format> sci\n<Type> single\n<-- H E A D -->\n<FileName> a.txt\n")
+        ziel = os.path.join(self.ordner, "ziel-abgebrochen")
+        self.assertEqual(self.entpacken(abgebrochen, ziel), "0")
+        self.assertEqual(os.listdir(ziel), [])
+
+    def test_openarchive_prueft_ob_die_datenbank_offen_ist(self):
+        rumpf = INSTANZ.frage("info body ::application::database::OpenArchive")
+        self.assertIn("contains?", rumpf)
+        self.assertNotIn("TODO: check if already open",
+                         INSTANZ.frage("info body ::application::database::openBase"))
+
+
 #: Sechs Partien um die Stellung nach 1.e4 e5 2.Nf3 Nc6. A, B (ueber
 #: Zugumstellung) und F erreichen sie in der Hauptvariante; C nie, E nur
 #: mit vertauschten Springern, D nur in einer Variante.

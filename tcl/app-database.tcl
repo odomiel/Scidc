@@ -478,7 +478,6 @@ proc openBase {parent file byUser args} {
 	if {[file type $file] eq "link"} { set file [file normalize [file readlink $file]] }
 
 	if {[file extension $file] eq ".scv"} {
-		# TODO: check if already open
 		return [::remote::busyOperation { OpenArchive $parent $file $byUser {*}$args }]
 	}
 	if {[string tolower [file extension $file]] eq ".sc7"} {
@@ -816,6 +815,7 @@ proc addRecentlyUsedToMenu {parent m} {
 
 proc OpenArchive {parent file byUser args} {
 	variable _Select
+	variable Vars
 
 	lassign [::archive::inspect $file] header files
 	if {[llength $header] == 0} { return [::log::show] }
@@ -842,6 +842,16 @@ proc OpenArchive {parent file byUser args} {
 	}
 
 	if {[llength $bases] == 0} { return 1 }
+
+	# Eine geoeffnete Datenbank darf nicht unter dem Programm ausgetauscht werden
+	# (wie bei OpenSc7).
+	foreach base $bases {
+		if {[$Vars(switcher) contains? $base]} {
+			::dialog::error -parent $parent -message [format $mc::Sc7AlreadyOpen [file tail $base]]
+			return 0
+		}
+	}
+
 	set dirname [file dirname $file]
 	if {[llength $overwrite] > 0} {
 		append msg [format $mc::OverwriteExistingFiles $dirname]

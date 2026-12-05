@@ -8,6 +8,17 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.05
 
+- **b10** – SCV-Archive schreiben beim Öffnen nicht mehr außerhalb ihres Ordners. Der Name
+  jedes Eintrags kam ungeprüft aus dem Archiv: `../x` und absolute Namen landeten außerhalb
+  des Zielordners, und ein Kopfeintrag `<destDir>` lenkte über `set $attr $value` das ganze
+  Ziel um – ein untergeschobenes `.scv` konnte so jede Datei des Benutzers überschreiben.
+  `tcl/utils/archive.tcl` nimmt jetzt nur bekannte Attribute an, und vom Namen zählt wie bei
+  SC7 nur der Dateiname (leer, `.` und `..` werden abgewiesen). Größen müssen Zahlen sein und
+  in der Datei liegen; ein Archiv, das mitten im Eintrag endet, ließ die Leseschleife vorher
+  ewig laufen. `OpenArchive` prüft wie `OpenSc7`, ob die Datenbank schon offen ist (das
+  TODO in `openBase`). Nebenbei behoben: unkomprimierte Einträge (`.pgn.gz`) ließen sich unter
+  Tcl 9 nicht entpacken, der Kanal las die Bytes als UTF-8; und `packStreams` schrieb volle
+  Pfade als Namen. Lage 3: `TestScvArchiv`, gegen den alten Stand gegengeprobt.
 - **b9** – Nur noch Deutsch und Englisch: die Sprachdateien Español, Italiano, Magyar und
   Svenska (samt ihren ECO- und NAG-Übersetzungen) und die Hilfeverzeichnisse `es/`, `it/`,
   `hu/`, `sv/` sind entfernt, ebenso die Einträge in `localization.tcl` und die spanischen und

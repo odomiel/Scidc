@@ -356,6 +356,13 @@ Datenbank und eine SI5 ohne .sn5 werden mit Grund abgewiesen. Dass ein von
 Scidc geschriebenes Archiv auch fremde Leser annehmen, ist beim Einbau mit
 libarchive und Apache Commons Compress 1.28 nachgemessen, nicht Teil der Reihe.
 
+Dazu vier Faelle um SCV-Archive (TestScvArchiv, seit 26.12.05-b10): der
+Umlauf durch packFiles, komprimiert und roh; ein Archiv mit `../`, absolutem
+Namen, Ordnerteil und `<destDir>` im Kopf, dessen Eintraege alle **im**
+Zielordner landen muessen (beide Seiten geprueft); unbrauchbare Namen, Groessen
+und ein abgebrochenes Archiv, die mit 0 enden statt zu haengen; und die Pruefung
+"schon offen" in OpenArchive. Gegengeprobt: am alten Stand scheitern alle vier.
+
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine
 SCI-Datenbank an, verfaelscht in der .scn den Index des ersten Spielers und

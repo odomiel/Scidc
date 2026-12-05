@@ -48,7 +48,70 @@ proc setInformation {progress msg} {}
 proc logError {msg detail} {}
 
 
+# Ein Archiv ist eine fremde Datei: Namen und Werte stehen ungeprueft darin.
+# Angenommen wird deshalb nur, was hier aufgezaehlt ist. Ein unbekannter
+# Eintrag wird uebergangen und nie als Variable gesetzt -- frueher machte
+# 'set $attr $value' aus <destDir> das Ziel des Entpackens.
+variable HeaderAttrs		{TotalSize Count Format Type}
+variable EntryAttrs		{FileName URI FileSize Size Compression Checksum Modified}
+variable NumericAttrs	{TotalSize Count FileSize Size Checksum Modified}
+variable SizeAttrs		{TotalSize FileSize Size}
+
+
+# Ein Eintrag landet immer unmittelbar im Zielordner: Ordnerteile (/ und \)
+# fallen weg, ein Name, der danach leer, "." oder ".." ist, ist unbrauchbar
+# und liefert "". Dieselbe Regel wie bei SC7 (src/util/u_sevenzip.h).
+proc entryName {name} {
+	set name [lindex [split $name "/\\"] end]
+	if {$name in {"" . ..}} { return "" }
+	return $name
+}
+
+
+# Liest Attributzeilen bis zur Endmarke und liefert {attr value ...}.
+# Wirft, wenn die Datei vorher endet (sonst liefe die Schleife ewig weiter)
+# oder ein Zahlenwert keine Zahl ist.
+proc ReadAttrs {fd endMark allowed} {
+	variable NumericAttrs
+	variable SizeAttrs
+
+	set attrs {}
+	while {1} {
+		if {[gets $fd line] < 0} { return -code error "unexpected end of file" }
+		if {$line eq $endMark} { return $attrs }
+		if {![regexp {^<([A-Za-z]+)>[ \t]*(.*)$} $line _ attr value]} { continue }
+		if {$attr ni $allowed} { continue }
+		set value [string trim $value]
+		if {$attr in $NumericAttrs && ![string is entier -strict $value]} {
+			return -code error "invalid value for $attr"
+		}
+		if {$attr in $SizeAttrs && $value < 0} {
+			return -code error "invalid value for $attr"
+		}
+		lappend attrs $attr $value
+	}
+}
+
+
+# Prueft die Angaben eines Eintrags: Pflichtfelder, ein brauchbarer Name, und
+# ein Datenbereich, der innerhalb der Datei liegt. Liefert den bereinigten
+# Namen; wirft sonst.
+proc CheckEntry {attrs remaining} {
+	array set a $attrs
+	foreach attr {FileName Size} {
+		if {![info exists a($attr)]} { return -code error "missing $attr" }
+	}
+	set name [entryName $a(FileName)]
+	if {[string length $name] == 0} { return -code error "invalid file name" }
+	if {$a(Size) > $remaining} { return -code error "data exceeds file" }
+	return $name
+}
+
+
 proc inspect {arch {destDir ""}} {
+	variable HeaderAttrs
+	variable EntryAttrs
+
 	if {[catch {set fd [open $arch "r"]} err]} {
 		logError [format $mc::CannotOpenArchive $arch] ""
 		return {}
@@ -69,12 +132,13 @@ proc inspect {arch {destDir ""}} {
 		set destDir [file dirname $arch]
 	}
 
-	gets $fd line
-	while {$line ne "<-- H E A D -->"} {
-		regexp {<([A-Za-z]+)>[ 	]*(.*)} $line _ attr value
-		lappend header [list $attr [string trim $value]]
-		gets $fd line
+	if {[catch { ReadAttrs $fd "<-- H E A D -->" $HeaderAttrs } attrs]} {
+		logError [format $mc::CorruptedHeader $arch] $attrs
+		close $fd
+		return {}
 	}
+	foreach {attr value} $attrs { lappend header [list $attr $value] }
+	set line "<-- H E A D -->"
 
 	foreach attr {Format Type} {
 		if {[lsearch -exact -index 0 $header $attr] == -1} {
@@ -90,26 +154,19 @@ proc inspect {arch {destDir ""}} {
 			close $fd
 			return {}
 		}
-		set attrs {}
-		unset -nocomplain FileName URI FileSize Size Compression Checksum Modified
-		gets $fd line
-		while {$line ne "<-- D A T A -->"} {
-			lassign {MissingAttribute MissingValue} attr value
-			regexp {<([A-Za-z]+)>[ 	]*(.*)} $line _ attr value
-			set value [string trim $value]
-			set $attr $value
-			if {$attr eq "FileName"} {
-				set value [file join $destDir $value]
-			}
-			lappend attrs [list $attr $value]
-			gets $fd line
+		if {[catch {
+				set raw [ReadAttrs $fd "<-- D A T A -->" $EntryAttrs]
+				set name [CheckEntry $raw [expr {$fileSize - [tell $fd]}]]
+			} err]} {
+			logError [format $mc::CorruptedHeader $arch] $err
+			close $fd
+			return {}
 		}
-		foreach attr {FileName Size} {
-			if {[lsearch -exact -index 0 $attrs $attr] == -1} {
-				logError [format $mc::CorruptedHeader $arch] ""
-				close $fd
-				return {}
-			}
+		set attrs {}
+		foreach {attr value} $raw {
+			if {$attr eq "FileName"} { set value [file join $destDir $name] }
+			if {$attr eq "Size"} { set Size $value }
+			lappend attrs [list $attr $value]
 		}
 		lappend entries $attrs
 		seek $fd $Size current
@@ -309,7 +366,9 @@ proc packStreams {arch baseDir sources formats compression
 			puts $fd ""
 			puts $fd "<-- H E A D -->"
 
-			puts $fd "<FileName> $FileName"
+			# Nur der Dateiname: die Quellen sind hier volle Pfade, und ein Leser
+			# legt jeden Eintrag ohnehin unmittelbar im Zielordner ab.
+			puts $fd "<FileName> [file tail $FileName]"
 			puts -nonewline $fd "<FileSize> "
 			set offs($FileName,FileSize) [tell $fd]
 			puts $fd "           " ;# placeholder
@@ -345,6 +404,9 @@ proc packStreams {arch baseDir sources formats compression
 
 
 proc unpack {arch procGetName progress {destDir ""}} {
+	variable HeaderAttrs
+	variable EntryAttrs
+
 	if {[catch {set fd [open $arch "r"]} err]} {
 		logError [format $mc::CannotCreateFile $arch] ""
 		return 0
@@ -361,12 +423,14 @@ proc unpack {arch procGetName progress {destDir ""}} {
 		return 0
 	}
 
-	gets $fd line
-	while {$line ne "<-- H E A D -->"} {
-		regexp {<([A-Za-z]+)>[ 	]*(.*)} $line _ attr value
-		set $attr $value
-		gets $fd line
+	set TotalSize 0
+	if {[catch { ReadAttrs $fd "<-- H E A D -->" $HeaderAttrs } attrs]} {
+		logError [format $mc::CorruptedHeader $arch] $attrs
+		close $fd
+		return 0
 	}
+	foreach {attr value} $attrs { set $attr $value }
+	set line "<-- H E A D -->"
 
 	setMaxTick $progress [expr {$TotalSize + 1}]
 
@@ -385,19 +449,17 @@ proc unpack {arch procGetName progress {destDir ""}} {
 		set attrs {}
 		set Compression raw
 		unset -nocomplain FileName URI FileSize Size Checksum Modified
-		gets $fd line
-		while {$line ne "<-- D A T A -->"} {
-			regexp {<([A-Za-z]+)>[ 	]*(.*)} $line _ attr value
-			set $attr $value
-			gets $fd line
+		if {[catch {
+				set raw [ReadAttrs $fd "<-- D A T A -->" $EntryAttrs]
+				set name [CheckEntry $raw [expr {$fileSize - [tell $fd]}]]
+			} err]} {
+			logError [format $mc::CorruptedHeader $arch] $err
+			close $fd
+			return 0
 		}
-		foreach attr {FileName Size} {
-			if {![info exists $attr]} {
-				logError [format $mc::CorruptedHeader $arch] ""
-				close $fd
-				return 0
-			}
-		}
+		# Nur Namen aus EntryAttrs, also keine der eigenen Variablen.
+		foreach {attr value} $raw { set $attr $value }
+		set FileName $name
 		setInformation $progress [format $mc::UnpackFile [$procGetName $FileName]]
 		lappend entries $attrs
 		set destFilename [file join $destDir $FileName]
@@ -419,11 +481,17 @@ proc unpack {arch procGetName progress {destDir ""}} {
 						lassign [::zlib::inflate $fd $f $Size [namespace current]::tick $progress] size crc
 					}
 					raw {
+						# Die Daten sind Bytes, keine Zeilen: der Kanal steht fuer den
+						# Kopf auf Text, und unter Tcl 9 bricht das Lesen dann am ersten
+						# Byte ab, das kein UTF-8 ist (etwa in einer .pgn.gz).
+						set enc [fconfigure $fd -encoding]
+						fconfigure $fd -translation binary
 						set remaining $Size
 						set crc 0
 						set buf ""
 						while {$remaining > 0} {
 							set data [read $fd [min $remaining 65536]]
+							if {[string length $data] == 0} { break }
 							set remaining [expr {$remaining - [string length $data]}]
 							tick $progress [string length $data]
 							switch $Compression {
@@ -435,6 +503,7 @@ proc unpack {arch procGetName progress {destDir ""}} {
 							set crc [::zlib::crc $data $crc]
 							puts -nonewline $f $data
 						}
+						fconfigure $fd -translation lf -encoding $enc
 					}
 					default {
 						logError \
