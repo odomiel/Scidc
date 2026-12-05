@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.06 b2 Beta"
+	set version "26.12.06 b3 Beta"
 }
 
 
@@ -95530,6 +95530,14 @@ proc openAdmininstration {parent} {
 	variable Data_
 
 	set dlg $parent.adminEngines
+	if {[info exists Priv(admin)] && [winfo exists $Priv(admin)]} {
+		if {$Priv(admin) eq $dlg} { return [::widget::dialogRaise $dlg] }
+		$Priv(admin).close invoke
+		if {[winfo exists $Priv(admin)]} { return [::widget::dialogRaise $Priv(admin)] }
+	}
+	set embed [expr {$parent eq ".application" && [winfo exists .application.nb]}]
+	set Priv(admin) $dlg
+	set Priv(modal) [expr {!$embed}]
 	tk::toplevel $dlg -class Scidc
 	wm withdraw $dlg
 	set top [ttk::frame $dlg.top]
@@ -95760,7 +95768,12 @@ proc openAdmininstration {parent} {
 	wm protocol $dlg WM_DELETE_WINDOW [$dlg.close cget -command]
 	wm minsize $dlg [winfo reqwidth $dlg] [winfo reqheight $dlg]
 	wm resizable $dlg true false
-	wm title $dlg [::mc::stripAmpersand $mc::AdminEngines]
+	wm title $dlg [AdminTitle]
+	if {$embed} {
+		::application::embedDialog $dlg -titlecmd [namespace code AdminTitle]
+		focus $list
+		return
+	}
 	wm transient $dlg [winfo toplevel $parent]
 	::util::place $dlg -parent $parent -position center
 	wm deiconify $dlg
@@ -96382,16 +96395,25 @@ proc engineName {number} {
 
 
 proc OpenDownload {dlg list} {
+	variable Priv
+
 	::ttk::releaseGrab $dlg
 	catch { ::engine::download::open $dlg }
 	RebuildEngineList $list
-	::ttk::grabWindow $dlg
+	if {$Priv(modal)} { ::ttk::grabWindow $dlg }
+}
+
+
+proc AdminTitle {} {
+	return [::mc::stripAmpersand $mc::AdminEngines]
 }
 
 
 proc CloseSetup {list} {
+	variable Priv
+
 	if {[DiscardChanges $list]} {
-		destroy [winfo toplevel $list]
+		destroy $Priv(admin)
 	}
 }
 

@@ -504,7 +504,9 @@ class TestLaufend(unittest.TestCase):
                 # seit 26.12.06-b2; das Brett-Kontextmenue uebergibt den
                 # Brettpfad, der Dialog landet trotzdem unter .application
                 ("::board::options::openConfigDialog .application.nb.board"
-                 " ::application::board::Redraw", ".application.boardConfigDialog")):
+                 " ::application::board::Redraw", ".application.boardConfigDialog"),
+                # seit 26.12.06-b3; aus "Motor auswaehlen" bleibt sie modal
+                ("::engine::openAdmininstration .application", ".application.adminEngines")):
             with self.subTest(dlg=dlg):
                 INSTANZ.frage(f"{oeffnen}; update")
                 self.assertEqual(INSTANZ.frage(f"{nb} select"), dlg)

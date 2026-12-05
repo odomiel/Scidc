@@ -209,6 +209,11 @@ array set Priv { after {}  }
 array set Logo { width 100 height 54 }
 
 
+# Seit 26.12.06-b3 oeffnet die Verwaltung aus dem Hauptmenue als Reiter im
+# Hauptfenster (::application::embedDialog), ohne grab. Aus dem Dialog
+# "Motor auswaehlen" (OpenAdministration) bleibt sie ein modales Fenster:
+# der ist selbst modal und laedt danach seine Liste neu. Beide Wege teilen
+# Priv/Data, darum ist hoechstens eine Verwaltung offen.
 proc openAdmininstration {parent} {
 	variable Engines
 	variable Priv
@@ -218,6 +223,15 @@ proc openAdmininstration {parent} {
 	variable Data_
 
 	set dlg $parent.adminEngines
+	if {[info exists Priv(admin)] && [winfo exists $Priv(admin)]} {
+		if {$Priv(admin) eq $dlg} { return [::widget::dialogRaise $dlg] }
+		# der Reiter ist offen, das modale Fenster wird verlangt
+		$Priv(admin).close invoke
+		if {[winfo exists $Priv(admin)]} { return [::widget::dialogRaise $Priv(admin)] }
+	}
+	set embed [expr {$parent eq ".application" && [winfo exists .application.nb]}]
+	set Priv(admin) $dlg
+	set Priv(modal) [expr {!$embed}]
 	tk::toplevel $dlg -class Scidc
 	wm withdraw $dlg
 	set top [ttk::frame $dlg.top]
@@ -448,7 +462,12 @@ proc openAdmininstration {parent} {
 	wm protocol $dlg WM_DELETE_WINDOW [$dlg.close cget -command]
 	wm minsize $dlg [winfo reqwidth $dlg] [winfo reqheight $dlg]
 	wm resizable $dlg true false
-	wm title $dlg [::mc::stripAmpersand $mc::AdminEngines]
+	wm title $dlg [AdminTitle]
+	if {$embed} {
+		::application::embedDialog $dlg -titlecmd [namespace code AdminTitle]
+		focus $list
+		return
+	}
 	wm transient $dlg [winfo toplevel $parent]
 	::util::place $dlg -parent $parent -position center
 	wm deiconify $dlg
@@ -1077,16 +1096,27 @@ proc engineName {number} {
 # Oeffnet den Bezugsdialog. Der Verwaltungsdialog haelt einen Grab; er wird
 # fuer den Unterdialog abgegeben und danach wieder uebernommen.
 proc OpenDownload {dlg list} {
+	variable Priv
+
 	::ttk::releaseGrab $dlg
 	catch { ::engine::download::open $dlg }
 	RebuildEngineList $list
-	::ttk::grabWindow $dlg
+	# ein grab im Reiter sperrte das Hauptfenster
+	if {$Priv(modal)} { ::ttk::grabWindow $dlg }
+}
+
+
+proc AdminTitle {} {
+	return [::mc::stripAmpersand $mc::AdminEngines]
 }
 
 
 proc CloseSetup {list} {
+	variable Priv
+
 	if {[DiscardChanges $list]} {
-		destroy [winfo toplevel $list]
+		# als Reiter ist [winfo toplevel $list] das Hauptfenster
+		destroy $Priv(admin)
 	}
 }
 
