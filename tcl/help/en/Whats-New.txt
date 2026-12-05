@@ -37,8 +37,8 @@ or fixed since the fork:</p>
   <li class="space">Improved name search in the Save Game dialog: case-insensitive substring and word matching (first and last name in any order, no comma needed), starting at 3 characters</li>
   <li class="space">Engine download dialog now shows when an installed engine is outdated, and the button updates it in place</li>
   <li class="space">Position search in the game list: the magnifier next to the &ldquo;Game Number&rdquo; field shows only the games whose main line contains the current board position &ndash; transpositions included; a second click shows all games again</li>
-  <li class="space">Dialogs from the menus (About, Tip of the Day, Player Dictionary) open as a tab in the main window instead of a separate window; the symbol in the tab or a middle click closes it</li>
-  <li class="space">The Tip of the Day is now shown on the start page below the welcome texts, with a &ldquo;Next Tip&rdquo; link; the window at startup is gone (it is still available from the Help menu)</li>
+  <li class="space">Dialogs from the menus (About, Player Dictionary) open as a tab in the main window instead of a separate window; the symbol in the tab or a middle click closes it</li>
+  <li class="space">The Tip of the Day is now shown on the start page below the welcome texts, with a &ldquo;Next Tip&rdquo; link; the separate window is gone</li>
   <li class="space">Open and create SC7 archives of Scidc2go: the database is extracted next to the archive and opened; &ldquo;Save as SC7 Archive&rdquo; in the context menu of a database packs it (<see/> <a href="Database-Formats.html#SC7">SC7 archive</a>)</li>
 </ul>
 

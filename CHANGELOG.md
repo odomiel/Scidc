@@ -8,6 +8,7 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.05
 
+- **b17** – „Was ist neu?“ (de/en): veraltete Angaben zum Tip-des-Tages-Fenster entfernt – es steht nicht mehr in der Liste der Menüdialoge, und der Hinweis, es bleibe über das Hilfemenü erreichbar, entfällt
 - **b16** – Das Fenster „Tip des Tages“ ist entfernt; der Tipp steht nur noch auf der
   Startseite. `tcl/dialogs/tip-of-the-day.tcl` behält, was die Startseite braucht
   (`startPageTip`, Einlesen von `Tip-of-the-Day.html`, `Options(history)`); weg sind
