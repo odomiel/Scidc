@@ -281,10 +281,6 @@ proc build {tab width height} {
 		-tooltipvar [namespace current]::mc::File \
 	]
 
-	foreach event {ToolbarShow ToolbarHide ToolbarFlat ToolbarIcon} {
-		bind $tbFile <<$event>> [namespace code [list ToolbarShow $switcher]]
-	}
-
 	set Vars(button:new) [::toolbar::add $tbFile dropdownbutton \
 		-image $::icon::toolbarDocNew \
 		-tooltip "$mc::NewDatabase ($::mc::VariantName(Normal))..." \
@@ -349,7 +345,6 @@ proc build {tab width height} {
 	}
 
 	::scidc::db::subscribe gameList [namespace current]::Update
-	after idle [namespace code [list ToolbarShow $switcher]]
 
 	bind $contents <<NotebookTabChanged>> [namespace code TabChanged]
 	bind $contents <<LanguageChanged>> [namespace code LanguageChanged]
@@ -1074,21 +1069,6 @@ proc TabChanged {} {
 		foreach w [$twm collect floats] { $twm show $w }
 	}
 	set Vars(twm) $twm
-}
-
-
-proc ToolbarShow {pane} {
-	variable Vars
-
-return ;# TODO
-	update idletasks
-	set minheight [::toolbar::totalHeight $pane]
-	if {$minheight == 1} {
-		after idle [namespace code [list ToolbarShow $pane]]
-	} else {
-		incr minheight [expr {2*[games::borderwidth $Vars(games)]}]
-		[winfo parent $pane] paneconfigure $pane -minsize $minheight
-	}
 }
 
 

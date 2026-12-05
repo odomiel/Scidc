@@ -482,8 +482,6 @@ isRatingTag(ID tag)
 	return RatingFirst <= int(tag) && int(tag) <= RatingLast;
 }
 
-//bool tag::isBughouseTag(ID tag)	{ TODO }
-
 } // namespace tag
 
 namespace nag {

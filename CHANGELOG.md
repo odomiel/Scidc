@@ -8,6 +8,16 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.05
 
+- **b12** – Toter Code samt seinen TODOs entfernt. C++: `src/tk/ogl/` (wird nirgends gebaut),
+  der nie aktive `TK_9_0_COMPAT`-Block in `tk_compat.h` mit fünf leeren Platzhaltern,
+  `Cursor::gameIndex` (warf „not yet implemented“, kein Aufrufer), `MultiCursor::famChanged`/
+  `famDeleted` (kein Aufrufer), auskommentiertes `tag::isBughouseTag` und `performFormatDate`
+  (libTeXt). Tcl: der Rumpf hinter `return ;# TODO` in `ToolbarShow` (die Prozedur samt ihrer
+  Bindungen) und in `twm::resizing`, der nie erreichbare zweite `http:`/`ftp:`-Zweig im
+  Datenbankwechsler, der `URI`-Zweig beim Entpacken von SCV (kein Packer schreibt ihn),
+  `tcombobox::DestroyHandler`, `move::translate` und `gamebar::PasteClipboardContent` (kein
+  Aufrufer), das ungenutzte Tag `h:del` und auskommentierte Blöcke in `app-analysis`,
+  `app-pgn`, `app-tree`, `board-options` und `comment`.
 - **b11** – Überholte TODOs entfernt. In `app_winboard_engine.cpp` standen fünf „handle …“
   für Züge, Aufgabe und Ergebnisse der Engine – das gehört zum Spiel gegen die Engine, das
   es nicht gibt; ein Kommentar sagt das jetzt einmal. Dabei aufgefallen: der Zweig für

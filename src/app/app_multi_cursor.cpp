@@ -401,18 +401,4 @@ MultiCursor::replace(db::Database* database)
 	m_base->replace(database);
 }
 
-
-void
-MultiCursor::famChanged()
-{
-	// TODO
-}
-
-
-void
-MultiCursor::famDeleted()
-{
-	// TODO
-}
-
 // vi:set ts=3 sw=3:

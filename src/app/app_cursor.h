@@ -96,7 +96,6 @@ public:
 	/// Return maximal view number
 	unsigned maxViewNumber() const;
 	/// Return database index of current game.
-	unsigned gameIndex() const;
 	/// Return database index of specified table in given view.
 	unsigned index(db::table::Type type, unsigned index, unsigned view) const;
 	/// Return name of database (may be a file name)

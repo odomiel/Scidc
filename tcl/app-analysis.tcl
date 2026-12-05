@@ -1159,11 +1159,7 @@ proc Display(hash) {tree fullness} {
 }
 
 
-proc Display(cpuload) {tree load} {
-#	TODO
-#	variable ${tree}::Vars
-#	[::toolbar::lookupChild $Vars(widget:cpuload)] configure -text "[expr {int($load/10.0 + 0.5)}]%"
-}
+proc Display(cpuload) {tree load} {}
 
 
 proc Display(error) {tree code} {

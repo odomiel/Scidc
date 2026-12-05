@@ -1707,12 +1707,6 @@ proc AddGameMenuEntries {gamebar m addSaveMenu addGameHistory clearHistory remov
 }
 
 
-proc PasteClipboardContent {parent} {
-	# TODO
-	puts "Not yet implemented"
-}
-
-
 proc ReplaceGame {parent base variant position number} {
 	if {[::game::verify $parent $position $number]} {
 		::dialog::save::open $parent $base $variant $position $number

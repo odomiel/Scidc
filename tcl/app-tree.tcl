@@ -666,10 +666,6 @@ proc Enabled {flag} {
 	if {$flag} {
 		if {$Vars(active) != -1} {
 			::table::activate $table $Vars(active) true
-		} else {
-			# TODO
-			# check if pointer hovers a tree row
-			# ::table::activate $table $row true
 		}
 	} else {
 		::table::activate $table none true

@@ -261,28 +261,6 @@ proc workArea {twm} {
 
 
 proc resizing {twm toplevel width height} {
-	variable [namespace parent]::Vars
-
-return [list $width $height] ;# TODO seems too be superfluous
-	if {[::menu::fullscreen?]} {
-		set maxwidth [winfo screenwidth .application]
-		set maxheight [winfo screenheight .application]
-	} else {
-		lassign [winfo workarea .application] _ _ ww wh
-		lassign [winfo extents .application] ew1 ew2 eh1 eh2
-		set maxwidth [expr {$ww - $ew1 - $ew2}]
-		set maxheight [expr {$wh - $eh1 - $eh2}]
-	}
-	set bd [expr {2*[::theme::notebookBorderwidth]}]
-	decr maxwidth $bd
-	decr maxheight $bd
-	decr maxheight [::theme::notebookTabPaneSize .application.nb]
-	if {$Vars($twm:id) ne "board"} {
-# XXX problem: returns 0 because it is called too early
-		decr maxheight [::application::database::switcherSize]
-	}
-	set width [expr {min($width, $maxwidth)}]
-	set height [expr {min($height, $maxheight)}]
 	return [list $width $height]
 }
 

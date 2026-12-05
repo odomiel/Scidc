@@ -75,11 +75,6 @@ variable Lock			0
 variable Variation	0
 
 
-proc translate {san} {
-	return $san	;# TODO
-}
-
-
 proc setup {} {
 	::scidc::pos::searchDepth [set [namespace current]::Options(searchDepth)]
 }

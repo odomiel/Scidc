@@ -882,10 +882,6 @@ proc See {position {key ""} {succKey ""}} {
 		return
 	}
 
-	# TODO experimental
-#	if {[string length $succKey]} {
-#		$w see $succKey
-#	}
 # TODO: rework the whole logic, it is jumping too much
 
 	set firstLine [$w index m-start]

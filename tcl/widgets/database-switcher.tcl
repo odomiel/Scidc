@@ -1169,9 +1169,6 @@ proc ParseUriFiles {parent files allowedExtensions action} {
 			|| [string equal -length 6 $uri "https:"]
 			|| [string equal -length 4 $uri "ftp:"]} {
 			lappend remoteList $uri
-		} elseif {[string equal -length 5 $uri "http:"] || [string equal -length 4 $uri "ftp:"]} {
-			# TODO: support .scv, .pgn, and .bpgn files in successor versions
-			lappend rejectList $uri
 		} elseif {[file exists $file]} {
 			if {[string equal -length 9 $uri "trash:/0-"]} {
 				# KDE style: normalize URI

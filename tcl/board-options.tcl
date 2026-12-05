@@ -1323,41 +1323,6 @@ proc ResetSelection {longId which} {
 }
 
 
-# TODO
-#proc RenameStyleEntry {parent listbox which} {
-#	variable [namespace parent]::${which}::styleNames
-#	variable NameList
-#
-#	set identifier [lindex $NameList [$listbox curselection]]
-#	set filename [[namespace parent]::filename $identifier $which]
-#	if {![file writable $filename]} {
-#		::dialog::info \
-#			-parent $listbox \
-#			-message [format $mc::CannotRename $identifier] \
-#			-detail [format $mc::IsWriteProtected $filename]
-#		return
-#	}
-#	set name [[namespace parent]::mapToName $identifier $which]
-#	set mcid "[namespace current]::mc::NameOf[string toupper $which 0 0]Style"
-#	set newName [EnterName $parent "[set $mcid]:"]
-#	if {[llength $newName] == 0 || $name eq $newName} { return }
-#	if {![DeleteFile $listbox $filename]} { return }
-#	[namespace parent]::acquireWorkingSet $which
-#	[namespace parent]::selectStyle [[namespace parent]::mapToLongId $identifier $which] $which
-#	[namespace parent]::copyToWorkingSet $which
-#	set shortId [[namespace parent]::saveWorkingSet $newName $which]
-#	[namespace parent]::releaseWorkingSet $which
-#	[namespace parent]::removeStyle $identifier $which
-#	ResetSelection [[namespace parent]::mapToLongId $shortId $which] $which
-#	set NameList [lreplace [concat $styleNames] 0 1]
-#	set n [lsearch -exact $NameList $shortId]
-#	$listbox selection clear 0 end
-#	$listbox selection set $n
-#	$listbox activate $n
-#	$listbox see $n
-#}
-
-
 proc MoveStyleEntry {list delta which} {
 	variable NameList
 	variable Vars

@@ -258,16 +258,6 @@ Cursor::count(db::table::Type type) const
 
 
 unsigned
-Cursor::gameIndex() const
-{
-	M_REQUIRE(isOpen());
-	M_RAISE("not yet implemented");
-	// TODO
-	return 0;
-}
-
-
-unsigned
 Cursor::index(db::table::Type type, unsigned index, unsigned view) const
 {
 	M_REQUIRE(isOpen());

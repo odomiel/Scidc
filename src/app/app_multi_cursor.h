@@ -111,10 +111,6 @@ public:
 	/// Replace database object.
 	void replace(db::Database* database);
 
-	// FAM service
-	void famChanged();
-	void famDeleted();
-
 	static mstl::string const& clipbaseName();
 	static mstl::string const& scratchbaseName();
 

@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.05 b11 Beta"
+	set version "26.12.05 b12 Beta"
 }
 
 
@@ -5453,7 +5453,7 @@ proc logError {msg detail} {}
 
 
 variable HeaderAttrs		{TotalSize Count Format Type}
-variable EntryAttrs		{FileName URI FileSize Size Compression Checksum Modified}
+variable EntryAttrs		{FileName FileSize Size Compression Checksum Modified}
 variable NumericAttrs	{TotalSize Count FileSize Size Checksum Modified}
 variable SizeAttrs		{TotalSize FileSize Size}
 
@@ -5837,7 +5837,7 @@ proc unpack {arch procGetName progress {destDir ""}} {
 		}
 		set attrs {}
 		set Compression raw
-		unset -nocomplain FileName URI FileSize Size Checksum Modified
+		unset -nocomplain FileName FileSize Size Checksum Modified
 		if {[catch {
 				set raw [ReadAttrs $fd "<-- D A T A -->" $EntryAttrs]
 				set name [CheckEntry $raw [expr {$fileSize - [tell $fd]}]]
@@ -5851,72 +5851,69 @@ proc unpack {arch procGetName progress {destDir ""}} {
 		setInformation $progress [format $mc::UnpackFile [$procGetName $FileName]]
 		lappend entries $attrs
 		set destFilename [file join $destDir $FileName]
-		if {[info exists URI] && [string match http:* $URI]} {
+		set dir [file dirname $destFilename]
+		if {![file exists $dir]} { file mkdir $dir }
+		if {[catch {set f [open $destFilename wb]} err]} {
+			logError [format $mc::CannotCreateFile $destFilename] ""
+			set rc 0
+			seek $fd $Size current 
+			tick $progress $Size
 		} else {
-			set dir [file dirname $destFilename]
-			if {![file exists $dir]} { file mkdir $dir }
-			if {[catch {set f [open $destFilename wb]} err]} {
-				logError [format $mc::CannotCreateFile $destFilename] ""
-				set rc 0
-				seek $fd $Size current 
-				tick $progress $Size
-			} else {
-				fconfigure $f -buffering none
-				set ok 1
-				switch $Compression {
-					zlib {
-						lassign [::zlib::inflate $fd $f $Size [namespace current]::tick $progress] size crc
-					}
-					raw {
-						set enc [fconfigure $fd -encoding]
-						fconfigure $fd -translation binary
-						set remaining $Size
-						set crc 0
-						set buf ""
-						while {$remaining > 0} {
-							set data [read $fd [min $remaining 65536]]
-							if {[string length $data] == 0} { break }
-							set remaining [expr {$remaining - [string length $data]}]
-							tick $progress [string length $data]
-							switch $Compression {
-								zlib {
-									set data [::zlib::inflate $data $buf]
-									set buf $data
-								}
+			fconfigure $f -buffering none
+			set ok 1
+			switch $Compression {
+				zlib {
+					lassign [::zlib::inflate $fd $f $Size [namespace current]::tick $progress] size crc
+				}
+				raw {
+					set enc [fconfigure $fd -encoding]
+					fconfigure $fd -translation binary
+					set remaining $Size
+					set crc 0
+					set buf ""
+					while {$remaining > 0} {
+						set data [read $fd [min $remaining 65536]]
+						if {[string length $data] == 0} { break }
+						set remaining [expr {$remaining - [string length $data]}]
+						tick $progress [string length $data]
+						switch $Compression {
+							zlib {
+								set data [::zlib::inflate $data $buf]
+								set buf $data
 							}
-							set crc [::zlib::crc $data $crc]
-							puts -nonewline $f $data
 						}
-						fconfigure $fd -translation lf -encoding $enc
+						set crc [::zlib::crc $data $crc]
+						puts -nonewline $f $data
 					}
-					default {
+					fconfigure $fd -translation lf -encoding $enc
+				}
+				default {
+					logError \
+						[format $mc::FailedToExtractFile $FileName] \
+						[format $mc::UnknownCompression $Compression] \
+						;
+					set rc 0
+					set ok 0
+					seek $fd $Size current 
+					tick $progress $Size
+				}
+			}
+			close $f
+			if {$ok} {
+				if {[info exists Modified]} {
+					setModTime $destFilename $Modified
+				}
+				if {[info exists Checksum]} {
+					if {$crc != $Checksum} {
 						logError \
-							[format $mc::FailedToExtractFile $FileName] \
-							[format $mc::UnknownCompression $Compression] \
+							[format $mc::ChecksumError $FileName] \
+							[format $mc::ChecksumErrorDetail $destFilename] \
 							;
 						set rc 0
-						set ok 0
-						seek $fd $Size current 
-						tick $progress $Size
 					}
 				}
-				close $f
-				if {$ok} {
-					if {[info exists Modified]} {
-						setModTime $destFilename $Modified
-					}
-					if {[info exists Checksum]} {
-						if {$crc != $Checksum} {
-							logError \
-								[format $mc::ChecksumError $FileName] \
-								[format $mc::ChecksumErrorDetail $destFilename] \
-								;
-							set rc 0
-						}
-					}
-				} else {
-					file delete $destFilename
-				}
+			} else {
+				file delete $destFilename
 			}
 		}
 		gets $fd line
@@ -47468,14 +47465,6 @@ proc ButtonPress {w c x y} {
 }
 
 
-proc DestroyHandler {w} {
-	if {[winfo exists $w.popdown.l] && [winfo class $w.popdown.l] eq "TListBoxFrame"} {
-		variable Priv
-		unset Priv $w:*
-		rename $w {}
-	}
-}
-
 } ;# namespace tcombobox
 } ;# namespace ttk
 
@@ -53768,11 +53757,6 @@ proc AddGameMenuEntries {gamebar m addSaveMenu addGameHistory clearHistory remov
 			-command ::game::clearHistory \
 			;
 	}
-}
-
-
-proc PasteClipboardContent {parent} {
-	puts "Not yet implemented"
 }
 
 
@@ -75466,8 +75450,6 @@ proc ParseUriFiles {parent files allowedExtensions action} {
 			|| [string equal -length 6 $uri "https:"]
 			|| [string equal -length 4 $uri "ftp:"]} {
 			lappend remoteList $uri
-		} elseif {[string equal -length 5 $uri "http:"] || [string equal -length 4 $uri "ftp:"]} {
-			lappend rejectList $uri
 		} elseif {[file exists $file]} {
 			if {[string equal -length 9 $uri "trash:/0-"]} {
 				set uri "trash:///[string range $uri 9 end]"
@@ -90692,10 +90674,6 @@ proc ResetSelection {longId which} {
 	if {$index == -1} { set index 0 }
 	SetSelection $Vars(widget:$which:list) $index
 }
-
-
-#proc RenameStyleEntry {parent listbox which} {
-#}
 
 
 proc MoveStyleEntry {list delta which} {
@@ -106203,10 +106181,6 @@ proc build {tab width height} {
 		-tooltipvar [namespace current]::mc::File \
 	]
 
-	foreach event {ToolbarShow ToolbarHide ToolbarFlat ToolbarIcon} {
-		bind $tbFile <<$event>> [namespace code [list ToolbarShow $switcher]]
-	}
-
 	set Vars(button:new) [::toolbar::add $tbFile dropdownbutton \
 		-image $::icon::toolbarDocNew \
 		-tooltip "$mc::NewDatabase ($::mc::VariantName(Normal))..." \
@@ -106266,7 +106240,6 @@ proc build {tab width height} {
 	}
 
 	::scidc::db::subscribe gameList [namespace current]::Update
-	after idle [namespace code [list ToolbarShow $switcher]]
 
 	bind $contents <<NotebookTabChanged>> [namespace code TabChanged]
 	bind $contents <<LanguageChanged>> [namespace code LanguageChanged]
@@ -106971,21 +106944,6 @@ proc TabChanged {} {
 		foreach w [$twm collect floats] { $twm show $w }
 	}
 	set Vars(twm) $twm
-}
-
-
-proc ToolbarShow {pane} {
-	variable Vars
-
-return ;# TODO
-	update idletasks
-	set minheight [::toolbar::totalHeight $pane]
-	if {$minheight == 1} {
-		after idle [namespace code [list ToolbarShow $pane]]
-	} else {
-		incr minheight [expr {2*[games::borderwidth $Vars(games)]}]
-		[winfo parent $pane] paneconfigure $pane -minsize $minheight
-	}
 }
 
 
@@ -121046,7 +121004,6 @@ proc Enabled {flag} {
 	if {$flag} {
 		if {$Vars(active) != -1} {
 			::table::activate $table $Vars(active) true
-		} else {
 		}
 	} else {
 		::table::activate $table none true
@@ -124257,8 +124214,7 @@ proc Display(hash) {tree fullness} {
 }
 
 
-proc Display(cpuload) {tree load} {
-}
+proc Display(cpuload) {tree load} {}
 
 
 proc Display(error) {tree code} {
@@ -125088,27 +125044,6 @@ proc workArea {twm} {
 
 
 proc resizing {twm toplevel width height} {
-	variable [namespace parent]::Vars
-
-return [list $width $height] ;# TODO seems too be superfluous
-	if {[::menu::fullscreen?]} {
-		set maxwidth [winfo screenwidth .application]
-		set maxheight [winfo screenheight .application]
-	} else {
-		lassign [winfo workarea .application] _ _ ww wh
-		lassign [winfo extents .application] ew1 ew2 eh1 eh2
-		set maxwidth [expr {$ww - $ew1 - $ew2}]
-		set maxheight [expr {$wh - $eh1 - $eh2}]
-	}
-	set bd [expr {2*[::theme::notebookBorderwidth]}]
-	decr maxwidth $bd
-	decr maxheight $bd
-	decr maxheight [::theme::notebookTabPaneSize .application.nb]
-	if {$Vars($twm:id) ne "board"} {
-		decr maxheight [::application::database::switcherSize]
-	}
-	set width [expr {min($width, $maxwidth)}]
-	set height [expr {min($height, $maxheight)}]
 	return [list $width $height]
 }
 
@@ -127523,7 +127458,6 @@ proc configureText {path {fontContext ""}} {
 
 	if {$context eq "merge"} {
 		$w tag configure h:ins     -background #c0ffc0 -indentbackground 0 ;# TODO use color base
-		$w tag configure h:del     -background #ffc8c8 -indentbackground 0 ;# TODO unused
 		$w tag configure h:chg     -background #c0c0ff -indentbackground 0
 		$w tag configure unchanged -background [::colors::lookup $Colors(background)] -indentbackground 0
 	} else {
@@ -146547,11 +146481,6 @@ variable Disabled		0
 variable Leave			1
 variable Lock			0
 variable Variation	0
-
-
-proc translate {san} {
-	return $san	;# TODO
-}
 
 
 proc setup {} {

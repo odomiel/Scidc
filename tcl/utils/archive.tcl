@@ -53,7 +53,7 @@ proc logError {msg detail} {}
 # Eintrag wird uebergangen und nie als Variable gesetzt -- frueher machte
 # 'set $attr $value' aus <destDir> das Ziel des Entpackens.
 variable HeaderAttrs		{TotalSize Count Format Type}
-variable EntryAttrs		{FileName URI FileSize Size Compression Checksum Modified}
+variable EntryAttrs		{FileName FileSize Size Compression Checksum Modified}
 variable NumericAttrs	{TotalSize Count FileSize Size Checksum Modified}
 variable SizeAttrs		{TotalSize FileSize Size}
 
@@ -448,7 +448,7 @@ proc unpack {arch procGetName progress {destDir ""}} {
 		}
 		set attrs {}
 		set Compression raw
-		unset -nocomplain FileName URI FileSize Size Checksum Modified
+		unset -nocomplain FileName FileSize Size Checksum Modified
 		if {[catch {
 				set raw [ReadAttrs $fd "<-- D A T A -->" $EntryAttrs]
 				set name [CheckEntry $raw [expr {$fileSize - [tell $fd]}]]
@@ -463,76 +463,72 @@ proc unpack {arch procGetName progress {destDir ""}} {
 		setInformation $progress [format $mc::UnpackFile [$procGetName $FileName]]
 		lappend entries $attrs
 		set destFilename [file join $destDir $FileName]
-		if {[info exists URI] && [string match http:* $URI]} {
-			# TODO
+		set dir [file dirname $destFilename]
+		if {![file exists $dir]} { file mkdir $dir }
+		if {[catch {set f [open $destFilename wb]} err]} {
+			logError [format $mc::CannotCreateFile $destFilename] ""
+			set rc 0
+			seek $fd $Size current 
+			tick $progress $Size
 		} else {
-			set dir [file dirname $destFilename]
-			if {![file exists $dir]} { file mkdir $dir }
-			if {[catch {set f [open $destFilename wb]} err]} {
-				logError [format $mc::CannotCreateFile $destFilename] ""
-				set rc 0
-				seek $fd $Size current 
-				tick $progress $Size
-			} else {
-				fconfigure $f -buffering none
-				set ok 1
-				switch $Compression {
-					zlib {
-						lassign [::zlib::inflate $fd $f $Size [namespace current]::tick $progress] size crc
-					}
-					raw {
-						# Die Daten sind Bytes, keine Zeilen: der Kanal steht fuer den
-						# Kopf auf Text, und unter Tcl 9 bricht das Lesen dann am ersten
-						# Byte ab, das kein UTF-8 ist (etwa in einer .pgn.gz).
-						set enc [fconfigure $fd -encoding]
-						fconfigure $fd -translation binary
-						set remaining $Size
-						set crc 0
-						set buf ""
-						while {$remaining > 0} {
-							set data [read $fd [min $remaining 65536]]
-							if {[string length $data] == 0} { break }
-							set remaining [expr {$remaining - [string length $data]}]
-							tick $progress [string length $data]
-							switch $Compression {
-								zlib {
-									set data [::zlib::inflate $data $buf]
-									set buf $data
-								}
+			fconfigure $f -buffering none
+			set ok 1
+			switch $Compression {
+				zlib {
+					lassign [::zlib::inflate $fd $f $Size [namespace current]::tick $progress] size crc
+				}
+				raw {
+					# Die Daten sind Bytes, keine Zeilen: der Kanal steht fuer den
+					# Kopf auf Text, und unter Tcl 9 bricht das Lesen dann am ersten
+					# Byte ab, das kein UTF-8 ist (etwa in einer .pgn.gz).
+					set enc [fconfigure $fd -encoding]
+					fconfigure $fd -translation binary
+					set remaining $Size
+					set crc 0
+					set buf ""
+					while {$remaining > 0} {
+						set data [read $fd [min $remaining 65536]]
+						if {[string length $data] == 0} { break }
+						set remaining [expr {$remaining - [string length $data]}]
+						tick $progress [string length $data]
+						switch $Compression {
+							zlib {
+								set data [::zlib::inflate $data $buf]
+								set buf $data
 							}
-							set crc [::zlib::crc $data $crc]
-							puts -nonewline $f $data
 						}
-						fconfigure $fd -translation lf -encoding $enc
+						set crc [::zlib::crc $data $crc]
+						puts -nonewline $f $data
 					}
-					default {
+					fconfigure $fd -translation lf -encoding $enc
+				}
+				default {
+					logError \
+						[format $mc::FailedToExtractFile $FileName] \
+						[format $mc::UnknownCompression $Compression] \
+						;
+					set rc 0
+					set ok 0
+					seek $fd $Size current 
+					tick $progress $Size
+				}
+			}
+			close $f
+			if {$ok} {
+				if {[info exists Modified]} {
+					setModTime $destFilename $Modified
+				}
+				if {[info exists Checksum]} {
+					if {$crc != $Checksum} {
 						logError \
-							[format $mc::FailedToExtractFile $FileName] \
-							[format $mc::UnknownCompression $Compression] \
+							[format $mc::ChecksumError $FileName] \
+							[format $mc::ChecksumErrorDetail $destFilename] \
 							;
 						set rc 0
-						set ok 0
-						seek $fd $Size current 
-						tick $progress $Size
 					}
 				}
-				close $f
-				if {$ok} {
-					if {[info exists Modified]} {
-						setModTime $destFilename $Modified
-					}
-					if {[info exists Checksum]} {
-						if {$crc != $Checksum} {
-							logError \
-								[format $mc::ChecksumError $FileName] \
-								[format $mc::ChecksumErrorDetail $destFilename] \
-								;
-							set rc 0
-						}
-					}
-				} else {
-					file delete $destFilename
-				}
+			} else {
+				file delete $destFilename
 			}
 		}
 		gets $fd line

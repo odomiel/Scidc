@@ -31,25 +31,11 @@
 using namespace TeXt;
 
 
-
 static void
 perform(Environment& env)
 {
 	env.putUnboundToken(env.numberToken(env.associatedValue(env.currentToken()->type())));
 }
-
-
-//static void
-//performFormatDate(Environment& env)
-//{
-//	TokenP year		= env.getFinalToken(Verify::numberToken);
-//	TokenP month	= env.getFinalToken(Verify::numberToken);
-//	TokenP day		= env.getFinalToken(Verify::numberToken);
-//
-//	mstl::string date;
-//	date.format("%02u.%02u.%u", day->value(), month->value(), year->value());	// TODO
-//	env.pushProducer(Environment::ProducerP(new TextProducer(date))); // MEMORY
-//}
 
 
 void

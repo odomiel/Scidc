@@ -561,15 +561,6 @@ proc ButtonPress {w c x y} {
 }
 
 
-# TODO: unused
-proc DestroyHandler {w} {
-	if {[winfo exists $w.popdown.l] && [winfo class $w.popdown.l] eq "TListBoxFrame"} {
-		variable Priv
-		unset Priv $w:*
-		rename $w {}
-	}
-}
-
 } ;# namespace tcombobox
 } ;# namespace ttk
 
