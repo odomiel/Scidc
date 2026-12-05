@@ -449,18 +449,6 @@
 ::application::mc::Changed						"Veränderte Partien: %d"
 ::application::mc::Added						"Hinzugefügte Partien: %d"
 ::application::mc::DescriptionHasChanged	"Die Beschreibung wurde verändert"
-::application::mc::EngineDownloadTitle	"Schachengines herunterladen"
-::application::mc::EngineDownloadMsg	"Die folgenden Schachengines können heruntergeladen werden.\nEngines werden für die Partienanalyse benötigt."
-::application::mc::EngineDownloadBtn	"Herunterladen"
-::application::mc::EngineSkipBtn	"Überspringen"
-::application::mc::EngineDownloading	"%s wird heruntergeladen..."
-::application::mc::EngineDownloadDone	"Download abgeschlossen."
-::application::mc::EngineDownloadRestart	"Bitte starten Sie das Programm neu, um die Engines zu verwenden."
-::application::mc::EngineDownloadFailed	"Download fehlgeschlagen: %s"
-::application::mc::EngineChecksumMismatch	"Prüfsumme ungültig (Datei beschädigt oder manipuliert)"
-::application::mc::EngineNoChecksumTool	"sha256sum/shasum nicht gefunden - Download-Integrität kann nicht geprüft werden"
-::application::mc::EngineDesc(stockfish-scidc)	"Stockfish - starke Engine für Partienanalyse"
-::application::mc::EngineDesc(fairy-stockfish-scidc)	"Fairy-Stockfish - Engine für Schachvarianten"
 
 ### application::twm ###################################################
 ::application::twm::mc::Notebook						"Kartei"
@@ -496,7 +484,6 @@
 ::application::twm::mc::EnterName					"Namen eingeben"
 ::application::twm::mc::UnsavedLayouts				"Zumindest ein Layout wurde verändert. Entweder sollte die Beendigung der Applikation abgebrochen werden, oder aber die ausgewählten Aktionen werden ausgeführt."
 ::application::twm::mc::LinkWithLayout				"Mit gleichnamigen Brett-Layout '%s' verbinden?"
-::application::twm::mc::CopyLayoutFrom				"Layout kopieren von"
 ::application::twm::mc::ApplyToAllLayouts			"Diese Aktion auf alle geänderten Layouts anwenden?"
 ::application::twm::mc::KeepEnginesOpen			"Das aktuelle Layout besitzt mehr Analyse-Fenster als das ausgewähälte Layout. Sollen alle offengehalten werden?"
 ::application::twm::mc::ErrorInOptionFile			"Die Konfigurationsdatei für die Layoutvariante '%s' ist beschädigt."
@@ -2422,7 +2409,6 @@
 
 ::info::mc::Version					"Version"
 ::info::mc::Distributed				"Dieses Program wurde unter den Bedingungen der GNU General Public License verbreitet."
-::info::mc::Inspired					"Scidc wurde inspiriert durch Scid 3.6.1, Copyright \u00A9 1999-2003 Shane Hudson."
 ::info::mc::SpecialThanks			"Besonderen Dank an %s für seine fantastische Arbeit. Seine Leistung ist Basis für diese Applikation."
 
 ### comment ############################################################

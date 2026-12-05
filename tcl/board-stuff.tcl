@@ -613,12 +613,6 @@ proc cancelDrag {w} {
 }
 
 
-proc dragTarget {w} {
-	variable ${w}::Board
-	return [getSquare $w $Board(pointer:x) $Board(pointer:y)]
-}
-
-
 proc setDragSquare {w {sq -1}} {
 	variable ${w}::Board
 
@@ -860,11 +854,6 @@ proc drawText {canv squareSize color x y text} {
 
 proc drawFull {canv squareSize color x y {tag tag}} {
 	makeHiliteRect $canv rect $tag $squareSize $x $y $color
-}
-
-
-proc drawSquare {canv squareSize color x y} {
-	SetImage $canv $squareSize $x $y [MakeSquare $squareSize $color]
 }
 
 

@@ -473,7 +473,6 @@
 ::application::twm::mc::EnterName					"Enter Name" ;# NEW
 ::application::twm::mc::UnsavedLayouts				"At least one layout has been changed. Either cancel the termination of the application, or commit the selected actions." ;# NEW
 ::application::twm::mc::LinkWithLayout				"Link with eponymous board layout '%s'?" ;# NEW
-::application::twm::mc::CopyLayoutFrom				"Copy layout from" ;# NEW
 ::application::twm::mc::ApplyToAllLayouts			"Apply this action to all changed layouts?" ;# NEW
 ::application::twm::mc::KeepEnginesOpen			"Current layout has more analysis windows than selected layout. Keep all additional analysis windows open?" ;# NEW
 ::application::twm::mc::ErrorInOptionFile			"Option file for layout variant '%s' is corrupted." ;# NEW
@@ -823,9 +822,6 @@
 ::application::tree::mc::Searching							"Ricerca"
 ::application::tree::mc::VariantsNotYetSupported		"Variante di scacchi non ancora supportata."
 ::application::tree::mc::End									"fine"
-::application::tree::mc::ShowAllMoveOrders				"Show all move orders" ;# NEW
-::application::tree::mc::MoveOrders							"Move Orders" ;# NEW
-::application::tree::mc::ComputeSpread						"Compute Spread" ;# NEW
 ::application::tree::mc::ShowMoveTree						"Show move tree" ;# NEW
 ::application::tree::mc::ShowMoveOrders					"Show move orders" ;# NEW
 ::application::tree::mc::SearchInsideVariations			"Search inside variations" ;# NEW
@@ -1482,7 +1478,6 @@
 ::playerdict::mc::Awarded					"Awarded" ;# NEW
 ::playerdict::mc::RangeOfYears			"Range of years" ;# NEW
 ::playerdict::mc::SearchPlayerName		"Search Player Name" ;# NEW
-::playertable::mc::HelpPatternMatching	"Help: Pattern Matching" ;# NEW
 
 ::playerdict::mc::AgeClass(unrestricted)	"Unrestricted" ;# NEW
 ::playerdict::mc::AgeClass(junior)			"Junior" ;# NEW
@@ -1850,9 +1845,6 @@
 ::import::mc::Error(UnterminatedString)					"Stringa indeterminata"
 ::import::mc::Error(UnterminatedVariation)				"Variante indeterminata"
 ::import::mc::Error(SeemsNotToBePgnText)					"Potrebbe non essere un testo PGN"
-::import::mc::Error(AbortedDueToInternalError)			"Annullato per errore interno"
-::import::mc::Error(AbortedDueToIoError)					"Annullato per errore di lettura/scrittura"
-::import::mc::Error(UserHasInterrupted)					"L'utente ha interrotto" ;#User has interrupted?
 
 
 ### export #############################################################
@@ -2204,10 +2196,6 @@
 ::terminationbox::mc::TimeForfeit						"Tempo scaduto"
 ::terminationbox::mc::Unterminated						"Indeterminato"
 
-::terminationbox::mc::State(Checkmate)					"%s è scacco matto"
-::terminationbox::mc::State(Stalemate)					"%s è stallo"
-::terminationbox::mc::State(ThreeChecks)				"%s ha preso tre scacchi"
-::terminationbox::mc::State(Losing)						"%s vince in quanto ha perso tutto il materiale"
 
 ::terminationbox::mc::Result(1-0)						"Il nero ha abbandonato"
 ::terminationbox::mc::Result(0-1)						"Il bianco ha abbandonato"
@@ -2400,7 +2388,6 @@
 
 ::info::mc::Version					"Versione"
 ::info::mc::Distributed				"Questo programma è distribuito secondo i termini della GNU General Public License."
-::info::mc::Inspired					"Scidb è ispirato a Scid 3.6.1, copyrighted \u00A9 1999-2003 by Shane Hudson."
 ::info::mc::SpecialThanks			"Ringraziamenti speciali a %s per il suo incredibile lavoro. I suoi sforzi sono alla base di questa applicazione."
 
 ### comment ############################################################

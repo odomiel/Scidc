@@ -475,7 +475,6 @@
 ::application::twm::mc::EnterName		"Enter Name" ;# NEW
 ::application::twm::mc::UnsavedLayouts		"At least one layout has been changed. Either cancel the termination of the application, or commit the selected actions." ;# NEW
 ::application::twm::mc::LinkWithLayout		"Link with eponymous board layout '%s'?" ;# NEW
-::application::twm::mc::CopyLayoutFrom		"Copy layout from" ;# NEW
 ::application::twm::mc::ApplyToAllLayouts	"Apply this action to all changed layouts?" ;# NEW
 ::application::twm::mc::KeepEnginesOpen		"Current layout has more analysis windows than selected layout. Keep all additional analysis windows open?" ;# NEW
 ::application::twm::mc::ErrorInOptionFile	"Option file for layout variant '%s' is corrupted." ;# NEW
@@ -825,9 +824,6 @@
 ::application::tree::mc::Searching			"Keresés"
 ::application::tree::mc::VariantsNotYetSupported	"Chess variants not yet supported." ;# NEW
 ::application::tree::mc::End				"end" ;# NEW
-::application::tree::mc::ShowAllMoveOrders		"Show all move orders" ;# NEW
-::application::tree::mc::MoveOrders			"Move Orders" ;# NEW
-::application::tree::mc::ComputeSpread			"Compute Spread" ;# NEW
 ::application::tree::mc::ShowMoveTree			"Show move tree" ;# NEW
 ::application::tree::mc::ShowMoveOrders			"Show move orders" ;# NEW
 ::application::tree::mc::SearchInsideVariations		"Search inside variations" ;# NEW
@@ -2392,12 +2388,10 @@
 ::info::mc::DevelopmentOfUnCBV	"Development of unzipping CBV archives" ;# NEW
 ::info::mc::Programming		"Kódolás"
 ::info::mc::Head		"Head" ;# NEW
-::info::mc::AllOther		"all others" ;# NEW
 ::info::mc::TheMissingOnes	"the missing ones" ;# NEW
 
 ::info::mc::Version		"Verzió"
 ::info::mc::Distributed		"This program is distributed under the terms of the GNU General Public License."
-::info::mc::Inspired		"Scidc is inspired by Scid 3.6.1, copyrighted \u00A9 1999-2003 by Shane Hudson."
 ::info::mc::SpecialThanks	"Special thanks to %s for his terrific work. His effort is the basis for this application."
 
 ### comment ############################################################

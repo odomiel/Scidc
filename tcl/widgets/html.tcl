@@ -1380,22 +1380,6 @@ proc Select {w x y mode} {
 }
 
 
-proc ExtendSelection {w x y mode} {
-	variable [winfo parent [winfo parent $w]]::Priv
-
-	if {![$w cget -exportselection]} { return }
-
-	if {!$Priv(sel:moved)} { SelectionClear $w }
-
-	set Priv(sel:to:node) ""
-	set Priv(sel:mode) $mode
-	set Priv(sel:state) true
-	set Priv(sel:moved) 1
-
-	SelectionExtend $w $x $y
-}
-
-
 proc SelectionClear {w} {
 	variable [winfo parent [winfo parent $w]]::Priv
 

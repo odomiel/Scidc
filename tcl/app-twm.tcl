@@ -63,7 +63,6 @@ set LayoutSaved					"Layout '%s' successfully saved"
 set EnterName						"Enter Name"
 set UnsavedLayouts				"At least one layout has been changed. Either cancel the termination of the application, or commit the selected actions."
 set LinkWithLayout				"Link with eponymous board layout '%s'?"
-set CopyLayoutFrom				"Copy layout from"
 set ApplyToAllLayouts			"Apply this action to all changed layouts?"
 set KeepEnginesOpen				"Current layout has more analysis windows than selected layout. Keep all additional analysis windows open?"
 set ErrorInOptionFile			"Option file for layout variant '%s' is corrupted."
@@ -1476,23 +1475,6 @@ proc AlignToLine {twm uid newHeight} {
 }
 
 
-proc RestoreLayout {twm layoutVariant name list} {
-	variable [namespace parent]::Vars
-	variable Options
-
-	set Options($Vars($twm:id):layout:list:$layoutVariant) $list
-}
-
-
-proc CheckLink {attr} {
-	variable Options
-
-	if {[info exists Options($attr:link)] && [string length $Options($attr:link)] == 0} {
-		array unset Options $attr:link
-	}
-}
-
-
 proc SaveLayout {twm parent cmd name title} {
 	variable [namespace parent]::Vars
 	variable Options
@@ -1656,36 +1638,6 @@ proc DoSaveLayout {twm parent layoutVariant names} {
 	set Options($id:layout:name) $name_
 	::dialog::info -parent $parent -message [format $mc::LayoutSaved $name_]
 	return 1
-}
-
-
-proc CopyLayout {id layoutVariant name} {
-	variable [namespace parent]::Vars
-	variable Options
-
-	set myLayoutVariant $Vars($id:layout:variant)
-
-	if {	$layoutVariant eq $myLayoutVariant
-		|| ![info exists Options($id:layout:list:$layoutVariant)]
-		|| ![llength $Options($id:layout:list:$layoutVariant)]} {
-		set file [makeFilename $id $layoutVariant $name]
-		if {[catch { ::load::source $file -encoding utf-8 -throw 1 } -> opts]} {
-			puts stderr "error while loading $file"
-			return {*}$opts -rethrow 1
-		}
-	} else {
-		set Options($id:layout:list:$myLayoutVariant) $Options($id:layout:list:$layoutVariant)
-		::options::restore $Vars($id:twm) $layoutVariant
-		::toolbar::restore $id
-	}
-
-	set Options($id:layout:list) $Options($id:layout:list:$layoutVariant)
-	set Options($id:layout:changed:$myLayoutVariant) 1
-	set Vars($id:layout:changed:$myLayoutVariant) 1
-
-	set Vars(loading) 1
-	$Vars($id:twm) load $Options($id:layout:list)
-	set Vars(loading) 0
 }
 
 

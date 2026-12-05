@@ -232,13 +232,6 @@ proc print {chan source title head body} {
 		%HEAD% $head
 	]
 
-if {0} {
-	set p [open [list |../scripts/paragraphs.pl << $body] r] 
-	set body ""
-	while {![eof $p]} { append body [gets $p] \n } 
-	close $p
-}
-
 	puts $chan $::HtmlDocType
 	puts $chan "<!-- Generated from $source -->"
 	puts $chan ""

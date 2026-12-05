@@ -540,18 +540,6 @@ proc PopupMenu {nb} {
 		-command [namespace code [list LoadGame $nb]] \
 		-state $state \
 		;
-if {0} { ;# TODO not working because we did not load this game, we've used ::scidc::game::dump instead
-	set position $Vars(position)
-	if {[::scidc::game::current] < 9} { set state normal } else { set state disabled }
-	if {[::merge::alreadyMerged [::scidc::game::current] $position]} { set state disabled }
-	$menu add command \
-		-label " $::browser::mc::MergeGame..." \
-		-image $::icon::16x16::merge \
-		-compound left \
-		-command [list gamebar::mergeGame [winfo toplevel [winfo parent [winfo toplevel $nb]]] $position] \
-		-state $state \
-		;
-}
 	if {!$Vars(modified)} { set state disabled }
 	$menu add command \
 		-label " $::browser::mc::ReloadGame" \

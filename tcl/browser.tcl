@@ -516,20 +516,6 @@ proc makeOpeningLines {data} {
 	set eco [lindex $eco 0]
 	set idn [lindex $idn 0]
 
-if {0} {
-	# TODO: should be language independent!
-	foreach word {" Variation" " Defence" " Line" " Attack" " Gambit"} {
-		set i [string first $word $variation]
-		set k [string first $word $subvar]
-		
-		if {	$i + [string length $word] == [string length $variation]
-			&& $k + [string length $word] == [string length $subvar]} {
-
-			set variation [string range $variation 0 [expr {$i - 1}]]
-		}
-	}
-}
-
 	if {[llength $eco]} {
 		append line1 $eco
 		if {[string length $long]} {

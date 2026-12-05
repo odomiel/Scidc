@@ -144,11 +144,6 @@ switch $::tcl_platform(platform) {
 proc currentTheme {} { return $::ttk::currentTheme }
 
 
-proc getToplevelBackground {} {
-	return [set [namespace current]::Settings(tk:background)]
-}
-
-
 proc getColor {which} {
 	switch $which {
 		disabled {
@@ -316,11 +311,6 @@ proc configureRadioEntry {menu {index end}} {
 proc disableScale {scale} {
 	$scale configure -state disabled
 	ConfigureScaleBackground $scale
-}
-
-
-proc configureDefaultButton {but} {
-	$but configure -default active
 }
 
 

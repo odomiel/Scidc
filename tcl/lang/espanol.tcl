@@ -474,7 +474,6 @@
 ::application::twm::mc::EnterName					"Enter Name" ;# NEW
 ::application::twm::mc::UnsavedLayouts				"At least one layout has been changed. Either cancel the termination of the application, or commit the selected actions." ;# NEW
 ::application::twm::mc::LinkWithLayout				"Link with eponymous board layout '%s'?" ;# NEW
-::application::twm::mc::CopyLayoutFrom				"Copy layout from" ;# NEW
 ::application::twm::mc::ApplyToAllLayouts			"Apply this action to all changed layouts?" ;# NEW
 ::application::twm::mc::KeepEnginesOpen			"Current layout has more analysis windows than selected layout. Keep all additional analysis windows open?" ;# NEW
 ::application::twm::mc::ErrorInOptionFile			"Option file for layout variant '%s' is corrupted." ;# NEW
@@ -621,7 +620,6 @@
 ::application::database::mc::GamesRemoved(0)					"No game removed." ;# NEW
 ::application::database::mc::GamesRemoved(1)					"One game removed." ;# NEW
 ::application::database::mc::GamesRemoved(N)					"%s games removed." ;# NEW
-::application::database::mc::CompactDetail					"Todos los juegos deben cerrarse para poder compactar."
 ::application::database::mc::ReallyCompact					"¿Realmente desea compactar la base de datos '%s'?" 
 ::application::database::mc::ReallyCompactDetail(1)		"Solamente se borrará una partida."
 ::application::database::mc::ReallyCompactDetail(N)		"Se borrarán %s partidas."
@@ -1476,7 +1474,6 @@
 ::playerdict::mc::Awarded					"Awarded" ;# NEW
 ::playerdict::mc::RangeOfYears			"Range of years" ;# NEW
 ::playerdict::mc::SearchPlayerName		"Search Player Name" ;# NEW
-::playertable::mc::HelpPatternMatching	"Help: Pattern Matching" ;# NEW
 
 ::playerdict::mc::AgeClass(unrestricted)	"Unrestricted" ;# NEW
 ::playerdict::mc::AgeClass(junior)			"Junior" ;# NEW

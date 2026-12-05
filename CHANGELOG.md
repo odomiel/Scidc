@@ -8,6 +8,29 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.05
 
+- **b6** – Toter Code entfernt, gefunden per Skript: Verweise aus `namespace code`
+  gegen die Befehlsliste einer laufenden Instanz geprüft, dazu Prozeduren, deren Name
+  sonst nirgends vorkommt (Tcl, C++, Datendateien, `~/.scidc-beta`). Entfernt:
+  - „Partie zusammenführen…“ im Kontextmenü der Partieübersicht (`if {0}`, „not working“).
+  - Die Markierungs-Bindungen im Partietext (`m:mark`: der Tag wird nie vergeben;
+    `OpenMarksPalette` gab es nicht, `LeaveMark` hatte ein Argument zu viel) samt
+    `EnterMark`/`LeaveMark` und dem Tag `h:mark` in `pgn-setup.tcl`.
+  - `::validate::entryUnsigned` (rief das fehlende `formatUnsigned` und
+    `validateUnsigned` mit zu wenig Argumenten), die Bindung auf das fehlende
+    `ComboboxSelected` in `entrybuttonbox.tcl`, `Activate`/`Deactivate` in
+    `application.tcl` („TODO: unused“).
+  - 32 nie aufgerufene Hilfsprozeduren (u.a. `lsubst`, `arrayListEqual`,
+    `increaseSize`/`decreaseSize`, `drawSquare`, `dragTarget`, `RestoreLayout`,
+    `CopyLayout`, `CheckLink`, `ExtendSelection`, `tooltip::x11DropShadow`).
+    **Bleiben** trotz Einzelvorkommens: `addPreferences` (aufgerufen aus
+    `textures/preferences.dat`), `ttk::spinbox::Spin` (ersetzt Tk-Bibliothekscode),
+    `dialog::fsbox::setBookmarks` (fängt alte Konfigurationsdateien ab), die
+    dynamisch gebildeten `Build*Frame`/`Select*Value`/`Move*` und tkdnds
+    `registerWrapper`.
+  - Die 31 verwaisten Sprachschlüssel aus `VERWAISTE_SCHLUESSEL` und das unbenutzte
+    `::application::twm::mc::CopyLayoutFrom` – 47 Zeilen in sechs Sprachdateien; die
+    Ausnahmeliste in `tests/test_sprachen.py` ist jetzt leer.
+  - Zwei auskommentierte `if {0}`-Blöcke in `browser.tcl` und `help/make_html.tcl`.
 - **b5** – *Private Spielerkarte* entfernt: der Menüeintrag stand seit Scidb hinter
   `if {0}`, der Dialog (`::playercard::setupPrivateCard`) war unfertig – seine vier
   Schaltflächen riefen Prozeduren, die es nicht gibt (`NewPlayer`, `DeletePlayer`,

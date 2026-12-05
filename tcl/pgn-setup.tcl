@@ -386,7 +386,6 @@ proc configureText {path {fontContext ""}} {
 		$w tag configure h:move		-indentbackground 1
 		$w tag configure h:curr		-indentbackground 1
 		$w tag configure h:nag     -indentbackground 1 -background [::colors::lookup $Colors(hilite:move)]
-		$w tag configure h:mark    -indentbackground 1 -background [::colors::lookup $Colors(hilite:move)]
 
 		$w tag configure h:next    -foreground [::colors::lookup $Colors(foreground:main)]
 		$w tag configure h:comment -foreground [::colors::lookup $Colors(hilite:comment)]

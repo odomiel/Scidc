@@ -188,11 +188,6 @@ proc open {} {
 
 	bind $app <Destroy> [namespace code { Exit %W }]
 
-#	bind $app <FocusIn> [namespace code [list Activate $nb]]
-#	# Will never be triggered. For any reason Tk does not send <FocusOut>
-#	# events anymore to toplevels?!
-#	bind $app <FocusOut> [namespace code [list Deactivate $nb]]
-
 	if {[tk windowingsystem] eq "x11"} {
 		wm client $app [lindex [split [info hostname] .] 0]
 		wm protocol $app WM_SAVE_YOURSELF [namespace code [list WmSaveYourself $app]]
@@ -783,30 +778,6 @@ proc SmCallSaveYourself {shutdown} {
 
 } ;# [tk windowingsystem] eq "x11"
 
-
-
-# TODO: unused
-proc Activate {nb} {
-	variable Vars
-
-	if {!$Vars(active)} {
-		set Vars(active) 1
-		set current [lindex [split [$nb select] .] end]
-		${current}::setActive yes
-	}
-}	
-
-
-# TODO: unused
-proc Deactivate {nb} {
-	variable Vars
-
-	if {$Vars(active) && ![string match {.application.*} [focus]]} {
-		set Vars(active) 0
-		set current [lindex [split [$nb select] .] end]
-		${current}::setActive no
-	}
-}	
 
 
 proc MainMenuNormalArrow {} {

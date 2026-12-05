@@ -177,46 +177,10 @@ class TestZeilen(unittest.TestCase):
 # Quelltext eine Vorgabe hat. Hat er eine, gehoert er nach english.tcl,
 # nicht in diese Liste.
 # ----------------------------------------------------------------------
-VERWAISTE_SCHLUESSEL = {
-    # Engine-Download beim Erststart, inzwischen "Welcome*" (application.tcl)
-    "::application::mc::EngineChecksumMismatch",
-    "::application::mc::EngineDesc(fairy-stockfish-scidc)",
-    "::application::mc::EngineDesc(stockfish-scidc)",
-    "::application::mc::EngineDownloadBtn",
-    "::application::mc::EngineDownloadDone",
-    "::application::mc::EngineDownloadFailed",
-    "::application::mc::EngineDownloadMsg",
-    "::application::mc::EngineDownloadRestart",
-    "::application::mc::EngineDownloadTitle",
-    "::application::mc::EngineDownloading",
-    "::application::mc::EngineNoChecksumTool",
-    "::application::mc::EngineSkipBtn",
-    # umbenannt: ReallyCompactDetail(1|N) in app-database.tcl
-    "::application::database::mc::CompactDetail",
-    # Zugfolgen-Anzeige im Zugbaum: in app-tree.tcl auskommentiert
-    "::application::tree::mc::ComputeSpread",
-    "::application::tree::mc::MoveOrders",
-    "::application::tree::mc::ShowAllMoveOrders",
-    # kein Gegenstueck im Quelltext (mehr)
-    "::export::mc::Significant",
-    "::import::mc::Error(AbortedDueToInternalError)",
-    "::import::mc::Error(AbortedDueToIoError)",
-    "::import::mc::Error(UserHasInterrupted)",
-    # umbenannt: State(UnsupportedVariant) in import.tcl
-    "::import::mc::UnsupportedVariant",
-    # umbenannt: AllOthers in info.tcl
-    "::info::mc::AllOther",
-    "::info::mc::Inspired",
-    # steht in player-dict.tcl, aber als ::playerdict::mc::
-    "::playertable::mc::HelpPatternMatching",
-    "::setup::mc::Chess960Position",
-    "::setup::mc::ShuffleChessPosition",
-    "::setup::mc::SymmChess960Position",
-    "::terminationbox::mc::State(Checkmate)",
-    "::terminationbox::mc::State(Losing)",
-    "::terminationbox::mc::State(Stalemate)",
-    "::terminationbox::mc::State(ThreeChecks)",
-}
+# Seit 26.12.05-b6 leer: die 31 Schluessel, zu denen der Quelltext keine
+# Vorgabe mehr hatte, sind aus allen Sprachdateien entfernt. Ein neuer
+# Eintrag braucht einen Grund daneben.
+VERWAISTE_SCHLUESSEL = set()
 
 
 class TestEnglischAlsRueckfall(unittest.TestCase):

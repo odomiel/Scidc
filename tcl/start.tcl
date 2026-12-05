@@ -427,13 +427,6 @@ proc arrayEqual {lhs rhs} {
 }
 
 
-proc arrayListEqual {lhs rhs} {
-	array set foo $lhs
-	array set bar $rhs
-	return [arrayEqual foo bar]
-}
-
-
 proc makeState {cond} {
 	if {[string index $cond 0] eq "!"} {
 		set cond [string range $cond 1 end]
@@ -463,19 +456,6 @@ proc lremove {list elem} {
 	if {[info exists l]} {
 		foreach k $l {
 			if {$k ne $elem} { lappend result $k }
-		}
-	}
-	set l $result
-	return $result
-}
-
-
-proc lsubst {list elem arg} {
-	upvar $list l
-	set result {}
-	if {[info exists l]} {
-		foreach k $l {
-			if {$k eq $elem} { lappend result $arg } else { lappend result $k }
 		}
 	}
 	set l $result

@@ -475,7 +475,6 @@
 ::application::twm::mc::EnterName					"Enter Name"
 ::application::twm::mc::UnsavedLayouts				"At least one layout has been changed. Either cancel the termination of the application, or commit the selected actions."
 ::application::twm::mc::LinkWithLayout				"Link with eponymous board layout '%s'?"
-::application::twm::mc::CopyLayoutFrom				"Copy layout from"
 ::application::twm::mc::ApplyToAllLayouts			"Apply this action to all changed layouts?"
 ::application::twm::mc::KeepEnginesOpen			"Current layout has more analysis windows than selected layout. Keep all additional analysis windows open?"
 ::application::twm::mc::ErrorInOptionFile			"Option file for layout variant '%s' is corrupted."

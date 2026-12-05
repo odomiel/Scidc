@@ -2073,18 +2073,6 @@ proc LeaveMove {w} {
 #}
 
 
-proc EnterMark {w} {
-	$w tag add h:mark m:mark.current.first m:mark.current.last
-	::tooltip::show $w [string map {",," "," " " "\n"} [::scidc::game::query marks [FindKey $w mark]]]
-}
-
-
-proc LeaveMark {w tag} {
-	$w tag remove h:mark begin end
-	::tooltip::hide
-}
-
-
 proc EnterBracket {w} {
 	variable CursorCounter
 
@@ -2235,8 +2223,6 @@ proc SetupBindings {w position} {
 	$w tag bind m:nag     <Leave> [namespace code [list LeaveNag $w]]
 	$w tag bind m:move    <Enter> [namespace code [list EnterMove $w current %s]]
 	$w tag bind m:move    <Leave> [namespace code [list LeaveMove $w]]
-	$w tag bind m:mark    <Enter> [namespace code [list EnterMark $w]]
-	$w tag bind m:mark    <Leave> [namespace code [list LeaveMark $w]]
 	$w tag bind m:info    <Enter> [namespace code [list EnterInfo $w]]
 	$w tag bind m:info    <Leave> [namespace code [list LeaveInfo $w]]
 	$w tag bind m:comment <Enter> [namespace code [list EnterComment $w]]
@@ -2252,7 +2238,6 @@ proc SetupBindings {w position} {
 	$w tag bind m:move    <Any-Button>      [namespace code [list HidePosition $w]]
 	$w tag bind m:illegal <ButtonPress-1>   [namespace code [list GotoMove]]
 	$w tag bind m:nag     <ButtonPress-1>   [namespace code [list EditAnnotation nag]]
-	$w tag bind m:mark    <ButtonPress-1>   [namespace code [list OpenMarksPalette]]
 	$w tag bind m:info    <ButtonPress-1>   [namespace code [list EditInfo $w this]]
 	$w tag bind m:comment <ButtonPress-1>   [namespace code [list EditComment $w]]
 	$w tag bind m:expand  <ButtonPress-1>   [namespace code [list ToggleFold $w expand 0]]

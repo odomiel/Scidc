@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.05 b5 Beta"
+	set version "26.12.05 b6 Beta"
 }
 
 
@@ -1039,13 +1039,6 @@ proc arrayEqual {lhs rhs} {
 }
 
 
-proc arrayListEqual {lhs rhs} {
-	array set foo $lhs
-	array set bar $rhs
-	return [arrayEqual foo bar]
-}
-
-
 proc makeState {cond} {
 	if {[string index $cond 0] eq "!"} {
 		set cond [string range $cond 1 end]
@@ -1075,19 +1068,6 @@ proc lremove {list elem} {
 	if {[info exists l]} {
 		foreach k $l {
 			if {$k ne $elem} { lappend result $k }
-		}
-	}
-	set l $result
-	return $result
-}
-
-
-proc lsubst {list elem arg} {
-	upvar $list l
-	set result {}
-	if {[info exists l]} {
-		foreach k $l {
-			if {$k eq $elem} { lappend result $arg } else { lappend result $k }
 		}
 	}
 	set l $result
@@ -1735,16 +1715,6 @@ proc MakeFilename {{variant ""}} {
 	return $filename
 }
 
-
-proc ProcessFiles {script {suffix ""}} {
-	set filename [MakeFilename]${suffix}
-	if {[file exists $filename]} { uplevel { eval $script } }
-
-	foreach variant $::layoutVariants {
-		set filename [MakeFilename $variant]${suffix}
-		if {[file exists $filename]} { uplevel { eval $script } }
-	}
-}
 
 } ;# namespace options
 
@@ -3204,11 +3174,6 @@ switch $::tcl_platform(platform) {
 proc currentTheme {} { return $::ttk::currentTheme }
 
 
-proc getToplevelBackground {} {
-	return [set [namespace current]::Settings(tk:background)]
-}
-
-
 proc getColor {which} {
 	switch $which {
 		disabled {
@@ -3354,11 +3319,6 @@ proc configureRadioEntry {menu {index end}} {
 proc disableScale {scale} {
 	$scale configure -state disabled
 	ConfigureScaleBackground $scale
-}
-
-
-proc configureDefaultButton {but} {
-	$but configure -default active
 }
 
 
@@ -4806,13 +4766,6 @@ proc buttonSetText {w var args} {
 			}
 		"
 	}
-}
-
-
-proc setBoldFont {w} {
-	set font [$w cget -font]
-	set bold [list [font configure $font -family]  [font configure $font -size] bold]
-	$w configure -font $font
 }
 
 
@@ -11528,11 +11481,6 @@ proc setInformation {w msg} {
 }
 
 
-proc setMessage {w msg} {
-	$w.l configure -text $msg
-}
-
-
 proc setTitle {w title} {
 	set t [tk appname]
 	if {[llength $title]} { append t " - $title" }
@@ -18177,9 +18125,6 @@ array set encoding2Region {
 }
 
 
-proc currentLanguage {} { return [set [namespace current]::Language] }
-
-
 proc countryForLang {lang} {
 	variable langToCountry
 
@@ -18241,7 +18186,6 @@ proc translate {str} {
 
 
 proc mapForSort {str}	{ return [string map $::mc::SortMapping $str] }
-proc mapToAscii {str}	{ return [string map $::mc::AsciiMapping $str] }
 
 proc mappingForSort {}	{ return $::mc::SortMapping }
 proc mappingToAscii {}	{ return $::mc::AsciiMapping }
@@ -20118,16 +20062,6 @@ proc resetFonts {context} {
 }
 
 
-proc increaseSize {context} {
-	changeSize $context +1
-}
-
-
-proc decreaseSize {context} {
-	changeSize $context -1
-}
-
-
 proc changeSize {context incr {scope local}} {
 	variable Options
 	variable figurine
@@ -20472,16 +20406,6 @@ proc textFont {context} {
 		return $Options($context:html:family)
 	}
 	return [lindex $Options($context:html:user) 0]
-}
-
-
-proc fixedFont {context} {
-	variable [namespace parent]::Options
-
-	if {[string length $Options($context:html:family)]} {
-		return [lindex [lookupFixedFonts $Options($context:html:family)] 0]
-	}
-	return [lindex $Options($context:html:user) 1]
 }
 
 
@@ -29286,21 +29210,6 @@ proc formatFileSize {size} {
 }
 
 
-proc formatByteCount {size {prec 2}} {
-	if {$size >= 536870912} {
-		set size [expr {$size/1073741824.0}]
-		set unit GB
-	} elseif {$size >= 524288} {
-		set size [expr {$size/1048576.0}]
-		set unit MB
-	} else {
-		set size [expr {$size/1024.0}]
-		set unit KB
-	}
-	return "[formatDouble $size $prec] $unit"
-}
-
-
 proc formatNormalDate {date} {
 	variable Pattern
 
@@ -29375,11 +29284,6 @@ proc formatTime {time} {
 
 proc timestampToTime {timestamp} {
 	return [clock format $timestamp -format "%Y.%m.%d %H:%M:%S"]
-}
-
-
-proc currentTime {} {
-	return [timestampToTime [clock seconds]]
 }
 
 
@@ -35283,19 +35187,6 @@ proc names {} {
 }
 
 
-proc deleteCursor {cursor} {
-	variable Lookup
-
-	if {$cursor eq "None"} { return }
-
-	if {![dict exists $Lookup $cursor]} {
-		return -code error "cursor \"$cursor\" unknown"
-	}
-
-	FreeCursor [dict get $Lookup $cursor]
-	set Lookup [dict remove $Lookup $cursor]
-}
-
 } ;# namespace xcursor
 
 update idletasks
@@ -35381,26 +35272,6 @@ proc lookupCode {emotion} {
 proc lookupEmotion {code} {
 	if {[string is alpha -strict $code]} { return $code }
 	return [scidc::misc::emoticons parse $code]
-}
-
-
-proc getCharCode {emotion} {
-	variable CharMap
-	return $CharMap($emotion)
-}
-
-
-proc lookupChar {ch} {
-	variable ReverseMap
-
-	if {![info exists ReverseMap]} {
-		variable CharMap
-		foreach {name ch} [array get CharMap] {
-			set ReverseMap($ch) $name
-		}
-	}
-
-	return $ReverseMap($ch)
 }
 
 
@@ -42426,15 +42297,6 @@ proc getState {toolbar} {
 }
 
 
-proc getIconSize {toolbar}	{
-	variable Specs
-
-	set size $Specs(iconsize:$toolbar)
-	if {$size eq "default"} { set size $Specs(default:$toolbar) }
-	return $size
-}
-
-
 proc setState {toolbar state} {
 	variable Specs
 
@@ -42540,14 +42402,6 @@ proc addToolbarMenu {menu parent {index -1} {var {}}} {
 	}
 
 	return $index
-}
-
-
-proc removeToolbarMenu {menu index {var {}}} {
-	if {[llength $var] == 0} { set var [namespace current]::mc::Toolbar }
-	set cmd "[namespace current]::SetMenuLabel $menu $index"
-	trace remove variable $var write $cmd
-	destroy $menu.__tb__Toolbar
 }
 
 
@@ -45193,32 +45047,11 @@ proc entryDouble {w} {
 }
 
 
-proc entryUnsigned {w} {
-	$w configure -validatecommand [namespace code { validateUnsigned %P }] -invalidcommand { bell }
-	bind $w <FocusOut> +[namespace code { formatUnsigned %W }]
-	bind $w <FocusOut> {+ %W selection clear }
-	bind $w <FocusOut> +[namespace code { SendData %W }]
-	bind $w <FocusIn>  {+ %W configure -validate key }
-}
-
-
 proc validateUnsigned {value maxlen} {
 	set valid 1
 	set value [string trim $value]
 	if {	[string length $value] > $maxlen
 		|| ![regexp {[0-9]*} $value result]
-		|| [string length $value] != [string length $result]} {
-		set valid 0
-	}
-	return $valid
-}
-
-
-proc validateInteger {value maxlen} {
-	set valid 1
-	set value [string trim $value]
-	if {	[string length $value] > $maxlen
-		|| ![regexp {[+-]?[0-9]*} $value result]
 		|| [string length $value] != [string length $result]} {
 		set valid 0
 	}
@@ -48895,11 +48728,6 @@ proc itemconfigure {table index args} {
 	if {$index < $Vars(height)} {
 		$table.t item configure $index {*}$args
 	}
-}
-
-
-proc configureItem {table index id args} {
-	$table.t item element configure $index $id elemTxt$id {*}$args
 }
 
 
@@ -58902,7 +58730,6 @@ proc Build {w args} {
 
 	ChangeStyle $w
 	bind $w <<ThemeChanged>> [namespace code [list ChangeStyle $w]]
-	bind $w <<ComboboxSelected>> [namespace code [list ComboboxSelected $w]]
 	catch { rename ::$w $w.__w__ }
 	proc ::$w {command args} "[namespace current]::WidgetProc $w \$command {*}\$args"
 
@@ -64380,22 +64207,6 @@ proc Select {w x y mode} {
 	set Priv(sel:mode) $mode
 	set Priv(sel:state) true
 	set Priv(sel:moved) 1
-	SelectionExtend $w $x $y
-}
-
-
-proc ExtendSelection {w x y mode} {
-	variable [winfo parent [winfo parent $w]]::Priv
-
-	if {![$w cget -exportselection]} { return }
-
-	if {!$Priv(sel:moved)} { SelectionClear $w }
-
-	set Priv(sel:to:node) ""
-	set Priv(sel:mode) $mode
-	set Priv(sel:state) true
-	set Priv(sel:moved) 1
-
 	SelectionExtend $w $x $y
 }
 
@@ -87841,12 +87652,6 @@ proc cancelDrag {w} {
 }
 
 
-proc dragTarget {w} {
-	variable ${w}::Board
-	return [getSquare $w $Board(pointer:x) $Board(pointer:y)]
-}
-
-
 proc setDragSquare {w {sq -1}} {
 	variable ${w}::Board
 
@@ -88088,11 +87893,6 @@ proc drawText {canv squareSize color x y text} {
 
 proc drawFull {canv squareSize color x y {tag tag}} {
 	makeHiliteRect $canv rect $tag $squareSize $x $y $color
-}
-
-
-proc drawSquare {canv squareSize color x y} {
-	SetImage $canv $squareSize $x $y [MakeSquare $squareSize $color]
 }
 
 
@@ -93611,12 +93411,6 @@ proc TooltipShowNag {w key type value} {
 }
 
 
-proc TooltipShowEmoticon {w emotion} {
-	::tooltip::show $w $::emoticons::mc::Tooltip($emotion)
-	$w configure -cursor question_arrow
-}
-
-
 proc TooltipHide {w} {
 	::tooltip::tooltip hide
 	$w configure -cursor xterm
@@ -94776,12 +94570,6 @@ proc UpdateFormatButtons {w} {
 			ToggleFormat $fmt
 		}
 	}
-}
-
-
-proc InvokeDefaultButton {} {
-	variable Vars
-	::widget::dialogButtonInvoke $Vars(dialog)
 }
 
 
@@ -102160,7 +101948,6 @@ proc open {} {
 
 	bind $app <Destroy> [namespace code { Exit %W }]
 
-
 	if {[tk windowingsystem] eq "x11"} {
 		wm client $app [lindex [split [info hostname] .] 0]
 		wm protocol $app WM_SAVE_YOURSELF [namespace code [list WmSaveYourself $app]]
@@ -102728,28 +102515,6 @@ proc SmCallSaveYourself {shutdown} {
 
 } ;# [tk windowingsystem] eq "x11"
 
-
-
-proc Activate {nb} {
-	variable Vars
-
-	if {!$Vars(active)} {
-		set Vars(active) 1
-		set current [lindex [split [$nb select] .] end]
-		${current}::setActive yes
-	}
-}	
-
-
-proc Deactivate {nb} {
-	variable Vars
-
-	if {$Vars(active) && ![string match {.application.*} [focus]]} {
-		set Vars(active) 0
-		set current [lindex [split [$nb select] .] end]
-		${current}::setActive no
-	}
-}	
 
 
 proc MainMenuNormalArrow {} {
@@ -104489,15 +104254,6 @@ proc bind {key cmd} {
 		::bind $w $key [namespace code [list FilterKey %K %s $cmd]]
 		::bind $w $key {+ break }
 	}
-}
-
-
-proc unbindGameControls {position base variant} {
-	variable Vars
-
-	Unsubscribe $position
-	set Vars(current:game) {}
-	UpdateGameButtonState(list) $position
 }
 
 
@@ -106905,19 +106661,6 @@ proc selectEvent {base variant index} {
 		event::activate $Vars(event) 1
 	} elseif {$Vars(contents) ne "event"} {
 		after 1 [list $Vars(contents) select $Vars(contents).event]
-	}
-}
-
-
-proc selectSite {base variant index} {
-	variable Vars
-
-	site::select $Vars(site) $base $variant $index
-
-	if {[winfo toplevel $Vars(site)] eq $Vars(site)} {
-		site::activate $Vars(site) 1
-	} elseif {$Vars(contents) ne "site"} {
-		after 1 [list $Vars(contents) select $Vars(contents).site]
 	}
 }
 
@@ -119386,18 +119129,6 @@ proc LeaveMove {w} {
 #}
 
 
-proc EnterMark {w} {
-	$w tag add h:mark m:mark.current.first m:mark.current.last
-	::tooltip::show $w [string map {",," "," " " "\n"} [::scidc::game::query marks [FindKey $w mark]]]
-}
-
-
-proc LeaveMark {w tag} {
-	$w tag remove h:mark begin end
-	::tooltip::hide
-}
-
-
 proc EnterBracket {w} {
 	variable CursorCounter
 
@@ -119545,8 +119276,6 @@ proc SetupBindings {w position} {
 	$w tag bind m:nag     <Leave> [namespace code [list LeaveNag $w]]
 	$w tag bind m:move    <Enter> [namespace code [list EnterMove $w current %s]]
 	$w tag bind m:move    <Leave> [namespace code [list LeaveMove $w]]
-	$w tag bind m:mark    <Enter> [namespace code [list EnterMark $w]]
-	$w tag bind m:mark    <Leave> [namespace code [list LeaveMark $w]]
 	$w tag bind m:info    <Enter> [namespace code [list EnterInfo $w]]
 	$w tag bind m:info    <Leave> [namespace code [list LeaveInfo $w]]
 	$w tag bind m:comment <Enter> [namespace code [list EnterComment $w]]
@@ -119562,7 +119291,6 @@ proc SetupBindings {w position} {
 	$w tag bind m:move    <Any-Button>      [namespace code [list HidePosition $w]]
 	$w tag bind m:illegal <ButtonPress-1>   [namespace code [list GotoMove]]
 	$w tag bind m:nag     <ButtonPress-1>   [namespace code [list EditAnnotation nag]]
-	$w tag bind m:mark    <ButtonPress-1>   [namespace code [list OpenMarksPalette]]
 	$w tag bind m:info    <ButtonPress-1>   [namespace code [list EditInfo $w this]]
 	$w tag bind m:comment <ButtonPress-1>   [namespace code [list EditComment $w]]
 	$w tag bind m:expand  <ButtonPress-1>   [namespace code [list ToggleFold $w expand 0]]
@@ -125065,7 +124793,6 @@ set LayoutSaved					"Layout '%s' successfully saved"
 set EnterName						"Enter Name"
 set UnsavedLayouts				"At least one layout has been changed. Either cancel the termination of the application, or commit the selected actions."
 set LinkWithLayout				"Link with eponymous board layout '%s'?"
-set CopyLayoutFrom				"Copy layout from"
 set ApplyToAllLayouts			"Apply this action to all changed layouts?"
 set KeepEnginesOpen				"Current layout has more analysis windows than selected layout. Keep all additional analysis windows open?"
 set ErrorInOptionFile			"Option file for layout variant '%s' is corrupted."
@@ -126444,23 +126171,6 @@ proc AlignToLine {twm uid newHeight} {
 }
 
 
-proc RestoreLayout {twm layoutVariant name list} {
-	variable [namespace parent]::Vars
-	variable Options
-
-	set Options($Vars($twm:id):layout:list:$layoutVariant) $list
-}
-
-
-proc CheckLink {attr} {
-	variable Options
-
-	if {[info exists Options($attr:link)] && [string length $Options($attr:link)] == 0} {
-		array unset Options $attr:link
-	}
-}
-
-
 proc SaveLayout {twm parent cmd name title} {
 	variable [namespace parent]::Vars
 	variable Options
@@ -126624,36 +126334,6 @@ proc DoSaveLayout {twm parent layoutVariant names} {
 	set Options($id:layout:name) $name_
 	::dialog::info -parent $parent -message [format $mc::LayoutSaved $name_]
 	return 1
-}
-
-
-proc CopyLayout {id layoutVariant name} {
-	variable [namespace parent]::Vars
-	variable Options
-
-	set myLayoutVariant $Vars($id:layout:variant)
-
-	if {	$layoutVariant eq $myLayoutVariant
-		|| ![info exists Options($id:layout:list:$layoutVariant)]
-		|| ![llength $Options($id:layout:list:$layoutVariant)]} {
-		set file [makeFilename $id $layoutVariant $name]
-		if {[catch { ::load::source $file -encoding utf-8 -throw 1 } -> opts]} {
-			puts stderr "error while loading $file"
-			return {*}$opts -rethrow 1
-		}
-	} else {
-		set Options($id:layout:list:$myLayoutVariant) $Options($id:layout:list:$layoutVariant)
-		::options::restore $Vars($id:twm) $layoutVariant
-		::toolbar::restore $id
-	}
-
-	set Options($id:layout:list) $Options($id:layout:list:$layoutVariant)
-	set Options($id:layout:changed:$myLayoutVariant) 1
-	set Vars($id:layout:changed:$myLayoutVariant) 1
-
-	set Vars(loading) 1
-	$Vars($id:twm) load $Options($id:layout:list)
-	set Vars(loading) 0
 }
 
 
@@ -127693,7 +127373,6 @@ proc configureText {path {fontContext ""}} {
 		$w tag configure h:move		-indentbackground 1
 		$w tag configure h:curr		-indentbackground 1
 		$w tag configure h:nag     -indentbackground 1 -background [::colors::lookup $Colors(hilite:move)]
-		$w tag configure h:mark    -indentbackground 1 -background [::colors::lookup $Colors(hilite:move)]
 
 		$w tag configure h:next    -foreground [::colors::lookup $Colors(foreground:main)]
 		$w tag configure h:comment -foreground [::colors::lookup $Colors(hilite:comment)]
@@ -138545,19 +138224,6 @@ proc makeOpeningLines {data} {
 	set eco [lindex $eco 0]
 	set idn [lindex $idn 0]
 
-if {0} {
-	foreach word {" Variation" " Defence" " Line" " Attack" " Gambit"} {
-		set i [string first $word $variation]
-		set k [string first $word $subvar]
-		
-		if {	$i + [string length $word] == [string length $variation]
-			&& $k + [string length $word] == [string length $subvar]} {
-
-			set variation [string range $variation 0 [expr {$i - 1}]]
-		}
-	}
-}
-
 	if {[llength $eco]} {
 		append line1 $eco
 		if {[string length $long]} {
@@ -140442,18 +140108,6 @@ proc PopupMenu {nb} {
 		-command [namespace code [list LoadGame $nb]] \
 		-state $state \
 		;
-if {0} { ;# TODO not working because we did not load this game, we've used ::scidc::game::dump instead
-	set position $Vars(position)
-	if {[::scidc::game::current] < 9} { set state normal } else { set state disabled }
-	if {[::merge::alreadyMerged [::scidc::game::current] $position]} { set state disabled }
-	$menu add command \
-		-label " $::browser::mc::MergeGame..." \
-		-image $::icon::16x16::merge \
-		-compound left \
-		-command [list gamebar::mergeGame [winfo toplevel [winfo parent [winfo toplevel $nb]]] $position] \
-		-state $state \
-		;
-}
 	if {!$Vars(modified)} { set state disabled }
 	$menu add command \
 		-label " $::browser::mc::ReloadGame" \
@@ -150264,7 +149918,6 @@ if {[tk windowingsystem] eq "x11"} {
 
 	proc toolbar::x11MakeToolbar {w} { ::x11::makeToolbar $w }
 	proc fsbox::makeFrameless {w} { update idletasks; ::scidc::tk::wm frameless $w }
-	proc tooltip::x11DropShadow {args} { ::x11::dropShadow {*}$args }
 	proc dialog::messagebox::changeDesktop {w type} { ::x11::changeDesktop $w }
 }
 

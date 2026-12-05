@@ -761,19 +761,6 @@ proc selectEvent {base variant index} {
 }
 
 
-proc selectSite {base variant index} {
-	variable Vars
-
-	site::select $Vars(site) $base $variant $index
-
-	if {[winfo toplevel $Vars(site)] eq $Vars(site)} {
-		site::activate $Vars(site) 1
-	} elseif {$Vars(contents) ne "site"} {
-		after 1 [list $Vars(contents) select $Vars(contents).site]
-	}
-}
-
-
 proc selectPlayer {base variant index} {
 	variable Vars
 

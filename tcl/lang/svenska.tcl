@@ -473,7 +473,6 @@
 ::application::twm::mc::EnterName					"Enter Name" ;# NEW
 ::application::twm::mc::UnsavedLayouts				"At least one layout has been changed. Either cancel the termination of the application, or commit the selected actions." ;# NEW
 ::application::twm::mc::LinkWithLayout				"Link with eponymous board layout '%s'?" ;# NEW
-::application::twm::mc::CopyLayoutFrom				"Copy layout from" ;# NEW
 ::application::twm::mc::ApplyToAllLayouts			"Apply this action to all changed layouts?" ;# NEW
 ::application::twm::mc::KeepEnginesOpen			"Current layout has more analysis windows than selected layout. Keep all additional analysis windows open?" ;# NEW
 ::application::twm::mc::ErrorInOptionFile			"Option file for layout variant '%s' is corrupted." ;# NEW
@@ -823,9 +822,6 @@
 ::application::tree::mc::Searching							"Searching" ;# NEW
 ::application::tree::mc::VariantsNotYetSupported		"Chess variants not yet supported." ;# NEW
 ::application::tree::mc::End									"end" ;# NEW
-::application::tree::mc::ShowAllMoveOrders				"Show all move orders" ;# NEW
-::application::tree::mc::MoveOrders							"Move Orders" ;# NEW
-::application::tree::mc::ComputeSpread						"Compute Spread" ;# NEW
 ::application::tree::mc::ShowMoveTree						"Show move tree" ;# NEW
 ::application::tree::mc::ShowMoveOrders					"Show move orders" ;# NEW
 ::application::tree::mc::SearchInsideVariations       "Search inside variations" ;# NEW
@@ -1669,9 +1665,6 @@
 ::encoding::mc::SystemEncoding		"Systemkodning:"
 
 ### setup ##############################################################
-::setup::mc::Chess960Position			"Schack960 position"
-::setup::mc::SymmChess960Position	"Symmetrisk schack960 position"
-::setup::mc::ShuffleChessPosition	"Shuffleschack position"
 
 ### setup board ########################################################
 ::setup::position::mc::SetStartPosition		"Sätt startposition"
@@ -1780,7 +1773,6 @@
 ::import::mc::CheckImportResult					"Kontrollera om den riktiga figuruppsättningen hittats: %s."
 ::import::mc::CheckImportResultDetail			"In seldom cases the auto-detection fails due to ambiguities."
 
-::import::mc::UnsupportedVariant					"Unsuported variant rejected" ;# NEW
 ::import::mc::EnterOrPaste							"Ange eller klistra in ett %s i PGN-format i fönstret ovan.\nFel vid import av %s kommer att visas här."
 ::import::mc::EnterOrPaste-Game					"parti"
 ::import::mc::EnterOrPaste-Variation			"variation"
@@ -1896,7 +1888,6 @@
 ::export::mc::ExtraTags						"Alla andra extra taggar"
 ::export::mc::NoComments					"Ingen kommentar"
 ::export::mc::AllLanguages					"All languages" ;# NEW
-::export::mc::Significant					"Signifikant"
 ::export::mc::SelectLanguages				"Selected languages" ;# NEW
 ::export::mc::MapTo							"Avbilda till"
 ::export::mc::MapNagsToComment			"Map annotations to comments"
@@ -2396,7 +2387,6 @@
 
 ::info::mc::Version					"Version"
 ::info::mc::Distributed				"Det här programmet distribueras enligt bestämmelserna i GNU General Public License."
-::info::mc::Inspired					"Scidb bygger på Scid 3.6.1, copyright \u00A9 1999-2003 by Shane Hudson."
 ::info::mc::SpecialThanks			"Särskilt tack till %s för ett fantastiska jobb. Hans insatser är grunden för detta program."
 
 ### comment ############################################################
