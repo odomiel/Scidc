@@ -8,6 +8,9 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.05
 
+- **b15** – Menüpunkt „Tip des Tages“ aus dem Hauptmenü entfernt, samt Schlüssel
+  `::menu::mc::TipOfTheDay` (de/en) und dem nur dort benutzten Symbol `postIt`. Der Tipp
+  steht weiter auf der Startseite (seit b3).
 - **b14** – Sieben neue Figurensets aus lichess, alle frei und auch kommerziell nutzbar:
   Chessnut (Apache 2.0), Firi und Totoy (CC BY 4.0), Letter, Pirouetti und Pixel (AGPLv3+),
   MPChess (GPLv3+). Umgewandelt mit dem neuen `tools/lichess-figuren.py` in das SVG-Format

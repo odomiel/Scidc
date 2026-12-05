@@ -287,7 +287,6 @@
 ::menu::mc::Toolbars							"&Funktionsleisten"
 ::menu::mc::ShowLog							"&Log zeigen"
 ::menu::mc::AboutScidb						"&Über Scidc"
-::menu::mc::TipOfTheDay						"&Tip des Tages"
 ::menu::mc::Fullscreen						"&Vollbild"
 ::menu::mc::LeaveFullscreen				"&Vollbild verlassen"
 ::menu::mc::Help								"&Hilfe"

@@ -287,7 +287,6 @@
 ::menu::mc::Toolbars							"&Toolbars"
 ::menu::mc::ShowLog							"Show &Log"
 ::menu::mc::AboutScidb						"&About Scidc"
-::menu::mc::TipOfTheDay						"Tip of the &Day"
 ::menu::mc::Fullscreen						"&Full-Screen"
 ::menu::mc::LeaveFullscreen				"Leave &Full-Screen"
 ::menu::mc::Help								"&Help"
