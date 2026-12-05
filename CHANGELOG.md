@@ -8,6 +8,17 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.05
 
+- **b3** – Der Tipp des Tages steht auf der Startseite (Reiter *Information*) unter
+  den bisherigen Texten, mit „Nächster Tip“ zum Weiterschalten; das Fenster beim
+  Programmstart entfällt (Hilfemenü öffnet es weiterhin). Neue Schnittstelle
+  `::tips::startPageTip ?next?` in `tip-of-the-day.tcl`: wählt einmal je Lauf über
+  dieselbe Buchführung wie der Dialog, liest bei einem Sprachwechsel die Tippdatei
+  der neuen Sprache neu (und verwirft dabei die alten Tipps – sonst bliebe ein Tipp,
+  den die neue Sprache nicht führt, in der alten stehen) und liefert nichts bei
+  „Nicht mehr anzeigen“. Verweise in Tipps („Game-Flags“, „Database-Switcher#DND“)
+  werden zu `help:`-Verweisen und öffnen die Hilfe; Tastenkappen und Menüpunkte
+  bekommen Farben, die auf dem dunklen Grund der Startseite lesbar sind. Geprüft
+  am laufenden Programm in Deutsch und Englisch; Lage 3 hält es fest.
 - **b2** – Hilfe zu SC7: neuer Abschnitt „SC7-Archiv“ in *Datenbankformate*
   (de/en, `.txt` und `.html`) – Inhalt, Öffnen durch Entpacken neben das Archiv,
   „Als SC7-Archiv speichern“, Grenzen (Ordner zählen nicht, fehlende Pflichtdatei,

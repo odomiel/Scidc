@@ -428,6 +428,23 @@ class TestLaufend(unittest.TestCase):
             INSTANZ.frage("info body ::menu::dbCreateArchive"),
             "der Riegel gegen SI5 fehlt in dbCreateArchive")
 
+    def test_die_startseite_zeigt_den_tipp_des_tages(self):
+        """Seit 26.12.05-b3 steht der Tipp unter den Texten der Startseite
+        statt in einem Fenster beim Start; "Naechster Tipp" schaltet weiter."""
+        self.assertIn("<div class='body'>", INSTANZ.frage("::tips::startPageTip"))
+        INSTANZ.frage(".application.nb select .application.nb.information; "
+                      "::application::information::update; update")
+        text = INSTANZ.frage(
+            "[$::application::information::Priv(html) drawable] text text")
+        self.assertIn(INSTANZ.frage("set ::tips::mc::TipOfTheDay"), text)
+        self.assertIn(INSTANZ.frage("set ::tips::mc::NextTip"), text)
+
+        vorher = INSTANZ.frage("set ::tips::Priv(startpage)")
+        INSTANZ.frage("::tips::startPageTip 1")
+        self.assertNotEqual(vorher, INSTANZ.frage("set ::tips::Priv(startpage)"))
+        self.assertEqual(INSTANZ.frage("winfo exists .tipoftheday"), "0",
+                         "das Tipp-Fenster geht beim Start nicht mehr auf")
+
     def test_die_bruecke_antwortet(self):
         # Stichproben in die C++-Bruecke: sie ist kein Auto-Binding,
         # jeder Befehl ist von Hand registriert.

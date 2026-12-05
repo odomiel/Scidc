@@ -180,16 +180,53 @@ proc show {parent} {
 }
 
 
+# Der Tipp fuer die Startseite (app-information.tcl), als HTML-Ausschnitt
+# ohne Kopf und Rumpf. Gewaehlt wird einmal je Programmlauf, ueber dieselbe
+# Buchfuehrung wie im Dialog (Options(history)): wer die Tipps im Dialog
+# durchgesehen hat, bekommt auf der Startseite einen neuen. Mit next schaltet
+# "Naechster Tipp" weiter. Liefert "", wenn es keinen Tipp gibt oder der
+# Benutzer "Nicht mehr anzeigen" gewaehlt hat.
+#
+# Nach einem Sprachwechsel wird die Datei der neuen Sprache gelesen und
+# derselbe Tipp gezeigt; fehlt er dort (de fuehrt einen mehr als en), der
+# naechste.
+proc startPageTip {{next 0}} {
+	variable Options
+	variable Priv
+
+	if {$Options(mode) eq "neverShow"} { return "" }
+
+	if {[info exists Priv(requested)] && $Priv(requested) ne $::mc::langID} {
+		unset Priv(lang)
+	}
+	Setup
+	FindTips
+
+	if {$next || ![info exists Priv(startpage)] || ![info exists Priv($Priv(startpage))]} {
+		set number [FindNextTip]
+		if {$number == -1} { return "" }
+		set Priv(startpage) $number
+		set Options(firstTime) 0
+	}
+
+	return $Priv($Priv(startpage))
+}
+
+
 proc Setup {} {
 	variable Priv
 
 	if {![info exists Priv(lang)]} {
+		set Priv(requested) $::mc::langID
 		set Priv(lang) $::mc::langID
 		set Priv(file) [file join $::scidc::dir::help $Priv(lang) Tip-of-the-Day.html]
 		if {![file readable $Priv(file)]} {
 			set Priv(lang) en
 			set Priv(file) [file join $::scidc::dir::help en Tip-of-the-Day.html]
 		}
+		# Die Tipps der vorigen Sprache verwerfen -- sonst bliebe ein Tipp, den
+		# die neue Datei nicht fuehrt, in der alten Sprache stehen.
+		array unset Priv {[0-9][0-9][0-9]}
 		set Priv(tips) {}
 		set Priv(new-tips) {}
 		set Priv(html-header) ""

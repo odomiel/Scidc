@@ -1175,7 +1175,8 @@ proc Startup2 {} {
 	$nb select .application.nb.$tab
 
 	after idle [namespace code [list switchTab $tab]]
-	after idle { ::tips::show .application }
+	# Der Tipp des Tages steht seit 26.12.05-b3 auf der Startseite
+	# (app-information.tcl); das Fenster oeffnet nur noch das Hilfemenue.
 	#after idle [list ::beta::welcomeToScidb $app]
 }
 

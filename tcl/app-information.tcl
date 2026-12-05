@@ -50,6 +50,7 @@ array set Priv {
 	stimulated	{}
 	connection	1
 	welcome		0
+	right			0
 }
 
 array set Options {
@@ -143,7 +144,13 @@ proc activate {w flag} {
 	append css [::font::html::defaultFixedFonts info] \n
 	set size 32
 
-	if {[string length $Priv(news)] || $Priv(welcome)} {
+	# Tipp des Tages unter den Texten der rechten Spalte (seit 26.12.05-b3;
+	# vorher ein eigenes Fenster beim Start). Ein Fehler beim Lesen der
+	# Tippdatei darf die Startseite nicht verhindern.
+	if {[catch { ::tips::startPageTip } tip]} { set tip "" }
+	set Priv(right) [expr {[string length $Priv(news)] || $Priv(welcome) || [string length $tip]}]
+
+	if {$Priv(right)} {
 		append content "<table cellspacing='0' cellpadding='0' border='0' width='100%'>"
 		append content "<tr>"
 		append content "<td valign='top' class='left'>"
@@ -215,7 +222,18 @@ proc activate {w flag} {
 		append content "<p style='color:#ffb900;font-size:120%;'>" $mc::NoInternetConnection "</p>"
 	}
 
-	if {[string length $Priv(news)] || $Priv(welcome)} {
+	if {[string length $tip]} {
+		# Verweise in den Tipps nennen nur die Hilfeseite ("Game-Flags",
+		# "Database-Switcher#DND"); als help: markiert oeffnet Mouse1Down sie.
+		regsub -all {href=(['"])([^'":]+)\1} $tip {href='help:\2'} tip
+		append content "<div class='tip'>"
+		append content "<h2>$::tips::mc::TipOfTheDay</h2>"
+		append content $tip
+		append content "<p><a href='NEXTTIP'>$::tips::mc::NextTip</a></p>"
+		append content "</div>"
+	}
+
+	if {$Priv(right)} {
 		append content "</td>"
 		append content "</tr>"
 		append content "</table>"
@@ -237,6 +255,13 @@ proc activate {w flag} {
 	append css "li       { margin-top:0.5em; margin-bottom:0.5em; }\n"
 	append css "hr       { border-top: solid 2px ${color-color}; }\n"
 	append css "li.space { margin-top:0.5em; margin-bottom:0.5em; }\n"
+	# Die Startseite ist in beiden Farbschemata dunkel; die Tastenkappen und
+	# Menuepunkte der Tipps folgen deshalb den Farben aus night-help.css.
+	append css "div.tip  { margin-top:1.5em; }\n"
+	append css "kbd.key  { font-size:smaller; border-width:0.2em; border-style:solid; "
+	append css "border-color:#555555 #444444 #444444 #555555; padding:0 0.15em; "
+	append css "background:#333333; color:#eeeeee; white-space:nowrap; }\n"
+	append css "span.menuitem { background:#2a3050; color:#eeeeee; }\n"
 
 	append content "</body></html>"
 	$html css $css
@@ -338,7 +363,7 @@ proc A_NodeHandler {node} {
 	if {[string match http* $href]} {
 		$node dynamic set link
 		if {[info exists Priv(link:$href)]} { $node dynamic set visited }
-	} elseif {[string match *.html $href]} {
+	} elseif {[string match *.html $href] || [string match help:* $href] || $href eq "NEXTTIP"} {
 		$node dynamic set link
 	}
 }
@@ -407,6 +432,12 @@ proc Mouse1Down {nodes} {
 
 			if {[string match *.html $href]} {
 				::help::open .application [file rootname $href]
+			} elseif {[string match help:* $href]} {
+				::help::open .application [string range $href 5 end]
+			} elseif {$href eq "NEXTTIP"} {
+				catch { ::tips::startPageTip 1 }
+				after idle [namespace current]::update
+				return
 			} else {
 				set cmd {}
 
