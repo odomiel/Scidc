@@ -314,7 +314,6 @@
 # Setup
 ::menu::mc::Engines			"Elemző &modulok"
 ::menu::mc::PgnOptions			"Setup &PGN export options" ;# NEW
-::menu::mc::PrivatePlayerCard		"&Private Player Card" ;# NEW
 
 ::menu::mc::OpenFile			"Scidc fájl megnyitása"
 ::menu::mc::NewFile			"Scidc fájl létrehozása"

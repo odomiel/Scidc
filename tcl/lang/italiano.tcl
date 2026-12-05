@@ -313,7 +313,6 @@
 # Setup
 ::menu::mc::Engines							"&Motori"
 ::menu::mc::PgnOptions						"Imposta opzioni di esportazione &PGN"
-::menu::mc::PrivatePlayerCard				"Profilo &Privato del Giocatore"
 
 ::menu::mc::OpenFile							"Apri un file Scidc"
 ::menu::mc::NewFile							"Crea un file Scidc"

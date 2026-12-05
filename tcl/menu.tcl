@@ -81,7 +81,6 @@ set OpenPlayerDictionary		"Open &Player Dictionary"
 # Setup
 set Engines							"&Engines"
 set PgnOptions						"Setup &PGN export options"
-set PrivatePlayerCard			"Private Player &Card"
 set Debugging						"De&bugging"
 
 set OpenFile						"Open a Scidb File"
@@ -294,17 +293,6 @@ proc build {menu} {
 		-image $::icon::16x16::filetypePGN \
 		-compound left \
 		;
-if {0} {
-	lassign [::tk::UnderlineAmpersand $mc::PrivatePlayerCard] text ul
-	set cmd [list ::playercard::setupPrivateCard .application]
-	$m add command \
-		-label " $text" \
-		-underline [IncrUL $ul] \
-		-command $cmd \
-		-image $::icon::16x16::playercard \
-		-compound left \
-		;
-}
 
 	set dm [menu $m.mDebug]
 	lassign [::tk::UnderlineAmpersand $mc::Debugging] text ul

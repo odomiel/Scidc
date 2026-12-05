@@ -313,7 +313,6 @@
 # Setup
 ::menu::mc::Engines							"&Engines"
 ::menu::mc::PgnOptions						"Setup &PGN export options"
-::menu::mc::PrivatePlayerCard				"&Private Player Card"
 
 ::menu::mc::OpenFile							"Open a Scidc File"
 ::menu::mc::NewFile							"Create a Scidc File"

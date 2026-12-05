@@ -321,7 +321,6 @@
 # Setup
 ::menu::mc::Engines							"&Motoren (Schachprogramme)"
 ::menu::mc::PgnOptions						"&PGN-Export-Einstellungen konfigurieren"
-::menu::mc::PrivatePlayerCard				"Private &Spielerkarteikarte"
 
 ::menu::mc::OpenFile							"Eine Scidc-Datei öffnen"
 ::menu::mc::NewFile							"Eine Scidc-Datei anlegen"

@@ -8,6 +8,12 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.05
 
+- **b5** – *Private Spielerkarte* entfernt: der Menüeintrag stand seit Scidb hinter
+  `if {0}`, der Dialog (`::playercard::setupPrivateCard`) war unfertig – seine vier
+  Schaltflächen riefen Prozeduren, die es nicht gibt (`NewPlayer`, `DeletePlayer`,
+  `SavePlayer`, `CloseSetup`). Entfernt sind Prozedur, Menüblock und der Schlüssel
+  `::menu::mc::PrivatePlayerCard` in `menu.tcl` und allen sechs Sprachdateien. Die
+  Spielerkarte aus den Spielerlisten (`::playercard::show`) bleibt unberührt.
 - **b4** – Menüdialoge als schließbare Reiter im Hauptfenster, erster Schritt: *Über Scidc*,
   *Tip des Tages* und *Spielerlexikon* öffnen nicht mehr als eigenes Fenster, sondern als
   Reiter in `.application.nb` mit Schließen-Symbol (Klick aufs Symbol oder Mittelklick

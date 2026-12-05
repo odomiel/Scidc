@@ -313,7 +313,6 @@
 # Setup
 ::menu::mc::Engines						"&Motorer"
 ::menu::mc::PgnOptions					"Inställningar för &PGN-export"
-::menu::mc::PrivatePlayerCard			"&Private Player Card" ;# NEW
 
 ::menu::mc::OpenFile							"Öppna Scidc fil"
 ::menu::mc::NewFile							"Skapa Scidc fil"
