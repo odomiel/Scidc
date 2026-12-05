@@ -500,7 +500,11 @@ class TestLaufend(unittest.TestCase):
         vorher = INSTANZ.frage(f"llength [{nb} tabs]")
         for oeffnen, dlg in (
                 ("::info::openDialog .application", ".application.infoDialog"),
-                ("::playerdict::open .application", ".application.playerDict")):
+                ("::playerdict::open .application", ".application.playerDict"),
+                # seit 26.12.06-b2; das Brett-Kontextmenue uebergibt den
+                # Brettpfad, der Dialog landet trotzdem unter .application
+                ("::board::options::openConfigDialog .application.nb.board"
+                 " ::application::board::Redraw", ".application.boardConfigDialog")):
             with self.subTest(dlg=dlg):
                 INSTANZ.frage(f"{oeffnen}; update")
                 self.assertEqual(INSTANZ.frage(f"{nb} select"), dlg)
@@ -515,6 +519,27 @@ class TestLaufend(unittest.TestCase):
                 self.assertEqual(INSTANZ.frage(f"winfo exists {dlg}"), "0")
                 self.assertEqual(INSTANZ.frage(f"llength [{nb} tabs]"), vorher)
                 self.assertEqual(INSTANZ.frage(f"{nb} select"), f"{nb}.board")
+
+    def test_brettkonfiguration_im_hauptmenue(self):
+        """Seit 26.12.06-b2 steht die Brettkonfiguration auch im Hauptmenue
+        unter Einstellungen; der Eintrag oeffnet den Reiter."""
+        m = INSTANZ.frage("""
+            set btn $::application::Vars(menu:main)
+            ::application::BuildSettingsMenu $btn
+            set m $btn.entries.mSetup
+            set i -1
+            for {set k 0} {$k <= [$m index end]} {incr k} {
+                if {[$m type $k] eq "command" && [string match "*$::board::options::mc::BoardSetup*" [$m entrycget $k -label]]} { set i $k }
+            }
+            list $m $i""").split()
+        self.assertNotEqual(m[1], "-1", "kein Eintrag Brettkonfiguration im Hauptmenue")
+        dlg = ".application.boardConfigDialog"
+        INSTANZ.frage(f"{m[0]} invoke {m[1]}; update")
+        try:
+            self.assertEqual(INSTANZ.frage(".application.nb select"), dlg)
+        finally:
+            INSTANZ.frage(f"::application::closeDialog {dlg}; update; after 20; update")
+        self.assertEqual(INSTANZ.frage("::board::options::isOpen"), "0")
 
     def test_die_bruecke_antwortet(self):
         # Stichproben in die C++-Bruecke: sie ist kein Auto-Binding,

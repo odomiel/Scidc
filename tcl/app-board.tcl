@@ -1119,13 +1119,12 @@ proc PopupMenu {w} {
 	::theme::configureCheckEntry $m
 
 	$m add separator
-	if {[::board::options::isOpen]} { set state disabled } else { set state normal }
+	# ist der Dialog schon offen, waehlt der Eintrag seinen Reiter
 	$m add command \
 		-compound left \
 		-image $::icon::16x16::setup \
 		-label " $::board::options::mc::BoardSetup..." \
 		-command [list ::board::options::openConfigDialog $w [namespace current]::Redraw] \
-		-state $state \
 		;
 	set slider [menu $m.slider -tearoff false]
 	$m add cascade \

@@ -865,9 +865,16 @@ proc isOpen {} {
 }
 
 
+# Seit 26.12.06-b2 ein Reiter im Hauptfenster (::application::embedDialog),
+# erreichbar ueber das Kontextmenue des Bretts und das Hauptmenue. Der Dialog
+# muss dafuer direkt unter .application liegen, gleich wer ihn oeffnet.
 proc openConfigDialog {parent applyProc} {
 	variable Vars
 
+	if {[isOpen]} { return [::widget::dialogRaise $Vars(widget:dialog)] }
+
+	set embed [winfo exists .application.nb]
+	if {$embed} { set parent .application }
 	[namespace parent]::acquire
 	set path $parent
 	if {$parent ne "."} { set path "$path." }
@@ -893,7 +900,11 @@ proc openConfigDialog {parent applyProc} {
 	$dlg.revert configure -command [namespace code [list Reset $applyProc]]
 	update idletasks
 	wm minsize $dlg [winfo reqwidth $dlg] [winfo reqheight $dlg]
-	wm deiconify $dlg
+	if {$embed} {
+		::application::embedDialog $dlg -titlecmd [list set [namespace current]::mc::BoardSetup]
+	} else {
+		wm deiconify $dlg
+	}
 }
 
 

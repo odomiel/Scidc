@@ -8,6 +8,7 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.06
 
+- **b2** – Brettkonfiguration / Thema wählen als Reiter im Hauptfenster (`::application::embedDialog`) und zusätzlich im Hauptmenü unter „Einstellungen“. `openConfigDialog` legt den Dialog immer unter `.application` an, ein zweites Öffnen – aus Menü oder Brett-Kontextmenü – wählt nur den Reiter; der Kontextmenüeintrag ist deshalb nicht mehr gesperrt, solange der Dialog offen ist. „Was ist neu?“ (de/en) ergänzt
 - **b1** – Start und erster Reiterwechsel ohne ibus-Wartezeit: Tk legt für jedes Fenster einen eigenen Eingabekontext an, und mit ibus über XIM kostete jeder davon Rundreisen zum Server – unter Xwayland je 55–70 ms. Gemessen: Start bis Hauptfenster 14,3 s → 1,5 s, erster Klick auf „Brett“ 4,2 s → 0,08 s, auf „Datenbank“ 1,7 s → 0,09 s. `AppRun` (aus `build-appimage.sh`) und `run-scidb.sh` setzen `XMODIFIERS=@im=none`; die in Xlib eingebaute Methode setzt Tot- und Compose-Tasten weiter zusammen (nachgeprüft: ´e `a ^o ¨u → éàôü, ohne Eingabekontext käme „´e`a^o¨u“). `exec.tcl` gibt den Wert der Sitzung an Kindprozesse zurück, `SCIDC_XIM=1` behält ibus. Lage 1 und 3 prüfen beides
 
 ## 26.12.05

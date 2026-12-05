@@ -279,6 +279,13 @@ proc build {menu} {
 		-image $::icon::16x16::filetypePGN \
 		-compound left \
 		;
+	set cmd [list ::board::options::openConfigDialog .application ::application::board::Redraw]
+	$m add command \
+		-label " $::board::options::mc::BoardSetup..." \
+		-command $cmd \
+		-image $::icon::16x16::setup \
+		-compound left \
+		;
 
 	set dm [menu $m.mDebug]
 	lassign [::tk::UnderlineAmpersand $mc::Debugging] text ul
