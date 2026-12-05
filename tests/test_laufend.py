@@ -568,6 +568,71 @@ class TestFarbschema(unittest.TestCase):
         self.assertEqual(INSTANZ.frage(f"::menu::switchColorScheme {anderes}"), "1")
 
 
+class TestFigurensets(unittest.TestCase):
+    """SVG-Figurensets (seit 26.12.05-b14 mit sieben aus lichess).
+
+    Jedes SVG-Set muss sich mit Scidcs eigenem Leser zeichnen lassen, die
+    Figur wie die Silhouette. Ein Fehler dort ("SVG parser error") liesse
+    das Brett beim Umschalten ohne Figuren stehen. Dazu: Kreise und
+    Ellipsen (vor b14 wies der Leser beide ab) und eine Figur, die nicht
+    leer bleibt.
+    """
+
+    NEU = ("Chessnut", "Firi", "Letter", "MPChess", "Pirouetti", "Pixel", "Totoy")
+
+    def setUp(self):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+
+    def test_die_neuen_sets_sind_angemeldet(self):
+        namen = INSTANZ.frage("lmap e $::board_PieceSet {lindex $e 0}")
+        for name in self.NEU:
+            self.assertIn(name, namen.split())
+
+    def test_jedes_svg_set_laesst_sich_zeichnen(self):
+        antwort = INSTANZ.frage(r"""
+            set fehler {}
+            foreach e $::board_PieceSet {
+                lassign $e name quelle
+                if {$quelle ne "svg"} continue
+                set var ::svg_[string map {- _ " " ""} $name]
+                foreach p {wk wq wr wb wn wp bk bq br bb bn bp} {
+                    foreach teil [list $p $p,mask] {
+                        set ph [image create photo -width 40 -height 40]
+                        if {[catch {::scidc::tk::image create ${var}($teil) $ph} r]} {
+                            lappend fehler "$name $teil: $r"
+                        } elseif {$teil eq $p && [string match *Pixel* $name] == 0
+                                  && [lindex [$ph get 20 20 -withalpha] 3] == 0
+                                  && [lindex [$ph get 20 30 -withalpha] 3] == 0} {
+                            lappend fehler "$name $teil: leer"
+                        }
+                        image delete $ph
+                    }
+                }
+            }
+            set fehler""")
+        self.assertEqual(antwort, "")
+
+    def test_kreis_und_ellipse(self):
+        antwort = INSTANZ.frage(r"""
+            set ::probeSvg {<svg width="40" height="40">
+              <path d="M 0,0 M 40,40" style="fill:none;stroke:none"/>
+              <circle cx="10" cy="20" r="8" style="fill:black"/>
+              <ellipse cx="30" cy="20" rx="6" ry="12" style="fill:black"/>
+            </svg>}
+            set ph [image create photo -width 40 -height 40]
+            ::scidc::tk::image create ::probeSvg $ph
+            set r {}
+            foreach {x y} {10 20 30 20 30 10 20 20 30 4 10 30} {
+                lappend r [expr {[lindex [$ph get $x $y -withalpha] 3] > 128}]
+            }
+            image delete $ph
+            set r""")
+        # Mitte Kreis, Mitte Ellipse, Ellipse oben innen -- ja;
+        # zwischen beiden, ueber der Ellipse, unter dem Kreis -- nein.
+        self.assertEqual(antwort.split(), ["1", "1", "1", "0", "0", "0"])
+
+
 if __name__ == "__main__":
     unittest.main()
 

@@ -370,6 +370,12 @@ Neustart-Hinweis kommt nur bei einem anderen Schema als dem beim Start. Die
 Erkennung selbst haengt am Desktop und wird nur auf ein gueltiges Ergebnis
 geprueft; der Assistent beim Erststart ist von Hand gemessen.
 
+Dazu drei Faelle um die SVG-Figurensets (TestFigurensets, seit 26.12.05-b14):
+die sieben Sets aus lichess sind angemeldet; jede Figur und jede Silhouette
+jedes SVG-Sets laesst sich mit Scidcs eigenem Leser zeichnen und bleibt nicht
+leer; Kreis und Ellipse fuellen genau ihre Flaeche (vor b14 wies der Leser
+Kreise ab und kannte keine Ellipsen).
+
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine
 SCI-Datenbank an, verfaelscht in der .scn den Index des ersten Spielers und

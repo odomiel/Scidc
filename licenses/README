@@ -25,6 +25,8 @@ uebernommen, denn sie ist der Vermerk.
 expat, zlib, Tcl/Tk und das LZMA SDK kommen aus dem Baum selbst
 (src/util/expat/COPYING, src/util/zlib/zlib.h, src/tk/license.terms,
 src/util/lzma/README).
+Die Figurensets aus lichess bringen ihre Lizenzen in
+tcl/pieces/LIZENZEN-lichess.txt mit (-> figurensets-lichess.txt).
 
 Nachziehen
 ----------

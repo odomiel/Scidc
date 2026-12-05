@@ -84,6 +84,10 @@ echo "Aktualisiere Programmdateien..."
 # Sprachdateien aus dem Source-Tree synchronisieren
 cp tcl/lang/*.tcl "$SHAREDIR/lang/"
 
+# Figurensets synchronisieren (load.tcl liest sie aus $share/pieces)
+mkdir -p "$SHAREDIR/pieces"
+cp tcl/pieces/*.tcl "$SHAREDIR/pieces/"
+
 # Engines-Konfiguration synchronisieren
 cp tcl/engines/engines.dat "$SHAREDIR/engines/engines.dat"
 # Download-Katalog der Engines (gepinnte Versionen samt SHA-256)

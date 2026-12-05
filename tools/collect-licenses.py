@@ -63,6 +63,9 @@ FROM_TREE = [
     # Dateien uebernommen sind und warum die uebrigen des SDK fehlen.
     ("lzma-sdk.txt", "src/util/lzma/README", ["LZMA SDK (7-Zip), statisch gebunden, "
                                               "fuer SC7-Archive"]),
+    # Keine Bibliothek, aber ebenso weitergegeben: die Figurensets aus lichess.
+    ("figurensets-lichess.txt", "tcl/pieces/LIZENZEN-lichess.txt",
+     ["Figurensets Chessnut, Firi, Letter, MPChess, Pirouetti, Pixel, Totoy"]),
 ]
 
 # zlib fuehrt seine Lizenz nur im Kopf von zlib.h -- dort steht der

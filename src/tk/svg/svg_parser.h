@@ -56,6 +56,7 @@ private:
 	void parse_poly(char const** attr, bool close_flag);
 	void parse_rect(char const** attr);
 	void parse_circle(char const** attr);
+	void parse_ellipse(char const** attr, bool circle);
 	void parse_line(char const** attr);
 	void parse_gradient(char const** attr);
 	void parse_stop(char const** attr);

@@ -8,6 +8,21 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.05
 
+- **b14** – Sieben neue Figurensets aus lichess, alle frei und auch kommerziell nutzbar:
+  Chessnut (Apache 2.0), Firi und Totoy (CC BY 4.0), Letter, Pirouetti und Pixel (AGPLv3+),
+  MPChess (GPLv3+). Umgewandelt mit dem neuen `tools/lichess-figuren.py` in das SVG-Format
+  von `tcl/pieces/`, samt Silhouetten für Kontur und Schatten und Vorschaubild. Das Skript
+  schreibt Pfade absolut und nur mit M/L/C/Q/Z (Scidcs Leser verstand weder kompakte Zahlen
+  wie `1.025-.512` noch relative Befehle nach einem Pfadschluss), löst Bögen in Bézierkurven
+  auf, setzt `evenodd` (der Leser richtet alle Teilpfade gleich aus, Aussparungen über die
+  Laufrichtung gingen verloren), bringt jedes Set auf eine Zeichenfläche und rechnet in den
+  Silhouetten die Transformationen ein (die Konturbreite wurde sonst mitskaliert – bei Firi
+  schwarze Felder). SVG-Leser: Kreise und Ellipsen als vier Bézierkurven; Kreise waren bisher
+  ausdrücklich abgeschaltet, Ellipsen unbekannt. `build-appimage.sh` gleicht jetzt auch
+  `tcl/pieces/` ab, Lage 1 prüft die Doppelpflege. Urheber im „Über“-Dialog, Lizenztexte
+  in `tcl/pieces/LIZENZEN-lichess.txt` → `licenses/figurensets-lichess.txt`. Mit GPLv3-,
+  AGPL- und Apache-Teilen gilt für das Gesamtpaket GPL Version 3 (Scidc: „v2 oder später“).
+  Lage 3: `TestFigurensets`.
 - **b13** – Farbschema „Wie das System (Hell/Dunkel)“: vierter Punkt unter Einstellungen,
   Farbschema, und dieselbe Wahl im Willkommensfenster beim ersten Start (dort vorgewählt). Das
   Schema folgt dann bei jedem Start dem Desktop – Nachtmodus bei dunkler, gewöhnlicher Monitor

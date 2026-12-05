@@ -268,6 +268,12 @@ class TestDoppelpflege(unittest.TestCase):
         self.vergleiche(self.paare(("tcl", "lang", "*.tcl"), "lang"),
                         "build-appimage.sh gleicht sie ab")
 
+    def test_die_figurensets_stimmen_ueberein(self):
+        # load.tcl liest sie aus $share/pieces; seit 26.12.05-b14 gleicht
+        # build-appimage.sh sie ab (vorher fehlte ein neues Set dort still).
+        self.vergleiche(self.paare(("tcl", "pieces", "*.tcl"), "pieces"),
+                        "build-appimage.sh gleicht sie ab")
+
     def test_die_ttk_themes_stimmen_ueberein(self):
         """Die einzige Stelle, die von Hand in beiden Baeumen liegt.
 

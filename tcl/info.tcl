@@ -485,6 +485,30 @@ proc DisplayContributions {w} {
 				<tr><td>\u2001</td><td>[Url http://en.wikipedia.org/wiki/Chess_pieces]</td></tr>
 				<tr height='7'></tr>
 
+				<tr><td colspan='2'>[Name {Alexis Luengas}]</td></tr>
+				<tr><td>\u2001</td><td>Chessnut</td></tr>
+				<tr><td>\u2001</td><td>[Url https://github.com/LexLuengas/chessnut-pieces]</td></tr>
+				<tr height='7'></tr>
+
+				<tr><td colspan='2'>[Name {James Faure}]</td></tr>
+				<tr><td>\u2001</td><td>Firi</td></tr>
+				<tr><td>\u2001</td><td>[Url https://github.com/jfaure/Firi-pieceset]</td></tr>
+				<tr height='7'></tr>
+
+				<tr><td colspan='2'>[Name {Maxime Chupin}]</td></tr>
+				<tr><td>\u2001</td><td>MPChess</td></tr>
+				<tr><td>\u2001</td><td>[Url https://github.com/chupinmaxime]</td></tr>
+				<tr height='7'></tr>
+
+				<tr><td colspan='2'>[Name {Kosal Sen}]</td></tr>
+				<tr><td>\u2001</td><td>Totoy</td></tr>
+				<tr height='7'></tr>
+
+				<tr><td colspan='2'>[Name {usolando, pirouetti, therealqtpi}]</td></tr>
+				<tr><td>\u2001</td><td>Letter, Pirouetti, Pixel</td></tr>
+				<tr><td>\u2001</td><td>[Url https://github.com/lichess-org/lila/blob/master/COPYING.md]</td></tr>
+				<tr height='7'></tr>
+
 				<tr><td colspan='2'>[Name {Eran Karu}]</td></tr>
 				<tr><td>\u2001</td><td>Free Staunton</td></tr>
 				<tr><td>\u2001</td><td>

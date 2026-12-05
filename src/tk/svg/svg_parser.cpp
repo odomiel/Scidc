@@ -23,7 +23,6 @@
 #include "svg_parser.h"
 #include "svg_exception.h"
 
-#include "agg_ellipse.h"
 
 #include "u_base.h"
 
@@ -413,6 +412,10 @@ parser::start_element(void* data, char const* el, char const** attr)
 	{
 		self.parse_circle(attr);
 	}
+	else if (::match(el, "ellipse"))
+	{
+		self.parse_ellipse(attr, false);
+	}
 	else if (::match(el, "line"))
 	{
 		self.parse_line(attr);
@@ -792,11 +795,23 @@ parser::parse_rect(char const** attr)
 void
 parser::parse_circle(char const** attr)
 {
-	SVG_RAISE("SVG command 'circle' is not implemented");
+	parse_ellipse(attr, true);
+}
 
-	double x = 0.0;
-	double y = 0.0;
-	double r = 0.0;
+
+// Kreis und Ellipse als vier kubische Bezierkurven. Frueher stand hier ein
+// agg::ellipse hinter einem move_to auf den Mittelpunkt - das zog eine Linie
+// vom Mittelpunkt zum Rand, und der Kreis war deshalb abgeschaltet.
+// Abweichung vom echten Kreis: unter 0,03 % des Radius.
+void
+parser::parse_ellipse(char const** attr, bool circle)
+{
+	static double const Kappa = 0.5522847498307936; // 4/3*(sqrt(2) - 1)
+
+	double cx = 0.0;
+	double cy = 0.0;
+	double rx = 0.0;
+	double ry = 0.0;
 
 	m_path.begin_path();
 
@@ -804,22 +819,30 @@ parser::parse_circle(char const** attr)
 	{
 		if (!parse_attr(attr[i], attr[i + 1]))
 		{
-			if      (::match(attr[i], "r"))	r = ::parse_double(attr[i + 1]);
-			else if (::match(attr[i], "cx"))	x = ::parse_double(attr[i + 1]);
-			else if (::match(attr[i], "cy"))	y = ::parse_double(attr[i + 1]);
+			if      (circle && ::match(attr[i], "r"))	rx = ry = ::parse_double(attr[i + 1]);
+			else if (!circle && ::match(attr[i], "rx"))	rx = ::parse_double(attr[i + 1]);
+			else if (!circle && ::match(attr[i], "ry"))	ry = ::parse_double(attr[i + 1]);
+			else if (::match(attr[i], "cx"))					cx = ::parse_double(attr[i + 1]);
+			else if (::match(attr[i], "cy"))					cy = ::parse_double(attr[i + 1]);
 		}
 	}
 
-// this example works
-//	m_path.move_to(300, 300);
-//	m_path.arc(150, 150, 0, true, false, 300, 299, false);
-// in general function arc() is not working!
+	if (rx < 0.0 || ry < 0.0)
+		SVG_RAISE("parse_ellipse: negative radius");
 
-// XXX not working! why? it should work! the agg library is a mystery.
-	m_path.move_to(x, y);
-	agg::ellipse ellipse(x, y, r, r, mstl::max(100u, unsigned(r)));
-	ellipse.approximation_scale(1);
-	m_path.concat_path(ellipse);
+	// Radius 0 zeichnet nichts (SVG 1.1, 9.3/9.4).
+	if (rx > 0.0 && ry > 0.0)
+	{
+		double kx = Kappa*rx;
+		double ky = Kappa*ry;
+
+		m_path.move_to(cx + rx, cy);
+		m_path.curve4(cx + rx, cy + ky, cx + kx, cy + ry, cx,      cy + ry);
+		m_path.curve4(cx - kx, cy + ry, cx - rx, cy + ky, cx - rx, cy);
+		m_path.curve4(cx - rx, cy - ky, cx - kx, cy - ry, cx,      cy - ry);
+		m_path.curve4(cx + kx, cy - ry, cx + rx, cy - ky, cx + rx, cy);
+		m_path.close_subpath();
+	}
 
 	m_path.end_path();
 }
