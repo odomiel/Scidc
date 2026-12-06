@@ -574,6 +574,28 @@ class TestLaufend(unittest.TestCase):
         finally:
             INSTANZ.frage("::help::Destroy; destroy .probeDlg; update")
 
+    def test_html_mausrad(self):
+        """Seit 26.12.06-b9 scrollt jede HTML-Ansicht mit dem Mausrad. Tk 9
+        meldet das Rad unter X11 als <MouseWheel>; html.tcl band dort nur
+        Knopf 4/5, die fuer das Rad nicht mehr ankommen -- gemeldet an
+        "Ueber Scidc" -> Beteiligte, betroffen war auch die Hilfe."""
+        dlg = ".application.infoDialog"
+        INSTANZ.frage("::info::openDialog .application; update")
+        try:
+            h = INSTANZ.frage(f"""
+                set nb {dlg}.top.nb
+                $nb select 1; update
+                return [lindex [$nb tabs] 1].t.sub.html""")
+            self.assertEqual(INSTANZ.frage(f"winfo class {h}.document"), "Html")
+            vorher = INSTANZ.frage(f"lindex [{h} yview] 0")
+            INSTANZ.frage(f"event generate {h}.document <MouseWheel> -delta -120 -x 50 -y 50; update")
+            nachher = INSTANZ.frage(f"lindex [{h} yview] 0")
+            self.assertGreater(float(nachher), float(vorher), "Rad nach unten scrollt nicht")
+            INSTANZ.frage(f"event generate {h}.document <MouseWheel> -delta 120 -x 50 -y 50; update")
+            self.assertEqual(INSTANZ.frage(f"lindex [{h} yview] 0"), vorher, "Rad nach oben scrollt nicht")
+        finally:
+            INSTANZ.frage(f"::application::closeDialog {dlg}; update; after 20; update")
+
     def test_brettkonfiguration_im_hauptmenue(self):
         """Seit 26.12.06-b2 steht die Brettkonfiguration auch im Hauptmenue
         unter Einstellungen; der Eintrag oeffnet den Reiter."""

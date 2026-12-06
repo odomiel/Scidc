@@ -1594,22 +1594,24 @@ bind Html <Triple-ButtonPress-1>			[namespace code { WrapSelect %W %x %y block }
 bind Html <Shift-Double-ButtonPress-1>	[namespace code { WrapExtendSelection %W %x %y word }]
 bind Html <Shift-Triple-ButtonPress-1>	[namespace code { WrapExtendSelection %W %x %y block }]
 
+# Tk 9 setzt unter X11 die Mausrad-Knoepfe 4-7 selbst in <MouseWheel> mit
+# %D = +-120 um; <ButtonPress-4>/<ButtonPress-5> kommen fuer das Rad nicht mehr
+# an (siehe ::widget::bindMouseWheel). Die frueheren Knopf-Bindungen liessen
+# deshalb jede HTML-Ansicht -- Hilfe, Startseite, "Ueber Scidc" -- mit dem Rad
+# stillstehen. Das expr steht in der Bindung selbst, damit es zur Ereigniszeit
+# ausgewertet wird (vorher stand es unter win32 in Klammern und kam als Text an).
 switch [tk windowingsystem] {
-	win32 {
-		bind Html <MouseWheel> [namespace code [list Scroll %W {[expr {(%D/-120)*4}]} %s]]
-		bind Html <MouseWheel> {+ break }
-	}
 	aqua {
-		bind Html <MouseWheel> [namespace code [list Scroll %W [expr {-(%D)}] %s]]
-		bind Html <MouseWheel> {+ break }
+		bind Html <MouseWheel> [namespace code {Scroll %W [expr {-(%D)}] %s}]
 	}
-	x11 {
-		bind Html <ButtonPress-4> [namespace code [list Scroll %W -5 %s]]
-		bind Html <ButtonPress-4> {+ break }
-		bind Html <ButtonPress-5> [namespace code [list Scroll %W +5 %s]]
-		bind Html <ButtonPress-5> {+ break }
+	win32 {
+		bind Html <MouseWheel> [namespace code {Scroll %W [expr {-(%D)*4/120}] %s}]
+	}
+	default {
+		bind Html <MouseWheel> [namespace code {Scroll %W [expr {-(%D)*5/120}] %s}]
 	}
 }
+bind Html <MouseWheel> {+ break }
 
 bind _HTML_Frame_ <ButtonPress-3>   [namespace code { FrameWrapButtonPress %W 3 }]
 bind _HTML_Frame_ <ButtonRelease-3>	[namespace code { FrameWrapButtonRelease %W 3 }]

@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.06 b8 Beta"
+	set version "26.12.06 b9 Beta"
 }
 
 
@@ -63630,21 +63630,17 @@ bind Html <Shift-Double-ButtonPress-1>	[namespace code { WrapExtendSelection %W 
 bind Html <Shift-Triple-ButtonPress-1>	[namespace code { WrapExtendSelection %W %x %y block }]
 
 switch [tk windowingsystem] {
-	win32 {
-		bind Html <MouseWheel> [namespace code [list Scroll %W {[expr {(%D/-120)*4}]} %s]]
-		bind Html <MouseWheel> {+ break }
-	}
 	aqua {
-		bind Html <MouseWheel> [namespace code [list Scroll %W [expr {-(%D)}] %s]]
-		bind Html <MouseWheel> {+ break }
+		bind Html <MouseWheel> [namespace code {Scroll %W [expr {-(%D)}] %s}]
 	}
-	x11 {
-		bind Html <ButtonPress-4> [namespace code [list Scroll %W -5 %s]]
-		bind Html <ButtonPress-4> {+ break }
-		bind Html <ButtonPress-5> [namespace code [list Scroll %W +5 %s]]
-		bind Html <ButtonPress-5> {+ break }
+	win32 {
+		bind Html <MouseWheel> [namespace code {Scroll %W [expr {-(%D)*4/120}] %s}]
+	}
+	default {
+		bind Html <MouseWheel> [namespace code {Scroll %W [expr {-(%D)*5/120}] %s}]
 	}
 }
+bind Html <MouseWheel> {+ break }
 
 bind _HTML_Frame_ <ButtonPress-3>   [namespace code { FrameWrapButtonPress %W 3 }]
 bind _HTML_Frame_ <ButtonRelease-3>	[namespace code { FrameWrapButtonRelease %W 3 }]
