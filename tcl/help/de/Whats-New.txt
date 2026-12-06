@@ -44,6 +44,7 @@ geändert oder behoben:</p>
   <li class="space">Ebenso die PGN-Export-Einstellungen aus dem Men&uuml; &bdquo;Einstellungen&ldquo;; aus dem Speichern-Dialog heraus bleiben sie ein Dialog</li>
   <li class="space">Offene Reiter (Hilfe samt Seite, Protokoll, &Uuml;ber Scidc, Spielerlexikon, Brettkonfiguration, Motorenverwaltung, PGN-Export-Einstellungen) werden beim Beenden gemerkt und beim n&auml;chsten Start wieder ge&ouml;ffnet; abschaltbar unter Einstellungen &rarr; &bdquo;Ge&ouml;ffnete Reiter merken&ldquo;</li>
   <li class="space">Die Brettkonfiguration passt sich der Fenstergr&ouml;&szlig;e an: die Vorschau nutzt die ganze H&ouml;he, das Brett darin w&auml;chst und schrumpft mit dem Fenster</li>
+  <li class="space">"Partie speichern" meldet jetzt, wenn eine Partie zu lang für eine SI3/SI4-Datenbank ist; danach lässt sich die Datenbank wieder fehlerfrei schließen.</li>
   <li class="space">"Partien des aktuellen Filters" beim Kopieren einer Datenbank im Umschalter übernimmt jetzt die Partien des Stellungsfilters.</li>
   <li class="space">"Änderungen speichern" einer PGN-Datei scheitert nach dem Löschen einer Partie nicht mehr mit einem internen Fehler.</li>
   <li class="space">"Änderungen speichern" meldet, wenn eine PGN-Datei inzwischen von einem anderen Programm verändert wurde, statt still nichts zu speichern.</li>

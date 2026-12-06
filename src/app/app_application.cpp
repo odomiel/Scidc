@@ -2325,9 +2325,21 @@ Application::saveGame(Cursor& cursor, bool replace)
 	}
 	else
 	{
+		int oldIndex = g.data.game->index();
 		g.data.game->setIndex(-1);
 		// TODO: should be transaction save
 		state = db.addGame(*g.data.game);
+
+		// Gescheitert (z.B. GameTooLong) bleibt die Datenbank unveraendert. Bis
+		// 26.12.06-b29 zeigte die Partie trotzdem auf countGames() - 1 der
+		// Zieldatenbank -- bei leerer Datenbank auf -1 --, und das Schliessen
+		// der Datenbank lief in eine Zusicherung.
+		if (!save::isOk(state))
+		{
+			g.data.game->setIndex(oldIndex);
+			return state;
+		}
+
 		g.data.game->setIndex(g.sink.index = db.countGames() - 1);
 		g.link.databaseName = cursor.name();
 	}

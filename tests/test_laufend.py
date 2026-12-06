@@ -1252,6 +1252,41 @@ class TestDatenbank(unittest.TestCase):
                           "rename ::dialog::__info_probe ::dialog::info")
         self.assertEqual(angenommen, mit)
 
+    def test_partie_speichern_meldet_fehler_ins_protokoll(self):
+        """Seit 26.12.06-b29 meldet ::scidc::game::save einen Speicherfehler
+        ueber den Protokoll-Rueckruf. cmdSave baute ihn aus objv[4]/objv[5]
+        -- den Wertungsarten --, statt aus objv[6]/objv[7]; der Fehlerweg rief
+        dann den Befehl "Elo" auf. Ausgeloest mit einer Partie ueber 1023
+        Halbzuegen, mehr nimmt SI4 nicht (GameTooLong)."""
+        lang = os.path.join(INSTANZ.heim, "lang.pgn")
+        zuege = " ".join("%d. Nf3 Nf6 %d. Ng1 Ng8" % (2*i + 1, 2*i + 2) for i in range(260))
+        with open(lang, "w", encoding="utf-8") as f:
+            f.write('[Event "Lang"]\n[Site "?"]\n[Date "????.??.??"]\n[Round "?"]\n'
+                    '[White "A"]\n[Black "B"]\n[Result "*"]\n\n%s *\n' % zuege)
+        quelle = self.datei("langquelle", "sci")
+        ziel = self.datei("langziel", "si4")
+        self.anlegen(quelle)
+        self.anlegen(ziel)
+        INSTANZ.frage("set ::__probeSaveLog {}; "
+                      "proc ::probeSaveLog {args} { lappend ::__probeSaveLog $args; return 0 }")
+        try:
+            INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                          % (quelle, lang))
+            self.assertEqual(self.partien(quelle), "1")
+            pos = INSTANZ.frage("::scidc::game::current")
+            self.assertEqual(INSTANZ.frage(
+                "::scidc::game::load %s {%s} Normal 0" % (pos, quelle)), "1")
+            ergebnis = INSTANZ.frage(
+                "::scidc::game::save {%s} Normal {Event Lang Site ? Date ????.??.?? "
+                "Round ? White A Black B Result *} Elo Elo ::probeSaveLog {}" % ziel)
+            self.assertEqual(ergebnis, "0")
+            self.assertIn("GameTooLong", INSTANZ.frage("set ::__probeSaveLog"))
+            self.assertEqual(self.partien(ziel), "0")
+        finally:
+            INSTANZ.frage("unset -nocomplain ::__probeSaveLog")
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+            INSTANZ.frage("::scidc::db::close {%s}" % quelle)
+
     def test_umschalter_kopiert_den_stellungsfilter(self):
         """Seit 26.12.06-b28 kopiert "Partien des aktuellen Filters" im
         Kopiermenue des Datenbank-Umschalters den Stellungsfilter der

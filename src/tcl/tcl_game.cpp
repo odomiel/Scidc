@@ -2411,7 +2411,9 @@ cmdSave(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 	tag::ID			brt			= tag::fromName(stringFromObj(static_cast<unsigned>(objc), objv, 5));
 	Tcl_Obj*			taglist		= objectFromObj(objc, objv, 3);
 	tag::ID			ratings[2]	= { tag::ExtraTag, tag::ExtraTag };
-	tcl::Log			log(objv[4], objv[5]);
+	// <log-cmd> <log-arg>; bis 26.12.06-b29 stand hier objv[4]/objv[5] (die
+	// Wertungsarten), und ein Speicherfehler rief den Befehl "Elo" auf.
+	tcl::Log			log(objv[6], objv[7]);
 
 	if (objc == 10)
 	{
@@ -2427,7 +2429,8 @@ cmdSave(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 
 	if (rc == TCL_OK)
 	{
-		// TODO: check tags
+		// Die Tags prueft die Oberflaeche vor dem Speichern (save-replace.tcl,
+		// Warnungen), hier nicht noch einmal.
 
 		scidb->game().setTags(tags);
 
