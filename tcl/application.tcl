@@ -203,13 +203,16 @@ proc open {} {
 	set incrFontSize { ::font::changeFontSize +1 }
 	set decrFontSize { ::font::changeFontSize -1 }
 
-	# TODO: Ctrl-Shift-minus is not working on most keyboards.
-	# NOTE: Ctrl-Alt is problematic and cannot be used.
-	# Possible workaround: Only bind Control-minus and test whether Caps Lock is on.
-	# Possible workaround: Bind function keys instead of Control-Shift.
+	# Mit gedrueckter Umschalttaste liefert die Minus-Taste "underscore" (US und
+	# deutsch), die Plus-Taste der deutschen Belegung "asterisk" -- die
+	# Bindungen an minus/plus griffen dort nur ueber den Ziffernblock
+	# (nachgemessen 26.12.06, behoben in b23). Strg-Alt ist ungeeignet,
+	# Strg-Plus/-Minus belegen einzelne Textfelder fuer ihre eigene Schrift.
 	bind .application <Control-Shift-plus>				$incrFontSize
+	bind .application <Control-Shift-asterisk>		$incrFontSize
 	bind .application <Control-Shift-KP_Add>			$incrFontSize
 	bind .application <Control-Shift-minus>			$decrFontSize
+	bind .application <Control-Shift-underscore>		$decrFontSize
 	bind .application <Control-Shift-KP_Subtract>	$decrFontSize
 	bind .application <<FontSizeChanged>>				[namespace code { FontSizeChanged %W %d }]
 

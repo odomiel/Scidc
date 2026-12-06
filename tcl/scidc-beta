@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.06 b22 Beta"
+	set version "26.12.06 b23 Beta"
 }
 
 
@@ -101255,8 +101255,10 @@ proc open {} {
 	set decrFontSize { ::font::changeFontSize -1 }
 
 	bind .application <Control-Shift-plus>				$incrFontSize
+	bind .application <Control-Shift-asterisk>		$incrFontSize
 	bind .application <Control-Shift-KP_Add>			$incrFontSize
 	bind .application <Control-Shift-minus>			$decrFontSize
+	bind .application <Control-Shift-underscore>		$decrFontSize
 	bind .application <Control-Shift-KP_Subtract>	$decrFontSize
 	bind .application <<FontSizeChanged>>				[namespace code { FontSizeChanged %W %d }]
 

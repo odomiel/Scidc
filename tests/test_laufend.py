@@ -569,6 +569,24 @@ class TestLaufend(unittest.TestCase):
         self.assertEqual(INSTANZ.frage(
             "::game::new .application -base /gibt/es/nicht.sci -variant Normal -number 0"), "-1")
 
+    def test_schriftgroesse_mit_umschalt_tasten(self):
+        """Seit 26.12.06-b23 aendert Strg+Umschalt+Minus/Plus die Schrift auch
+        auf der Haupttastatur: mit Umschalt liefern die Tasten "underscore"
+        bzw. (deutsch) "asterisk", gebunden waren nur minus/plus. Der Test
+        nennt die Keysyms, weil Tastencodes von der Belegung abhaengen."""
+        INSTANZ.frage("rename ::font::changeFontSize ::font::__changeFontSize_probe; "
+                      "set ::__probeFont {}; "
+                      "proc ::font::changeFontSize {d} { lappend ::__probeFont $d }; "
+                      "focus -force .application; update")
+        try:
+            for keysym in ("asterisk", "underscore", "plus", "minus"):
+                INSTANZ.frage(f"event generate .application <KeyPress> -keysym {keysym} "
+                              "-state 5 -when now; update")
+            self.assertEqual(INSTANZ.frage("set ::__probeFont"), "+1 -1 +1 -1")
+        finally:
+            INSTANZ.frage("rename ::font::changeFontSize {}; "
+                          "rename ::font::__changeFontSize_probe ::font::changeFontSize")
+
     def test_tastenleiste_hover_hintergrund(self):
         """Seit 26.12.06-b22 faerbt die Tastenleiste (Datums-, Ergebnis-,
         Geschlechtsfeld) eine Taste beim Ueberfahren ein. Die Regel ":hover"
