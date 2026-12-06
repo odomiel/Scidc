@@ -80,7 +80,7 @@ array set langSet {
 	sr			{\u041a \u0414 \u0422 \u041b \u0421 \u041f}
 	sv			{K D T L S B}
 	tr			{\u015e V K F A P}
-	uk			{\u0420 \u0424T \u0421 \u041a \u041f}
+	uk			{\u0420 \u0424 \u0422 \u0421 \u041a \u041f}
 }
 # TODO ------------------------------------------
 #	sq			------	Albanian			Mbret	Mbretëreshë Top  		Oficier  	Kal  	 	Pion

@@ -1613,7 +1613,8 @@ proc MakeSymbolMenu {w menu} {
 
 	set i 0
 	foreach {fig} {K Q R B N P} {
-		# TODO: only use accelerator if piece is ASCII symbols
+		# Vars(mc) ist die Sprache der Oberflaeche, und die kennt seit
+		# 26.12.05-b9 nur noch de und en: das Kuerzel ist immer ASCII.
 		set piece [lindex $::figurines::langSet($Vars(mc)) $i]
 		$m add command \
 			-font $::font::figurine(text:normal) \

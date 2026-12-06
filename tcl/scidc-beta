@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.06 b34 Beta"
+	set version "26.12.06 b35 Beta"
 }
 
 
@@ -70090,7 +70090,7 @@ array set langSet {
 	sr			{\u041a \u0414 \u0422 \u041b \u0421 \u041f}
 	sv			{K D T L S B}
 	tr			{\u015e V K F A P}
-	uk			{\u0420 \u0424T \u0421 \u041a \u041f}
+	uk			{\u0420 \u0424 \u0422 \u0421 \u041a \u041f}
 }
 
 variable pieceMap {

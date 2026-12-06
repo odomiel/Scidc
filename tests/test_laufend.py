@@ -1376,6 +1376,22 @@ class TestDatenbank(unittest.TestCase):
             INSTANZ.frage("::scidc::db::close {%s}" % ziel)
             INSTANZ.frage("::scidc::db::close {%s}" % quelle)
 
+    def test_jede_figurensprache_hat_sechs_buchstaben(self):
+        """Seit 26.12.06-b35 fuehrt jede Sprache in ::figurines::langSet
+        genau sechs Figurenbuchstaben (K D T L S B). Bei Ukrainisch fehlte
+        ein Leerzeichen ("\\u0424T"): Dame und Turm waren ein Element, der
+        Turm ein lateinisches T, und Import und Notation griffen daneben."""
+        falsch = INSTANZ.frage("""apply {{} {
+            set r {}
+            foreach {lang set} [array get ::figurines::langSet] {
+                if {[llength $set] != 6} { lappend r $lang:[llength $set]; continue }
+                foreach f $set { if {[string length $f] != 1} { lappend r $lang:$f } }
+            }
+            return [lsort $r]
+        }}""")
+        self.assertEqual(falsch, "")
+        self.assertEqual(INSTANZ.frage("lindex $::figurines::langSet(uk) 2"), "\u0422")
+
     def test_engine_angaben_werden_erst_nach_rueckfrage_ersetzt(self):
         """Seit 26.12.06-b34 fragt ProbeNewEngine, bevor es bei einer schon
         eingetragenen Engine Autor, E-Mail, Land, Elo, CCRL oder URL ersetzt.
