@@ -337,7 +337,6 @@
 ::load::mc::Loading					"Loading %s"
 ::load::mc::StartupFinished		"Startup finished"
 ::load::mc::SystemEncoding			"System encoding is '%s'"
-::load::mc::Startup					"Startup"
 
 ::load::mc::ReadingFile(options)	"Reading options file"
 ::load::mc::ReadingFile(engines)	"Reading engines file"
@@ -352,7 +351,6 @@
 ::load::mc::Cities					"cities"
 ::load::mc::PieceSet					"piece set"
 ::load::mc::Theme						"theme"
-::load::mc::Icons						"icons"
 
 ### archive ############################################################
 ::archive::mc::CorruptedArchive			"Archive '%s' is corrupted."

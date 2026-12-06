@@ -8,6 +8,9 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.06
 
+- **b7** – **Kein Ladebild mehr.** `tcl/splash.tcl` ist entfernt, samt Aufrufen in `load.tcl`, `end.tcl`, `icons.tcl`, `application.tcl`, dem Eintrag in `tcl/Makefile`, der Vorlage `icons/scidc-splash.svg` und `renderSplash` in `tools/render-icons.tcl`. Mit gut 1,5 s Startzeit hatte es nichts mehr zu überbrücken. Die beiden nur dafür genutzten Texte `::load::mc::Startup`/`Icons` sind aus beiden Sprachdateien gestrichen.
+
+  **Nachtrag zu b5:** Das neue Logo gehört in die vorhandene Quelle `icons/scidc-logo.svg` (und `-cropped.svg`), aus der `tools/render-icons.tcl` alle Dateien erzeugt – b5 hatte die PNGs daneben erzeugt, ein Lauf des Werkzeugs hätte das alte Logo zurückgebracht. Dabei sind auch die damals ausgelassenen Fassungen erneuert: `icons/Scidb-Logo-*.png` und `::icon::22x22::variant(Normal)`. `freedesktop.org/scidc.svg` aus b5 ist wieder entfernt.
 - **b6** – Ladebild: an der Stelle des alten weißen Springers steht jetzt das neue Programmsymbol (160 px, deckt den alten Springer vollständig ab); Schriftzug und Hintergrund bleiben.
 - **b5** – Neues Programmsymbol nach dem Vorbild von Scidc2go: Brettausschnitt in Braun und Creme, darauf der cburnett-Springer in Schwarz. Ersetzt sind Fenster- und Taskleistensymbol (`tcl/icons.tcl`, 16–64 px), das Logo in „Über Scidc“, das AppImage-Symbol und die freedesktop-Symbole `scidb-*.png`. Die Quelle liegt als `freedesktop.org/scidc.svg` bei; die PNGs rendert Tk 9 daraus. Startbild und Dateityp-Symbole sind unverändert.
 - **b4** – „Über Scidc“ füllt den Reiter: Notebook und HTML-Seiten wachsen mit (580×400 ist nur noch die erbetene Mindestgröße), das Dialogfenster bekommt den Themenhintergrund statt des hellen Tk-Standards. Die Seite „System“ wächst nur in der Breite, sonst verteilten sich die drei Betriebssystem-Symbole über die volle Höhe. Lage 3 prüft die Größe

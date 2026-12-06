@@ -1281,7 +1281,6 @@ proc Startup {main args} {
 	::util::place $app -position center
 	wm deiconify $app
 	database::finish $app
-	::splash::close
 	set Vars(ready) 1
 
 	# we need a small timeout for HTML widget (tab "Information");

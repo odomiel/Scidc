@@ -13,8 +13,10 @@ weder ImageMagick noch Inkscape noch Pillow.
 
 Lizenz
 ------
-Das Logo ist eigenes Werk und steht wie das uebrige Programm unter der
-GNU GPL v2 oder spaeter.
+Das Motiv folgt dem Symbol von Scidc2go: ein Brettausschnitt, darauf der
+Springer aus dem cburnett-Figurensatz (GPL v2 oder spaeter), hier in
+Schwarz. Es steht wie das uebrige Programm unter der GNU GPL v2 oder
+spaeter.
 
 Warum es das neue Logo gibt
 ---------------------------
@@ -33,7 +35,7 @@ haelt sie zusammen:
 
     icons/                     die Sammlung hier
     freedesktop.org/           Desktop-Eintrag und AppImage-Symbol
-    tcl/images/                Ueber-Dialog und Startbild
+    tcl/images/                Ueber-Dialog
     tcl/help/images/           Hilfeseiten
 
 Die Dateinamen tragen weiterhin "Scidb"/"scidb". Sie sind Schnittstelle zu

@@ -461,7 +461,6 @@ set scidc::revision [::scidc::misc::revision]
 
 # --- Initalization ----------------------------------------------------
 
-splash::print "$load::mc::Startup..."
 mc::setup
 font::useLanguage $mc::langID
 theme::setTheme [menu::themeForScheme $::colors::Scheme]

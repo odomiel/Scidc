@@ -345,7 +345,6 @@
 ::load::mc::Loading					"Lade %s"
 ::load::mc::StartupFinished		"Programmstart beendet"
 ::load::mc::SystemEncoding			"Die Systemenkodierung ist '%s'"
-::load::mc::Startup					"Startvorgang"
 
 ::load::mc::ReadingFile(options)	"Lese Optionendatei"
 ::load::mc::ReadingFile(engines)	"Lese Motorendatei"
@@ -360,7 +359,6 @@
 ::load::mc::Cities					"Städteliste"
 ::load::mc::PieceSet					"Figurensatz"
 ::load::mc::Theme						"Thema"
-::load::mc::Icons						"Piktogramme"
 
 ### archive ############################################################
 ::archive::mc::CorruptedArchive			"Das Archiv '%s' ist beschädigt."

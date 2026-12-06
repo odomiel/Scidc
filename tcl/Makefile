@@ -15,7 +15,6 @@ SOURCES = \
 	options.tcl \
 	colors.tcl \
 	utils/tcl_bugs.tcl \
-	splash.tcl \
 	utils/shadow.tcl \
 	widgets/theme.tcl \
 	widgets/misc.tcl \

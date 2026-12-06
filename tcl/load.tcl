@@ -37,7 +37,6 @@ set EngineSetupFailed		"Loading engine configuration failed"
 set Loading						"Loading %s"
 set StartupFinished			"Startup finished"
 set SystemEncoding			"System encoding is '%s'"
-set Startup						"Startup"
 
 set ReadingFile(options)	"Reading options file"
 set ReadingFile(engines)	"Reading engines file"
@@ -52,32 +51,22 @@ set ChessgamesComLinks		"chessgames.com links"
 set Cities						"cities"
 set PieceSet					"piece set"
 set Theme						"theme"
-set Icons						"icons"
 
 }
 
 variable currentFile {}
 variable photoFile {}
 
-variable LastMsg	""
 variable Log		{}
 
 
 proc source {path args} {
-	variable LastMsg
 	variable Log
 	variable currentFile
 
 	array set opts { -message "" -encoding "" -throw 0 }
 	array set opts $args
 	set msg $opts(-message)
-
-	if {[string length $msg]} {
-		if {$msg ne $LastMsg} {
-			::splash::print "${msg}..."
-			set LastMsg $msg
-		}
-	}
 
 	set currentFile $path
 	set enc {}
@@ -107,13 +96,7 @@ proc source {path args} {
 
 
 proc load {msg type path} {
-	variable LastMsg
 	variable Log
-
-	if {$msg ne $LastMsg} {
-		::splash::print "${msg}..."
-		set LastMsg $msg
-	}
 
 	set currentFile $path
 
