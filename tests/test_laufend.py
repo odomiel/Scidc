@@ -533,6 +533,24 @@ class TestLaufend(unittest.TestCase):
                 self.assertEqual(INSTANZ.frage(f"llength [{nb} tabs]"), vorher)
                 self.assertEqual(INSTANZ.frage(f"{nb} select"), f"{nb}.board")
 
+    def test_verfuegbarer_speicher_aus_memavailable(self):
+        """Seit 26.12.06-b15 liest ::scidc::misc::memAvail unter Linux den
+        Eintrag MemAvailable des Kerns; vorher eine Summe aus MemFree, Cached
+        und Buffers. Die Werte schwanken, verglichen wird auf 5 %."""
+        try:
+            with open("/proc/meminfo") as f:
+                werte = dict(z.split(":", 1) for z in f)
+        except OSError:
+            self.skipTest("kein /proc/meminfo")
+        if "MemAvailable" not in werte:
+            self.skipTest("Kern ohne MemAvailable")
+        kern = int(werte["MemAvailable"].split()[0]) * 1024
+        alt = sum(int(werte[k].split()[0]) * 1024 for k in ("MemFree", "Cached", "Buffers"))
+        avail = int(INSTANZ.frage("::scidc::misc::memAvail"))
+        self.assertLess(abs(avail - kern), kern // 20, (avail, kern))
+        if abs(alt - kern) > kern // 10:
+            self.assertGreater(abs(avail - alt), kern // 20, "noch die alte Summe")
+
     def test_sprung_zur_partienummer_meldet_fehler(self):
         """Seit 26.12.06-b14 meldet das Feld "Partiennummer" der Partienliste
         eine fehlende Partie und eine Eingabe, die keine Zahl ist; vorher

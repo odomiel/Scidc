@@ -77,6 +77,11 @@ sys::info::numberOfProcessors()
 }
 
 
+// Liest einen Eintrag aus /proc/meminfo, in Bytes; -1, wenn er fehlt.
+// Seit 26.12.06-b15 zeilenweise: vorher las die Funktion nur die ersten
+// 1024 Bytes (CommitLimit steht weiter hinten und wurde nie gefunden), suchte
+// den Namen irgendwo statt am Zeilenanfang, liess die Datei offen und hielt
+// einen Wert von 0 (z.B. "Buffers: 0 kB") fuer einen Fehler.
 int64_t
 readProcInfo(char const* attr)
 {
@@ -85,27 +90,25 @@ readProcInfo(char const* attr)
 	if (proc == 0)
 		return -1;
 
-	char buf[1024];
-	buf[0] = '\0';
+	size_t	len	= ::strlen(attr);
+	int64_t	value	= -1;
+	char		line[256];
 
-	// suppress compiler warningm we do not expect errors
-	size_t n __attribute__((unused)) = ::fread(buf, 1, sizeof(buf), proc);
+	while (::fgets(line, sizeof(line), proc))
+	{
+		if (::strncmp(line, attr, len) == 0)
+		{
+			char* end = 0;
+			unsigned long long v = ::strtoull(line + len, &end, 10);
 
-	char const* s = ::strstr(buf, attr);
+			if (end != line + len)
+				value = int64_t(v)*1024;
+			break;
+		}
+	}
 
-	if (!s)
-		return -1;
-
-	s = ::strchr(s + 1, ' ');
-	while (*s == ' ')
-		++s;
-
-	unsigned long value = ::strtoul(s, 0, 10);
-
-	if (value == 0)
-		return -1;
-
-	return int64_t(value)*1024;
+	::fclose(proc);
+	return value;
 }
 
 
@@ -119,13 +122,18 @@ sys::info::memFree()
 int64_t
 sys::info::memAvail()
 {
-	// TODO: probably use better MemFree + Buffers + Inactive
+	// Seit Linux 3.14 schaetzt der Kern selbst, wieviel Speicher ohne
+	// Auslagern verfuegbar ist; das ist genauer als jede Summe von hier aus.
+	int64_t avail = ::readProcInfo("MemAvailable:");
+
+	if (avail > 0)
+		return avail;
 
 	int64_t free		= ::readProcInfo("MemFree:");
 	int64_t cached		= ::readProcInfo("Cached:");
 	int64_t buffers	= ::readProcInfo("Buffers:");
 
-	if (free <= 0 || cached <= 0 || buffers <= 0)
+	if (free < 0 || cached < 0 || buffers < 0)
 		return -1;
 
 	int64_t limit		= ::readProcInfo("CommitLimit:");
