@@ -1047,6 +1047,31 @@ class TestDatenbank(unittest.TestCase):
         finally:
             INSTANZ.frage("array unset ::__probeTags; ::scidc::db::close {%s}" % ziel)
 
+    def test_zip_ohne_pgn_wird_abgewiesen(self):
+        """Seit 26.12.06-b18 weist der Datenbank-Umschalter ein hineingezogenes
+        Zip-Archiv ohne PGN-Datei ab, statt es zum Oeffnen weiterzureichen.
+        Dabei liefert ::scidc::misc::zipContent fuer ein solches Archiv eine
+        leere Liste (vorher ein Feld variabler Laenge 0)."""
+        import zipfile
+        mit = self.datei("mit_pgn", "zip")
+        ohne = self.datei("ohne_pgn", "zip")
+        with zipfile.ZipFile(mit, "w") as z:
+            z.write(self.pgn, "partien.PGN")
+        with zipfile.ZipFile(ohne, "w") as z:
+            z.writestr("liesmich.txt", "keine Partien")
+        self.assertEqual(INSTANZ.frage("::scidc::misc::zipContent {%s}" % mit), "partien.PGN")
+        self.assertEqual(INSTANZ.frage("::scidc::misc::zipContent {%s}" % ohne), "")
+        INSTANZ.frage("rename ::dialog::info ::dialog::__info_probe; "
+                      "proc ::dialog::info {args} {}")
+        try:
+            angenommen = INSTANZ.frage(
+                "::database::switcher::ParseUriFiles . "
+                "{file://%s\nfile://%s} {.sci .pgn .zip} open" % (mit, ohne))
+        finally:
+            INSTANZ.frage("rename ::dialog::info {}; "
+                          "rename ::dialog::__info_probe ::dialog::info")
+        self.assertEqual(angenommen, mit)
+
     def test_jedes_format_nimmt_den_import_auf(self):
         """Hier ist das Format das *Ziel* -- also der Schreibpfad.
 

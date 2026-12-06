@@ -71,7 +71,7 @@
 #include <fcntl.h>
 
 #ifdef CODEBLOCKS
-# define SCIDB_VERSION	"26.12.06 b17 Beta"
+# define SCIDB_VERSION	"26.12.06 b18 Beta"
 # define SCIDB_REVISION	"1532"
 #endif
 
@@ -1308,15 +1308,17 @@ cmdZipContent(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 {
 	ZStream::Strings result = ZStream::zipContent(stringFromObj(objc, objv, 1));
 
-	Tcl_Obj* objs[result.size()];
+	// Seit 26.12.06-b18 als Liste aufgebaut: das Feld variabler Laenge war
+	// bei einem Archiv ohne PGN-Eintrag 0 lang, und das ist undefiniert.
+	Tcl_Obj* list = Tcl_NewListObj(0, nullptr);
 
 	for (unsigned i = 0; i < result.size(); ++i)
 	{
 		mstl::string const& file = result[i];
-		objs[i] = Tcl_NewStringObj(file, Tcl_SizeFromSizeT(file.size()));
+		Tcl_ListObjAppendElement(ti, list, Tcl_NewStringObj(file, Tcl_SizeFromSizeT(file.size())));
 	}
 
-	setResult(result.size(), objs);
+	setResult(list);
 	return TCL_OK;
 }
 

@@ -1182,8 +1182,6 @@ proc ParseUriFiles {parent files allowedExtensions action} {
 
 	set databaseList {}
 
-	# TODO: in case of .zip files reject if no .pgn (or .PGN) file is contained
-	
 	foreach {uri file} $acceptList {
 		set origExt [file extension $file]
 
@@ -1200,7 +1198,11 @@ proc ParseUriFiles {parent files allowedExtensions action} {
 			}
 		}
 
-		if {[file extension $file] in $allowedExtensions} {
+		# Seit 26.12.06-b18: ein Zip-Archiv ohne PGN-Datei wird abgewiesen wie
+		# eine fremde Endung (zipContent liefert nur die .pgn-Eintraege).
+		if {	[file extension $file] in $allowedExtensions
+			&& (	[string tolower [file extension $file]] ne ".zip"
+				|| [llength [::scidc::misc::zipContent $file]] > 0)} {
 			if {$file ni $databaseList} { lappend databaseList $file }
 		} elseif {$file ni $rejectList} {
 			if {[string match trash* $uri]} {

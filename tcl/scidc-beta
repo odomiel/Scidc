@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.06 b17 Beta"
+	set version "26.12.06 b18 Beta"
 }
 
 
@@ -74679,7 +74679,6 @@ proc ParseUriFiles {parent files allowedExtensions action} {
 
 	set databaseList {}
 
-	
 	foreach {uri file} $acceptList {
 		set origExt [file extension $file]
 
@@ -74696,7 +74695,9 @@ proc ParseUriFiles {parent files allowedExtensions action} {
 			}
 		}
 
-		if {[file extension $file] in $allowedExtensions} {
+		if {	[file extension $file] in $allowedExtensions
+			&& (	[string tolower [file extension $file]] ne ".zip"
+				|| [llength [::scidc::misc::zipContent $file]] > 0)} {
 			if {$file ni $databaseList} { lappend databaseList $file }
 		} elseif {$file ni $rejectList} {
 			if {[string match trash* $uri]} {
