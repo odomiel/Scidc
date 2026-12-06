@@ -210,8 +210,10 @@ cmdGuessNext(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 		Game const& game = Scidb->game();
 		Board const& currentBoard = game.currentBoard();
 
-		// TODO: We have to distinguish between chess960 and standard chess.
-		// Currently class Guess is designed for standard chess.
+		// Guess bekommt die Kennung (idn) und kodiert die Rochade als "Koenig auf
+		// Turm", auch im Standardschach. Nachgemessen 26.12.06 in einer
+		// Chess960-Stellung (Kf1, Tb1, Tg1): Koenig -> g1, beide Tuerme -> f1.
+		// Nur die "thematischen" Bewertungen gelten allein fuer idn Standard.
 		Guess board(currentBoard, game.variant(), game.idn());
 		Move bestMove(board.bestMove(square, m_bestMoveList, m_searchDepth));
 		int bestSquare = -1;
