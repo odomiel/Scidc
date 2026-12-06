@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.06 b27 Beta"
+	set version "26.12.06 b28 Beta"
 }
 
 
@@ -74880,13 +74880,18 @@ proc CopyDatabase {parent src dst variant x y} {
 		-state $state \
 		;
 
-	set ngames 0 ;# TODO get number of games from active filter
-	if {$ngames == 0} { set state disabled } else { set state normal }
+	set fview -1
+	if {[llength [info commands ::application::database::games::filterView]]} {
+		set fview [::application::database::games::filterView $src $variant]
+	}
+	set nfilter 0
+	if {$fview >= 0} { set nfilter [::scidc::view::count games $src $variant $fview] }
+	if {$nfilter == 0} { set state disabled } else { set state normal }
 	set txt [format $mc::SelectGames(filter$varg) $variant]
-	switch $ngames {
+	switch $nfilter {
 		0			{ append txt " ($mc::NumGames(0))" }
 		1			{ append txt " ($mc::NumGames(1))" }
-		default	{ append txt " ([format $mc::NumGames(N) [::locale::formatNumber $ngames]])" }
+		default	{ append txt " ([format $mc::NumGames(N) [::locale::formatNumber $nfilter]])" }
 	}
 	$m add command \
 		-label " $txt" \
@@ -74937,6 +74942,8 @@ proc CopyDatabase {parent src dst variant x y} {
 
 	switch $trigger_ {
 		filter {
+			set ngames [::scidc::db::count games $dst $variant]
+			set cmd [list ::scidc::view::copy $src $fview $dst $variant {}]
 		}
 		all {
 			set ngames [::scidc::db::count games $dst $variant]
@@ -114723,6 +114730,23 @@ proc build {parent} {
 	::application::twm::load $twm
 	set Priv(layout) 1
 	return $twm
+}
+
+
+proc filterView {base variant} {
+	variable Tables
+
+	foreach twm $Tables {
+		set priv [namespace current]::${twm}::Priv
+		if {![info exists ${priv}(table)]} { continue }
+		set vars [namespace current]::[set ${priv}(table)]::Vars
+		if {![info exists ${vars}(posfilter)]} { continue }
+		if {[set ${vars}(posfilter)] ne "$base:$variant"} { continue }
+		if {[info exists ${vars}(posview:$base:$variant)]} {
+			return [set ${vars}(posview:$base:$variant)]
+		}
+	}
+	return -1
 }
 
 

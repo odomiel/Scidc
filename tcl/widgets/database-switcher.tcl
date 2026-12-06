@@ -1388,13 +1388,19 @@ proc CopyDatabase {parent src dst variant x y} {
 		;
 
 	# All games of current filter ############################
-	set ngames 0 ;# TODO get number of games from active filter
-	if {$ngames == 0} { set state disabled } else { set state normal }
+	# Der einzige Filter der Partienliste ist der Stellungsfilter.
+	set fview -1
+	if {[llength [info commands ::application::database::games::filterView]]} {
+		set fview [::application::database::games::filterView $src $variant]
+	}
+	set nfilter 0
+	if {$fview >= 0} { set nfilter [::scidc::view::count games $src $variant $fview] }
+	if {$nfilter == 0} { set state disabled } else { set state normal }
 	set txt [format $mc::SelectGames(filter$varg) $variant]
-	switch $ngames {
+	switch $nfilter {
 		0			{ append txt " ($mc::NumGames(0))" }
 		1			{ append txt " ($mc::NumGames(1))" }
-		default	{ append txt " ([format $mc::NumGames(N) [::locale::formatNumber $ngames]])" }
+		default	{ append txt " ([format $mc::NumGames(N) [::locale::formatNumber $nfilter]])" }
 	}
 	$m add command \
 		-label " $txt" \
@@ -1447,7 +1453,8 @@ proc CopyDatabase {parent src dst variant x y} {
 
 	switch $trigger_ {
 		filter {
-			# TODO
+			set ngames [::scidc::db::count games $dst $variant]
+			set cmd [list ::scidc::view::copy $src $fview $dst $variant {}]
 		}
 		all {
 			set ngames [::scidc::db::count games $dst $variant]

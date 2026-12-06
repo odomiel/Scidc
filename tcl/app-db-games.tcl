@@ -96,6 +96,25 @@ proc build {parent} {
 }
 
 
+# Ansicht des Stellungsfilters, der in einer Partienliste auf <base>:<variant>
+# wirkt, sonst -1. Ansicht 0 traegt nie einen Filter (siehe View).
+proc filterView {base variant} {
+	variable Tables
+
+	foreach twm $Tables {
+		set priv [namespace current]::${twm}::Priv
+		if {![info exists ${priv}(table)]} { continue }
+		set vars [namespace current]::[set ${priv}(table)]::Vars
+		if {![info exists ${vars}(posfilter)]} { continue }
+		if {[set ${vars}(posfilter)] ne "$base:$variant"} { continue }
+		if {[info exists ${vars}(posview:$base:$variant)]} {
+			return [set ${vars}(posview:$base:$variant)]
+		}
+	}
+	return -1
+}
+
+
 proc activate {w flag} {
 	set twm $w.twm
 	variable ${twm}::Priv

@@ -1146,6 +1146,21 @@ PROBE_PGN = """[Event "Probe"]
 """
 
 
+# Beginnt nicht in der Grundstellung -- faellt aus deren Stellungsfilter.
+ENDSPIEL_PGN = """[Event "Probe"]
+[Site "Nirgendwo"]
+[Date "2026.12.06"]
+[Round "3"]
+[White "Weiss, W"]
+[Black "Schwarz, S"]
+[Result "1-0"]
+[SetUp "1"]
+[FEN "4k3/8/4K3/8/8/8/8/7Q w - - 0 1"]
+
+1. Qh8# 1-0
+"""
+
+
 class TestDatenbank(unittest.TestCase):
     """Anlegen, importieren, schliessen, wieder oeffnen -- je Format."""
 
@@ -1236,6 +1251,49 @@ class TestDatenbank(unittest.TestCase):
             INSTANZ.frage("rename ::dialog::info {}; "
                           "rename ::dialog::__info_probe ::dialog::info")
         self.assertEqual(angenommen, mit)
+
+    def test_umschalter_kopiert_den_stellungsfilter(self):
+        """Seit 26.12.06-b28 kopiert "Partien des aktuellen Filters" im
+        Kopiermenue des Datenbank-Umschalters den Stellungsfilter der
+        Partienliste; vorher war der Eintrag immer gesperrt (Zahl 0) und
+        sein Zweig leer. Die dritte Partie beginnt mit eigener Stellung und
+        faellt deshalb aus dem Filter der Grundstellung."""
+        quelle = os.path.join(INSTANZ.heim, "filter.pgn")
+        with open(quelle, "w", encoding="utf-8") as f:
+            f.write(PROBE_PGN + "\n" + ENDSPIEL_PGN)
+        ziel = self.datei("filterziel", "sci")
+        tb = INSTANZ.frage("set ::application::database::games::[lindex "
+                           "$::application::database::games::Tables 0]::Priv(table)")
+        ns = "::application::database::games::%s::Vars" % tb
+        INSTANZ.frage("::scidc::db::open {%s} ::probeLog {} ::probeProgress {}" % quelle)
+        self.anlegen(ziel)
+        INSTANZ.frage("rename ::tk_popup ::__tk_popup_probe; "
+                      "proc ::tk_popup {args} { after idle "
+                      "{set ::database::switcher::trigger_ filter} }")
+        try:
+            INSTANZ.frage("::scidc::db::switch {%s} Normal; update" % quelle)
+            self.assertEqual(self.partien(quelle), "3")
+            self.assertEqual(INSTANZ.frage(
+                "::application::database::games::filterView {%s} Normal" % quelle), "-1")
+            INSTANZ.frage("set %s(posfilter:on) 1; "
+                          "::application::database::games::TogglePositionFilter %s"
+                          % (ns, tb))
+            view = INSTANZ.frage(
+                "::application::database::games::filterView {%s} Normal" % quelle)
+            self.assertNotEqual(view, "-1")
+            self.assertEqual(INSTANZ.frage(
+                "::scidc::view::count games {%s} Normal %s" % (quelle, view)), "2")
+            INSTANZ.frage("::database::switcher::CopyDatabase $::application::database::Vars(switcher) "
+                          "{%s} {%s} Normal 0 0"
+                          % (quelle, ziel))
+            self.assertEqual(self.partien(ziel), "2")
+        finally:
+            INSTANZ.frage("rename ::tk_popup {}; rename ::__tk_popup_probe ::tk_popup")
+            INSTANZ.frage("set %s(posfilter:on) 0; "
+                          "catch {::application::database::games::TogglePositionFilter %s}"
+                          % (ns, tb))
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+            self.pgn_schliessen(quelle)
 
     def test_pgn_speichern_nach_loeschen(self):
         """Seit 26.12.06-b26 laesst sich eine PGN-Datei speichern, nachdem
