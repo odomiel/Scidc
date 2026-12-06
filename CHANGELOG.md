@@ -8,6 +8,7 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.06
 
+- **b6** – Ladebild: an der Stelle des alten weißen Springers steht jetzt das neue Programmsymbol (160 px, deckt den alten Springer vollständig ab); Schriftzug und Hintergrund bleiben.
 - **b5** – Neues Programmsymbol nach dem Vorbild von Scidc2go: Brettausschnitt in Braun und Creme, darauf der cburnett-Springer in Schwarz. Ersetzt sind Fenster- und Taskleistensymbol (`tcl/icons.tcl`, 16–64 px), das Logo in „Über Scidc“, das AppImage-Symbol und die freedesktop-Symbole `scidb-*.png`. Die Quelle liegt als `freedesktop.org/scidc.svg` bei; die PNGs rendert Tk 9 daraus. Startbild und Dateityp-Symbole sind unverändert.
 - **b4** – „Über Scidc“ füllt den Reiter: Notebook und HTML-Seiten wachsen mit (580×400 ist nur noch die erbetene Mindestgröße), das Dialogfenster bekommt den Themenhintergrund statt des hellen Tk-Standards. Die Seite „System“ wächst nur in der Breite, sonst verteilten sich die drei Betriebssystem-Symbole über die volle Höhe. Lage 3 prüft die Größe
 - **b3** – Motorenverwaltung als Reiter im Hauptfenster, wenn sie aus dem Hauptmenü kommt – ohne grab. Aus „Motor auswählen“ (selbst modal, lädt danach seine Liste neu) bleibt sie ein modales Fenster; beide Wege teilen den Zustand, ein offener Reiter wird deshalb vorher geschlossen. `CloseSetup` zerstörte `[winfo toplevel $list]` – als Reiter wäre das das Hauptfenster gewesen; jetzt `Priv(admin)`. `OpenDownload` setzt den grab nur noch im modalen Fall. Lage 3 und „Was ist neu?“ ergänzt
