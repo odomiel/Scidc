@@ -698,6 +698,24 @@ class TestLaufend(unittest.TestCase):
         if abs(alt - kern) > kern // 10:
             self.assertGreater(abs(avail - alt), kern // 20, "noch die alte Summe")
 
+    def test_alte_optionen_der_variantenliste_lesbar(self):
+        """Seit 26.12.06-b27 ist app-variation.tcl entfernt (toter Code, nie
+        gebaut). Aeltere options.dat setzen noch ::application::vars::Options;
+        ohne den Namensraum bricht options::sourceFile beim Start ab, und mit
+        ihm alle folgenden Einstellungen."""
+        datei = os.path.join(INSTANZ.heim, "alte-optionen.dat")
+        with open(datei, "w", encoding="utf-8") as f:
+            f.write("array set ::application::vars::Options {\n"
+                    "  -background variation,background\n}\n"
+                    "set ::__probeNachVars 1\n")
+        try:
+            INSTANZ.frage("::load::source {%s} -encoding utf-8 -throw 1" % datei)
+            self.assertEqual(INSTANZ.frage("set ::__probeNachVars"), "1")
+            # nur der Namensraum, keine Prozeduren des alten Fensters
+            self.assertEqual(INSTANZ.frage("info procs ::application::vars::*"), "")
+        finally:
+            INSTANZ.frage("unset -nocomplain ::__probeNachVars ::application::vars::Options")
+
     def test_sprung_zur_partienummer_meldet_fehler(self):
         """Seit 26.12.06-b14 meldet das Feld "Partiennummer" der Partienliste
         eine fehlende Partie und eine Eingabe, die keine Zahl ist; vorher

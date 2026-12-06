@@ -245,7 +245,6 @@ proc open {parent} {
 	} else {
 		::scidc::tk::wm frameless $dlg
 	}
-	Init $dlg
 	wm deiconify $dlg
 }
 
@@ -346,11 +345,6 @@ proc Close {dlg} {
 	if {[winfo exists $dlg]} {
 		wm withdraw $dlg
 	}
-}
-
-
-proc Init {dlg} {
-	# TODO
 }
 
 

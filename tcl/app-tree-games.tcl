@@ -75,7 +75,6 @@ proc build {twm parent width height} {
 		[list [namespace current]::TableUpdate $table] \
 		[list [namespace current]::Close $table] \
 		;
-	bind $table <<TableMinSize>> [namespace code [list TableMinSize $table %d]]
 	after idle [namespace parent]::startSearch
 	return $table
 }
@@ -258,11 +257,6 @@ proc UpdateTable {table base variant} {
 	::scrolledtable::select $table none
 	after idle [list ::gamestable::update $table $base $variant $size]
 	after idle [list ::scrolledtable::scroll $table home]
-}
-
-
-proc TableMinSize {table minsize} {
-	# TODO
 }
 
 

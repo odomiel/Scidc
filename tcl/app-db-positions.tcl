@@ -329,10 +329,6 @@ proc Update2 {id path base variant} {
 }
 
 
-proc TableOptions {path} {
-	# TODO
-}
-
 } ;# namespace games
 
 namespace eval position {
@@ -383,11 +379,6 @@ proc Update2 {id path base variant} {
 	set Vars($base:$variant:positions:lastId) $id
 	set Vars($base:$variant:update) 1
 	UpdateTable $path $base $variant
-}
-
-
-proc TableOptions {path} {
-	# TODO
 }
 
 

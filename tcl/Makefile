@@ -126,7 +126,6 @@ SOURCES = \
 	app-pgn.tcl \
 	app-tree.tcl \
 	app-tree-games.tcl \
-	app-variation.tcl \
 	app-analysis.tcl \
 	app-twm.tcl \
 	manage-layouts.tcl \

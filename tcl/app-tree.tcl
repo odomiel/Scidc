@@ -1045,7 +1045,6 @@ proc RefreshRatingLabel {} {
 
 proc SearchResultAvailable {table} {
 	FetchResult $table
-#	[namespace parent]::vars::update
 }
 
 

@@ -266,6 +266,9 @@ proc ::toolbar::setOptions {id options} {
 
 # prevent errors while parsing old config files (as long as we have a beta version)
 proc dialog::fsbox::setBookmarks {args} {}
+# app-variation.tcl ist seit 26.12.06-b27 entfernt; aeltere options.dat setzen
+# noch ::application::vars::Options, und ohne den Namensraum bricht das Lesen ab.
+namespace eval ::application::vars {}
 
 options::sourceFile
 colors::applySystemScheme
