@@ -1015,6 +1015,31 @@ class TestDatenbank(unittest.TestCase):
     def partien(self, ziel):
         return INSTANZ.frage("::scidc::db::count games {%s} Normal" % ziel)
 
+    def test_eigenschaften_speichern_meldet_ergebnis(self):
+        """Seit 26.12.06-b16 liefert ::scidc::db::update (Partiedaten ohne
+        Zuege speichern) zurueck, ob es gelang; vorher wurde der Zustand in
+        app::Cursor verworfen und der Befehl lieferte nichts."""
+        ziel = self.datei("eigenschaften", "sci")
+        self.anlegen(ziel)
+        try:
+            self.importieren(ziel)
+            self.assertNotEqual(self.partien(ziel), "0")
+            tags = INSTANZ.frage("::scidc::db::get tags 0 {%s} Normal" % ziel)
+            # get tags liefert Paare, update nimmt eine flache Liste
+            neu = INSTANZ.frage("array unset ::__probeTags; foreach p {%s} { lassign $p k v; set ::__probeTags($k) $v }; "
+                                "set ::__probeTags(Event) {Probe-Turnier}; array get ::__probeTags" % tags)
+            self.assertEqual(INSTANZ.frage(
+                "::scidc::db::update {%s} Normal 0 {%s} ::probeLog {}" % (ziel, neu)), "1")
+            self.assertEqual(INSTANZ.frage(
+                "array unset ::__probeTags; foreach p [::scidc::db::get tags 0 {%s} Normal] "
+                "{ lassign $p k v; set ::__probeTags($k) $v }; set ::__probeTags(Event)" % ziel),
+                "Probe-Turnier")
+            gut, text = INSTANZ.roh("::scidc::db::update {%s} Normal 0" % ziel)
+            self.assertFalse(gut)
+            self.assertIn("wrong # args", text)
+        finally:
+            INSTANZ.frage("array unset ::__probeTags; ::scidc::db::close {%s}" % ziel)
+
     def test_jedes_format_nimmt_den_import_auf(self):
         """Hier ist das Format das *Ziel* -- also der Schreibpfad.
 

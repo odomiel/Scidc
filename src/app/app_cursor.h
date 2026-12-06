@@ -153,7 +153,7 @@ public:
 	/// Removes all games from the underlying database.
 	void clearBase();
 	/// Update the characteristics of a game.
-	void updateCharacteristics(unsigned index, db::TagSet const& tags);
+	db::save::State updateCharacteristics(unsigned index, db::TagSet const& tags);
 	/// Update the database description.
 	void setupDescription(mstl::string const& description);
 	/// Set flag whether this cursor is the currently active cursor.

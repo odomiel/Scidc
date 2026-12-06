@@ -321,15 +321,15 @@ Cursor::close()
 }
 
 
-void
+save::State
 Cursor::updateCharacteristics(unsigned index, TagSet const& tags)
 {
 	M_REQUIRE(isOpen());
 	M_REQUIRE(!isReadonly());
 	M_REQUIRE(index < count(table::Games));
 
-	// TODO: handle return code!
-	m_cursor.app().updateCharacteristics(*this, index, tags);
+	// Seit 26.12.06-b16 an den Aufrufer weitergereicht (vorher verworfen).
+	return m_cursor.app().updateCharacteristics(*this, index, tags);
 }
 
 

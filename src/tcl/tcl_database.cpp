@@ -4378,9 +4378,17 @@ cmdSavePGN(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 }
 
 
+// Liefert seit 26.12.06-b16, ob das Speichern gelang; mit <log-cmd> <log-arg>
+// wird ein Fehler wie bei ::scidc::game::save gemeldet.
 static int
 cmdUpdate(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 {
+	if (objc != 5 && objc != 7)
+	{
+		Tcl_WrongNumArgs(ti, 1, objv, "<database> <variant> <index> <tags> ?<log-cmd> <log-arg>?");
+		return TCL_ERROR;
+	}
+
 	char const*		database	= stringFromObj(objc, objv, 1);
 	variant::Type	variant	= tcl::game::variantFromObj(objc, objv, 2);
 	unsigned			index		= unsignedFromObj(objc, objv, 3);
@@ -4389,7 +4397,17 @@ cmdUpdate(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 	TagSet tags;
 
 	if ((rc = game::convertTags(tags, objectFromObj(objc, objv, 4))) == TCL_OK)
-		scidb->cursor(database, variant).updateCharacteristics(index, tags);
+	{
+		save::State state = scidb->cursor(database, variant).updateCharacteristics(index, tags);
+
+		if (!save::isOk(state) && objc == 7)
+		{
+			tcl::Log log(objv[5], objv[6]);
+			log.error(state, index);
+		}
+
+		setResult(save::isOk(state));
+	}
 
 	return rc;
 }

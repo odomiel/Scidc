@@ -2612,7 +2612,19 @@ proc Save {top fields} {
 	if {$rc} {
 		::widget::busyCursor on
 		if {$Priv(characteristics-only)} {
-			::scidc::db::update $base $variant $number [array get Tags] 
+			::log::open $title
+			::log::delay
+			set ok [::scidc::db::update $base $variant $number [array get Tags] [namespace current]::Log {}]
+			if {!$ok} {
+				::widget::busyCursor off
+				::dialog::error \
+					-parent $top \
+					-message $mc::SaveGameFailed \
+					-detail $mc::SaveGameFailedDetail \
+					-title $title \
+					;
+			}
+			::log::close
 		} else {
 			::log::open $title
 			::log::delay
