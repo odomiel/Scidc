@@ -2962,7 +2962,11 @@ Application::save(mstl::string const& name,
 		{
 			if (Cursor* cursor = multiCursor[v])
 			{
-				if (compact(*cursor, progress) && m_subscriber)
+				// Eine PGN-Datei fuehrt leere Datenbanken fuer die uebrigen
+				// Varianten mit, und die bleiben schreibgeschuetzt. Geloeschte
+				// Partien kann es dort nicht geben; Cursor::compact setzt
+				// !isReadonly() aber voraus (bis 26.12.06-b26 verletzt).
+				if (!cursor->isReadonly() && compact(*cursor, progress) && m_subscriber)
 				{
 					if (m_current == cursor)
 						m_subscriber->updateList(m_updateCount++, cursor->name(), cursor->variant());

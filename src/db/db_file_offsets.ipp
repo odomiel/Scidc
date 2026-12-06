@@ -143,7 +143,11 @@ inline
 FileOffsets::Offset const&
 FileOffsets::get(unsigned index) const
 {
-	M_REQUIRE(index < size());
+	// index == size() ist die Endmarke (Versatz hinter der letzten Partie):
+	// size() zaehlt sie nicht mit, MultiBase::save liest sie aber als Ende
+	// eines unveraenderten Abschnitts. Bis 26.12.06-b26 stand hier
+	// index < size(), und "Aenderungen speichern" scheiterte daran.
+	M_REQUIRE(index < m_offsets.size());
 	return m_offsets[index];
 }
 

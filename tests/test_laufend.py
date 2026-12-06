@@ -1162,6 +1162,13 @@ class TestDatenbank(unittest.TestCase):
     def partien(self, ziel):
         return INSTANZ.frage("::scidc::db::count games {%s} Normal" % ziel)
 
+    def pgn_schliessen(self, ziel):
+        """::scidc::db::open macht die PGN-Datei zur aktuellen Datenbank;
+        ohne Rueckwechsel zeigt die Partienliste danach auf eine
+        geschlossene Datei, und spaetere Faelle lesen dort nichts."""
+        INSTANZ.frage("::scidc::db::close {%s}; "
+                      "::scidc::db::switch [::scidc::db::get clipbase name] Normal" % ziel)
+
     def test_eigenschaften_speichern_meldet_ergebnis(self):
         """Seit 26.12.06-b16 liefert ::scidc::db::update (Partiedaten ohne
         Zuege speichern) zurueck, ob es gelang; vorher wurde der Zustand in
@@ -1212,6 +1219,36 @@ class TestDatenbank(unittest.TestCase):
                           "rename ::dialog::__info_probe ::dialog::info")
         self.assertEqual(angenommen, mit)
 
+    def test_pgn_speichern_nach_loeschen(self):
+        """Seit 26.12.06-b26 laesst sich eine PGN-Datei speichern, nachdem
+        eine Partie geloescht wurde. Endet die Datei mit einem unveraenderten
+        Abschnitt, liest MultiBase::save die Endmarke der Versatzliste --
+        FileOffsets::get liess sie nicht zu, und das Speichern endete mit
+        einer Zusicherungsverletzung (Fehler aus Scidb r1531)."""
+        ziel = os.path.join(INSTANZ.heim, "loeschen.pgn")
+        with open(ziel, "w", encoding="utf-8") as f:
+            f.write(PROBE_PGN + "\n" + PROBE_PGN)
+        INSTANZ.frage("::scidc::db::open {%s} ::probeLog {} ::probeProgress {}" % ziel)
+        try:
+            self.assertEqual(self.partien(ziel), "4")
+            # wie openBase: nach dem Oeffnen beschreibbar schalten
+            INSTANZ.frage("::scidc::db::set readonly {%s} 0" % ziel)
+            INSTANZ.frage("::scidc::db::set delete 0 0 {%s} Normal 1" % ziel)
+            self.assertEqual(INSTANZ.frage(
+                "::scidc::db::savePGN {%s} iso8859-1 0 ::probeProgress {}" % ziel), "Updated")
+        finally:
+            self.pgn_schliessen(ziel)
+        with open(ziel, encoding="utf-8") as f:
+            inhalt = f.read()
+        # geloescht ist die erste Partie (Runde 1, Weiss gegen Schwarz)
+        self.assertEqual(inhalt.count("[Event "), 3)
+        self.assertEqual(inhalt.count('[Round "1"]'), 1)
+        INSTANZ.frage("::scidc::db::open {%s} ::probeLog {} ::probeProgress {}" % ziel)
+        try:
+            self.assertEqual(self.partien(ziel), "3")
+        finally:
+            self.pgn_schliessen(ziel)
+
     def test_pgn_speichern_meldet_fremde_aenderung(self):
         """Seit 26.12.06-b25 meldet "Aenderungen speichern", wenn ein anderes
         Programm die PGN-Datei seit dem Oeffnen veraendert hat. Gespeichert
@@ -1240,8 +1277,8 @@ class TestDatenbank(unittest.TestCase):
         finally:
             INSTANZ.frage("rename ::dialog::error {}; "
                           "rename ::dialog::__error_probe ::dialog::error; "
-                          "catch {destroy .probeSave}; "
-                          "::scidc::db::close {%s}" % ziel)
+                          "catch {destroy .probeSave}")
+            self.pgn_schliessen(ziel)
 
     def test_jedes_format_nimmt_den_import_auf(self):
         """Hier ist das Format das *Ziel* -- also der Schreibpfad.
