@@ -178,7 +178,8 @@ bool GameInfo::isEmpty() const { return m_event == &g_event; }
 Eco
 GameInfo::userEco(variant::Type variant) const
 {
-	// TODO: variant still unused
+	// variant bleibt ungenutzt: der ECO-Code stammt schon aus der Klassifikation
+	// der Datenbankvariante, eine Datenbank fuehrt genau eine.
 	if (m_positionId != variant::Standard)
 		return Eco();
 

@@ -940,7 +940,8 @@ Player::countPlayers()
 bool
 Player::isNormalized(mstl::string const& name)
 {
-	// TODO: possibly not working with Utf8-strings
+	// Byteweise UTF-8-sicher, solange ::exclude nur ASCII enthaelt (siehe
+	// parseSpellcheckFile).
 	return name.find_first_of(::exclude) == mstl::string::npos;
 }
 
@@ -955,7 +956,7 @@ Player::normalize(mstl::string& name)
 		sys::utf8::Codec::firstCharToUpper(name);
 		::standardizeNames(name, name.data());
 
-		// TODO: possibly not working with Utf8-strings
+		// Byteweise UTF-8-sicher, siehe isNormalized.
 		mstl::string::size_type n = name.find_first_of(::exclude);
 
 		while (n != mstl::string::npos)
@@ -981,7 +982,7 @@ Player::normalize(mstl::string const& name, mstl::string& result)
 		if (::exclude.find(name[0]) == mstl::string::npos)
 			sys::utf8::Codec::firstCharToUpper(name, result);
 
-		// TODO: possibly not working with Utf8-strings
+		// Byteweise UTF-8-sicher, siehe isNormalized.
 		for (unsigned i = 1; i < name.size(); ++i)
 		{
 			char c = name[i];
@@ -1960,6 +1961,10 @@ Player::parseSpellcheckFile(mstl::istream& stream)
 						while (*t && *t != '"')
 							++t;
 
+						// Nur ASCII-Zeichen: ASCII-Bytes kommen in UTF-8-Mehrbyte-
+						// folgen nie vor, deshalb duerfen isNormalized und normalize
+						// byteweise suchen. Derzeit laedt die Oberflaeche keine
+						// .ssp-Datei, ::exclude bleibt leer.
 						::exclude.assign(s, t);
 
 						if (exclude.find('\'') == mstl::string::npos)

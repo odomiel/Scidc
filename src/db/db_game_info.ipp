@@ -191,7 +191,8 @@ inline
 Eco
 GameInfo::eco(variant::Type variant) const
 {
-	// TODO: variant still unused
+	// variant bleibt ungenutzt: der ECO-Code stammt schon aus der Klassifikation
+	// der Datenbankvariante, eine Datenbank fuehrt genau eine.
 	return m_positionId == variant::Standard ? Eco::fromShort(m_eco) : Eco();
 }
 

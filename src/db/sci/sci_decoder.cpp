@@ -1773,6 +1773,9 @@ Decoder::searchForPosition(Board const& position, bool skipVariations, unsigned 
 }
 
 
+// Derzeit ohne Aufrufer (gemessen 26.12.06). Deshalb prueft sie die Stellung nur
+// fuer normales Schach und den ersten Zug gar nicht -- erst ein Aufrufer, der
+// Variantendatenbanken vorab prueft, braeuchte mehr.
 bool
 Decoder::validateGameData(unsigned char const* data, unsigned size)
 {
@@ -1792,7 +1795,7 @@ Decoder::validateGameData(unsigned char const* data, unsigned size)
 		mstl::string fen;
 
 		strm.get(fen);
-		if (!board.setup(fen, variant::Normal)) // TODO: for all variants
+		if (!board.setup(fen, variant::Normal)) // nur Normal, siehe oben
 			return false;
 	}
 
@@ -1813,7 +1816,6 @@ Decoder::validateGameData(unsigned char const* data, unsigned size)
 			return false;
 	}
 
-	// TODO: test first move
 	return true; // seems to be plausible game data
 }
 
