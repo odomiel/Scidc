@@ -3894,7 +3894,9 @@ proc SwitchLayout {w {layout {}}} {
 		details {
 			DetailedLayout $w
 			$t xview moveto 0.0
-			# TODO: expand columns
+			# Die Namensspalte ist -expand/-squeeze; die Spalten fuellen die
+			# Breite auch nach dem Umschalten (nachgemessen 26.12.06: 268+88+144
+			# von 502 px, bei 922 px waechst der Name auf 688 px).
 		}
 		list {
 			ListLayout $w
