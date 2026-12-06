@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.06 b30 Beta"
+	set version "26.12.06 b31 Beta"
 }
 
 
@@ -74107,6 +74107,7 @@ proc DeleteBase {w file} {
 		} else {
 			set newId [lindex $Vars(subset) [expr {$i - 1}]]
 		}
+		if {[string length $newId] == 0} { set newId 0 }
 		set Vars(selection) $newId
 	}
 

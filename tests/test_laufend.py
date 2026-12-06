@@ -1252,6 +1252,24 @@ class TestDatenbank(unittest.TestCase):
                           "rename ::dialog::__info_probe ::dialog::info")
         self.assertEqual(angenommen, mit)
 
+    def test_schliessen_laesst_eine_auswahl_im_umschalter(self):
+        """Seit 26.12.06-b31 waehlt der Datenbank-Umschalter nach dem
+        Schliessen der aktuellen Datenbank die Ablage, auch wenn der
+        Datenbank-Reiter seit dem Start nie zu sehen war (wie in dieser
+        Instanz). Vorher blieb die Auswahl leer: "current?" scheiterte, und
+        der naechste Sprachwechsel brachte einen Fehlerdialog."""
+        ziel = self.datei("schliessen", "sci")
+        self.anlegen(ziel)
+        INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+        sw = "$::application::database::Vars(switcher)"
+        INSTANZ.frage("::application::database::openBase .application {%s} no" % ziel)
+        try:
+            self.assertEqual(INSTANZ.frage("%s current?" % sw), ziel)
+        finally:
+            INSTANZ.frage("::application::database::closeBase .application {%s}" % ziel)
+        self.assertEqual(INSTANZ.frage("%s current?" % sw),
+                         INSTANZ.frage("set ::scidc::clipbaseName"))
+
     def test_zugfolge_sortiert_nach_klassifikation(self):
         """Seit 26.12.06-b30 sortiert die Spalte "Zugfolge" der Partienliste
         nach der Klassifikation, wie die ECO-Spalte. Vorher nach der

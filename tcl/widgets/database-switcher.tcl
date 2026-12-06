@@ -609,6 +609,11 @@ proc DeleteBase {w file} {
 		} else {
 			set newId [lindex $Vars(subset) [expr {$i - 1}]]
 		}
+		# Vars(subset) entsteht erst in LayoutSwitcher, und nur, wenn der Umschalter
+		# Platz auf dem Bildschirm hat. War der Datenbank-Reiter seit dem Start nie
+		# zu sehen, ist sie leer -- bis 26.12.06-b31 blieb die Auswahl dann leer, und
+		# jedes "current?" scheiterte. Die Ablage (ID 0) ist immer da.
+		if {[string length $newId] == 0} { set newId 0 }
 		set Vars(selection) $newId
 	}
 
