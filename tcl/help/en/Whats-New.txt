@@ -45,6 +45,7 @@ or fixed since the fork:</p>
   <li class="space">Likewise the PGN export options from the &ldquo;Setup&rdquo; menu; opened from the save dialog they remain a dialog</li>
   <li class="space">Open tabs (help with its page, log, About Scidc, player dictionary, board setup, engine administration, PGN export options) are remembered on exit and reopened at the next start; can be switched off under Setup &rarr; &ldquo;Remember open tabs&rdquo;</li>
   <li class="space">The board setup adapts to the window size: the preview uses the full height, and the board in it grows and shrinks with the window</li>
+  <li class="space">The file info in the file dialog shows the number of games and the description for databases again, and the size covers all files of the database.</li>
   <li class="space">After closing the current database the switcher selects the clipbase again, even if the database tab was never shown.</li>
   <li class="space">The "Move list" column of the game list now sorts by opening instead of not at all.</li>
   <li class="space">"Save game" now reports when a game is too long for an SI3/SI4 database; the database can then be closed without error.</li>

@@ -1252,6 +1252,31 @@ class TestDatenbank(unittest.TestCase):
                           "rename ::dialog::__info_probe ::dialog::info")
         self.assertEqual(angenommen, mit)
 
+    def test_dateiinfo_zeigt_partien_und_gesamtgroesse(self):
+        """Seit 26.12.06-b32 zeigt die Dateiinfo des Dateidialogs (mittlere
+        Maustaste) fuer eine Datenbank Partienzahl und Beschreibung, und die
+        Groesse ist die Summe aller ihrer Dateien. Vorher ueberschrieb eine
+        Schleife die Endung, der Zweig fuer Datenbanken traf nie, und die
+        Groesse war die der .sci allein."""
+        ziel = self.datei("dateiinfo", "sci")
+        self.anlegen(ziel)
+        try:
+            self.importieren(ziel)
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+        summe = sum(os.path.getsize(os.path.splitext(ziel)[0] + e)
+                    for e in (".sci", ".scg", ".scn"))
+        try:
+            INSTANZ.frage("::dialog::fsbox::Inspect .application {%s} {%s}"
+                          % (os.path.dirname(ziel), ziel))
+            text = lambda name: INSTANZ.frage(
+                "[lindex [info commands .application.__inspect__*.%s] 0] cget -text" % name)
+            self.assertEqual(text("tngames"), "2")
+            self.assertEqual(text("tsize"),
+                             INSTANZ.frage("::locale::formatFileSize %d" % summe))
+        finally:
+            INSTANZ.frage("destroy .application.__inspect__")
+
     def test_schliessen_laesst_eine_auswahl_im_umschalter(self):
         """Seit 26.12.06-b31 waehlt der Datenbank-Umschalter nach dem
         Schliessen der aktuellen Datenbank die Ablage, auch wenn der

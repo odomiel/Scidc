@@ -744,14 +744,29 @@ proc Inspect {parent {folder ""} {filename ""} {originalPath ""} {deletionDate "
 					set ext .exe
 				}
 				set ctime [::locale::formatTime [clock format $stat(ctime) -format {%Y.%m.%d %H:%M:%S}]]
-				# TODO: should we sum the sizes of all related files?
-				set size [::locale::formatFileSize $stat(size)]
 				set fileType [set mc::$FileType($ext)]
 				if {$type eq "link"} { set fileType [format $mc::LinkTo $fileType] }
-				set readonly no
-				foreach ext [::scidc::misc::suffixes $filename] {
-					if {[file exists $filename] && ![file writable $filename]} { set readonly yes }
+				# Groesse und Schreibschutz ueber alle Dateien der Datenbank (.sci .scg
+				# .scn usw.). Bis 26.12.06-b32 pruefte die Schleife immer wieder
+				# $filename und ueberschrieb dabei $ext -- "suffixes" liefert die Endungen
+				# ohne Punkt, der folgende switch traf daher nie, und Partienzahl und
+				# Beschreibung fehlten fuer jede Datenbank.
+				set related [list $filename]
+				set suffixes [::scidc::misc::suffixes $filename]
+				if {[llength $suffixes] > 1} {
+					set root [file rootname $filename]
+					foreach suffix $suffixes {
+						set path $root.$suffix
+						if {$path ne $filename && [file exists $path]} { lappend related $path }
+					}
 				}
+				set bytes 0
+				set readonly no
+				foreach path $related {
+					incr bytes [file size $path]
+					if {![file writable $path]} { set readonly yes }
+				}
+				set size [::locale::formatFileSize $bytes]
 
 				tk::label $f.lname -text "$::fsbox::mc::Name:"
 				tk::label $f.tname -text [file tail $name]

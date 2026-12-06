@@ -44,6 +44,7 @@ geändert oder behoben:</p>
   <li class="space">Ebenso die PGN-Export-Einstellungen aus dem Men&uuml; &bdquo;Einstellungen&ldquo;; aus dem Speichern-Dialog heraus bleiben sie ein Dialog</li>
   <li class="space">Offene Reiter (Hilfe samt Seite, Protokoll, &Uuml;ber Scidc, Spielerlexikon, Brettkonfiguration, Motorenverwaltung, PGN-Export-Einstellungen) werden beim Beenden gemerkt und beim n&auml;chsten Start wieder ge&ouml;ffnet; abschaltbar unter Einstellungen &rarr; &bdquo;Ge&ouml;ffnete Reiter merken&ldquo;</li>
   <li class="space">Die Brettkonfiguration passt sich der Fenstergr&ouml;&szlig;e an: die Vorschau nutzt die ganze H&ouml;he, das Brett darin w&auml;chst und schrumpft mit dem Fenster</li>
+  <li class="space">Die Dateiinfo im Dateidialog zeigt bei Datenbanken wieder Partienzahl und Beschreibung, und die Größe umfasst alle Dateien der Datenbank.</li>
   <li class="space">Nach dem Schließen der aktuellen Datenbank ist im Umschalter wieder die Ablage ausgewählt, auch wenn der Datenbank-Reiter noch nie offen war.</li>
   <li class="space">Die Spalte "Zugfolge" der Partienliste sortiert jetzt nach Eröffnung statt gar nicht.</li>
   <li class="space">"Partie speichern" meldet jetzt, wenn eine Partie zu lang für eine SI3/SI4-Datenbank ist; danach lässt sich die Datenbank wieder fehlerfrei schließen.</li>
