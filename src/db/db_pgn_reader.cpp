@@ -1202,7 +1202,8 @@ PgnReader::checkResult()
 				break;
 
 			case variant::Undetermined:
-				// TODO: how should we handle this case?
+				// Ohne bekannte Variante gibt es kein erwartetes Patt-Ergebnis;
+				// das angegebene Ergebnis wird dann nicht bemaengelt.
 				// fallthru
 
 			default:
@@ -1660,7 +1661,7 @@ PgnReader::parseFinalComment(mstl::string const& comment)
 			if (::matchEndOfSentence(s, "wins by having less material (stalemate)", 40))
 				return setTermination(termination::Normal);
 			if (::matchEndOfSentence(s, "went on to win", 14))
-				return setTermination(termination::Normal); // TODO ok?
+				return setTermination(termination::Normal); // Partie regulaer zu Ende gespielt
 			break;
 	}
 

@@ -1582,7 +1582,7 @@ proc InsertMove {context position w level key data} {
 								if {$count == $number && $level > $Options(indent:max)} {
 									$w insert cur "\[" {m:bracket m:fold}
 								}
-								# TODO "-"
+								# "-" ist die Nummer einer ungezaehlten Variante: Aufzaehlungspunkt
 								if {$number ne "-"} { set txt "($number)" } else { set txt "\u2022" }
 								$w insert cur "$txt " {m:fold m:numbering}
 							} elseif {$level != 1 || !$Options(spacing:paragraph)} {
@@ -1595,7 +1595,7 @@ proc InsertMove {context position w level key data} {
 							if {$count == $number && $level > $Options(indent:max)} {
 								$w insert cur "\[" m:bracket
 							}
-							# TODO "-"
+							# "-" ist die Nummer einer ungezaehlten Variante: Aufzaehlungspunkt
 							if {$number ne "-"} { set number "($number)" } else { set number "\u2022" }
 							$w insert cur "$number " m:numbering
 						} else {

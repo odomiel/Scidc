@@ -332,7 +332,7 @@ proc build {twm parent width height} {
 			}
 
 			averageRating {
-				# TODO: si3/4 does not have rating type IPS
+				# SI3/SI4 fuehren keine IPS-Wertung; der Schnitt bleibt dort leer.
 				foreach ratType $ratings(all) {
 					lappend menu [list radiobutton \
 						-command [namespace code [list RefreshRatings $tb]] \

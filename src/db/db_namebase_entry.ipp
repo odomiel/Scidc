@@ -53,7 +53,8 @@ inline void NamebaseEntry::setId(unsigned id)				{ m_id = id; }
 
 inline void NamebaseEntry::setFrequency(unsigned frequency)	{ m_frequency = frequency; }
 
-// TODO: should we use case compare?
+// Bewusst strcmp: Namen, die sich nur in der Schreibweise unterscheiden,
+// bleiben getrennte Eintraege; die sortierte Ablage haengt an dieser Ordnung.
 inline int NamebaseEntry::compare(char const* lhs, char const* rhs)	{ return ::strcmp(lhs, rhs); }
 
 

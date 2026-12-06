@@ -524,7 +524,7 @@ winboard::Engine::startAnalysis(bool)
 				case variant::ThreeCheck:	v = "3check"; break;
 
 				case variant::Normal:
-					// TODO: probably "wildcastle" is required
+					// "wildcastle" braucht nur Chess960 mit WinBoard-Rochade, nicht Normal
 					v = "normal";
 					break;
 

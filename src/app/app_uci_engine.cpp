@@ -304,7 +304,8 @@ uci::Engine::doMove(db::Move const& lastMove)
 	}
 	else
 	{
-		// TODO
+		// Ausserhalb der Analyse nichts zu tun: startAnalysis schickt die
+		// Stellung samt Zugfolge ohnehin vollstaendig.
 	}
 }
 
