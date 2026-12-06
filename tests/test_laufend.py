@@ -569,6 +569,27 @@ class TestLaufend(unittest.TestCase):
         self.assertEqual(INSTANZ.frage(
             "::game::new .application -base /gibt/es/nicht.sci -variant Normal -number 0"), "-1")
 
+    def test_notbremse_alt_f11_loest_den_grab(self):
+        """Seit 26.12.06-b21 loest Alt-F11 einen haengenden Grab auch dann,
+        wenn der Fokus im modalen Dialog liegt -- der Normalfall. Vorher hing
+        die Bindung an .application und griff dort nie."""
+        INSTANZ.frage("""
+            catch {destroy .application.probeGrab}
+            toplevel .application.probeGrab
+            ttk::entry .application.probeGrab.e
+            pack .application.probeGrab.e
+            update
+            focus -force .application.probeGrab.e
+            ttk::globalGrab .application.probeGrab
+            update""")
+        try:
+            self.assertEqual(INSTANZ.frage("grab current"), ".application.probeGrab")
+            INSTANZ.frage("event generate .application.probeGrab.e <Alt-F11> -when now; update")
+            self.assertEqual(INSTANZ.frage("grab current"), "")
+        finally:
+            INSTANZ.frage("catch {grab release .application.probeGrab}; "
+                          "destroy .application.probeGrab; update")
+
     def test_hash_groessen_der_engine_auswahl(self):
         """Seit 26.12.06-b20: die graue Zusatzzeile der Hash-Auswahl ist die
         naechste Stufe ueber dem verfuegbaren Speicher und erscheint nur, wenn

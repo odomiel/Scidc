@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.06 b20 Beta"
+	set version "26.12.06 b21 Beta"
 }
 
 
@@ -993,7 +993,7 @@ tk appname $scidc::app
 tk::toplevel .application -class $::scidc::app
 ::scidc::tk::wm startup .
 wm withdraw .application
-bind .application <Alt-F11> { catch {ttk::releaseGrab [grab current]} }
+bind all <Alt-F11> { catch {ttk::releaseGrab [grab current]} }
 
 if {[::scidc::misc::debug?]} {
 	::process::setOption single-process

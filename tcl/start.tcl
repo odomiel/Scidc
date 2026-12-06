@@ -367,8 +367,11 @@ tk appname $scidc::app
 tk::toplevel .application -class $::scidc::app
 ::scidc::tk::wm startup .
 wm withdraw .application
-# TODO: does this emergency handling work?
-bind .application <Alt-F11> { catch {ttk::releaseGrab [grab current]} }
+# Notbremse gegen einen haengenden Grab (modaler Dialog, der nicht mehr zu
+# bedienen ist). Seit 26.12.06-b21 an "all": an .application gebunden griff sie
+# nie, denn bei einem Grab liegt der Fokus im Dialog, und dessen bindtags
+# enthalten .application nicht -- nachgemessen.
+bind all <Alt-F11> { catch {ttk::releaseGrab [grab current]} }
 
 if {[::scidc::misc::debug?]} {
 	::process::setOption single-process
