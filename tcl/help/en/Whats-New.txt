@@ -45,6 +45,7 @@ or fixed since the fork:</p>
   <li class="space">Likewise the PGN export options from the &ldquo;Setup&rdquo; menu; opened from the save dialog they remain a dialog</li>
   <li class="space">Open tabs (help with its page, log, About Scidc, player dictionary, board setup, engine administration, PGN export options) are remembered on exit and reopened at the next start; can be switched off under Setup &rarr; &ldquo;Remember open tabs&rdquo;</li>
   <li class="space">The board setup adapts to the window size: the preview uses the full height, and the board in it grows and shrinks with the window</li>
+  <li class="space">The save dialog warns about a country code in an unusual form (e.g. DEU instead of GER) in the team country extra tags</li>
   <li class="space">A Zip archive without a PGN file is rejected when dropped onto the database switcher instead of failing only when opened</li>
   <li class="space">The &ldquo;Game Number&rdquo; field of the game list reports a number that is not in the list and an entry that is not a number</li>
   <li class="space">The Tip of the Day is now shown on the start page below the welcome texts, with a &ldquo;Next Tip&rdquo; link; the separate window is gone</li>

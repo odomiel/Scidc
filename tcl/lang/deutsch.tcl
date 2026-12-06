@@ -2106,6 +2106,7 @@
 ::dialog::save::mc::ExtraTag						"Extra-Tag '%s': "
 ::dialog::save::mc::InvalidNetworkAddress		"Ungültige Netzwerkadresse '%s'."
 ::dialog::save::mc::InvalidCountryCode			"Ungültiger Länder-Code '%s'."
+::dialog::save::mc::NonStandardCountryCode	"Länder-Code '%s' ist nicht die übliche Form, erwartet wird '%s'."
 ::dialog::save::mc::InvalidEventRounds			"Ungültige (Turnier-)Rundenanzahl '%s' (eine positive Zahl wird erwartet)."
 ::dialog::save::mc::InvalidPlyCount				"Ungültige Halbzugzahl '%s' (eine positive Zahl wird erwartet)."
 ::dialog::save::mc::IncorrectPlyCount			"Inkorrekte Zugzahl '%s' (die tatsächliche Zugzahl ist %s)."

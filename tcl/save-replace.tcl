@@ -114,6 +114,7 @@ set Field							"Field '%s': "
 set ExtraTag						"Extra tag '%s': "
 set InvalidNetworkAddress		"Invalid network address '%s'."
 set InvalidCountryCode			"Invalid country code '%s'."
+set NonStandardCountryCode		"Country code '%s' is not the usual form, '%s' is expected."
 set InvalidEventRounds			"Invalid number of event rounds '%s' (positive integer expected)."
 set InvalidPlyCount				"Invalid move count '%s' (positive integer expected)."
 set IncorrectPlyCount			"Incorrect move count %s (actual move count is %s)."
@@ -3017,7 +3018,7 @@ proc CheckFields {top title fields} {
 		if {![info exists Tags($tag)]} {
 			set value $Lookup($tag)
 			if {[string length $value] == 0} {
-				lappend warnings [MakeMessage $top $tag $mc::TagIsEmpty $field]
+				lappend warnings [MakeMessage $top $tag $mc::TagIsEmpty]
 			} elseif {$value ne "?"} {
 				set error ""
 
@@ -3051,7 +3052,10 @@ proc CheckFields {top title fields} {
 								set error [format $mc::ExtraTag $tag]
 								append error [format $mc::InvalidCountryCode $value]
 							} elseif {$code ne $value} {
-								# TODO: show warning about non-standard country code
+								# seit 26.12.06-b19, z.B. DEU statt GER
+								set msg [format $mc::ExtraTag $tag]
+								append msg [format $mc::NonStandardCountryCode $value $code]
+								lappend warnings [MakeMessage $top $tag $msg]
 							}
 						}
 
@@ -3087,8 +3091,9 @@ proc CheckFields {top title fields} {
 								if {$valid} {
 									set Tags($tag) $value
 								} else {
-									set msg [format InvalidTimeControl $value]
-									lappend warnings [MakeMessage $top $tag $msg $field]
+									set msg [format $mc::ExtraTag $tag]
+									append msg [format $mc::InvalidTimeControl $value]
+									lappend warnings [MakeMessage $top $tag $msg]
 								}
 							}
 						}

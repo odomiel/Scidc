@@ -2105,6 +2105,7 @@
 ::dialog::save::mc::ExtraTag						"Extra tag '%s': "
 ::dialog::save::mc::InvalidNetworkAddress		"Invalid network address '%s'."
 ::dialog::save::mc::InvalidCountryCode			"Invalid country code '%s'."
+::dialog::save::mc::NonStandardCountryCode	"Country code '%s' is not the usual form, '%s' is expected."
 ::dialog::save::mc::InvalidEventRounds			"Invalid number of event rounds '%s' (positive integer expected)."
 ::dialog::save::mc::InvalidPlyCount				"Invalid move count '%s' (positive integer expected)."
 ::dialog::save::mc::IncorrectPlyCount			"Incorrect move count '%s' (actual move count is %s)."

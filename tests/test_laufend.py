@@ -533,6 +533,35 @@ class TestLaufend(unittest.TestCase):
                 self.assertEqual(INSTANZ.frage(f"llength [{nb} tabs]"), vorher)
                 self.assertEqual(INSTANZ.frage(f"{nb} select"), f"{nb}.board")
 
+    def test_speicherdialog_warnt_bei_laendercode(self):
+        """Seit 26.12.06-b19 warnt der Speicherdialog bei einem Laendercode in
+        nicht ueblicher Form (DEU statt GER). Dabei behoben: die Warnung zur
+        Zeitkontrolle zeigte woertlich "InvalidTimeControl" (fehlendes $mc::)."""
+        INSTANZ.frage("""
+            catch {destroy .probeSave}
+            toplevel .probeSave
+            namespace eval ::.probeSave { variable Priv }
+            array unset ::dialog::save::Lookup
+            set ::dialog::save::Lookup(WhiteTeamCountry) DEU
+            set ::dialog::save::Lookup(BlackTeamCountry) GER
+            set ::dialog::save::Lookup(TimeControl) abc
+            rename ::dialog::warning ::dialog::__warning_probe
+            set ::__probeWarn {}
+            proc ::dialog::warning {args} { lappend ::__probeWarn [dict get $args -message]; return ok }""")
+        try:
+            self.assertEqual(INSTANZ.frage("::dialog::save::CheckFields .probeSave Probe {}"), "1")
+            meldungen = INSTANZ.frage("join $::__probeWarn \x01").split("\x01")
+        finally:
+            INSTANZ.frage("rename ::dialog::warning {}; "
+                          "rename ::dialog::__warning_probe ::dialog::warning; "
+                          "array unset ::dialog::save::Lookup; destroy .probeSave")
+        self.assertEqual(len(meldungen), 2, meldungen)
+        laender = [m for m in meldungen if "DEU" in m]
+        self.assertEqual(len(laender), 1, meldungen)
+        self.assertIn("GER", laender[0])
+        self.assertFalse(any("InvalidTimeControl" in m for m in meldungen), meldungen)
+        self.assertTrue(any("abc" in m for m in meldungen), meldungen)
+
     def test_partie_aus_geschlossener_datenbank(self):
         """Seit 26.12.06-b17 lehnt ::game::new eine Datenbank ab, die nicht
         offen ist (-1), statt in "::scidc::db::get codec" in eine Zusicherung
