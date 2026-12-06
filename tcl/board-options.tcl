@@ -355,6 +355,7 @@ proc makeBasicFrame {path} {
 	grid columnconfigure $path {0 2 4} -minsize $::theme::padx
 	grid columnconfigure $path {3} -minsize 160 -weight 1
 	grid rowconfigure $path {2 4} -minsize $::theme::pady
+	grid rowconfigure $path 6 -weight 1
 
 	bind $path.layout <Destroy> +[namespace code { forgetTextures }]
 	set Vars(registered) {}
@@ -436,7 +437,7 @@ proc BuildThemeListbox {f height} {
 	grid $f.content	-row 0 -column 0 -sticky nswe
 	grid $f.vsb			-row 0 -column 1 -sticky nswe
 	grid columnconfigure $f 0 -weight 1
-	grid rowconfigure $f 1 -weight 1
+	grid rowconfigure $f 0 -weight 1
 	bind $f.content <<ListboxSelect>> [namespace code { ThemeSelected %W }]
 	bind $f.content <Destroy> [namespace code { array unset Vars widget:theme,* }]
 	TabChanged $Vars(widget:tabs)
@@ -848,7 +849,7 @@ proc makeFrame {path} {
 
 	bind $f <Configure> [namespace code DelayConfigureBoard]
 	bind $f.board <Configure> [namespace code { DrawBoard %h %w }]
-	bind $f.board <Destroy> [namespace code { array unset Vars widget:* }]
+	bind $f.board <Destroy> [namespace code { BoardDestroyed }]
 
 	# Top Frame ####################################
 	grid $top.nb		-row 1 -column 1 -sticky nswe
@@ -856,6 +857,52 @@ proc makeFrame {path} {
 	grid columnconfigure $top {0 2 4} -minsize $::theme::padx
 	grid columnconfigure $top 3 -weight 1
 	grid rowconfigure $top {0 2} -minsize $::theme::pady
+	grid rowconfigure $top 1 -weight 1
+}
+
+
+proc BoardDestroyed {} {
+	variable Options
+	variable Vars
+
+	if {[info exists Vars(widget:board)]} {
+		[namespace parent]::unregisterSize $Options(squareSize)
+	}
+	array unset Vars widget:*
+}
+
+
+# Feldgroesse der Vorschau aus dem verfuegbaren Platz (seit 26.12.06-b13):
+# links die Koordinaten, rechts Zugrecht und Materialleiste, dazu die
+# Umrandung. Die Spanne haelt das Neuberechnen der Figuren bezahlbar.
+proc FitSquareSize {w h} {
+	set size [expr {min(($h - 60)/4, ($w - 120)/4)}]
+	return [expr {max(30, min(256, $size))}]
+}
+
+
+# Die Figuren kommen verzoegert; bis dahin kann die Vorschau schon in einer
+# anderen Groesse stehen oder geschlossen sein, und die Groesse ist freigegeben.
+proc SetupPreviewPieces {size} {
+	variable Options
+	variable Vars
+
+	if {[info exists Vars(widget:board)] && $size == $Options(squareSize)} {
+		[namespace parent]::setupPieces $size
+	}
+}
+
+
+proc RebuildBoard {w h} {
+	variable Options
+	variable Vars
+
+	set canv $Vars(widget:canv:preview)
+	set old $Options(squareSize)
+	destroy $Vars(widget:canv:border)
+	$canv delete all
+	DrawBoard $h $w
+	[namespace parent]::unregisterSize $old
 }
 
 
@@ -891,7 +938,7 @@ proc openConfigDialog {parent applyProc} {
 	wm title $dlg "$::scidc::app: $mc::BoardSetup"
 	wm transient $dlg [winfo toplevel $parent]
 	wm iconname $dlg ""
-	wm resizable $dlg yes no
+	wm resizable $dlg yes yes
 	$dlg.cancel configure -command [namespace code [list Cancel $dlg $applyProc]]
 	$dlg.ok configure -command "
 		[namespace current]::Apply {$applyProc}
@@ -1502,6 +1549,11 @@ proc ConfigureBoard {} {
 
 	set w [winfo width $preview]
 	set h [winfo height $preview]
+	if {	![info exists Vars(drawing)]
+		&& $w > 1 && $h > 1
+		&& [FitSquareSize $w $h] != $Options(squareSize)} {
+		return [RebuildBoard $w $h]
+	}
 	set squareSize $Options(squareSize)
 
 	# compute dimensions ###########################
@@ -1635,7 +1687,7 @@ proc DrawBoard {h w} {
 	if {$h <= 1 || $w <= 1} { return }
 	set canv $Vars(widget:canv:preview)
 	bind $canv <Configure> {}
-	set Options(squareSize) [min $Options(squareSize) [expr {($h - 60)/4}]]
+	set Options(squareSize) [FitSquareSize $w $h]
 	set Vars(borderWidth) -1
 	set squareSize $Options(squareSize)
 	update idletasks
@@ -1662,7 +1714,7 @@ proc DrawBoard {h w} {
 	set Vars(widget:board) $board
 
 	# 4x4 board ####################################
-	after 50 [namespace code [list [namespace parent]::setupPieces $squareSize]]
+	after 50 [namespace code [list SetupPreviewPieces $squareSize]]
 	set y 0
 
 	for {set row 0} {$row < 4} {incr row; incr y $squareSize} {
@@ -1746,7 +1798,9 @@ proc DrawBoard {h w} {
 	}
 
 	# background ###################################
+	set Vars(drawing) 1
 	ConfigureBoard
+	unset Vars(drawing)
 	RefreshBoard
 }
 

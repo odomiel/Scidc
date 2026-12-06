@@ -533,6 +533,58 @@ class TestLaufend(unittest.TestCase):
                 self.assertEqual(INSTANZ.frage(f"llength [{nb} tabs]"), vorher)
                 self.assertEqual(INSTANZ.frage(f"{nb} select"), f"{nb}.board")
 
+    def test_brettkonfiguration_folgt_der_fenstergroesse(self):
+        """Seit 26.12.06-b13 fuellt die Vorschau der Brettkonfiguration die
+        Hoehe des Reiters, und die Feldgroesse folgt der Fenstergroesse. Die
+        alte Groesse wird dabei freigegeben, statt liegen zu bleiben."""
+        dlg = ".application.boardConfigDialog"
+        canv = f"{dlg}.top.preview.board"
+        geo = INSTANZ.frage("wm geometry .application")
+        zoom = INSTANZ.frage("wm attributes .application -zoomed")
+        with open(INSTANZ.protokoll, "rb") as f:
+            protokoll_vorher = len(f.read())
+
+        def feld():
+            # DelayConfigureBoard wartet 100 ms, dann werden Figuren gerechnet
+            INSTANZ.frage("update; after 400; update")
+            return int(INSTANZ.frage("set ::board::options::Options(squareSize)"))
+
+        try:
+            INSTANZ.frage("wm attributes .application -zoomed 0; "
+                          "wm geometry .application 1100x620; update")
+            INSTANZ.frage("::board::options::openConfigDialog .application"
+                          " ::application::board::Redraw; update")
+            klein = feld()
+            hoehe = int(INSTANZ.frage(f"winfo height {canv}"))
+            reiter = int(INSTANZ.frage(f"winfo height {dlg}"))
+            self.assertGreater(hoehe, reiter * 2 // 3,
+                               "die Vorschau fuellt die Hoehe des Reiters")
+            self.assertGreaterEqual(klein, (hoehe - 60) // 4 - 30,
+                                    "das Brett nutzt die Hoehe der Vorschau")
+
+            INSTANZ.frage("wm geometry .application 1500x900; update")
+            gross = feld()
+            self.assertGreater(gross, klein, "das Brett waechst mit dem Fenster")
+            groessen = INSTANZ.frage("dict keys $::board::BoardSizeDict").split()
+            self.assertIn(str(gross), groessen)
+            self.assertNotIn(str(klein), groessen, "die alte Groesse ist freigegeben")
+
+            INSTANZ.frage("wm geometry .application 1100x620; update")
+            self.assertEqual(feld(), klein, "und schrumpft wieder")
+        finally:
+            INSTANZ.frage(f"catch {{::application::closeDialog {dlg}}}; update")
+            INSTANZ.frage(f"wm geometry .application {geo}; "
+                          f"wm attributes .application -zoomed {zoom}; update")
+        groessen = INSTANZ.frage("dict keys $::board::BoardSizeDict").split()
+        self.assertNotIn(str(klein), groessen, "Schliessen gibt die Groesse frei")
+        # DrawBoard zeichnet die Figuren 50 ms spaeter; das darf keine schon
+        # freigegebene Groesse treffen (sonst bgerror, dessen Dialog die
+        # Instanz anhaelt)
+        INSTANZ.frage("after 150; update")
+        with open(INSTANZ.protokoll, "rb") as f:
+            neu = f.read()[protokoll_vorher:].decode("utf-8", "replace")
+        self.assertNotIn("photo_Piece", neu)
+
     def test_ueber_fuellt_den_reiter(self):
         """Seit 26.12.06-b4 waechst der Ueber-Dialog mit dem Reiter, statt
         mit 580x400 klein in der Mitte zu stehen."""
