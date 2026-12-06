@@ -1252,6 +1252,14 @@ class TestDatenbank(unittest.TestCase):
                           "rename ::dialog::__info_probe ::dialog::info")
         self.assertEqual(angenommen, mit)
 
+    def test_sci_export_behaelt_die_wertungsaenderung(self):
+        """Seit 26.12.06-b33 gehoert White/BlackRatingDiff zur Vorgabe der Tags,
+        die der Export in eine Scidb-Datenbank uebernimmt ("Vorgabe
+        wiederherstellen" setzt es also)."""
+        INSTANZ.frage("::export::tags::ResetTags sci -1")
+        self.assertEqual(INSTANZ.frage("set ::export::sci::Tags(White/BlackRatingDiff)"), "1")
+        self.assertEqual(INSTANZ.frage("set ::export::sci::Tags(White/BlackClock)"), "1")
+
     def test_dateiinfo_zeigt_partien_und_gesamtgroesse(self):
         """Seit 26.12.06-b32 zeigt die Dateiinfo des Dateidialogs (mittlere
         Maustaste) fuer eine Datenbank Partienzahl und Beschreibung, und die

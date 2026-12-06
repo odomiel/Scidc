@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.06 b32 Beta"
+	set version "26.12.06 b33 Beta"
 }
 
 
@@ -131383,6 +131383,7 @@ namespace eval sci {
 		SourceDate					1
 		TimeControl					1
 		White/BlackClock			1
+		White/BlackRatingDiff	1
 		White/BlackTeam			1
 		White/BlackTeamCountry	1
 	}

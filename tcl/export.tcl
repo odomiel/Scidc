@@ -380,7 +380,8 @@ namespace eval si3 {
 	}
 }
 namespace eval sci {
-	# TODO: add White/BlackRatingDiff?
+	# White/BlackRatingDiff seit 26.12.06-b33 in der Vorgabe: die Wertungsaenderung
+	# gehoert bei Online-Partien zum Datensatz und ging beim Export sonst verloren.
 	array set DefaultTags {
 		Board							1
 		BughouseDBGameNo			1
@@ -392,6 +393,7 @@ namespace eval sci {
 		SourceDate					1
 		TimeControl					1
 		White/BlackClock			1
+		White/BlackRatingDiff	1
 		White/BlackTeam			1
 		White/BlackTeamCountry	1
 	}
