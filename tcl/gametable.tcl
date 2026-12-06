@@ -182,7 +182,7 @@ set GameFlags(t)			"Tactical Blunder"
 set GameFlags(s)			"Strategical Blunder"
 set GameFlags(I)			"Illegal Move"
 
-# translation not needed (TODO)
+# Kuerzel und Symbole -- bewusst nicht uebersetzt
 set F_Chess960Pos			"9"
 set F_ShuffleChessPos	"3"	;# TODO: use icon instead (dice)
 set F_WhiteRatingType	"RT \u26aa"

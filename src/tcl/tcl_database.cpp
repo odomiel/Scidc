@@ -2123,7 +2123,8 @@ getGameInfo(int index, int view, char const* database, variant::Type variant, un
 }
 
 
-// TODO: notation is unused
+// notation wird hier nicht ausgewertet; der Parameter haelt die Signatur
+// gleich mit den uebrigen getGameInfo-Varianten.
 int
 tcl::db::getGameInfo(Database const& db, unsigned index, Ratings const& ratings, move::Notation notation)
 {

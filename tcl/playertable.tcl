@@ -61,7 +61,7 @@ set T_Type						"Type"
 set T_Sex						"Sex"
 set T_PlayerInfo				"Info Flag"
 
-# translation not needed (TODO)
+# Kuerzel und Symbole -- bewusst nicht uebersetzt
 set F_RatingType				"RT"
 set F_Federation				"\u2691"
 set F_NativeCountry			"\u2690"

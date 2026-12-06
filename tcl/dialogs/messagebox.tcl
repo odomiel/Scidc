@@ -58,7 +58,7 @@ namespace eval messagebox {
 variable ButtonOrder {ok continue cancel abort retry ignore yes no}
 variable Current ""
 
-# TODO: -check is unused
+# -check wird angenommen, aber nicht ausgewertet; kein Aufrufer setzt es.
 variable Specs {
 	{ -parent			"" "" "" }
 	{ -message			"" "" "" }

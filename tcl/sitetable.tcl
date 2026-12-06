@@ -33,7 +33,7 @@ set FindSite "Search Site"
 
 set T_Country "Country"
 
-# translation not needed (TODO)
+# Kuerzel und Symbole -- bewusst nicht uebersetzt
 set F_Country	"\u2691"
 
 }

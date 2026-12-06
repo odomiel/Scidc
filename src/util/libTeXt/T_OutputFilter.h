@@ -49,7 +49,7 @@ private:
 	typedef mstl::ref_counted_ptr<OutputFilter> FilterP;
 
 	FilterP	m_next;
-	unsigned	m_priority;	// TODO: unused yet
+	unsigned	m_priority;	// Rangfolge in der Filterkette, siehe Environment::pushFilter
 
 	friend class Environment;
 };
