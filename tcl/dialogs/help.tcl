@@ -139,7 +139,18 @@ proc open {parent {file ""} args} {
 
 	SetupPieceLetters
 
-	set dlg .help
+	# Aus dem Hauptfenster heraus wird die Hilfe ein Reiter. Aus einem eigenen
+	# Dialogfenster (Kommentar-Editor, Partiebrowser, ...) bleibt sie ein
+	# Fenster neben diesem Dialog.
+	set embed [expr {	[winfo exists .application.nb]
+						&& [winfo toplevel $opts(-parent)] eq ".application"}]
+
+	foreach dlg {.application.help .help} {
+		if {[winfo exists $dlg]} { break }
+	}
+	if {![winfo exists $dlg]} {
+		set dlg [expr {$embed ? ".application.help" : ".help"}]
+	}
 	if {[winfo exists $dlg]} {
 		if {[string length $file] == 0} { ShowIndex }
 		::widget::dialogRaise $dlg
@@ -156,6 +167,7 @@ proc open {parent {file ""} args} {
 
 	set Priv(topic) ""
 	set Priv(dlg) $dlg
+	set Priv(embed) $embed
 	set Priv(recent) {}
 	set Priv(grab) {}
 	set Priv(history) {}
@@ -295,6 +307,22 @@ proc open {parent {file ""} args} {
 
 	bind $dlg <Configure> [namespace code [list RecordGeometry $pw]]
 	::font::html::addChangeFontSizeBindings help $dlg [list $Priv(html) fontsize]
+
+	if {$embed} {
+		if {[string length $file] == 0} {
+			focus $Priv($Priv(tab):tree)
+		} else {
+			set Priv(current:file) [FullPath $file]
+			set Priv(current:lang) [helpLanguage]
+		}
+		::application::embedDialog $dlg -titlecmd [list set [namespace current]::mc::Help]
+		# Ein Reiter ist kein toplevel mehr: was an $dlg gebunden ist (Tasten,
+		# Fokus, Kontextmenue, Schriftgroesse), erreicht seine Kinder nur noch,
+		# wenn sie $dlg in ihren bindtags fuehren -- wie vorher als Fenster.
+		AddBindTag $dlg $dlg
+		ReloadCurrentPage no
+		return $dlg
+	}
 
 	if {$opts(-transient)} {
 		wm transient $dlg [winfo toplevel $parent]
@@ -1130,6 +1158,20 @@ proc TabChanged {nb} {
 }
 
 
+proc AddBindTag {w tag} {
+	foreach child [winfo children $w] {
+		if {[winfo toplevel $child] ne [winfo toplevel $w]} { continue }
+		set tags [bindtags $child]
+		if {$tag ni $tags} {
+			set i [lsearch -exact $tags [winfo toplevel $child]]
+			if {$i < 0} { set i [lsearch -exact $tags all] }
+			if {$i >= 0} { bindtags $child [linsert $tags $i $tag] }
+		}
+		AddBindTag $child $tag
+	}
+}
+
+
 proc UpdateTitle {} {
 	variable Priv
 
@@ -1142,7 +1184,7 @@ proc UpdateTitle {} {
 		append title $Priv(topic)
 	}
 
-	wm title $Priv(dlg) $title
+	if {!$Priv(embed)} { wm title $Priv(dlg) $title }
 
 	set tip "$mc::PrevTopic ($::mc::Key(Ctrl)-$::mc::Key(Up))"
 	::tooltip::tooltip $Priv(button:prev) $tip
@@ -1196,6 +1238,7 @@ proc RecordGeometry {pw} {
 	variable Options
 	variable Priv
 
+	if {$Priv(embed)} { return }
 	set dlg [winfo toplevel $pw]
 
 	lassign {0 0} x y
@@ -1418,10 +1461,11 @@ proc ToggleIndex {} {
 
 	if {$Priv(control) in [$pw panes]} {
 		$pw forget $Priv(control)
-		wm minsize $dlg [expr {$Priv(minsize:html) + 10}] 300
+		if {!$Priv(embed)} { wm minsize $dlg [expr {$Priv(minsize:html) + 10}] 300 }
 	} else {
 		$pw add $Priv(control) -sticky nswe -stretch never -minsize $Options(treewidth) -before [$pw panes]
 		after idle [list $pw paneconfigure $Priv(control) -minsize $Priv(minsize:tree)]
+		if {$Priv(embed)} { set Priv(extend) 0; return }
 		wm minsize $dlg [expr {$Priv(minsize:html) + $Priv(minsize:tree) + 10}] 300
 
 		if {$Priv(extend)} {

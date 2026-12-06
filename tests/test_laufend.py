@@ -149,7 +149,11 @@ class Instanz:
 
             gut, antwort = self.roh("set ::scidc::version")
 
-            if gut:
+            # Erst nach Startup2 ist der Start fertig: es waehlt noch den
+            # Anfangsreiter und wuerde einen frueh geoeffneten Reiter
+            # wieder verdecken (gemessen 26.12.06-b8).
+            if gut and self.roh(STARTUP_FERTIG) == (True, "1"):
+                self.roh("update")
                 return antwort
 
             time.sleep(0.5)
@@ -239,6 +243,9 @@ class Instanz:
 
         return self.startausgabe
 
+
+STARTUP_FERTIG = """expr {[info exists ::application::Vars(ready)] && $::application::Vars(ready)
+    && ![string match *Startup2* [lmap a [after info] {after info $a}]]}"""
 
 INSTANZ = None
 GRUND = None
@@ -506,7 +513,9 @@ class TestLaufend(unittest.TestCase):
                 ("::board::options::openConfigDialog .application.nb.board"
                  " ::application::board::Redraw", ".application.boardConfigDialog"),
                 # seit 26.12.06-b3; aus "Motor auswaehlen" bleibt sie modal
-                ("::engine::openAdmininstration .application", ".application.adminEngines")):
+                ("::engine::openAdmininstration .application", ".application.adminEngines"),
+                # seit 26.12.06-b8
+                ("::help::open .application", ".application.help")):
             with self.subTest(dlg=dlg):
                 INSTANZ.frage(f"{oeffnen}; update")
                 self.assertEqual(INSTANZ.frage(f"{nb} select"), dlg)
@@ -536,6 +545,34 @@ class TestLaufend(unittest.TestCase):
             self.assertGreaterEqual(int(nb[1]), int(gross[1]) - 120, f"Hoehe {nb} in {gross}")
         finally:
             INSTANZ.frage(f"::application::closeDialog {dlg}; update; after 20; update")
+
+    def test_hilfe_als_reiter(self):
+        """Seit 26.12.06-b8 ist die Hilfe ein Reiter, wenn sie aus dem
+        Hauptfenster kommt. Ihre Tastenbindungen haengen an $dlg; ein Reiter
+        ist kein toplevel mehr, darum muessen die Kinder $dlg in ihren
+        bindtags fuehren -- sonst blaettert Alt+Links nicht mehr zurueck.
+        Aus einem eigenen Dialogfenster heraus bleibt sie ein Fenster."""
+        dlg = ".application.help"
+        INSTANZ.frage("::help::open .application Whats-New; update")
+        try:
+            self.assertEqual(INSTANZ.frage(".application.nb select"), dlg)
+            html = INSTANZ.frage("set ::help::Priv(html)")
+            self.assertIn(dlg, INSTANZ.frage(f"bindtags {html}").split())
+            INSTANZ.frage("::help::open .application Welcome; update")
+            self.assertEqual(INSTANZ.frage("file tail $::help::Priv(current:file)"), "Welcome.html")
+            # Tk leitet Tasten an das Fokusfenster um; wie ein Klick in die Seite
+            INSTANZ.frage(f"focus -force {html}; update; event generate {html} <Alt-Left>; update")
+            self.assertEqual(INSTANZ.frage("file tail $::help::Priv(current:file)"), "Whats-New.html",
+                             "Alt+Links erreicht die Hilfe im Reiter nicht")
+        finally:
+            INSTANZ.frage(f"::application::closeDialog {dlg}; update; after 20; update")
+        self.assertEqual(INSTANZ.frage(f"winfo exists {dlg}"), "0")
+        INSTANZ.frage("toplevel .probeDlg; update; ::help::open .application Welcome -parent .probeDlg; update")
+        try:
+            self.assertEqual(INSTANZ.frage("winfo toplevel .help"), ".help")
+            self.assertEqual(INSTANZ.frage(f"winfo exists {dlg}"), "0")
+        finally:
+            INSTANZ.frage("::help::Destroy; destroy .probeDlg; update")
 
     def test_brettkonfiguration_im_hauptmenue(self):
         """Seit 26.12.06-b2 steht die Brettkonfiguration auch im Hauptmenue

@@ -8,6 +8,11 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.06
 
+- **b8** – **Die Hilfe ist ein Reiter**, wenn sie aus dem Hauptfenster kommt (Menü, F1, Verweise der Startseite, Mustersuche der Listen): `help::open` hängt `.application.help` über `::application::embedDialog` ein. Aus einem eigenen Dialogfenster heraus (`-parent` mit anderem toplevel: Kommentar-Editor, Partiebrowser, Brettaufstellung …) bleibt sie das Fenster `.help` neben diesem Dialog; ein schon offenes wird in beiden Fällen nur vorgeholt. Fenstergeometrie, `wm minsize` und Titel werden im Reiter übergangen.
+
+  **Tastenbindungen im Reiter:** Die Hilfe bindet Alt+Pfeile, Strg+Auf/Ab, Strg+R, Strg+Plus/Minus, Rechtsklick und FocusIn/Out an `$dlg`. Ein Reiter ist kein toplevel mehr, die Kinder führen `$dlg` dann nicht in ihren bindtags – `AddBindTag` trägt es nach. Lage 3 prüft das (`test_hilfe_als_reiter`, Gegenprobe ohne `AddBindTag` rot).
+
+  **Lage 3 wartet jetzt auf das Ende von `Startup2`**, das noch den Anfangsreiter wählt: allein gestartet verdeckte es den eben geöffneten Hilfe-Reiter wieder.
 - **b7** – **Kein Ladebild mehr.** `tcl/splash.tcl` ist entfernt, samt Aufrufen in `load.tcl`, `end.tcl`, `icons.tcl`, `application.tcl`, dem Eintrag in `tcl/Makefile`, der Vorlage `icons/scidc-splash.svg` und `renderSplash` in `tools/render-icons.tcl`. Mit gut 1,5 s Startzeit hatte es nichts mehr zu überbrücken. Die beiden nur dafür genutzten Texte `::load::mc::Startup`/`Icons` sind aus beiden Sprachdateien gestrichen.
 
   **Nachtrag zu b5:** Das neue Logo gehört in die vorhandene Quelle `icons/scidc-logo.svg` (und `-cropped.svg`), aus der `tools/render-icons.tcl` alle Dateien erzeugt – b5 hatte die PNGs daneben erzeugt, ein Lauf des Werkzeugs hätte das alte Logo zurückgebracht. Dabei sind auch die damals ausgelassenen Fassungen erneuert: `icons/Scidb-Logo-*.png` und `::icon::22x22::variant(Normal)`. `freedesktop.org/scidc.svg` aus b5 ist wieder entfernt.
