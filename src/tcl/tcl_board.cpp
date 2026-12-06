@@ -411,7 +411,9 @@ cmdMakeFen(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 static int
 cmdIsValidFen(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 {
-	// TODO: we need some flags: allowHandicap, allowIllegalPosition (king in check)
+	// Schalter fuer Vorgabe- und unzulaessige Stellungen (Board::isValidFen kennt
+	// Handicap und Constraint) waeren hier anzuschliessen; der Befehl hat aber
+	// derzeit keinen Aufrufer in Tcl (nachgesehen 26.12.06).
 	setResult(Board::isValidFen(stringFromObj(objc, objv, 1), Scidb->game().variant()));
 	return TCL_OK;
 }
