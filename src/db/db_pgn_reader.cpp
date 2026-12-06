@@ -578,7 +578,9 @@ PgnReader::sendError(Error code, Pos pos, mstl::string const& item)
 
 		mstl::string myItem = ::quote(item);
 
-		// TODO i18n
+		// Bewusst englisch: der Text wird in handleError zum Schlusskommentar der
+		// Partie und damit Teil der Datei. Das Importprotokoll uebersetzt ueber
+		// den Fehlercode (::import::makeLog, mc::Error).
 		switch (unsigned(code))
 		{
 			case InvalidToken:			msg += "Error parsing PGN file: invalid token " + myItem; break;
