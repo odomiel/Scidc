@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.06 b16 Beta"
+	set version "26.12.06 b17 Beta"
 }
 
 
@@ -146862,6 +146862,7 @@ proc new {parent args} {
 
 	set init [expr {[llength $List] == 0}]
 
+	if {[llength $base] && ![::scidc::db::get open? $base]} { return -1 }
 
 	set lock [expr {$number == -1 ? 1 : $opts(-lock)}]
 	if {[llength $base] == 0} { set base $scratchbaseName }

@@ -140,7 +140,10 @@ proc new {parent args} {
 
 	set init [expr {[llength $List] == 0}]
 
-	# TODO: check whether base is open or existing!
+	# Seit 26.12.06-b17: eine nicht (mehr) offene Datenbank lief bis in
+	# "::scidc::db::get codec" und dort in eine Zusicherung. Alle Aufrufer
+	# reichen offene Datenbanken weiter; das hier ist die Absicherung.
+	if {[llength $base] && ![::scidc::db::get open? $base]} { return -1 }
 
 	set lock [expr {$number == -1 ? 1 : $opts(-lock)}]
 	if {[llength $base] == 0} { set base $scratchbaseName }

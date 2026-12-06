@@ -533,6 +533,13 @@ class TestLaufend(unittest.TestCase):
                 self.assertEqual(INSTANZ.frage(f"llength [{nb} tabs]"), vorher)
                 self.assertEqual(INSTANZ.frage(f"{nb} select"), f"{nb}.board")
 
+    def test_partie_aus_geschlossener_datenbank(self):
+        """Seit 26.12.06-b17 lehnt ::game::new eine Datenbank ab, die nicht
+        offen ist (-1), statt in "::scidc::db::get codec" in eine Zusicherung
+        zu laufen."""
+        self.assertEqual(INSTANZ.frage(
+            "::game::new .application -base /gibt/es/nicht.sci -variant Normal -number 0"), "-1")
+
     def test_verfuegbarer_speicher_aus_memavailable(self):
         """Seit 26.12.06-b15 liest ::scidc::misc::memAvail unter Linux den
         Eintrag MemAvailable des Kerns; vorher eine Summe aus MemFree, Cached
