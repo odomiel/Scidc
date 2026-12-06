@@ -569,6 +569,27 @@ class TestLaufend(unittest.TestCase):
         self.assertEqual(INSTANZ.frage(
             "::game::new .application -base /gibt/es/nicht.sci -variant Normal -number 0"), "-1")
 
+    def test_hoechstgroesse_des_hauptfensters(self):
+        """Seit 26.12.06-b24 setzt ::application::twm::geometry fuer eine
+        fehlende Hoechsthoehe die Bildschirmhoehe ein. Vorher landete sie in
+        der Hoechstbreite: nach einem Layout mit Hoechstbreite blieb das
+        Hauptfenster auf Bildschirmhoehe breit (hier 1080 statt 3840 px)."""
+        alt = INSTANZ.frage("list [wm geometry .application] [wm maxsize .application] "
+                            "$::application::Vars(need:maxsize)")
+        try:
+            INSTANZ.frage("::application::twm::geometry {800 500 0 0 900 0}; update")
+            breite, hoehe = map(int, INSTANZ.frage("wm maxsize .application").split())
+            self.assertEqual(hoehe, int(INSTANZ.frage("winfo screenheight .application")))
+            self.assertLess(breite, 1000)
+            INSTANZ.frage("::application::twm::geometry {800 500 0 0 0 0}; update")
+            self.assertEqual(INSTANZ.frage("wm maxsize .application"),
+                             INSTANZ.frage("list [winfo screenwidth .application] "
+                                           "[winfo screenheight .application]"))
+        finally:
+            INSTANZ.frage("lassign {%s} g m n; wm maxsize .application {*}$m; "
+                          "wm geometry .application $g; "
+                          "set ::application::Vars(need:maxsize) $n; update" % alt)
+
     def test_schriftgroesse_mit_umschalt_tasten(self):
         """Seit 26.12.06-b23 aendert Strg+Umschalt+Minus/Plus die Schrift auch
         auf der Haupttastatur: mit Umschalt liefern die Tasten "underscore"

@@ -304,12 +304,15 @@ proc geometry {{data {}}} {
 		wm minsize .application $minwidth $minheight
 	}
 	if {$maxwidth || $maxheight || $Vars(need:maxsize)} {
-		# TODO: does this work with multi-screens?
+		# "winfo screenwidth" ist unter X11 die ganze Arbeitsflaeche ueber alle
+		# Bildschirme, als obere Grenze also unschaedlich.
 		if {$maxwidth == 0} {
 			set maxwidth [winfo screenwidth .application]
 		}
 		if {$maxheight == 0} {
-			set maxwidth [winfo screenheight .application]
+			# bis 26.12.06-b24 stand hier "set maxwidth": nach einem Layout mit
+			# Hoechstbreite blieb das Hauptfenster auf Bildschirmhoehe breit
+			set maxheight [winfo screenheight .application]
 		}
 		wm maxsize .application $maxwidth $maxheight
 		set Vars(need:maxsize) 1
