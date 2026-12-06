@@ -430,8 +430,13 @@ Writer::beginGame(TagSet const& tags)
 		}
 	}
 
-	// TODO: the PGN standard sasy that additional tags (non-STR tags) have
-	// to be exported in ASCII order by tag name.
+	// Bewusste Abweichung vom PGN-Standard (8.1.1 verlangt die Tags nach dem
+	// Seven Tag Roster in ASCII-Reihenfolge der Namen): die bekannten Tags
+	// stehen oben in der Reihenfolge von tag::ID, also thematisch gruppiert
+	// (Turnier, Eroeffnung, Zeitkontrolle, Spieler, Wertungen), die
+	// unbekannten folgen hier in der Reihenfolge der Partie. Leser werten die
+	// Reihenfolge nicht aus, Scid und ChessBase halten es ebenso, und eine
+	// Umstellung aenderte jede bereits exportierte Datei. Entschieden 06.12.2026.
 
 	if (!test(Flag_Exclude_Extra_Tags))
 	{
