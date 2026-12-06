@@ -29,6 +29,9 @@ Copyright 1993-1998 Lucent Technologies, Inc.
 Copyright (c) 1997 Sun Microsystems, Inc.
 Copyright (c) 2000 Ajuba Solutions.
 
+** libTeXt (src/util/libTeXt, TeX-like macro processor from Scidb)
+Copyright (C) 2009-2013 Gregor Cramer
+
 ** libhyphenate (Scidb version)
 Copyright (C) 2012-2013 Gregor Cramer
 Copyright (C) 2007 Steve Wolter
