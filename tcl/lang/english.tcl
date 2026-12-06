@@ -312,6 +312,7 @@
 # Setup
 ::menu::mc::Engines							"&Engines"
 ::menu::mc::PgnOptions						"Setup &PGN export options"
+::menu::mc::RememberTabs					"Remember open tabs"
 
 ::menu::mc::OpenFile							"Open a Scidc File"
 ::menu::mc::NewFile							"Create a Scidc File"

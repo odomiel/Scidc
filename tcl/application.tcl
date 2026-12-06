@@ -641,6 +641,86 @@ proc embedDialog {dlg args} {
 }
 
 
+# Offene Dialog-Reiter merken (seit 26.12.06-b12)
+#
+# Beim Schreiben der Optionen (prepareExit, die Reiter bestehen da noch)
+# wird festgehalten, welche Dialog-Reiter offen sind und welcher vorn war;
+# Startup2 oeffnet sie wieder. Abschaltbar unter Einstellungen. Gemerkt wird
+# nur, was hier steht -- ein Reiter ohne Eintrag geht beim Beenden verloren.
+
+array set TabOptions { remember 1 tabs {} selected {} }
+
+array set ReopenTab {
+	.application.infoDialog			{::info::openDialog .application}
+	.application.playerDict			{::playerdict::open .application}
+	.application.boardConfigDialog	{::board::options::openConfigDialog .application ::application::board::Redraw}
+	.application.adminEngines		{::engine::openAdmininstration .application}
+	.application.help					{::help::open .application}
+	.application.log					{::log::show -force}
+	.application.pgnOptions			{::menu::setupPgnOptions .application}
+}
+
+
+proc OpenDialogTabs {} {
+	variable ReopenTab
+	variable Vars
+
+	set result {}
+	foreach w [$Vars(notebook) tabs] {
+		if {![info exists ReopenTab($w)]} { continue }
+		set arg {}
+		if {$w eq ".application.help" && [info exists ::help::Priv(current:file)]} {
+			set arg [file rootname [file tail $::help::Priv(current:file)]]
+		}
+		lappend result [list $w $arg]
+	}
+	return $result
+}
+
+
+proc WriteTabOptions {chan} {
+	variable TabOptions
+	variable Vars
+
+	set TabOptions(tabs) {}
+	set TabOptions(selected) {}
+	if {$TabOptions(remember) && [info exists Vars(notebook)] && [winfo exists $Vars(notebook)]} {
+		set TabOptions(tabs) [OpenDialogTabs]
+		set sel [$Vars(notebook) select]
+		if {[lsearch -exact -index 0 $TabOptions(tabs) $sel] >= 0} { set TabOptions(selected) $sel }
+	}
+	::options::writeItem $chan [namespace current]::TabOptions
+}
+
+::options::hookWriter [namespace current]::WriteTabOptions
+
+
+# Oeffnet die gemerkten Reiter; liefert den, der vorn war (oder "").
+proc RestoreTabs {} {
+	variable TabOptions
+	variable ReopenTab
+
+	if {!$TabOptions(remember)} { return "" }
+	set nb .application.nb
+	set start [$nb select]
+	foreach entry $TabOptions(tabs) {
+		lassign $entry w arg
+		if {![info exists ReopenTab($w)]} { continue }
+		# Ein Dialog, der nicht mehr aufgeht, haelt den Start nicht auf.
+		catch {
+			uplevel #0 $ReopenTab($w)
+			if {[string length $arg]} { uplevel #0 $ReopenTab($w) [list $arg] }
+		}
+		# jeder Reiter kehrt beim Schliessen zum Startreiter zurueck
+		if {[isEmbeddedDialog $w]} { set [namespace current]::Vars(dialog:previous:$w) $start }
+	}
+	$nb select $start
+	set sel $TabOptions(selected)
+	if {[string length $sel] && [winfo exists $sel] && $sel in [$nb tabs]} { return $sel }
+	return ""
+}
+
+
 # Haengt einen Reiter aus, ohne ihn zu zerstoeren (das Protokoll behaelt so
 # seinen Inhalt); embedDialog haengt ihn spaeter wieder ein.
 proc releaseDialog {dlg} {
@@ -1341,7 +1421,12 @@ proc Startup2 {} {
 	}
 	$nb select .application.nb.$tab
 
-	after idle [namespace code [list switchTab $tab]]
+	set sel [RestoreTabs]
+	if {[string length $sel] && $tab eq "information"} {
+		after idle [list $nb select $sel]
+	} else {
+		after idle [namespace code [list switchTab $tab]]
+	}
 	# Der Tipp des Tages steht seit 26.12.05-b3 auf der Startseite
 	# (app-information.tcl); das Fenster oeffnet nur noch das Hilfemenue.
 	#after idle [list ::beta::welcomeToScidb $app]

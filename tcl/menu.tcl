@@ -80,6 +80,7 @@ set OpenPlayerDictionary		"Open &Player Dictionary"
 # Setup
 set Engines							"&Engines"
 set PgnOptions						"Setup &PGN export options"
+set RememberTabs					"Remember open tabs"
 set Debugging						"De&bugging"
 
 set OpenFile						"Open a Scidb File"
@@ -286,6 +287,16 @@ proc build {menu} {
 		-image $::icon::16x16::setup \
 		-compound left \
 		;
+
+	$m add separator
+	$m add checkbutton \
+		-label " $mc::RememberTabs" \
+		-variable ::application::TabOptions(remember) \
+		-image $::icon::16x16::none \
+		-compound left \
+		;
+	::theme::configureCheckEntry $m
+	$m add separator
 
 	set dm [menu $m.mDebug]
 	lassign [::tk::UnderlineAmpersand $mc::Debugging] text ul

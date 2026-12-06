@@ -623,6 +623,51 @@ class TestLaufend(unittest.TestCase):
         finally:
             INSTANZ.frage(f"::application::closeDialog {log}; update")
 
+    def test_reiter_merken(self):
+        """Seit 26.12.06-b12 merkt sich Scidc die offenen Dialog-Reiter
+        (WriteTabOptions beim Schreiben der Optionen) und oeffnet sie beim
+        Start wieder (RestoreTabs aus Startup2). Abschaltbar ueber
+        TabOptions(remember) -- dann wird nichts geschrieben und nichts
+        geoeffnet. Der Neustart selbst ist von Hand nachgemessen; hier die
+        beiden Haelften in einer Instanz."""
+        nb = ".application.nb"
+        schreiben = """
+            set f [file tempfile pfad]
+            ::application::WriteTabOptions $f
+            close $f
+            set f [open $pfad]; set inhalt [read $f]; close $f
+            file delete $pfad
+            return $inhalt"""
+        INSTANZ.frage(f"{nb} select {nb}.board; ::help::open .application Whats-New; ::log::show -force; update")
+        try:
+            inhalt = INSTANZ.frage(schreiben)
+            self.assertIn("{.application.help Whats-New}", inhalt)
+            self.assertIn("{.application.log {}}", inhalt)
+            self.assertIn("selected {.application.log}", inhalt)
+            INSTANZ.frage("::application::closeDialog .application.help; ::application::closeDialog .application.log; update")
+            INSTANZ.frage(f"{nb} select {nb}.information; update")
+            vorn = INSTANZ.frage("::application::RestoreTabs")
+            self.assertEqual(vorn, ".application.log")
+            tabs = INSTANZ.frage(f"{nb} tabs").split()
+            self.assertIn(".application.help", tabs)
+            self.assertIn(".application.log", tabs)
+            self.assertEqual(INSTANZ.frage("file tail $::help::Priv(current:file)"), "Whats-New.html")
+            self.assertEqual(INSTANZ.frage("set ::application::Vars(dialog:previous:.application.help)"),
+                             f"{nb}.information", "Schliessen soll zum Startreiter fuehren")
+
+            INSTANZ.frage("set ::application::TabOptions(remember) 0")
+            self.assertIn("tabs     {}", INSTANZ.frage(schreiben))
+            INSTANZ.frage("::application::closeDialog .application.help; ::application::closeDialog .application.log; update")
+            self.assertEqual(INSTANZ.frage("::application::RestoreTabs"), "")
+            self.assertNotIn(".application.help", INSTANZ.frage(f"{nb} tabs").split())
+        finally:
+            INSTANZ.frage("""set ::application::TabOptions(remember) 1
+                set ::application::TabOptions(tabs) {}
+                set ::application::TabOptions(selected) {}
+                catch {::application::closeDialog .application.help}
+                catch {::application::closeDialog .application.log}
+                update""")
+
     def test_brettkonfiguration_im_hauptmenue(self):
         """Seit 26.12.06-b2 steht die Brettkonfiguration auch im Hauptmenue
         unter Einstellungen; der Eintrag oeffnet den Reiter."""

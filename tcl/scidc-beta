@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.06 b11 Beta"
+	set version "26.12.06 b12 Beta"
 }
 
 
@@ -101608,6 +101608,77 @@ proc embedDialog {dlg args} {
 }
 
 
+
+array set TabOptions { remember 1 tabs {} selected {} }
+
+array set ReopenTab {
+	.application.infoDialog			{::info::openDialog .application}
+	.application.playerDict			{::playerdict::open .application}
+	.application.boardConfigDialog	{::board::options::openConfigDialog .application ::application::board::Redraw}
+	.application.adminEngines		{::engine::openAdmininstration .application}
+	.application.help					{::help::open .application}
+	.application.log					{::log::show -force}
+	.application.pgnOptions			{::menu::setupPgnOptions .application}
+}
+
+
+proc OpenDialogTabs {} {
+	variable ReopenTab
+	variable Vars
+
+	set result {}
+	foreach w [$Vars(notebook) tabs] {
+		if {![info exists ReopenTab($w)]} { continue }
+		set arg {}
+		if {$w eq ".application.help" && [info exists ::help::Priv(current:file)]} {
+			set arg [file rootname [file tail $::help::Priv(current:file)]]
+		}
+		lappend result [list $w $arg]
+	}
+	return $result
+}
+
+
+proc WriteTabOptions {chan} {
+	variable TabOptions
+	variable Vars
+
+	set TabOptions(tabs) {}
+	set TabOptions(selected) {}
+	if {$TabOptions(remember) && [info exists Vars(notebook)] && [winfo exists $Vars(notebook)]} {
+		set TabOptions(tabs) [OpenDialogTabs]
+		set sel [$Vars(notebook) select]
+		if {[lsearch -exact -index 0 $TabOptions(tabs) $sel] >= 0} { set TabOptions(selected) $sel }
+	}
+	::options::writeItem $chan [namespace current]::TabOptions
+}
+
+::options::hookWriter [namespace current]::WriteTabOptions
+
+
+proc RestoreTabs {} {
+	variable TabOptions
+	variable ReopenTab
+
+	if {!$TabOptions(remember)} { return "" }
+	set nb .application.nb
+	set start [$nb select]
+	foreach entry $TabOptions(tabs) {
+		lassign $entry w arg
+		if {![info exists ReopenTab($w)]} { continue }
+		catch {
+			uplevel #0 $ReopenTab($w)
+			if {[string length $arg]} { uplevel #0 $ReopenTab($w) [list $arg] }
+		}
+		if {[isEmbeddedDialog $w]} { set [namespace current]::Vars(dialog:previous:$w) $start }
+	}
+	$nb select $start
+	set sel $TabOptions(selected)
+	if {[string length $sel] && [winfo exists $sel] && $sel in [$nb tabs]} { return $sel }
+	return ""
+}
+
+
 proc releaseDialog {dlg} {
 	variable Vars
 
@@ -102289,7 +102360,12 @@ proc Startup2 {} {
 	}
 	$nb select .application.nb.$tab
 
-	after idle [namespace code [list switchTab $tab]]
+	set sel [RestoreTabs]
+	if {[string length $sel] && $tab eq "information"} {
+		after idle [list $nb select $sel]
+	} else {
+		after idle [namespace code [list switchTab $tab]]
+	}
 	#after idle [list ::beta::welcomeToScidb $app]
 }
 
@@ -148243,6 +148319,7 @@ set OpenPlayerDictionary		"Open &Player Dictionary"
 
 set Engines							"&Engines"
 set PgnOptions						"Setup &PGN export options"
+set RememberTabs					"Remember open tabs"
 set Debugging						"De&bugging"
 
 set OpenFile						"Open a Scidb File"
@@ -148434,6 +148511,16 @@ proc build {menu} {
 		-image $::icon::16x16::setup \
 		-compound left \
 		;
+
+	$m add separator
+	$m add checkbutton \
+		-label " $mc::RememberTabs" \
+		-variable ::application::TabOptions(remember) \
+		-image $::icon::16x16::none \
+		-compound left \
+		;
+	::theme::configureCheckEntry $m
+	$m add separator
 
 	set dm [menu $m.mDebug]
 	lassign [::tk::UnderlineAmpersand $mc::Debugging] text ul
