@@ -159,6 +159,17 @@ proc Show {} {
 
 	update idletasks
 
+	# Seit 26.12.06-b10 ein Reiter im Hauptfenster; nur vor dessen Aufbau
+	# (Fehler beim Laden) bleibt es ein Fenster.
+	if {[winfo exists .application.nb]} {
+		::application::embedDialog $Log \
+			-titlecmd [list set [namespace current]::mc::LogTitle] \
+			-closecmd [namespace code Close] \
+			;
+		focus $Log.close
+		return
+	}
+
 	if {$Priv(transient)} {
 		wm transient $Log .application
 		set Priv(transient) 0
@@ -252,7 +263,20 @@ proc Visibility {state} {
 
 proc SetTitle {} {
 	variable Log
+	if {[winfo toplevel $Log] ne $Log} { return }
 	wm title $Log "$::scidc::app - $mc::LogTitle"
+}
+
+
+# Schliessen versteckt nur, der Inhalt bleibt fuer das naechste Zeigen.
+proc Close {} {
+	variable Log
+
+	if {[::application::isEmbeddedDialog $Log]} {
+		::application::releaseDialog $Log
+	} elseif {[winfo toplevel $Log] eq $Log} {
+		wm withdraw $Log
+	}
 }
 
 
@@ -299,7 +323,6 @@ proc Open {} {
 		-height 10 \
 		-width 70 \
 		-takefocus 0 \
-		-setgrid 1 \
 		-yscrollcommand [list $top.ybar set] \
 		-xscrollcommand [list $top.xbar set] \
 		-tabs {2c 15c} \
@@ -314,12 +337,14 @@ proc Open {} {
 	grid columnconfigure $top 0 -weight 1
 	ConfigureColors
 	widget::dialogButtons $Log {clear close} -default close -icons no
-	$Log.close configure -command [list wm withdraw $Log]
+	$Log.close configure -command [namespace code Close]
 	$Log.clear configure -command [namespace code Clear]
 	bind $Log <<LanguageChanged>> [namespace code SetTitle]
 	bind $Log <<ThemeChanged>> [namespace code ConfigureColors]
 	SetTitle
-	wm minsize $Log 50 5
+	# ohne -setgrid: als Reiter rastete der Text sonst das Hauptfenster
+	# auf Zeichenzellen
+	wm minsize $Log 300 120
 	set Priv(visibility) VisibilityFullyObscured
 	set Priv(show) 0
 	set Priv(force) 0

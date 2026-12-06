@@ -596,6 +596,31 @@ class TestLaufend(unittest.TestCase):
         finally:
             INSTANZ.frage(f"::application::closeDialog {dlg}; update; after 20; update")
 
+    def test_protokoll_als_reiter(self):
+        """Seit 26.12.06-b10 ist das Protokoll ein Reiter. Anders als die
+        anderen wird es beim Schliessen nur ausgehaengt
+        (::application::releaseDialog), damit sein Inhalt bleibt; ein Fehler
+        holt den Reiter wieder nach vorn. Ohne -setgrid, sonst rastete der
+        Text das Hauptfenster auf Zeichenzellen."""
+        nb = ".application.nb"
+        log = ".application.log"
+        INSTANZ.frage(f"{nb} select {nb}.board; ::log::info Probe-eins; ::log::show -force; update")
+        try:
+            self.assertEqual(INSTANZ.frage(f"{nb} select"), log)
+            self.assertEqual(INSTANZ.frage(f"winfo toplevel {log}"), ".application")
+            self.assertEqual(INSTANZ.frage("wm grid .application"), "")
+            INSTANZ.frage(f"::application::closeDialog {log}; update")
+            self.assertEqual(INSTANZ.frage(f"winfo exists {log}"), "1", "Schliessen darf nicht zerstoeren")
+            self.assertEqual(INSTANZ.frage(f"expr {{\"{log}\" in [{nb} tabs]}}"), "0")
+            self.assertEqual(INSTANZ.frage(f"{nb} select"), f"{nb}.board")
+            INSTANZ.frage("::log::error Probe-zwei; update; after 20; update")
+            self.assertEqual(INSTANZ.frage(f"{nb} select"), log, "ein Fehler holt den Reiter nicht nach vorn")
+            text = INSTANZ.frage(f"{log}.top.text get 1.0 end")
+            self.assertIn("Probe-eins", text)
+            self.assertIn("Probe-zwei", text)
+        finally:
+            INSTANZ.frage(f"::application::closeDialog {log}; update")
+
     def test_brettkonfiguration_im_hauptmenue(self):
         """Seit 26.12.06-b2 steht die Brettkonfiguration auch im Hauptmenue
         unter Einstellungen; der Eintrag oeffnet den Reiter."""

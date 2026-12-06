@@ -590,7 +590,7 @@ proc ready? {} {
 proc embedDialog {dlg args} {
 	variable Vars
 
-	array set opts { -title {} -titlecmd {} }
+	array set opts { -title {} -titlecmd {} -closecmd {} }
 	array set opts $args
 	set nb $Vars(notebook)
 
@@ -599,16 +599,20 @@ proc embedDialog {dlg args} {
 		return
 	}
 
-	set closecmd [wm protocol $dlg WM_DELETE_WINDOW]
+	# Ein mit releaseDialog ausgehaengter Reiter ist schon kein toplevel
+	# mehr; er wird ohne wm-Aufrufe wieder eingehaengt.
+	set istop [expr {[winfo toplevel $dlg] eq $dlg}]
+	set closecmd $opts(-closecmd)
+	if {[string length $closecmd] == 0 && $istop} { set closecmd [wm protocol $dlg WM_DELETE_WINDOW] }
 	if {[string length $closecmd] == 0} { set closecmd [list destroy $dlg] }
 	set title $opts(-title)
 	if {[string length $opts(-titlecmd)]} { set title [{*}$opts(-titlecmd)] }
-	if {[string length $title] == 0} { set title [wm title $dlg] }
+	if {[string length $title] == 0 && $istop} { set title [wm title $dlg] }
 
 	set Vars(dialog:close:$dlg) $closecmd
 	set Vars(dialog:previous:$dlg) [$nb select]
 
-	wm forget $dlg
+	if {$istop} { wm forget $dlg }
 	# Ein Notebook nimmt nur Fenster aus seinem eigenen toplevel auf; der
 	# Dialog muss also unter .application liegen. Sonst bleibt er Fenster.
 	if {[catch {
@@ -626,11 +630,28 @@ proc embedDialog {dlg args} {
 		wm deiconify $dlg
 		return -code error $err
 	}
-	if {[string length $opts(-titlecmd)]} {
-		bind $dlg <<LanguageChanged>> +[namespace code [list UpdateDialogTitle $dlg $opts(-titlecmd)]]
+	if {![info exists Vars(embedBound:$dlg)]} {
+		if {[string length $opts(-titlecmd)]} {
+			bind $dlg <<LanguageChanged>> +[namespace code [list UpdateDialogTitle $dlg $opts(-titlecmd)]]
+		}
+		bind $dlg <Destroy> +[namespace code [list DialogDestroyed $dlg %W]]
+		set Vars(embedBound:$dlg) 1
 	}
-	bind $dlg <Destroy> +[namespace code [list DialogDestroyed $dlg %W]]
 	$nb select $dlg
+}
+
+
+# Haengt einen Reiter aus, ohne ihn zu zerstoeren (das Protokoll behaelt so
+# seinen Inhalt); embedDialog haengt ihn spaeter wieder ein.
+proc releaseDialog {dlg} {
+	variable Vars
+
+	if {![info exists Vars(dialog:close:$dlg)]} { return }
+	set nb $Vars(notebook)
+	set prev $Vars(dialog:previous:$dlg)
+	array unset Vars dialog:*:$dlg
+	if {$dlg in [$nb tabs]} { $nb forget $dlg }
+	if {[winfo exists $prev] && $prev in [$nb tabs]} { $nb select $prev }
 }
 
 
@@ -661,6 +682,8 @@ proc DialogDestroyed {dlg w} {
 	variable Vars
 
 	if {$w ne $dlg} { return }
+	unset -nocomplain Vars(embedBound:$dlg)
+	if {![info exists Vars(dialog:previous:$dlg)]} { return }
 	set nb $Vars(notebook)
 	if {![winfo exists $nb]} { return }
 	set prev $Vars(dialog:previous:$dlg)

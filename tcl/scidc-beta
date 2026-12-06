@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.06 b9 Beta"
+	set version "26.12.06 b10 Beta"
 }
 
 
@@ -4849,6 +4849,15 @@ proc Show {} {
 
 	update idletasks
 
+	if {[winfo exists .application.nb]} {
+		::application::embedDialog $Log \
+			-titlecmd [list set [namespace current]::mc::LogTitle] \
+			-closecmd [namespace code Close] \
+			;
+		focus $Log.close
+		return
+	}
+
 	if {$Priv(transient)} {
 		wm transient $Log .application
 		set Priv(transient) 0
@@ -4942,7 +4951,19 @@ proc Visibility {state} {
 
 proc SetTitle {} {
 	variable Log
+	if {[winfo toplevel $Log] ne $Log} { return }
 	wm title $Log "$::scidc::app - $mc::LogTitle"
+}
+
+
+proc Close {} {
+	variable Log
+
+	if {[::application::isEmbeddedDialog $Log]} {
+		::application::releaseDialog $Log
+	} elseif {[winfo toplevel $Log] eq $Log} {
+		wm withdraw $Log
+	}
 }
 
 
@@ -4989,7 +5010,6 @@ proc Open {} {
 		-height 10 \
 		-width 70 \
 		-takefocus 0 \
-		-setgrid 1 \
 		-yscrollcommand [list $top.ybar set] \
 		-xscrollcommand [list $top.xbar set] \
 		-tabs {2c 15c} \
@@ -5004,12 +5024,12 @@ proc Open {} {
 	grid columnconfigure $top 0 -weight 1
 	ConfigureColors
 	widget::dialogButtons $Log {clear close} -default close -icons no
-	$Log.close configure -command [list wm withdraw $Log]
+	$Log.close configure -command [namespace code Close]
 	$Log.clear configure -command [namespace code Clear]
 	bind $Log <<LanguageChanged>> [namespace code SetTitle]
 	bind $Log <<ThemeChanged>> [namespace code ConfigureColors]
 	SetTitle
-	wm minsize $Log 50 5
+	wm minsize $Log 300 120
 	set Priv(visibility) VisibilityFullyObscured
 	set Priv(show) 0
 	set Priv(force) 0
@@ -101541,7 +101561,7 @@ proc ready? {} {
 proc embedDialog {dlg args} {
 	variable Vars
 
-	array set opts { -title {} -titlecmd {} }
+	array set opts { -title {} -titlecmd {} -closecmd {} }
 	array set opts $args
 	set nb $Vars(notebook)
 
@@ -101550,16 +101570,18 @@ proc embedDialog {dlg args} {
 		return
 	}
 
-	set closecmd [wm protocol $dlg WM_DELETE_WINDOW]
+	set istop [expr {[winfo toplevel $dlg] eq $dlg}]
+	set closecmd $opts(-closecmd)
+	if {[string length $closecmd] == 0 && $istop} { set closecmd [wm protocol $dlg WM_DELETE_WINDOW] }
 	if {[string length $closecmd] == 0} { set closecmd [list destroy $dlg] }
 	set title $opts(-title)
 	if {[string length $opts(-titlecmd)]} { set title [{*}$opts(-titlecmd)] }
-	if {[string length $title] == 0} { set title [wm title $dlg] }
+	if {[string length $title] == 0 && $istop} { set title [wm title $dlg] }
 
 	set Vars(dialog:close:$dlg) $closecmd
 	set Vars(dialog:previous:$dlg) [$nb select]
 
-	wm forget $dlg
+	if {$istop} { wm forget $dlg }
 	if {[catch {
 			$nb add $dlg \
 				-sticky nsew \
@@ -101575,11 +101597,26 @@ proc embedDialog {dlg args} {
 		wm deiconify $dlg
 		return -code error $err
 	}
-	if {[string length $opts(-titlecmd)]} {
-		bind $dlg <<LanguageChanged>> +[namespace code [list UpdateDialogTitle $dlg $opts(-titlecmd)]]
+	if {![info exists Vars(embedBound:$dlg)]} {
+		if {[string length $opts(-titlecmd)]} {
+			bind $dlg <<LanguageChanged>> +[namespace code [list UpdateDialogTitle $dlg $opts(-titlecmd)]]
+		}
+		bind $dlg <Destroy> +[namespace code [list DialogDestroyed $dlg %W]]
+		set Vars(embedBound:$dlg) 1
 	}
-	bind $dlg <Destroy> +[namespace code [list DialogDestroyed $dlg %W]]
 	$nb select $dlg
+}
+
+
+proc releaseDialog {dlg} {
+	variable Vars
+
+	if {![info exists Vars(dialog:close:$dlg)]} { return }
+	set nb $Vars(notebook)
+	set prev $Vars(dialog:previous:$dlg)
+	array unset Vars dialog:*:$dlg
+	if {$dlg in [$nb tabs]} { $nb forget $dlg }
+	if {[winfo exists $prev] && $prev in [$nb tabs]} { $nb select $prev }
 }
 
 
@@ -101610,6 +101647,8 @@ proc DialogDestroyed {dlg w} {
 	variable Vars
 
 	if {$w ne $dlg} { return }
+	unset -nocomplain Vars(embedBound:$dlg)
+	if {![info exists Vars(dialog:previous:$dlg)]} { return }
 	set nb $Vars(notebook)
 	if {![winfo exists $nb]} { return }
 	set prev $Vars(dialog:previous:$dlg)
