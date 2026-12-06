@@ -91,10 +91,14 @@ proc TabTitle {} {
 
 
 proc BuildDialog {dlg} {
+	# Seit 26.12.06-b4 waechst der Inhalt mit dem Reiter im Hauptfenster;
+	# 580x400 ist nur noch die erbetene Mindestgroesse der HTML-Seiten.
+	::theme::configureBackground $dlg
+	bind $dlg <<ThemeChanged>> [list ::theme::configureBackground $dlg]
 	set top [ttk::frame $dlg.top]
 	set nb [ttk::notebook $top.nb -takefocus 1]
-	pack $top
-	pack $nb -padx $::theme::padx -pady $::theme::pady
+	pack $top -fill both -expand yes
+	pack $nb -padx $::theme::padx -pady $::theme::pady -fill both -expand yes
 	set count 1
 
 	foreach tab {About Contributions System License Dependencies} {
@@ -123,7 +127,7 @@ proc BuildAboutFrame {w} {
 		-doublebuffer no \
 		-exportselection yes \
 		;
-	pack $w.t
+	pack $w.t -fill both -expand yes
 
 	bind [winfo toplevel $w] <FocusIn>	[list $w.t focusin]
 	bind [winfo toplevel $w] <FocusOut>	[list $w.t focusout]
@@ -311,7 +315,7 @@ proc BuildContributionsFrame {w} {
 		-exportselection yes \
 		-css $css \
 		;
-	pack $w.t
+	pack $w.t -fill both -expand yes
 
 	bind [winfo toplevel $w] <FocusIn>	[list $w.t focusin]
 	bind [winfo toplevel $w] <FocusOut>	[list $w.t focusout]
@@ -636,7 +640,9 @@ proc BuildSystemFrame {w} {
 	set l1 [tk::label $f.l1 -image [GetOSImage Linux  ] -background $labelBg]
 	set l2 [tk::label $f.l2 -image [GetOSImage Windows] -background $labelBg]
 	set l3 [tk::label $f.l3 -image [GetOSImage Apple  ] -background $labelBg]
-	pack $f -fill both -expand true
+	# als Reiter nur in der Breite wachsen: in der Hoehe zoege der Rahmen die
+	# drei Symbole auseinander und liesse den Text in der Mitte schweben
+	pack $f -fill x -anchor n
 	grid $l1 -row 0 -column 0 -sticky nswe
 	grid $l2 -row 1 -column 0 -sticky nswe
 	grid $l3 -row 2 -column 0 -sticky nswe

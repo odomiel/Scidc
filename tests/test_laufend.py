@@ -522,6 +522,21 @@ class TestLaufend(unittest.TestCase):
                 self.assertEqual(INSTANZ.frage(f"llength [{nb} tabs]"), vorher)
                 self.assertEqual(INSTANZ.frage(f"{nb} select"), f"{nb}.board")
 
+    def test_ueber_fuellt_den_reiter(self):
+        """Seit 26.12.06-b4 waechst der Ueber-Dialog mit dem Reiter, statt
+        mit 580x400 klein in der Mitte zu stehen."""
+        dlg = ".application.infoDialog"
+        INSTANZ.frage("::info::openDialog .application; update")
+        try:
+            gross = INSTANZ.frage(f"list [winfo width {dlg}] [winfo height {dlg}]").split()
+            nb = INSTANZ.frage(f"list [winfo width {dlg}.top.nb] [winfo height {dlg}.top.nb]").split()
+            self.assertGreater(int(gross[0]), 800, "Reiter unerwartet schmal")
+            self.assertGreaterEqual(int(nb[0]), int(gross[0]) - 40, f"Breite {nb} in {gross}")
+            # unten stehen die Knoepfe des Dialogs
+            self.assertGreaterEqual(int(nb[1]), int(gross[1]) - 120, f"Hoehe {nb} in {gross}")
+        finally:
+            INSTANZ.frage(f"::application::closeDialog {dlg}; update; after 20; update")
+
     def test_brettkonfiguration_im_hauptmenue(self):
         """Seit 26.12.06-b2 steht die Brettkonfiguration auch im Hauptmenue
         unter Einstellungen; der Eintrag oeffnet den Reiter."""
