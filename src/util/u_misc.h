@@ -50,6 +50,13 @@ namespace time
 	bool getCurrentTime(struct tm& result);
 }
 
+namespace html
+{
+	/// Masks & < > " ' for text that comes from files (names, events)
+	/// and is written into generated HTML.
+	mstl::string escape(mstl::string const& s);
+}
+
 } // namespace misc
 } // namespace util
 

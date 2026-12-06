@@ -45,6 +45,7 @@ or fixed since the fork:</p>
   <li class="space">Likewise the PGN export options from the &ldquo;Setup&rdquo; menu; opened from the save dialog they remain a dialog</li>
   <li class="space">Open tabs (help with its page, log, About Scidc, player dictionary, board setup, engine administration, PGN export options) are remembered on exit and reopened at the next start; can be switched off under Setup &rarr; &ldquo;Remember open tabs&rdquo;</li>
   <li class="space">The board setup adapts to the window size: the preview uses the full height, and the board in it grows and shrinks with the window</li>
+  <li class="space">Player card and tournament table now show names containing special characters such as angle brackets, braces or percent signs correctly; such names are no longer interpreted as formatting.</li>
   <li class="space">Export offers only the formats Scidb, Scid and PGN; the never finished formats HTML, LaTeX and PDF have been removed. The language selection for comments is now respected on export.</li>
   <li class="space">Opening a game whose header data was changed from outside since it was last opened no longer warns that it may not be the expected game. The warning now only appears if the moves differ.</li>
   <li class="space">Saving a game whose database has been closed in the meantime now reopens that database. Previously the game was added as a new game to the current database.</li>

@@ -106,6 +106,29 @@ util::misc::file::suffix(mstl::string const& path)
 }
 
 
+mstl::string
+util::misc::html::escape(mstl::string const& s)
+{
+	mstl::string result;
+	result.reserve(s.size());
+
+	for (mstl::string::const_iterator i = s.begin(); i != s.end(); ++i)
+	{
+		switch (*i)
+		{
+			case '&':	result.append("&amp;", 5); break;
+			case '<':	result.append("&lt;", 4); break;
+			case '>':	result.append("&gt;", 4); break;
+			case '"':	result.append("&quot;", 6); break;
+			case '\'':	result.append("&#39;", 5); break;
+			default:		result += *i; break;
+		}
+	}
+
+	return result;
+}
+
+
 bool
 util::misc::time::getCurrentTime(struct tm& result)
 {

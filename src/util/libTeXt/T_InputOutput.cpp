@@ -129,8 +129,9 @@ createInput(Environment& env, mstl::string const& filename)
 		if (!InputOutput::searchFile(env.searchDirs(), pathname))
 			return 0;
 
-		stream->clear();
-		stream->open(pathname);
+		// bis 26.12.06-b39 stand hier stream->clear()/open() auf einem
+		// leeren auto_ptr
+		stream.reset(new mstl::ifstream(pathname));
 	}
 
 	if (!*stream)

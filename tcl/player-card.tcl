@@ -105,7 +105,11 @@ proc show {base variant args} {
 	set dlg [tk::toplevel .application.__card__[incr Counter] -class Scidc]
 	set Vars($key) $dlg
 	set Vars($key:open) 1
-	bind $dlg <Destroy> [namespace code [list Destroy $dlg $key %W 1]]
+	# Der Schluessel enthaelt den Spielernamen: in bind-Skripten muss ein "%"
+	# verdoppelt werden, sonst ersetzt bind es (bis 26.12.06-b39 zerfiel der
+	# Aufruf, und der Fehlerdialog hielt das Programm an)
+	set bkey [string map {% %%} $key]
+	bind $dlg <Destroy> [namespace code [list Destroy $dlg $bkey %W 1]]
 	wm withdraw $dlg
 
 	::font::html::setupFonts playercard
@@ -131,11 +135,12 @@ proc show {base variant args} {
 		-usevertscroll yes \
 		-keepvertscroll yes \
 		;
-	bind [winfo parent [$html drawable]] <ButtonPress-3> [namespace code [list PopupMenu $key]]
+	bind [winfo parent [$html drawable]] <ButtonPress-3> [namespace code [list PopupMenu $bkey]]
 	::font::html::addChangeFontSizeBindings playercard $dlg [list $html fontsize]
-	bind $html <<FontSizeChanged>> [namespace code [list FontSizeChanged %W $html $key]]
+	bind $html <<FontSizeChanged>> [namespace code [list FontSizeChanged %W $html $bkey]]
 	pack $html -fill both -expand yes
-	bind $html <Destroy> [list array unset [namespace current]::Vars $key*]
+	set pattern [string map {\\ \\\\ * \\* ? \\? [ \\[ ] \\]} $key]*
+	bind $html <Destroy> [list array unset [namespace current]::Vars [string map {% %%} $pattern]]
 	set id [::scidc::db::get playerKey $base $variant {*}$args]
 	set arguments [list $html $id $key $base $variant $name $args]
 	set updateCmd [list UpdatePlayer {*}$arguments]
@@ -437,7 +442,7 @@ proc UpdateContent {w id key base variant name playerCardArgs} {
 		\\def\\FormatFederation#code{\\%code\\%(#code)}
 		\\def\\DecimalPoint{[::locale::decimalPoint]}
 		\\def\\Lang{$::mc::langID}
-		\\def\\Title{$mc::PlayerCard: $name}
+		\\def\\Title{$mc::PlayerCard: [::util::texText $name]}
 		\\let\\Tracing\\$Options(debug:log)
 		\\def\\Label-White{$::mc::White}
 		\\def\\Label-Black{$::mc::Black}

@@ -34,6 +34,8 @@
 #include "T_Receptacle.h"
 #include "T_ListToken.h"
 #include "T_TextToken.h"
+
+#include "u_misc.h"
 #include "T_NumberToken.h"
 #include "T_Environment.h"
 
@@ -1165,8 +1167,9 @@ TournamentTable::emit(	TeXt::Receptacle& receptacle,
 	results->append(m_resultCount[result::Lost]);
 
 	header->append(receptacle.env().newUndefinedToken(descr));
-	header->append(m_event.name());
-	header->append(m_event.site()->name());
+	// Namen kommen aus der Datei und gehen ins HTML (bis 26.12.06-b39 unmaskiert)
+	header->append(util::misc::html::escape(m_event.name()));
+	header->append(util::misc::html::escape(m_event.site()->name()));
 	header->append(country::toString(m_event.site()->country()));
 	header->append(m_startDate ? m_startDate.asString() : mstl::string::empty_string);
 	header->append(m_endDate ? m_endDate.asString() : mstl::string::empty_string);
@@ -1217,7 +1220,7 @@ TournamentTable::emit(	TeXt::Receptacle& receptacle,
 		winDrawLoss->append(player->winDrawLoss[Player::Loss]);
 
 		data->append(country::toString(entry->findFederation()));
-		data->append(entry->name());
+		data->append(util::misc::html::escape(entry->name()));
 		data->append(player->elo);
 		data->append(player->score[scoringSystem]);
 		data->append(player->clashList.size());

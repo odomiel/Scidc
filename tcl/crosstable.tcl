@@ -745,7 +745,7 @@ proc UpdateContent {dlg {setup 0}} {
 
 	set preamble "
 		\\def\\Lang{$::mc::langID}
-		\\def\\Title{$mc::TournamentTable:$Vars(eventName)}
+		\\def\\Title{$mc::TournamentTable:[::util::texText $Vars(eventName)]}
 		\\def\\FormatDate#date{\\%date\\%#date}
 		\\def\\AverageRating{$mc::AverageRating}
 		\\def\\Category{$mc::Category}

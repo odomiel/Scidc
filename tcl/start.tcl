@@ -571,6 +571,17 @@ set altMask			[::scidc::tk::misc altMask?]
 set keyStateMask	[expr {$shiftMask | $lockMask | $controlMask | $altMask}]
 
 
+# Text aus Datenbanken fuer eine TeXt-Praeambel (Kreuztabelle,
+# Spieler-Steckbrief): erst fuer das erzeugte HTML maskieren, dann die
+# Sonderzeichen des TeXt-Tokenizers (\x ergibt das Zeichen x). Bis
+# 26.12.06-b39 gingen die Namen roh hinein: eine "}" leerte die Ausgabe,
+# Makros im Namen wurden ausgefuehrt.
+proc texText {s} {
+	set s [string map {& &amp; < &lt; > &gt; \" &quot; ' &#39; \n " " \r " "} $s]
+	return [regsub -all {[\\{}#%@^]} $s {\\&}]
+}
+
+
 proc databaseName {base {withExtension 1}} {
 	variable clipbaseName
 

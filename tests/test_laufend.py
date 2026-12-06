@@ -1325,6 +1325,82 @@ class TestDatenbank(unittest.TestCase):
                           "unset -nocomplain ::__probeCmd")
             INSTANZ.frage("::application::database::closeBase .application {%s}" % ziel)
 
+    def test_namen_im_steckbrief_und_in_der_kreuztabelle_maskiert(self):
+        """Seit 26.12.06-b39 gehen Spieler-, Turnier- und Ortsnamen maskiert
+        in das HTML von Spieler-Steckbrief und Kreuztabelle, und der Titel
+        wird fuer den TeXt-Tokenizer maskiert. Vorher stand ein <b> aus dem
+        Namen als Markup im HTML (in einer gespeicherten Kreuztabelle also
+        auch ein <script>), eine "}" leerte die Ausgabe, und \\input im Namen
+        wurde ausgefuehrt. Dazu: ein "%" im Namen zerlegte die bind-Skripte
+        des Steckbriefs, der Fehlerdialog hielt das Programm an."""
+        name = r"Weiss<b>f</b> & {K}} \input\nichtda #1 50% a@b"
+        event = r"Ev<i>k</i> & {x}} \input\nichtda"
+        html_name = r"Weiss&lt;b&gt;f&lt;/b&gt; &amp; {K}} \input\nichtda #1 50% a@b"
+        html_event = r"Ev&lt;i&gt;k&lt;/i&gt; &amp; {x}} \input\nichtda"
+        def tcl_text(t):
+            # unausgeglichene Klammern lassen sich nicht quotieren
+            return "[encoding convertfrom utf-8 [binary decode base64 %s]]" % (
+                base64.b64encode(t.encode("utf-8")).decode("ascii"))
+        ziel = self.datei("maskiert", "sci")
+        self.anlegen(ziel)
+        try:
+            self.importieren(ziel)
+            for g in (0, 1):
+                INSTANZ.frage(
+                    "apply {{ziel g name event} { "
+                    "foreach p [::scidc::db::get tags $g $ziel Normal] { lassign $p k v; set T($k) $v }; "
+                    "if {$T(White) eq {Weiss, W}} { set T(White) $name } else { set T(Black) $name }; "
+                    "set T(Event) $event; "
+                    "::scidc::db::update $ziel Normal $g [array get T] ::probeLog {} }} "
+                    "{%s} %d %s %s" % (ziel, g, tcl_text(name), tcl_text(event)))
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+        INSTANZ.frage("::application::database::openBase .application {%s} no" % ziel)
+        # Ergebnisse mitschneiden; die Huellen liegen in ::scidc::..., dort
+        # waere "set" ::scidc::db::set -- daher ::set
+        INSTANZ.frage("set ::__probeBg {}; set ::__probeBgAlt [interp bgerror {}]; "
+                      "interp bgerror {} {apply {{m o} { lappend ::__probeBg $m }}}; "
+                      "rename ::scidc::db::playerCard ::__probePc; "
+                      "proc ::scidc::db::playerCard {args} { ::lappend ::__probePcR [::__probePc {*}$args] }; "
+                      "rename ::scidc::crosstable::emit ::__probeCe; "
+                      "proc ::scidc::crosstable::emit {args} { ::set ::__probeCeR [::__probeCe {*}$args] }")
+        try:
+            INSTANZ.frage("set ::__probePcR {}; set ::__probeVorher [winfo children .application]; "
+                          "foreach i {0 1} { ::playercard::show {%s} Normal $i }; update" % ziel)
+            karte = INSTANZ.frage(
+                "foreach r $::__probePcR { lassign $r h l; "
+                "if {[string first Weiss $h] >= 0} { set ::__probeLog $l; break } }; set h")
+            self.assertIn("<title>", karte)
+            titel = karte.split("<title>")[1].split("</title>")[0]
+            self.assertTrue(titel.endswith(": " + html_name), titel)
+            self.assertEqual(INSTANZ.frage("set ::__probeLog"), "")
+            self.assertNotIn("<b>f</b>", karte)
+            self.assertGreaterEqual(karte.count(html_name), 2, "Titel und Namensfeld")
+
+            INSTANZ.frage("::crosstable::open .application {%s} Normal 0 0 game; update" % ziel)
+            tabelle = INSTANZ.frage("lindex $::__probeCeR 0")
+            self.assertEqual(INSTANZ.frage("lindex $::__probeCeR 1"), "")
+            titel = tabelle.split("<title>")[1].split("</title>")[0]
+            self.assertTrue(titel.endswith(":" + html_event) or titel.endswith(": " + html_event), titel)
+            self.assertIn(html_name, tabelle)
+            self.assertNotIn("<b>f</b>", tabelle)
+            self.assertNotIn("<i>k</i>", tabelle)
+
+            # Schliessen: die bind-Skripte tragen den Namen samt "%"
+            INSTANZ.frage("foreach w [winfo children .application] { "
+                          "if {$w ni $::__probeVorher && [winfo toplevel $w] eq $w} { destroy $w } }; "
+                          "update")
+            self.assertEqual(INSTANZ.frage("set ::__probeBg"), "")
+            self.assertEqual(INSTANZ.frage(
+                "llength [lsearch -all -glob [array names ::playercard::Vars] *Weiss*]"), "0")
+        finally:
+            INSTANZ.frage("rename ::scidc::db::playerCard {}; rename ::__probePc ::scidc::db::playerCard; "
+                          "rename ::scidc::crosstable::emit {}; rename ::__probeCe ::scidc::crosstable::emit; "
+                          "interp bgerror {} $::__probeBgAlt; "
+                          "unset -nocomplain ::__probeBg ::__probeBgAlt ::__probePcR ::__probeCeR "
+                          "::__probeLog ::__probeVorher")
+            INSTANZ.frage("::application::database::closeBase .application {%s}" % ziel)
+
     def test_dateiinfo_zeigt_partien_und_gesamtgroesse(self):
         """Seit 26.12.06-b32 zeigt die Dateiinfo des Dateidialogs (mittlere
         Maustaste) fuer eine Datenbank Partienzahl und Beschreibung, und die

@@ -41,6 +41,8 @@
 
 #include "m_hash.h"
 #include "m_map.h"
+#include "u_misc.h"
+
 #include "m_vector.h"
 #include "m_chunk_allocator.h"
 #include "m_algorithm.h"
@@ -3133,8 +3135,9 @@ Player::emitPlayerCard(	TeXt::Receptacle& receptacle,
 			titleList->append(title::toString(title));
 	}
 
-	receptacle.add("Forename", forename);
-	receptacle.add("Surname", surname);
+	// Namen und Lexikoneintraege gehen ins HTML (bis 26.12.06-b39 unmaskiert)
+	receptacle.add("Forename", util::misc::html::escape(forename));
+	receptacle.add("Surname", util::misc::html::escape(surname));
 	receptacle.add("ID-Fide", fideID);
 	receptacle.add("Sex", sex::toChar(player.findSex()));
 	receptacle.add("Species", species::toChar(player.findType()));
@@ -3154,7 +3157,7 @@ Player::emitPlayerCard(	TeXt::Receptacle& receptacle,
 			{
 				List pair(new ListToken);
 				pair->append(i->first);
-				pair->append(k->second);
+				pair->append(util::misc::html::escape(k->second));
 				wikiList->append(pair);
 			}
 		}
@@ -3174,9 +3177,9 @@ Player::emitPlayerCard(	TeXt::Receptacle& receptacle,
 		if (p->viafID())
 			receptacle.add("ID-VIAF", Value(p->viafID()));
 		if (!p->pndID().empty())
-			receptacle.add("ID-PND", p->pndID());
+			receptacle.add("ID-PND", util::misc::html::escape(p->pndID()));
 		if (!p->chessgamesID().empty())
-			receptacle.add("ID-ChessGames", p->chessgamesID());
+			receptacle.add("ID-ChessGames", util::misc::html::escape(p->chessgamesID()));
 	}
 
 	List gameCount(new ListToken);
