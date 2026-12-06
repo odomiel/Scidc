@@ -76,6 +76,7 @@ set Example								"Example"
 set UnsavedFiles						"This PGN file is unsaved."
 set FileIsRemoved						"File '%s' is removed. Please use the export dialog if you like to save this database."
 set FileIsNotWritable				"File '%s' is not writeable. Please use the export dialog if you like to save this database, or set this file writeable."
+set FileHasChanged					"File '%s' has been changed by another program since it was opened. The changes were not saved. Please use the export dialog if you like to save this database."
 set OverwriteOriginalFile			"Important note: The original file '%s' will be overwritten."
 set SetupPgnOptions					"Probably the PGN options should be set before saving."
 set CloseAllDeletedGames			"Close all deleted games of database '%s'?"
@@ -1754,13 +1755,18 @@ proc DoSaveChanges {parent base} {
 		set i [FindRecentFile $base]
 		if {$i >= 0} { lset RecentFiles $i 2 [::scidc::db::get usedencoding $base] }
 
-		# TODO
+		# Vorhandensein und Schreibrecht sind oben schon geprueft; offen bleibt,
+		# dass ein anderes Programm die Datei seit dem Oeffnen veraendert hat.
+		# Dann speichert MultiBase::save nicht -- bis 26.12.06-b25 ohne Hinweis.
 		switch $result {
 			IsUpTodate	{ ;# cannot happen }
 			IsReadonly	{ ;# cannot happen }
 			IsRemoved	{ ;# cannot happen }
 			Updated		{ ;# succesfully saved }
-			HasChanged	{}
+			HasChanged	{
+				set msg [format $mc::FileHasChanged [file tail $base]]
+				::dialog::error -parent $parent -message $msg
+			}
 		}
 	}
 

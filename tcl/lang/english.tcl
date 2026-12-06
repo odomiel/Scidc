@@ -590,6 +590,7 @@
 ::application::database::mc::UnsavedFiles						"This PGN file is unsaved."
 ::application::database::mc::FileIsRemoved					"File '%s' is removed. Please use the export dialog if you like to save this database."
 ::application::database::mc::FileIsNotWritable				"File '%s' is not writeable. Please use the export dialog if you like to save this database, or set this file writeable."
+::application::database::mc::FileHasChanged	"File '%s' has been changed by another program since it was opened. The changes were not saved. Please use the export dialog if you like to save this database."
 ::application::database::mc::OverwriteOriginalFile			"Important note: The original file '%s' will be overwritten."
 ::application::database::mc::SetupPgnOptions					"Probably the PGN options should be set before saving."
 ::application::database::mc::CloseAllDeletedGames			"Close all deleted games of database '%s'?"

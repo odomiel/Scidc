@@ -1212,6 +1212,37 @@ class TestDatenbank(unittest.TestCase):
                           "rename ::dialog::__info_probe ::dialog::info")
         self.assertEqual(angenommen, mit)
 
+    def test_pgn_speichern_meldet_fremde_aenderung(self):
+        """Seit 26.12.06-b25 meldet "Aenderungen speichern", wenn ein anderes
+        Programm die PGN-Datei seit dem Oeffnen veraendert hat. Gespeichert
+        wurde dann schon vorher nicht (MultiBase::save -> HasChanged), aber
+        ohne Hinweis -- die Aenderungen schienen gesichert."""
+        ziel = os.path.join(INSTANZ.heim, "fremd.pgn")
+        with open(self.pgn, "rb") as q, open(ziel, "wb") as z:
+            z.write(q.read())
+        INSTANZ.frage("::scidc::db::open {%s} ::probeLog {} ::probeProgress {}" % ziel)
+        INSTANZ.frage("rename ::dialog::error ::dialog::__error_probe; "
+                      "set ::__probeError {}; "
+                      "proc ::dialog::error {args} { lappend ::__probeError [dict get $args -message] }")
+        try:
+            INSTANZ.frage("::scidc::db::set delete 0 0 {%s} Normal 1" % ziel)
+            self.assertEqual(INSTANZ.frage("::scidc::db::get unsaved? {%s}" % ziel), "1")
+            # checkFileTime vergleicht die ctime in ganzen Sekunden -- eine
+            # Aenderung in derselben Sekunde wie das Oeffnen bliebe unbemerkt.
+            time.sleep(1.1)
+            zeit = os.path.getmtime(ziel) + 60
+            os.utime(ziel, (zeit, zeit))
+            INSTANZ.frage("toplevel .probeSave; update; "
+                          "::application::database::DoSaveChanges .probeSave {%s}" % ziel)
+            meldung = INSTANZ.frage("join $::__probeError")
+            self.assertEqual(meldung, INSTANZ.frage(
+                "format $::application::database::mc::FileHasChanged fremd.pgn"))
+        finally:
+            INSTANZ.frage("rename ::dialog::error {}; "
+                          "rename ::dialog::__error_probe ::dialog::error; "
+                          "catch {destroy .probeSave}; "
+                          "::scidc::db::close {%s}" % ziel)
+
     def test_jedes_format_nimmt_den_import_auf(self):
         """Hier ist das Format das *Ziel* -- also der Schreibpfad.
 
