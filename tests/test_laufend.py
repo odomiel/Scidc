@@ -1252,6 +1252,44 @@ class TestDatenbank(unittest.TestCase):
                           "rename ::dialog::__info_probe ::dialog::info")
         self.assertEqual(angenommen, mit)
 
+    def test_zugfolge_sortiert_nach_klassifikation(self):
+        """Seit 26.12.06-b30 sortiert die Spalte "Zugfolge" der Partienliste
+        nach der Klassifikation, wie die ECO-Spalte. Vorher nach der
+        Ausgangsstellung -- bei Partien aus der Grundstellung ueberall gleich,
+        die Reihenfolge blieb also die der Datei."""
+        quelle = os.path.join(INSTANZ.heim, "eroeffnungen.pgn")
+        partien = (("D", "1. d4 d5 2. c4 *"), ("A", "1. c4 e5 *"), ("C", "1. e4 e5 2. Nf3 *"))
+        with open(quelle, "w", encoding="utf-8") as f:
+            for weiss, zuege in partien:
+                f.write('[Event "?"]\n[Site "?"]\n[Date "????.??.??"]\n[Round "?"]\n'
+                        '[White "%s"]\n[Black "?"]\n[Result "*"]\n\n%s\n\n' % (weiss, zuege))
+        ziel = self.datei("eroeffnungen", "sci")
+        self.anlegen(ziel)
+        try:
+            INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                          % (ziel, quelle))
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+        # wie die Oberflaeche oeffnen: erst dann fuehrt Ansicht 0 die Partien
+        INSTANZ.frage("::application::database::openBase .application {%s} no" % ziel)
+        try:
+            def reihenfolge(spalte):
+                # erst auf die Dateireihenfolge (D A C) zuruecksetzen -- eine
+                # stabile Sortierung behielte sonst die vorige Reihenfolge
+                return INSTANZ.frage(
+                    "::scidc::db::sort gameInfo {%s} Normal "
+                    "[::gamestable::columnIndex number] 0 -ascending; "
+                    "::scidc::db::sort gameInfo {%s} Normal "
+                    "[::gamestable::columnIndex %s] 0 -ascending; "
+                    "set r {}; for {set i 0} {$i < 3} {incr i} { append r "
+                    "[::gamestable::column [::scidc::db::get gameInfo $i 0 {%s} Normal] white] }; "
+                    "set r" % (ziel, ziel, spalte, ziel))
+            self.assertEqual(reihenfolge("number"), "DAC")
+            self.assertEqual(reihenfolge("eco"), "ACD")
+            self.assertEqual(reihenfolge("moveList"), "ACD")
+        finally:
+            INSTANZ.roh("::application::database::closeBase .application {%s}" % ziel)
+
     def test_partie_speichern_meldet_fehler_ins_protokoll(self):
         """Seit 26.12.06-b29 meldet ::scidc::game::save einen Speicherfehler
         ueber den Protokoll-Rueckruf. cmdSave baute ihn aus objv[4]/objv[5]

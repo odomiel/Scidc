@@ -673,7 +673,6 @@ Selector::sort(Database const& db, attribute::game::ID attr, order::ID order, ra
 		case attribute::game::Material:					func = game::compMaterial; break;
 		case attribute::game::Idn:							func = game::compIdn; break;
 		case attribute::game::Position:					func = game::compPosition; break;
-		case attribute::game::MoveList:					func = game::compPosition; break; // TODO should be classification
 		case attribute::game::Acv:							func = game::compAcv; break;
 		case attribute::game::CommentEngFlag:			func = game::compEngFlag; break;
 		case attribute::game::CommentOthFlag:			func = game::compOthFlag; break;
@@ -722,6 +721,9 @@ Selector::sort(Database const& db, attribute::game::ID attr, order::ID order, ra
 				reverse(db);
 			return;
 
+		// Die Zugfolge sortiert nach ihrer Klassifikation, wie die ECO-Spalte. Bis
+		// 26.12.06-b30 nach der Ausgangsstellung -- fuer fast alle Partien dieselbe.
+		case attribute::game::MoveList:
 		case attribute::game::Eco:
 			func = db.format() == format::Scidb ? game::compUserEco : game::compEco;
 			break;
