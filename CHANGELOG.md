@@ -8,6 +8,7 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.06
 
+- **b37** – Partie wurde geaendert: Warnung nur noch, wenn sich die Zuege unterscheiden; abweichende Kopfdaten (z.B. von einem anderen Programm geaendert) laden die Partie ohne Warnung neu
 - **b36** – Partie speichern oeffnet die inzwischen geschlossene Datenbank der Partie wieder (sci/si3/si4/si5, ohne Wechsel dorthin), statt sie in die aktuelle Datenbank anzufuegen
 - **b35** – Ukrainische Figurenbuchstaben: fehlendes Leerzeichen machte aus Dame und Turm ein Element (Turm als lateinisches T); Import und Notation griffen daneben. Marke in comment.tcl durch Kommentar ersetzt
 - **b34** – Engine-Verwaltung fragt nach, bevor sie bei einer schon eingetragenen Engine Autor, E-Mail, Land, Elo, CCRL oder URL ersetzt; eine nicht ermittelte Elo/CCRL (0) ueberschreibt keine bekannte mehr

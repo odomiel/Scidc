@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.06 b36 Beta"
+	set version "26.12.06 b37 Beta"
 }
 
 
@@ -146341,9 +146341,11 @@ proc new {parent args} {
 		set crc [::scidc::game::query $loadPos checksum]
 
 		if {$crc ne [lindex $List $pos 5]} {
-			set msg [format $mc::GameHasChanged [expr {$number + 1}]]
-			set det $mc::GameHasChangedDetail
-			::dialog::warning -buttons {ok} -parent $parent -message $msg -detail $det
+			if {![OnlyIndexChanged [lindex $List $pos 5] $crc]} {
+				set msg [format $mc::GameHasChanged [expr {$number + 1}]]
+				set det $mc::GameHasChangedDetail
+				::dialog::warning -buttons {ok} -parent $parent -message $msg -detail $det
+			}
 			set pos -1
 		} elseif {[lindex $List $pos 1]} {
 			set reply [::dialog::question \
@@ -147300,6 +147302,11 @@ proc traverseHistory {headerScript gameScript} {
 }
 
 
+proc OnlyIndexChanged {old new} {
+	return [expr {[lindex $old 1] eq [lindex $new 1] && [lindex $old 0] ne [lindex $new 0]}]
+}
+
+
 proc openGame {parent index} {
 	variable History
 	variable List
@@ -147322,7 +147329,7 @@ proc openGame {parent index} {
 			set pos [new $parent -base $base -number $number -variant $variant]
 			if {$pos >= 0} {
 				set crcLoad [lindex $List $pos 5]
-				if {$crcLoad ne $crcHist} {
+				if {$crcLoad ne $crcHist && ![OnlyIndexChanged $crcHist $crcLoad]} {
 					set msg [format $mc::GameHasChanged [expr {$number + 1}]]
 					set det $mc::GameHasChangedDetail
 					::dialog::warning -buttons {ok} -parent $parent -message $msg -detail $det

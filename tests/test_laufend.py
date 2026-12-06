@@ -1376,6 +1376,73 @@ class TestDatenbank(unittest.TestCase):
                 unset -nocomplain ::__probeSave""")
             INSTANZ.roh("::application::database::closeBase .application {%s}" % ziel)
 
+    def test_geaenderte_kopfdaten_warnen_nicht(self):
+        """Seit 26.12.06-b37 warnt "Partie wurde geaendert" nur noch, wenn
+        sich die Zug-Pruefsumme unterscheidet. Andere Kopfdaten bei gleichen
+        Zuegen (geaendert von einem anderen Programm, waehrend die Pruefsumme
+        im Verlauf gespeichert lag) sind dieselbe Partie. Nachgestellt wird
+        die veraltete Pruefsumme, denn innerhalb einer Sitzung fuehren
+        Update und UpdateHistory sie nach -- dort gab es nie eine Warnung."""
+        ziel = self.datei("kopfdaten", "sci")
+        self.anlegen(ziel)
+        try:
+            INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                          % (ziel, self.pgn))
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+        INSTANZ.frage("::application::database::openBase .application {%s} no" % ziel)
+        INSTANZ.frage("""
+            set ::__probeWarn {}
+            rename ::dialog::warning ::dialog::__warning_probe
+            proc ::dialog::warning {args} { lappend ::__probeWarn x; return ok }""")
+        offen = []
+        try:
+            def oeffnen():
+                p = INSTANZ.frage("::game::new .application -base {%s} -number 0 -variant Normal" % ziel)
+                offen.append(p)
+                return p
+
+            def schliessen(p):
+                INSTANZ.frage("::application::pgn::release %s; update" % p)
+                while p in offen:
+                    offen.remove(p)
+
+            def warnungen():
+                n = INSTANZ.frage("llength $::__probeWarn")
+                INSTANZ.frage("set ::__probeWarn {}")
+                return n
+
+            # aus dem Verlauf: nur die Index-Pruefsumme veraltet
+            for teil, erwartet in ((0, "0"), (1, "1")):
+                p = oeffnen()
+                schliessen(p)
+                i = INSTANZ.frage("lsearch -exact -index {1 0} $::game::History {%s}" % ziel)
+                INSTANZ.frage("lset ::game::History %s 2 %s 4711" % (i, teil))
+                self.assertEqual(INSTANZ.frage("::game::openGame .application %s" % i), "1")
+                offen.append(INSTANZ.frage("::scidc::game::current"))
+                self.assertEqual(warnungen(), erwartet, "Verlauf, Teil %d veraltet" % teil)
+                schliessen(offen[-1])
+
+            # offene Partie: neu geladen wird in beiden Faellen (ein unveraenderter,
+            # ungesperrter Platz wird dabei wiederverwendet), gewarnt nur bei den Zuegen
+            for teil, erwartet in ((0, "0"), (1, "1")):
+                p = oeffnen()
+                INSTANZ.frage("lset ::game::List %s 5 %s 4711" % (p, teil))
+                q = oeffnen()
+                self.assertEqual(warnungen(), erwartet, "offen, Teil %d veraltet" % teil)
+                self.assertNotIn("4711", INSTANZ.frage("lindex $::game::List %s 5" % q))
+                for x in sorted(set(offen)):
+                    schliessen(x)
+                del offen[:]
+        finally:
+            for p in sorted(set(offen)):
+                INSTANZ.roh("::application::pgn::release %s; update" % p)
+            INSTANZ.frage("""
+                rename ::dialog::warning {}
+                rename ::dialog::__warning_probe ::dialog::warning
+                unset -nocomplain ::__probeWarn""")
+            INSTANZ.roh("::application::database::closeBase .application {%s}" % ziel)
+
     def test_partie_speichern_meldet_fehler_ins_protokoll(self):
         """Seit 26.12.06-b29 meldet ::scidc::game::save einen Speicherfehler
         ueber den Protokoll-Rueckruf. cmdSave baute ihn aus objv[4]/objv[5]

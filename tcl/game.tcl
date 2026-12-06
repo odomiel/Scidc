@@ -175,10 +175,15 @@ proc new {parent args} {
 		set crc [::scidc::game::query $loadPos checksum]
 
 		if {$crc ne [lindex $List $pos 5]} {
-			# TODO: open new slot iff only crc-index differs
-			set msg [format $mc::GameHasChanged [expr {$number + 1}]]
-			set det $mc::GameHasChangedDetail
-			::dialog::warning -buttons {ok} -parent $parent -message $msg -detail $det
+			# Eine Pruefsumme {Index Zuege}. Weichen nur die Kopfdaten ab, ist es
+			# dieselbe Partie: neuer Platz ohne Warnung (seit 26.12.06-b37).
+			# Gemessen: solange Scidc die Datenbank offen hat, fuehrt Update die
+			# Pruefsumme nach; abweichen kann sie nach Aenderungen von aussen.
+			if {![OnlyIndexChanged [lindex $List $pos 5] $crc]} {
+				set msg [format $mc::GameHasChanged [expr {$number + 1}]]
+				set det $mc::GameHasChangedDetail
+				::dialog::warning -buttons {ok} -parent $parent -message $msg -detail $det
+			}
 			set pos -1
 		} elseif {[lindex $List $pos 1]} {
 			set reply [::dialog::question \
@@ -1147,6 +1152,11 @@ proc traverseHistory {headerScript gameScript} {
 }
 
 
+proc OnlyIndexChanged {old new} {
+	return [expr {[lindex $old 1] eq [lindex $new 1] && [lindex $old 0] ne [lindex $new 0]}]
+}
+
+
 proc openGame {parent index} {
 	variable History
 	variable List
@@ -1169,8 +1179,10 @@ proc openGame {parent index} {
 			set pos [new $parent -base $base -number $number -variant $variant]
 			if {$pos >= 0} {
 				set crcLoad [lindex $List $pos 5]
-				if {$crcLoad ne $crcHist} {
-					# TODO: open new slot iff only crc-index differs
+				# Der Verlauf ueberdauert Sitzungen; seine Pruefsumme veraltet, wenn
+				# ein anderes Programm die Datenbank aendert. Andere Kopfdaten bei
+				# gleichen Zuegen sind kein Grund zur Warnung (seit 26.12.06-b37).
+				if {$crcLoad ne $crcHist && ![OnlyIndexChanged $crcHist $crcLoad]} {
 					set msg [format $mc::GameHasChanged [expr {$number + 1}]]
 					set det $mc::GameHasChangedDetail
 					::dialog::warning -buttons {ok} -parent $parent -message $msg -detail $det
