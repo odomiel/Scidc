@@ -1341,6 +1341,41 @@ class TestDatenbank(unittest.TestCase):
         finally:
             INSTANZ.roh("::application::database::closeBase .application {%s}" % ziel)
 
+    def test_speichern_oeffnet_die_geschlossene_datenbank_der_partie(self):
+        """Seit 26.12.06-b36 oeffnet "Partie ersetzen" die Datenbank der
+        Partie wieder, wenn sie inzwischen geschlossen wurde. Vorher wurde
+        daraus stillschweigend "in die aktuelle Datenbank anfuegen"."""
+        ziel = self.datei("wiederoeffnen", "sci")
+        self.anlegen(ziel)
+        try:
+            INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                          % (ziel, self.pgn))
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+        INSTANZ.frage("::application::database::openBase .application {%s} no" % ziel)
+        pos = INSTANZ.frage("::scidc::game::current")
+        INSTANZ.frage("::scidc::game::load %s {%s} Normal 0" % (pos, ziel))
+        INSTANZ.frage("::application::database::closeBase .application {%s}" % ziel)
+        self.assertEqual(INSTANZ.frage("::scidc::db::get open? {%s}" % ziel), "0")
+        INSTANZ.frage("""
+            set ::__probeSave {}
+            rename ::dialog::save::open ::dialog::save::__open_probe
+            proc ::dialog::save::open {parent base variant position args} {
+                set ::__probeSave [list $base $variant $args]
+            }""")
+        try:
+            INSTANZ.frage("::application::pgn::saveGame replace")
+            self.assertEqual(INSTANZ.frage("set ::__probeSave"), "%s Normal 1" % ziel)
+            self.assertEqual(INSTANZ.frage("::scidc::db::get open? {%s}" % ziel), "1")
+            # die aktuelle Datenbank wechselt dabei nicht
+            self.assertNotEqual(INSTANZ.frage("::scidc::db::get name"), ziel)
+        finally:
+            INSTANZ.frage("""
+                rename ::dialog::save::open {}
+                rename ::dialog::save::__open_probe ::dialog::save::open
+                unset -nocomplain ::__probeSave""")
+            INSTANZ.roh("::application::database::closeBase .application {%s}" % ziel)
+
     def test_partie_speichern_meldet_fehler_ins_protokoll(self):
         """Seit 26.12.06-b29 meldet ::scidc::game::save einen Speicherfehler
         ueber den Protokoll-Rueckruf. cmdSave baute ihn aus objv[4]/objv[5]

@@ -8,6 +8,7 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.06
 
+- **b36** – Partie speichern oeffnet die inzwischen geschlossene Datenbank der Partie wieder (sci/si3/si4/si5, ohne Wechsel dorthin), statt sie in die aktuelle Datenbank anzufuegen
 - **b35** – Ukrainische Figurenbuchstaben: fehlendes Leerzeichen machte aus Dame und Turm ein Element (Turm als lateinisches T); Import und Notation griffen daneben. Marke in comment.tcl durch Kommentar ersetzt
 - **b34** – Engine-Verwaltung fragt nach, bevor sie bei einer schon eingetragenen Engine Autor, E-Mail, Land, Elo, CCRL oder URL ersetzt; eine nicht ermittelte Elo/CCRL (0) ueberschreibt keine bekannte mehr
 - **b33** – Export in eine Scidb-Datenbank: `White/BlackRatingDiff` gehört jetzt zur Vorgabe der übernommenen Tags (TODO in `export.tcl`). Die Wertungsänderung gehört bei Online-Partien zum Datensatz und ging sonst verloren, sofern man sie nicht von Hand ankreuzte. Lage 3 prüft es, gegengeprobt

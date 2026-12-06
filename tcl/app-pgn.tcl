@@ -564,8 +564,7 @@ proc saveGame {mode {base ""}} {
 	set position [::scidc::game::current]
 	set parent $Vars(main)
 	lassign [::scidc::game::link? $position] myBase variant index
-	if {![::scidc::db::get open? $myBase]} {
-		# TODO: try to open database instead
+	if {![::scidc::db::get open? $myBase] && ![ReopenBase $parent $myBase $variant]} {
 		set myBase [::scidc::db::get name]
 		set variant [::scidc::db::get variant? $myBase]
 		set index -1
@@ -589,6 +588,20 @@ proc saveGame {mode {base ""}} {
 		replace	{ ::dialog::save::open $parent $base $variant $position $number }
 		moves		{ replaceMoves $parent $base $variant $position $number }
 	}
+}
+
+
+# Seit 26.12.06-b36: die Partie stammt aus einer inzwischen geschlossenen
+# Datenbank. Statt sie in die aktuelle anzufuegen, wird ihre Datenbank wieder
+# geoeffnet (ohne den Wechsel dorthin), sofern sie beschreibbar ist. PGN
+# kommt nur schreibgeschuetzt zurueck und bleibt deshalb beim alten Weg.
+proc ReopenBase {parent base variant} {
+	if {[string tolower [file extension $base]] ni {.sci .si3 .si4 .si5}} { return 0 }
+	if {![file readable $base]} { return 0 }
+	if {![::application::database::openBase $parent $base no -switchToBase 0]} { return 0 }
+	if {![::scidc::db::get open? $base]} { return 0 }
+	if {[::scidc::db::get readonly? $base $variant]} { return 0 }
+	return [expr {$variant in [::scidc::db::get variants $base]}]
 }
 
 

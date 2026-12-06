@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.06 b35 Beta"
+	set version "26.12.06 b36 Beta"
 }
 
 
@@ -117209,7 +117209,7 @@ proc saveGame {mode {base ""}} {
 	set position [::scidc::game::current]
 	set parent $Vars(main)
 	lassign [::scidc::game::link? $position] myBase variant index
-	if {![::scidc::db::get open? $myBase]} {
+	if {![::scidc::db::get open? $myBase] && ![ReopenBase $parent $myBase $variant]} {
 		set myBase [::scidc::db::get name]
 		set variant [::scidc::db::get variant? $myBase]
 		set index -1
@@ -117233,6 +117233,16 @@ proc saveGame {mode {base ""}} {
 		replace	{ ::dialog::save::open $parent $base $variant $position $number }
 		moves		{ replaceMoves $parent $base $variant $position $number }
 	}
+}
+
+
+proc ReopenBase {parent base variant} {
+	if {[string tolower [file extension $base]] ni {.sci .si3 .si4 .si5}} { return 0 }
+	if {![file readable $base]} { return 0 }
+	if {![::application::database::openBase $parent $base no -switchToBase 0]} { return 0 }
+	if {![::scidc::db::get open? $base]} { return 0 }
+	if {[::scidc::db::get readonly? $base $variant]} { return 0 }
+	return [expr {$variant in [::scidc::db::get variants $base]}]
 }
 
 
