@@ -47,7 +47,6 @@
 
 #include "u_match.h"
 
-#include "T_Controller.h"
 
 #include "sys_utf8_codec.h"
 #include "sys_file.h"
@@ -79,7 +78,6 @@ static char const* CmdFind				= "::scidc::view::find";
 static char const* CmdMap				= "::scidc::view::map";
 static char const* CmdNew				= "::scidc::view::new";
 static char const* CmdOpen				= "::scidc::view::open?";
-static char const* CmdPrint			= "::scidc::view::print";
 static char const* CmdSearch			= "::scidc::view::search";
 static char const* CmdStrip			= "::scidc::view::strip";
 static char const* CmdSubscribe		= "::scidc::view::subscribe";
@@ -769,113 +767,6 @@ cmdExport(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 
 
 static int
-cmdPrint(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
-{
-	struct Log : public TeXt::Controller::Log
-	{
-		void error(mstl::string const& msg) { str = msg; }
-		mstl::string str;
-	};
-
-	if (objc != 17)
-	{
-		Tcl_WrongNumArgs(
-			ti, 1, objv,
-			"<database> <variant> <view> <file> <search-path> <script-path> <preamble> <flags> "
-			" <options> <nag-map> <languages> <trace> <progress-cmd> <progress-arg> "
-			"<log-cmd> <log-arg>");
-		return TCL_ERROR;
-	}
-
-	char const*		database			= stringFromObj(objc, objv, 1);
-	variant::Type	variant			= tcl::game::variantFromObj(objc, objv, 2);
-	unsigned			view				= unsignedFromObj(objc, objv, 3);
-	char const*		filename			= stringFromObj(objc, objv, 4);
-	char const* 	searchPath		= stringFromObj(objc, objv, 5);
-	mstl::string 	scriptPath		= stringFromObj(objc, objv, 6);
-	mstl::string 	preamble			= stringFromObj(objc, objv, 7);
-	unsigned			flags				= unsignedFromObj(objc, objv, 8);
-	unsigned			options			= unsignedFromObj(objc, objv, 9);
-	Tcl_Obj*			mapObj			= objectFromObj(objc, objv, 10);
-	Tcl_Obj*			languageList	= objectFromObj(objc, objv, 11);
-	char const*		trace				= stringFromObj(objc, objv, 12);
-
-	Progress				progress(objv[13], objv[14]);
-	tcl::Log				log(objv[15], objv[16]);
-	Cursor&				cursor(scidb->cursor(database, variant));
-	View&					v(cursor.view(view));
-	View::NagMap		nagMap;
-	View::Languages	languages;
-	int					significant;
-
-	::memset(nagMap, 0, sizeof(nagMap));
-
-		Tcl_Size nagObjc;
-		Tcl_Obj** nagObjs;
-	if (Tcl_ListObjGetElements(ti, mapObj, &nagObjc, &nagObjs) != TCL_OK)
-		error(CmdExport, 0, 0, "invalid nag map");
-
-	for (Tcl_Size i = 0; i < nagObjc; ++i)
-	{
-		Tcl_Obj** pair;
-		Tcl_Size nelems;
-
-		if (Tcl_ListObjGetElements(ti, nagObjs[i], &nelems, &pair) != TCL_OK || nelems != 2)
-			error(CmdExport, 0, 0, "invalid nag map");
-
-		int lhs = intFromObj(2, pair, 0);
-		int rhs = intFromObj(2, pair, 1);
-
-		if (lhs >= nag::Scidb_Last || rhs >= nag::Scidb_Last)
-			error(CmdExport, 0, 0, "invalid nag map values");
-
-		nagMap[lhs] = rhs;
-	}
-
-	TeXt::Controller::LogP myLog(new Log);
-	TeXt::Controller controller(searchPath, TeXt::Controller::AbortMode, myLog);
-	mstl::istringstream src(preamble);
-	mstl::ofstream dst(sys::file::internalName(filename));
-	mstl::ostringstream out;
-
-	if (controller.processInput(src, dst, &out, &out) >= 0)
-	{
-		int rc = controller.processInput(scriptPath, dst, &out, &out);
-
-		if (rc == TeXt::Controller::OpenInputFileFailed)
-			out.write(((Log*)myLog.get())->str);
-	}
-
-	significant = view::makeLangList(ti, CmdPrint, languageList, languages);
-
-	if (significant == -1)
-		return TCL_ERROR;
-
-	setResult(v.printGames(	controller.environment(),
-									format::LaTeX,
-									flags,
-									options,
-									nagMap,
-									significant == 0 ? nullptr : &languages,
-									significant,
-									nullptr, // illegal game count not used here
-									log,
-									progress));
-
-	{
-		mstl::string log(out.str());
-
-		if (!log.empty() && log.back() == '\n')
-			log.set_size(log.size() - 1);
-
-		Tcl_SetVar2Ex(ti, trace, 0, Tcl_NewStringObj(log, Tcl_SizeFromSizeT(log.size())), TCL_GLOBAL_ONLY);
-	}
-
-	return TCL_OK;
-}
-
-
-static int
 cmdMap(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 {
 	char const*		attr		= stringFromObj(objc, objv, 1);
@@ -1095,7 +986,6 @@ init(Tcl_Interp* ti)
 	createCommand(ti, CmdMap,				cmdMap);
 	createCommand(ti, CmdNew,				cmdNew);
 	createCommand(ti, CmdOpen,				cmdOpen);
-	createCommand(ti, CmdPrint,			cmdPrint);
 	createCommand(ti, CmdSearch,			cmdSearch);
 	createCommand(ti, CmdStrip,			cmdStrip);
 	createCommand(ti, CmdSubscribe,		cmdSubscribe);

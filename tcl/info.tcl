@@ -1079,7 +1079,6 @@ inside the AppImage; the remaining ones are compiled into the program.
   Tkhtml3                    Scidb ed.  BSD 3-clause
   TkDND                      Scidb ed.  Tcl/Tk-style license
   Anti-Grain Geometry        2.x        GNU GPL v2 or later
-  libharu                    Scidb ed.  zlib/libpng-style license
   libhyphenate               Scidb ed.  GNU LGPL v2.1 or later
   libTeXt                    Scidb ed.  GNU GPL v2 or later
   JPEG decoder               Scidb ed.  GNU GPL v2 or later
@@ -1304,7 +1303,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ========================================================================
 zlib license
-(zlib, minizip-ng, libharu)
+(zlib, minizip-ng)
 ========================================================================
 
     THE ZLIB/LIBPNG LICENSE       (copy from opensource.org)

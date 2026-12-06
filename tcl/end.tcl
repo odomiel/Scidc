@@ -305,7 +305,6 @@ if {[catch {
 			set ::export::Values(pgn,encoding) iso8859-1
 			set ::export::Values(scid,encoding) utf-8
 			set ::export::Values(scidb,encoding) utf-8
-			set ::export::Values(pdf,encoding) iso8859-1
 			set ::crosstable::RecentlyUsedHistory {}
 			set ::crosstable::MostRecentHistory {}
 		}
@@ -325,9 +324,6 @@ if {[catch {
 			array unset ::browser::Options tabstop-*
 			set ::browser::Options(board:size:ext) $::browser::Options(board:size)
 			array unset ::load::mc::ChessgamesComLinks
-			set ::export::Values(html,moves,notation) san
-			set ::export::Values(pdf,moves,notation) san
-			set ::export::Values(tex,moves,notation) san
 			for {set i 0} {$i < [llength $::game::History]} {incr i} {
 				set crc [lindex $::game::History $i 2 0]
 				if {$crc < 0} { lset ::game::History $i 2 0 [expr {$crc + 4294967296}] }

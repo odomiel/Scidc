@@ -17,7 +17,7 @@
 # Objekte landen dort.
 #
 # Instrumentiert wird nur eigener Code (mstl, sys, util, db, app). Die
-# Fremdbibliotheken (libTeXt, libharu, libhyphenate, minizip, expat, zlib,
+# Fremdbibliotheken (libTeXt, libhyphenate, minizip, expat, zlib,
 # zziplib, LZMA SDK) kommen gebaut aus dem echten Baum: der Sanitizer wirkt je
 # Uebersetzungseinheit, und ihre Treffer waeren hier nicht zu verantworten.
 #
@@ -54,7 +54,7 @@ BASIS=$(sed -n 's/^EXTRA_CXXFLAGS *= *//p' Makefile.in)
 # Die Fremdbibliotheken muessen im echten Baum liegen; sie werden hier
 # nur verlinkt, nicht uebersetzt.
 FREMD=""
-for lib in util/libTeXt/libTeXt.a util/libharu/libharu.a \
+for lib in util/libTeXt/libTeXt.a \
            util/libhyphenate/libhyphenate.a util/minizip/libminizip.a \
            util/lzma/liblzma7z.a; do
 	if [ ! -f "src/$lib" ]; then

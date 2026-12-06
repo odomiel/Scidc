@@ -52,7 +52,6 @@
 #include "db_var_consumer.h"
 #include "db_pgn_writer.h"
 
-#include "T_Controller.h"
 
 #include "u_progress.h"
 
@@ -111,7 +110,6 @@ static char const* CmdPaste			= "::scidc::game::paste";
 static char const* CmdPly				= "::scidc::game::ply";
 static char const* CmdPop				= "::scidc::game::pop";
 static char const* CmdPosition		= "::scidc::game::position";
-static char const* CmdPrint			= "::scidc::game::print";
 static char const* CmdPromoted		= "::scidc::game::promoted";
 static char const* CmdPush				= "::scidc::game::push";
 static char const* CmdQuery			= "::scidc::game::query";
@@ -3764,127 +3762,6 @@ cmdToPGN(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 
 
 static int
-cmdPrint(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
-{
-	struct Log : public TeXt::Controller::Log
-	{
-		void error(mstl::string const& msg) { str = msg; }
-		mstl::string str;
-	};
-
-	if (objc < 5 || ((objc - 5) % 2) == 1)
-	{
-		Tcl_WrongNumArgs(
-			ti, 1, objv,
-			"<file> <search-path> <script-path> <preamble> ?-flags <flags> "
-			"-options <options> -nags <nag-map> -languages <languages> -trace <trace>?");
-		return TCL_ERROR;
-	}
-
-	char const*		filename			= stringFromObj(static_cast<unsigned>(objc), objv, 1);
-	char const* 	searchPath		= stringFromObj(static_cast<unsigned>(objc), objv, 2);
-	mstl::string 	scriptPath		= stringFromObj(static_cast<unsigned>(objc), objv, 3);
-	mstl::string 	preamble			= stringFromObj(static_cast<unsigned>(objc), objv, 4);
-	unsigned			flags				= 0;
-	unsigned			options			= 0;
-	char const*		trace				= "";
-
-	View::NagMap		nagMap;
-	View::Languages	languages;
-	int					significant(-1);
-	char const*			option;
-
-	while (objc > 6 && *(option = stringFromObj(static_cast<unsigned>(objc), objv, objc - 2)) == '-')
-	{
-		if (equal(option, "-flags"))
-		{
-			flags = unsignedFromObj(objc, objv, objc - 1);
-		}
-		else if (equal(option, "-options"))
-		{
-			options = unsignedFromObj(objc, objv, objc - 1);
-		}
-		else if (equal(option, "-nags"))
-		{
-			Tcl_Obj* mapObj = objv[objc - 1];
-			Tcl_Size nagObjc;
-			Tcl_Obj** nagObjs;
-
-			if (Tcl_ListObjGetElements(ti, mapObj, &nagObjc, &nagObjs) != TCL_OK)
-				error(CmdExport, 0, 0, "invalid nag map");
-
-			for (Tcl_Size i = 0; i < nagObjc; ++i)
-			{
-				Tcl_Obj** pair;
-				Tcl_Size nelems;
-
-				if (Tcl_ListObjGetElements(ti, nagObjs[i], &nelems, &pair) != TCL_OK || nelems != 2)
-					error(CmdPrint, 0, 0, "invalid nag map");
-
-				int lhs = intFromObj(2, pair, 0);
-				int rhs = intFromObj(2, pair, 1);
-
-				if (lhs >= nag::Scidb_Last || rhs >= nag::Scidb_Last)
-					error(CmdPrint, 0, 0, "invalid nag map values");
-
-				nagMap[lhs] = rhs;
-			}
-		}
-		else if (equal(option, "-languages"))
-		{
-			if ((significant = ::tcl::view::makeLangList(ti, CmdPrint, objv[objc - 1], languages)) == -1)
-				return TCL_ERROR;
-		}
-		else if (equal(option, "-trace"))
-		{
-			trace = stringFromObj(static_cast<unsigned>(objc), objv, objc - 1);
-		}
-		else
-		{
-			return error (CmdPrint, nullptr, nullptr, "unexpected option '%s'", option);
-		}
-
-		objc -= 2;
-	}
-	::memset(nagMap, 0, sizeof(nagMap));
-
-	TeXt::Controller::LogP myLog(new Log);
-	TeXt::Controller controller(searchPath, TeXt::Controller::AbortMode, myLog);
-	mstl::istringstream src(preamble);
-	mstl::ofstream dst(sys::file::internalName(filename));
-	mstl::ostringstream out;
-
-	if (controller.processInput(src, dst, &out, &out) >= 0)
-	{
-		int rc = controller.processInput(scriptPath, dst, &out, &out);
-
-		if (rc == TeXt::Controller::OpenInputFileFailed)
-			out.write(((Log*)myLog.get())->str);
-	}
-
-	Scidb->printGame(	Application::InvalidPosition,
-							controller.environment(),
-							format::LaTeX,
-							flags,
-							options,
-							nagMap,
-							significant == 0 ? nullptr : &languages,
-							significant);
-
-	{
-		mstl::string log(out.str());
-
-		if (!log.empty() && log.back() == '\n')
-			log.set_size(log.size() - 1);
-
-		Tcl_SetVar2Ex(ti, trace, 0, newObj(log), TCL_GLOBAL_ONLY);
-	}
-
-	return TCL_OK;
-}
-
-
-static int
 cmdCopy(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 {
 	char const* cmd = stringFromObj(static_cast<unsigned>(objc), objv, 1);
@@ -4143,7 +4020,6 @@ init(Tcl_Interp* ti)
 	createCommand(ti, CmdPly,				cmdPly);
 	createCommand(ti, CmdPop,				cmdPop);
 	createCommand(ti, CmdPosition,		cmdPosition);
-	createCommand(ti, CmdPrint,			cmdPrint);
 	createCommand(ti, CmdPromoted,		cmdPromoted);
 	createCommand(ti, CmdPush,				cmdPush);
 	createCommand(ti, CmdQuery,			cmdQuery);

@@ -42,7 +42,6 @@
 #include "db_board.h"
 #include "db_line.h"
 #include "db_pgn_writer.h"
-#include "db_latex_writer.h"
 #include "db_producer.h"
 #include "db_exception.h"
 
@@ -1403,7 +1402,7 @@ Application::recode(Cursor& cursor, mstl::string const& encoding, util::Progress
 			break;
 
 		case format::Pgn:
-		case format::LaTeX:
+		case format::Invalid:
 			// cannot happen
 			break;
 	}
@@ -3563,43 +3562,6 @@ Application::mergeGame(	unsigned primary,
 	}
 
 	return true;
-}
-
-
-void
-Application::printGame(	unsigned position,
-								TeXt::Environment& environment,
-								format::Type format,
-								unsigned flags,
-								unsigned options,
-								NagMap const& nagMap,
-								Languages const* languages,
-								unsigned significantLanguages) const
-{
-	M_REQUIRE(containsGameAt(position));
-
-	EditGame const& game = *m_gameMap.find(position)->second;
-
-	// save changes in new scratch game before printing
-
-	switch (int(format))
-	{
-		case format::LaTeX:
-			{
-				LaTeXWriter	writer(	game.sink.cursor->database().format(),
-											flags,
-											options,
-											nagMap,
-											languages,
-											significantLanguages,
-											environment);
-				game.sink.cursor->database().exportGame(game.sink.index, writer);
-			}
-			break;
-
-		default:
-			M_RAISE("unsupported format");
-	}
 }
 
 

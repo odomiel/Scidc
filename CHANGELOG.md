@@ -8,6 +8,7 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.06
 
+- **b38** – HTML-, LaTeX- und PDF-Export entfernt (im Dialog nur Attrappen): Exportdialog bietet Scidb, Scid und PGN; entfallen sind ::scidc::game::print und ::scidc::view::print, Application::printGame, View::printGames, die Document-, LaTeX-, HTML- und PDF-Writer, format::LaTeX, libharu und latex-skak.eXt. Dabei behoben: die Sprachwahl im Kommentarreiter kam beim Export nicht an (Keine Kommentare und Alle Sprachen ohne Wirkung, Liste aus Values(tex,...) gelesen; fuer eine einzelne Partie wurden immer alle Sprachen exportiert)
 - **b37** – Partie wurde geaendert: Warnung nur noch, wenn sich die Zuege unterscheiden; abweichende Kopfdaten (z.B. von einem anderen Programm geaendert) laden die Partie ohne Warnung neu
 - **b36** – Partie speichern oeffnet die inzwischen geschlossene Datenbank der Partie wieder (sci/si3/si4/si5, ohne Wechsel dorthin), statt sie in die aktuelle Datenbank anzufuegen
 - **b35** – Ukrainische Figurenbuchstaben: fehlendes Leerzeichen machte aus Dame und Turm ein Element (Turm als lateinisches T); Import und Notation griffen daneben. Marke in comment.tcl durch Kommentar ersetzt

@@ -34,7 +34,6 @@ LIBS = \
 	util/libutil.a \
 	sys/libsys.a \
 	util/libTeXt/libTeXt.a \
-	util/libharu/libharu.a \
 	mstl/libmstl.a \
 	util/libhyphenate/libhyphenate.a \
 	util/universalchardet/libchardet.a \
@@ -73,7 +72,7 @@ ALL_LIBS = $(LIBS) $(TCL_LIBRARY) $(ZZIPLIB_LIB) $(MINIZIP_LIB) $(ZLIB_LIB) $(EX
 ALL_TK_LIBS = $(TCL_LIBS) $(TK_LIBS) $(TK_LIBRARY) $(X_LIBRARY)
 #ALL_TK_LIBS = $(TCL_LIBS) $(TK_LIBS) -L/usr/local/lib -ltk $(X_LIBRARY)
 
-SUBDIRS = db app mstl sys tcl tk/jpeg tk/svg/agg tk/svg tk/treectrl tk/html tk/text tk/tkdnd tk util util/minizip util/libTeXt util/libharu util/universalchardet util/libhyphenate util/lzma $(LIB_SUBDIRS)
+SUBDIRS = db app mstl sys tcl tk/jpeg tk/svg/agg tk/svg tk/treectrl tk/html tk/text tk/tkdnd tk util util/minizip util/libTeXt util/universalchardet util/libhyphenate util/lzma $(LIB_SUBDIRS)
 
 TARGETS = extend_eco dump_eco code2eco eco2code best_move guess_move pawn_progress cdb2sci $(TK_PROGRAM) $(TCL_PROGRAM)
 
@@ -236,9 +235,6 @@ util/minizip/libminizip.a:
 
 util/zzip/libzzip.a:
 	$(MAKE) -C util/zzip
-
-util/libharu/libharu.a:
-	$(MAKE) -C util/libharu
 
 util/libTeXt/libTeXt.a:
 	$(MAKE) -C util/libTeXt

@@ -4,7 +4,7 @@
 #
 #   * die Engines aus tcl/engines/downloads.dat
 #   * Tcl/Tk (Vorgabeversion in build-tcltk.sh)
-#   * die aus dem Baum gebauten Bibliotheken: minizip-ng, libharu, zziplib,
+#   * die aus dem Baum gebauten Bibliotheken: minizip-ng, zziplib,
 #     expat, zlib, LZMA SDK (7-Zip, fuer SC7)
 #
 # expat und zlib waren bis 26.09.05-b3 Systemfunde: configure setzte
@@ -185,15 +185,6 @@ def compare(report, name, have, latest):
         report.append(("!" if latest != have else " ", name, have, latest))
 
 
-def check_libharu(report):
-    have = define_version(
-        ("src", "util", "libharu", "hpdf_version.h"),
-        r"^#define\s+HPDF_MAJOR_VERSION\s+(\d+)",
-        r"^#define\s+HPDF_MINOR_VERSION\s+(\d+)",
-        r"^#define\s+HPDF_BUGFIX_VERSION\s+(\d+)")
-    compare(report, "libharu", have, latest_release("libharu/libharu"))
-
-
 def check_zziplib(report):
     have = define_version(
         ("src", "util", "zzip", "_config.h"),
@@ -237,7 +228,6 @@ def main():
     check_engines(report)
     check_tcltk(report)
     check_minizip(report)
-    check_libharu(report)
     check_zziplib(report)
     check_expat(report)
     check_zlib(report)
@@ -268,7 +258,7 @@ def main():
         print("  tcl/engines/downloads.dat braucht Version, URL, Groesse und SHA-256.")
         print("  Erzeugen mit: python3 tools/make-engine-catalog.py")
 
-    lib_names = {"expat", "zlib", "minizip-ng", "libharu", "zziplib", "LZMA SDK"}
+    lib_names = {"expat", "zlib", "minizip-ng", "zziplib", "LZMA SDK"}
     if any(r[1] in lib_names for r in outdated):
         print("")
         print("  Die Bibliotheken liegen als Kopie im Baum und werden dort gebaut:")

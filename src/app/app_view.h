@@ -40,7 +40,6 @@
 
 namespace util { class Progress; }
 namespace util { class Pattern; }
-namespace TeXt { class Environment; }
 namespace mstl { template <typename T, typename U> class map; }
 
 namespace db {
@@ -226,17 +225,6 @@ public:
 									util::Progress& progress,
 									FileMode fmode = Create) const;
 
-	/// Print games in view.
-	unsigned printGames(	TeXt::Environment& environment,
-								db::format::Type format,
-								unsigned flags,
-								unsigned options,
-								NagMap const& nagMap,
-								Languages const* languages,
-								unsigned significantLanguages,
-								unsigned* illegalRejected,
-								db::Log& log,
-								util::Progress& progress) const;
 
 private:
 

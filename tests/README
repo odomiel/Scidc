@@ -253,7 +253,7 @@ Gebaut wird in einen eigenen Objektbaum build-ubsan/ (gitignored): Verzeichnisse
 echt, Dateien als Verweise. In src/ uebersetzt wuerden die instrumentierten
 Objekte beim naechsten make in tkscidc-beta wandern, und ohne -fsanitize am
 Binder blieben Symbole offen. Instrumentiert wird nur eigener Code (mstl, sys,
-util, db, app); libTeXt, libharu, libhyphenate, minizip, expat, zlib und zziplib
+util, db, app); libTeXt, libhyphenate, minizip, expat, zlib und zziplib
 kommen gebaut aus dem echten Baum -- der Sanitizer wirkt je
 Uebersetzungseinheit, und ihre Treffer waeren hier nicht zu verantworten.
 

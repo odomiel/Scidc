@@ -130,8 +130,6 @@ array set Colors {
 	lite:crosstable,highlighted			#ebf4f5
 	lite:crosstable,mark						#ffdd76
 
-	lite:export,shadow						#999999
-	lite:export,text							#c0c0c0
 
 	lite:import,background					#ebf4f5
 	lite:import,background:select			#ffdd76
@@ -410,8 +408,6 @@ array set Colors {
 	night:crosstable,highlighted			#313438
 	night:crosstable,mark					#2a3a2a
 
-	night:export,shadow						#555555
-	night:export,text						#666666
 
 	night:import,background					#313438
 	night:import,background:select			#2a3a2a

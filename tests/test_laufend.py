@@ -1260,6 +1260,71 @@ class TestDatenbank(unittest.TestCase):
         self.assertEqual(INSTANZ.frage("set ::export::sci::Tags(White/BlackRatingDiff)"), "1")
         self.assertEqual(INSTANZ.frage("set ::export::sci::Tags(White/BlackClock)"), "1")
 
+    def test_export_kennt_nur_noch_scidb_scid_pgn(self):
+        """Seit 26.12.06-b38 bietet der Exportdialog nur noch Scidb, Scid und
+        PGN an -- HTML, LaTeX und PDF sind samt C++-Seite entfernt (es waren
+        Attrappen). Dabei nachgemessen und behoben: die Wahl im
+        Kommentarreiter kam nicht an. Fuer eine Datenbank blieb "Keine
+        Kommentare"/"Alle Sprachen" ohne Wirkung (und die Sprachliste wurde
+        von Values(tex,...) gelesen), fuer eine einzelne Partie wurden immer
+        alle ihre Sprachen exportiert."""
+        ziel = self.datei("export", "sci")
+        self.anlegen(ziel)
+        try:
+            self.importieren(ziel)
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+        INSTANZ.frage("::application::database::openBase .application {%s} no" % ziel)
+        nb = ".application.export.top.nb"
+        # Export und Fortschritt abfangen: gemessen wird, was ankommt
+        INSTANZ.frage("rename ::progress::start ::__probePs; "
+                      "proc ::progress::start {parent cmd args} { set ::__probeCmd $cmd; return {2 0} }; "
+                      "rename ::scidc::game::export ::__probeGe; "
+                      "proc ::scidc::game::export {args} { set ::__probeCmd $args; return 1 }")
+        try:
+            def exportieren(oeffnen, wahl, datenbank):
+                # der Dialog ist modal (tkwait): ueber after oeffnen
+                INSTANZ.frage("after 0 {%s}" % oeffnen)
+                for _ in range(50):
+                    # erst nach wm deiconify ist der Dialog fertig aufgebaut
+                    if INSTANZ.frage("expr {[winfo exists .application.export] "
+                                     "&& [winfo ismapped .application.export]}") == "1":
+                        break
+                    time.sleep(0.1)
+                if datenbank:
+                    typen = INSTANZ.frage("set ::export::Values(Types)")
+                    INSTANZ.frage("::export::Select %s 2; update" % nb)
+                INSTANZ.frage("%s select %s.comment; update" % (nb, nb))
+                INSTANZ.frage(
+                    "apply {{nb wahl} { foreach w [winfo children $nb.comment.lt] { "
+                    "if {[winfo class $w] eq \"TRadiobutton\" && [$w cget -value] eq $wahl} "
+                    "{ $w invoke } } }} %s {%s}" % (nb, wahl))
+                INSTANZ.frage("set ::__probeCmd {}; ::export::DoExport .application "
+                              ".application.export {%s}" % self.datei("aus", "pgn"))
+                INSTANZ.frage("catch {destroy .application.export}; catch {::log::close}; update")
+                ergebnis = INSTANZ.frage("lindex $::__probeCmd end")
+                return (typen, ergebnis) if datenbank else ergebnis
+
+            db = ("::export::open .application -base {%s} -variant Normal "
+                  "-extension sci -name export -view 0" % ziel)
+            typen, keine = exportieren(db, "none", True)
+            self.assertEqual(typen, "scidb scid pgn")
+            self.assertEqual(keine, "")
+            self.assertEqual(exportieren(db, "all", True)[1], "{* yes}")
+            gewaehlt = exportieren(db, "", True)[1]
+            self.assertTrue(gewaehlt.startswith("{"), gewaehlt)
+            partie = ("::export::open .application -base {%s} -variant Normal "
+                      "-extension sci -index 0 -title t -languages {de en fr} "
+                      "-preferred {de}" % ziel)
+            self.assertEqual(exportieren(partie, "none", False), "")
+            self.assertEqual(exportieren(partie, "all", False), "{de yes} {en yes} {fr yes}")
+            self.assertEqual(exportieren(partie, "", False), "{de yes}")
+        finally:
+            INSTANZ.frage("rename ::progress::start {}; rename ::__probePs ::progress::start; "
+                          "rename ::scidc::game::export {}; rename ::__probeGe ::scidc::game::export; "
+                          "unset -nocomplain ::__probeCmd")
+            INSTANZ.frage("::application::database::closeBase .application {%s}" % ziel)
+
     def test_dateiinfo_zeigt_partien_und_gesamtgroesse(self):
         """Seit 26.12.06-b32 zeigt die Dateiinfo des Dateidialogs (mittlere
         Maustaste) fuer eine Datenbank Partienzahl und Beschreibung, und die

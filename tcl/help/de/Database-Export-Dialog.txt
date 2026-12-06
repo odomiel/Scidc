@@ -21,17 +21,15 @@ TITLE Der Datenbankenexport
 
 <p>
 Der <b>Datenbankenexport</b> schreibt Partien aus einer Datenbank in eine
-Ausgabedatei. Als Zielformate stehen unter anderem PGN, HTML, LaTeX und Text zur
-Verfügung; exportiert werden je nach Wahl die gesamte Datenbank oder nur die durch
-den Filter ausgewählten Partien.
+Ausgabedatei. Als Zielformate stehen PGN, Scidb und Scid zur Verfügung;
+exportiert werden je nach Wahl die gesamte Datenbank oder nur die durch den Filter
+ausgewählten Partien. Eine einzelne Partie wird als PGN exportiert.
 </p>
 
 <p>
 Der Dialog ist in mehrere Registerkarten gegliedert, mit denen sich der Export fein
-steuern lässt: Dateiauswahl, allgemeine Optionen, Seiten- und Diagrammlayout,
-Stil, Zeichenkodierung, auszugebende Tags, Zugnotation, Anmerkungen und Kommentare.
-So lassen sich z.&nbsp;B. Diagramme einfügen, Koordinaten oder Zugsymbole anzeigen
-und die Sichtbarkeit einzelner Bestandteile festlegen.
+steuern lässt: Dateiauswahl, allgemeine Optionen, auszugebende Tags (bei Scidb und
+Scid) und die Sprachen der Kommentare.
 </p>
 
 <p>

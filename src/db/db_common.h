@@ -1081,9 +1081,8 @@ namespace format
 		Scid4				= 1 << 2,
 		Scid5				= 1 << 7,	// Scid 5 format (si5/sg5/sn5)
 		Pgn				= 1 << 5,
-		LaTeX				= 1 << 6,
 
-		Invalid			= LaTeX, // makes sense if used for input format
+		Invalid			= 1 << 6, // makes sense if used for input format
 	};
 
 	bool isScidFormat(Type type);

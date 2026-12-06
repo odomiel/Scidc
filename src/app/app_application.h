@@ -51,7 +51,6 @@ namespace mstl { class ostream; }
 namespace mstl { class string; }
 namespace mstl { template <typename T> class range; }
 
-namespace TeXt { class Environment; }
 
 namespace sys  { class Thread; }
 
@@ -323,14 +322,6 @@ public:
 						unsigned maximalVariationLength,
 						unsigned modificationPosition);
 	void pasteGame(unsigned from, unsigned to);
-	void printGame(unsigned position,
-						TeXt::Environment& environment,
-						db::format::Type format,
-						unsigned flags,
-						unsigned options,
-						NagMap const& nagMap,
-						Languages const* languages,
-						unsigned significantLanguages) const;
 
 	unsigned addEngine(Engine* engine);
 	void removeEngine(unsigned id);

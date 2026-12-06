@@ -38,7 +38,7 @@ from . import lies, lies_bytes, pfad
 FREMDBAEUME = (
     "src/tk/text/", "src/tk/treectrl/", "src/tk/html/",
     "src/util/expat/", "src/util/zlib/", "src/util/minizip/",
-    "src/util/libharu/", "src/util/zzip/", "src/util/lzo/",
+    "src/util/zzip/", "src/util/lzo/",
 )
 
 # Stellen, die Scid4 ohne Scid5 nennen duerfen -- mit Grund:

@@ -21,16 +21,15 @@ TITLE Database Export
 
 <p>
 <b>Database Export</b> writes games from a database to an output file. Among the
-available target formats are PGN, HTML, LaTeX and text; depending on the choice,
+available target formats are PGN, Scidb and Scid; depending on the choice,
 either the entire database or only the games selected by the filter are exported.
+A single game is exported as PGN.
 </p>
 
 <p>
 The dialog is divided into several tabs allowing the export to be controlled in
-detail: file selection, general options, page and diagram layout, style, character
-encoding, the tags to be written, move notation, annotations and comments. This
-allows, for example, inserting diagrams, showing coordinates or move symbols, and
-defining the visibility of individual components.
+detail: file selection, general options, the tags to be written (for Scidb and
+Scid) and the languages of the comments.
 </p>
 
 <p>

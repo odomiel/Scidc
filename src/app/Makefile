@@ -239,8 +239,6 @@ app_application.o: ../db/db_eco_table.ipp
 app_application.o: ../db/db_pgn_writer.h
 app_application.o: ../db/db_writer.h
 app_application.o: ../db/db_writer.ipp
-app_application.o: ../db/db_latex_writer.h
-app_application.o: ../db/db_document_writer.h
 app_application.o: ../util/libTeXt/T_TokenP.h
 app_application.o: ../db/db_producer.h
 app_application.o: ../db/db_producer.ipp
@@ -1767,8 +1765,6 @@ app_view.o: ../db/db_game.ipp
 app_view.o: ../db/db_pgn_writer.h
 app_view.o: ../db/db_writer.h
 app_view.o: ../db/db_writer.ipp
-app_view.o: ../db/db_latex_writer.h
-app_view.o: ../db/db_document_writer.h
 app_view.o: ../util/libTeXt/T_TokenP.h
 app_view.o: ../db/db_exception.h
 app_view.o: ../util/u_exception.h

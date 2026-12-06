@@ -32,7 +32,6 @@
 #include "db_filter.h"
 #include "db_game.h"
 #include "db_pgn_writer.h"
-#include "db_latex_writer.h"
 #include "db_log.h"
 #include "db_exception.h"
 
@@ -42,8 +41,6 @@
 
 #include "si3_codec.h"
 #include "si3_consumer.h"
-
-#include "T_Controller.h"
 
 #include "u_misc.h"
 #include "u_zstream.h"
@@ -958,47 +955,6 @@ View::exportGames(mstl::string const& filename,
 	else
 	{
 		M_RAISE("unsupported extension: %s", ext.c_str());
-	}
-
-	return count;
-}
-
-
-unsigned
-View::printGames(	TeXt::Environment& environment,
-						format::Type format,
-						unsigned flags,
-						unsigned options,
-						NagMap const& nagMap,
-						Languages const* languages,
-						unsigned significantLanguages,
-						unsigned* illegalRejected,
-						Log& log,
-						util::Progress& progress) const
-{
-	M_REQUIRE(isUsed(table::Games));
-
-	unsigned count = 0;
-
-	switch (int(format))
-	{
-		case format::LaTeX:
-			{
-				LaTeXWriter	writer(	database().format(),
-											flags,
-											options,
-											nagMap,
-											languages,
-											significantLanguages,
-											environment);
-
-				progress.message("print-game");
-				count = exportGames(writer, database().variant(), illegalRejected, log, progress);
-			}
-			break;
-
-		default:
-			M_RAISE("unsupported format");
 	}
 
 	return count;
