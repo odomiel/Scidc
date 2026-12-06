@@ -44,6 +44,8 @@ set UseHorizontalScrollbar	"Use horizontal scrollbar"
 set GotoEnteredGameNumber	"Go to entered game number"
 set SearchBoardPosition		"Show only games whose main line contains the current board position"
 set NoGameWithPosition		"No game in this database contains the current board position in its main line."
+set NoSuchGameNumber			"There is no game number %s in this list."
+set NumberExpected			"Please enter a game number."
 
 } ;# namespace mc
 
@@ -508,6 +510,9 @@ proc Control {table action} {
 proc Goto {table number} {
 	variable ${table}::Vars
 
+	set number [string trim $number]
+	if {[string length $number] == 0} { return }
+	set entered $number
 	set number [::locale::toNumber $number]
 
 	if {[string is integer -strict $number]} {
@@ -521,9 +526,11 @@ proc Goto {table number} {
 				return
 			}
 		}
-		# TODO: error "No game number %d"
+		# Seit 26.12.06-b14: auch eine Partie, die der Filter ausblendet, ist
+		# "nicht in dieser Liste" (gameIndex liefert dann -1).
+		::dialog::error -parent $table -message [format $mc::NoSuchGameNumber $entered]
 	} else {
-		# TODO: error "Number expected"
+		::dialog::error -parent $table -message $mc::NumberExpected
 	}
 }
 

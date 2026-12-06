@@ -533,6 +533,33 @@ class TestLaufend(unittest.TestCase):
                 self.assertEqual(INSTANZ.frage(f"llength [{nb} tabs]"), vorher)
                 self.assertEqual(INSTANZ.frage(f"{nb} select"), f"{nb}.board")
 
+    def test_sprung_zur_partienummer_meldet_fehler(self):
+        """Seit 26.12.06-b14 meldet das Feld "Partiennummer" der Partienliste
+        eine fehlende Partie und eine Eingabe, die keine Zahl ist; vorher
+        geschah dort nichts (zwei TODO-Marken). Leere Eingabe bleibt still."""
+        tb = ".application.nb.database.contents.games.twm.games.table"
+        INSTANZ.frage(".application.nb select .application.nb.database; update")
+        INSTANZ.frage("rename ::dialog::error ::dialog::__error_probe; "
+                      "set ::__probeError {}; "
+                      "proc ::dialog::error {args} { "
+                      "lappend ::__probeError [dict get $args -message] }")
+        try:
+            n = int(INSTANZ.frage(
+                f"set v [set ::application::database::games::{tb}::Vars(variant)]; "
+                f"set b [set ::application::database::games::{tb}::Vars(basename)]; "
+                "::scidc::db::count games $b $v"))
+            for eingabe in (str(n + 7), "abc", ""):
+                INSTANZ.frage(f"::application::database::games::Goto {tb} {{{eingabe}}}")
+            meldungen = INSTANZ.frage("join $::__probeError |").split("|")
+            self.assertEqual(len(meldungen), 2, meldungen)
+            self.assertEqual(meldungen[0], INSTANZ.frage(
+                f"format $::application::database::games::mc::NoSuchGameNumber {n + 7}"))
+            self.assertEqual(meldungen[1], INSTANZ.frage(
+                "set ::application::database::games::mc::NumberExpected"))
+        finally:
+            INSTANZ.frage("rename ::dialog::error {}; "
+                          "rename ::dialog::__error_probe ::dialog::error")
+
     def test_brettkonfiguration_folgt_der_fenstergroesse(self):
         """Seit 26.12.06-b13 fuellt die Vorschau der Brettkonfiguration die
         Hoehe des Reiters, und die Feldgroesse folgt der Fenstergroesse. Die

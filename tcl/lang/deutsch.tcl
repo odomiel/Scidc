@@ -709,6 +709,8 @@
 ::application::database::games::mc::GotoEnteredGameNumber	"Gehe zur eingegeben Partiennummer"
 ::application::database::games::mc::SearchBoardPosition	"Nur Partien zeigen, deren Hauptvariante die aktuelle Brettstellung enthält"
 ::application::database::games::mc::NoGameWithPosition	"Keine Partie dieser Datenbank enthält die aktuelle Brettstellung in der Hauptvariante."
+::application::database::games::mc::NoSuchGameNumber	"Partie Nr. %s ist in dieser Liste nicht enthalten."
+::application::database::games::mc::NumberExpected	"Bitte eine Partienummer eingeben."
 
 ### application::database::players #####################################
 ::application::database::player::mc::EditPlayer			"Spieler bearbeiten"
