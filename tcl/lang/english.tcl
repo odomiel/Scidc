@@ -1085,6 +1085,7 @@
 ::engine::mc::Webpage					"Webpage"
 ::engine::mc::Email						"Email"
 ::engine::mc::Country					"Country"
+::engine::mc::ReplaceEngineDetails	"The engine '%s' is already in the list, with different details. Replace them with the details just determined?"
 ::engine::mc::Rating						"Rating"
 ::engine::mc::Logo						"Logo"
 ::engine::mc::Protocol					"Protocol"

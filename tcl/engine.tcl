@@ -47,6 +47,7 @@ set Command						"Command"
 set Directory					"Directory"
 set Variants					"Variants"
 set LastUsed					"Last used"
+set ReplaceEngineDetails	"The engine '%s' is already in the list, with different details. Replace them with the details just determined?"
 
 set Variant(standard)		"Standard"
 set Variant(chess960)		"Chess 960"
@@ -3284,13 +3285,34 @@ proc ProbeNewEngine {parent entry {protocols {UCI WB}}} {
 	foreach entry $Engines {
 		array set e $entry
 
-		# TODO the user should confirm the replacement of these attributes:
-		# Author, Email, Country, Elo, CCRL, Url
-
 		if {$engine(Command) eq $e(Command)} {
+			# Beschreibende Angaben, die der Benutzer gepflegt haben kann, ersetzt
+			# erst seine Bestaetigung (seit 26.12.06-b34). Elo und CCRL ohne Angabe
+			# stehen auf 0 und galten frueher als Wert: eine bekannte Elo wurde mit
+			# 0 ueberschrieben.
+			set changes {}
+			foreach {attr label} [list \
+					Author $mc::Author Email $mc::Email Country $mc::Country \
+					Elo Elo CCRL CCRL Url $mc::Webpage] {
+				if {[IsUnsetAttr $attr $engine($attr)] || [IsUnsetAttr $attr $e($attr)]} { continue }
+				if {$engine($attr) ne $e($attr)} {
+					lappend changes "$label: $e($attr) \u2192 $engine($attr)"
+				}
+			}
+			set keep {}
+			if {[llength $changes]} {
+				set reply [::dialog::question \
+					-parent $parent \
+					-message [format $mc::ReplaceEngineDetails $e(Name)] \
+					-detail [join $changes \n] \
+					-default yes \
+				]
+				if {$reply ne "yes"} { set keep {Author Email Country Elo CCRL Url} }
+			}
 			foreach attr {	Identifier Author Email Country Elo CCRL Parameters
 								Directory Url Protocol Variants Features:UCI Features:WB} {
-				if {[string length $engine($attr)]} { set e($attr) $engine($attr) }
+				if {$attr in $keep} { continue }
+				if {![IsUnsetAttr $attr $engine($attr)]} { set e($attr) $engine($attr) }
 			}
 
 			foreach prot $protocols {
@@ -3322,6 +3344,12 @@ proc ProbeNewEngine {parent entry {protocols {UCI WB}}} {
 
 	lappend Engines [array get engine]
 	return 1
+}
+
+
+proc IsUnsetAttr {attr value} {
+	if {[string length $value] == 0} { return 1 }
+	return [expr {$attr in {Elo CCRL} && [string is integer -strict $value] && $value == 0}]
 }
 
 

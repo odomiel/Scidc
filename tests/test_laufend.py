@@ -1376,6 +1376,62 @@ class TestDatenbank(unittest.TestCase):
             INSTANZ.frage("::scidc::db::close {%s}" % ziel)
             INSTANZ.frage("::scidc::db::close {%s}" % quelle)
 
+    def test_engine_angaben_werden_erst_nach_rueckfrage_ersetzt(self):
+        """Seit 26.12.06-b34 fragt ProbeNewEngine, bevor es bei einer schon
+        eingetragenen Engine Autor, E-Mail, Land, Elo, CCRL oder URL ersetzt.
+        Bei "Nein" bleiben diese sechs, das Technische wird uebernommen. Eine
+        nicht ermittelte Elo (0) ueberschrieb frueher eine bekannte."""
+        INSTANZ.frage("""
+            set ::__probeEngines $::engine::Engines
+            set ::__probeFragen {}
+            rename ::engine::ProbeEngine ::engine::__ProbeEngine_probe
+            proc ::engine::ProbeEngine {parent entry protocols} {
+                array set e $entry
+                array set e {Author Neu Email {} Elo 0 CCRL 0 Url {} Country DEU
+                             Identifier {Probe 2} Parameters {-x}}
+                return [array get e]
+            }
+            rename ::dialog::question ::dialog::__question_probe
+            proc ::dialog::question {args} {
+                lappend ::__probeFragen [dict get $args -detail]
+                return $::__probeAntwort
+            }
+            apply {{} {
+                array set e $::engine::EmptyEngine
+                array set e {Name Probe Command /probe/engine Author Alt Email a@b
+                             Elo 2800 CCRL 2700 Country GER Identifier {Probe 1} Protocol UCI}
+                set ::engine::Engines [list [array get e]]
+            }}""")
+        try:
+            def lauf(antwort):
+                # in apply: ein globales Feld e stoert spaetere Faelle, die e
+                # als Schleifenvariable benutzen
+                return INSTANZ.frage("""apply {{} {
+                    set ::__probeAntwort %s
+                    set ::engine::Engines [lrange $::engine::Engines 0 0]
+                    array set e [lindex $::engine::Engines 0]
+                    array set e {Author Alt Email a@b Elo 2800 CCRL 2700 Country GER}
+                    set ::engine::Engines [list [array get e]]
+                    ::engine::ProbeNewEngine .application {Command /probe/engine}
+                    array set e [lindex $::engine::Engines 0]
+                    return [list $e(Author) $e(Email) $e(Elo) $e(CCRL) $e(Country) \
+                                 $e(Identifier) $e(Parameters) [llength $::engine::Engines]]
+                }}""" % antwort)
+            self.assertEqual(lauf("no"), "Alt a@b 2800 2700 GER {Probe 2} -x 1")
+            self.assertEqual(lauf("yes"), "Neu a@b 2800 2700 DEU {Probe 2} -x 1")
+            fragen = INSTANZ.frage("set ::__probeFragen")
+            self.assertIn("Alt", fragen)
+            self.assertIn("GER", fragen)
+            self.assertNotIn("2800", fragen)
+        finally:
+            INSTANZ.frage("""
+                rename ::engine::ProbeEngine {}
+                rename ::engine::__ProbeEngine_probe ::engine::ProbeEngine
+                rename ::dialog::question {}
+                rename ::dialog::__question_probe ::dialog::question
+                set ::engine::Engines $::__probeEngines
+                unset -nocomplain ::__probeEngines ::__probeFragen ::__probeAntwort""")
+
     def test_umschalter_kopiert_den_stellungsfilter(self):
         """Seit 26.12.06-b28 kopiert "Partien des aktuellen Filters" im
         Kopiermenue des Datenbank-Umschalters den Stellungsfilter der
