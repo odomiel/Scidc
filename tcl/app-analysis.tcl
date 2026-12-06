@@ -581,8 +581,10 @@ proc startAnalysis {number} {
 		set rc -1
 	}
 
-	# TODO: in case that the user is starting more than one Stockfish engine
-	# we have to show the more detailed name.
+	# Gleiche Engine in mehreren Fenstern: updateAnalysisTitle haengt ab dem
+	# zweiten Fenster dessen Nummer an ("Stockfish (2)"), und die Namen im
+	# Engine-Verzeichnis sind eindeutig (EntryAlreadyExists, ProbeNewEngine
+	# nummeriert). Nachgemessen 26.12.06.
 	::application::updateAnalysisTitle $number [::engine::engineName $number]
 	set Vars(engine:pause) [expr {![engine::active? $number]}]
 
