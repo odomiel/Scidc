@@ -2601,7 +2601,7 @@ proc Create {parent} {
 			catch { wm attributes $w -type tooltip }
 			wm withdraw $w
 			wm overrideredirect $w yes
-			wm transient $w $parent ;# TODO required?
+			wm transient $w $parent
 			pack [tk::canvas $w.c -borderwidth 0 -takefocus 0] -fill both -expand yes
 			$w.c xview moveto 0
 			$w.c yview moveto 0

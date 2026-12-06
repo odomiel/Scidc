@@ -199,7 +199,9 @@ proc Create {parent} {
 			# TODO: For any reason setting overrideredirect is causing exposure problems when
 			# umapping the shadows. But w/o overrideredirect this window will take the focus.
 			wm overrideredirect $w yes
-			wm transient $w $parent ;# TODO required?
+			# wirkungslos, aber unschaedlich: WM_TRANSIENT_FOR ist ein Hinweis an
+			# den Fenstermanager, und overrideredirect-Fenster verwaltet er nicht
+			wm transient $w $parent
 			pack [tk::canvas $w.c -borderwidth 0 -takefocus 0] -fill both -expand yes
 			$w.c xview moveto 0
 			$w.c yview moveto 0

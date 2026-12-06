@@ -265,7 +265,9 @@ pattern::pattern() {}
 pattern::pattern(string const& pattern)
 	:m_min_length(::min_length(m_pattern, pattern.begin(), pattern.end()))
 	,m_is_plain(::is_plain(pattern.begin(), pattern.end()))
-	,m_is_ascii(true) // TODO
+	// nicht ermittelt: einziger Leser ist cql::Match::parsePlayer, und dessen
+	// m_isStandard fragt niemand ab (nachgesehen 26.12.06)
+	,m_is_ascii(true)
 {
 }
 
@@ -273,7 +275,9 @@ pattern::pattern(string const& pattern)
 pattern::pattern(char const* s, char const* e)
 	:m_min_length(::min_length(m_pattern, s, e))
 	,m_is_plain(::is_plain(s, e))
-	,m_is_ascii(true) // TODO
+	// nicht ermittelt: einziger Leser ist cql::Match::parsePlayer, und dessen
+	// m_isStandard fragt niemand ab (nachgesehen 26.12.06)
+	,m_is_ascii(true)
 {
 }
 

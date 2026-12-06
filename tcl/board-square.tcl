@@ -684,7 +684,8 @@ proc RecolorButton {type which} {
 		if {$style($type,texture) eq ""} {
 			::scidc::tk::image recolor #00000000 photo_Circle(texture)
 		} else {
-			# TODO really neccessary?
+			# Ja: das zeichnet die Vorschau der gewaehlten Textur in den runden
+			# Auswahlknopf, sonst zeigte er sie nicht an.
 			set file [file join $::scidc::dir::user textures tile {*}$style($type,texture)]
 			set texture [getTexture $file]
 			photo_Circle(texture) copy $::icon::15x15::circle

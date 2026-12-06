@@ -3124,7 +3124,8 @@ PgnReader::checkTag(ID tag, mstl::string& value)
 #if 0
 		case WhiteFideId:
 		case BlackFideId:
-			// TODO: name correction?!
+			// Eine FIDE-ID ist eine Zahl, eine Namenskorrektur gibt es dafuer
+			// nicht; zugeordnet wird ueber das Spielerlexikon (seit jeher #if 0).
 			break;
 #endif
 
