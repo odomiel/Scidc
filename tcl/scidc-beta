@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.06 b21 Beta"
+	set version "26.12.06 b22 Beta"
 }
 
 
@@ -61983,7 +61983,7 @@ proc BuildCSS {} {
 		}
 		body { padding: 0; border: 0; margin: 0; display: block; }
 	"
-	append css ":hover { text-decoration: none; background: $hover; }"
+	append css "kbd.key:hover { text-decoration: none; background: $hover; }"
 	return $css
 }
 

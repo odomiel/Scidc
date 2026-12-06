@@ -60,8 +60,10 @@ proc BuildCSS {} {
 		}
 		body { padding: 0; border: 0; margin: 0; display: block; }
 	"
-	# TODO: background not working; why?
-	append css ":hover { text-decoration: none; background: $hover; }"
+	# Seit 26.12.06-b22 mit Element und Klasse: die nackte Regel ":hover"
+	# (Spezifitaet 0,1,0) verlor gegen "kbd.key" (0,1,1), der Hintergrund
+	# blieb beim Ueberfahren unveraendert -- nachgemessen.
+	append css "kbd.key:hover { text-decoration: none; background: $hover; }"
 	return $css
 }
 

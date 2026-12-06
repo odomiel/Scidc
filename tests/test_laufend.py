@@ -569,6 +569,29 @@ class TestLaufend(unittest.TestCase):
         self.assertEqual(INSTANZ.frage(
             "::game::new .application -base /gibt/es/nicht.sci -variant Normal -number 0"), "-1")
 
+    def test_tastenleiste_hover_hintergrund(self):
+        """Seit 26.12.06-b22 faerbt die Tastenleiste (Datums-, Ergebnis-,
+        Geschlechtsfeld) eine Taste beim Ueberfahren ein. Die Regel ":hover"
+        verlor vorher gegen die spezifischere "kbd.key"."""
+        INSTANZ.frage("""
+            catch {destroy .application.probeKb}
+            set ::probeTip Probe
+            keybar .application.probeKb {T ::probeTip}
+            place .application.probeKb -x 10 -y 10
+            update""")
+        try:
+            n = "[lindex [.application.probeKb search kbd] 0]"
+            normal = INSTANZ.frage("::colors::lookupTheme keybar,background")
+            hover = INSTANZ.frage("::colors::lookupTheme keybar,hover")
+            self.assertNotEqual(normal, hover)
+            self.assertEqual(INSTANZ.frage(f"{n} property background-color"), normal)
+            INSTANZ.frage(f"::keybar::MouseEnter .application.probeKb {n}; update")
+            self.assertEqual(INSTANZ.frage(f"{n} property background-color"), hover)
+            INSTANZ.frage(f"::keybar::MouseLeave .application.probeKb {n}; update")
+            self.assertEqual(INSTANZ.frage(f"{n} property background-color"), normal)
+        finally:
+            INSTANZ.frage("destroy .application.probeKb; unset -nocomplain ::probeTip; update")
+
     def test_notbremse_alt_f11_loest_den_grab(self):
         """Seit 26.12.06-b21 loest Alt-F11 einen haengenden Grab auch dann,
         wenn der Fokus im modalen Dialog liegt -- der Normalfall. Vorher hing
