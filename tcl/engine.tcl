@@ -1222,6 +1222,51 @@ proc MemTotal {} {
 }
 
 
+# Die Hash-Groessen der Auswahlliste als Paare {MB grau}. <hashSize> ist das
+# Merkmal der Engine ({} oder {min max}), <avail> der verfuegbare Speicher in
+# Bytes (::scidc::misc::memAvail, -1 wenn unbekannt). Seit 26.12.06-b20 eine
+# eigene Prozedur; vorher stand das in UseEngine und hatte zwei Fehler:
+#  - die graue Zusatzzeile hinter der Obergrenze kam immer, weil Bytes mit MB
+#    verglichen wurden, auch ueber dem Hoechstwert der Engine;
+#  - grau hiess "ueber MemFree" -- unter Linux ohne den Dateicache, den der
+#    Kern sofort freigibt, also viel zu frueh.
+# Grau ist jetzt allein die Zusatzzeile: die naechste Stufe ueber dem
+# verfuegbaren Speicher, waehlbar auf eigenes Risiko -- aber nur, wenn die
+# Engine sie annimmt. Die Obergrenze ist auf die groesste Stufe gerundet, die
+# in den verfuegbaren Speicher passt; die naechste liegt also stets darueber.
+proc HashSizes {hashSize avail} {
+	if {$avail > 0} {
+		set availMB [expr {$avail/1048576}]
+		set memMax [RoundMem $availMB]
+	} else {
+		set availMB -1
+		set memMax 2048
+	}
+	if {[llength $hashSize] == 0} {
+		set min 16
+		set engMax [expr {1 << 40}]	;# die Engine nennt keine Grenze
+		set max $memMax
+	} else {
+		lassign $hashSize min engMax
+		set min2 [expr {max(16, [::scidc::misc::succPow2 $min])}]
+		set nmin [expr {$min2 + $min2/2}]
+		if {$nmin <= $min} { set min $nmin } else { set min $min2 }
+		set max [expr {min($engMax, $memMax)}]
+	}
+	set sizes {}
+	while {$min <= $max} {
+		lappend sizes [list $min 0]
+		set incr [expr {[::scidc::misc::predPow2 $min]/2}]
+		incr min $incr
+	}
+	# die naechste Stufe, falls der Speicher und nicht die Engine begrenzt
+	if {[llength $sizes] && $availMB > 0 && $max == $memMax && $min <= $engMax} {
+		lappend sizes [list $min 1]
+	}
+	return $sizes
+}
+
+
 proc UseEngine {number list item profileList} {
 	variable EmptyEngine
 	variable Engines
@@ -1270,33 +1315,13 @@ proc UseEngine {number list item profileList} {
 
 	if {[info exists features(hashSize)]} {
 		$Vars(widget:memory) clear
-		if {[llength $features(hashSize)] == 0} {
-			set min 16
-			set max [MemAvail]
-		} else {
-			lassign $features(hashSize) min max
-			set min2 [expr {max(16, [::scidc::misc::succPow2 $min])}]
-			set nmin [expr {$min2 + $min2/2}]
-			if {$nmin <= $min} { set min $nmin } else { set min $min2 }
-			set max [expr {min($max, [MemAvail])}]
-		}
-		set free [::scidc::misc::memFree]
-		if {$free >= 0} {
-			set free [expr {$free/1048576}]
-			if {$max > 0 } { set free [expr {min($free, $max)}] }
-			set free [RoundMem $free]
-		}
-		while {$min <= $max} {
-			set options {}
-			if {$min > $free} { lappend options -foreground gray40 }
-			$Vars(widget:memory) listinsert $min {*}$options
-			set incr [expr {[::scidc::misc::predPow2 $min]/2}]
-			set last $min
-			incr min $incr
-		}
-		set avail [::scidc::misc::memAvail]
-		if {$avail > $last} {
-			$Vars(widget:memory) listinsert $min -foreground gray40
+		set sizes [HashSizes $features(hashSize) [::scidc::misc::memAvail]]
+		set max $Vars(current:memory)
+		foreach entry $sizes {
+			lassign $entry size gray
+			if {$gray} { set options {-foreground gray40} } else { set options {} }
+			$Vars(widget:memory) listinsert $size {*}$options
+			if {!$gray} { set max $size }
 		}
 		$Vars(widget:memory) resize
 		$Vars(widget:memory) configure -height 0 -state readonly

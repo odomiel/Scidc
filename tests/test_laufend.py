@@ -569,6 +569,34 @@ class TestLaufend(unittest.TestCase):
         self.assertEqual(INSTANZ.frage(
             "::game::new .application -base /gibt/es/nicht.sci -variant Normal -number 0"), "-1")
 
+    def test_hash_groessen_der_engine_auswahl(self):
+        """Seit 26.12.06-b20: die graue Zusatzzeile der Hash-Auswahl ist die
+        naechste Stufe ueber dem verfuegbaren Speicher und erscheint nur, wenn
+        der Speicher begrenzt und die Engine sie annimmt. Vorher kam sie immer
+        (Bytes gegen MB verglichen), auch ueber dem Hoechstwert der Engine."""
+        mb = 1048576
+
+        def groessen(hash_size, avail):
+            antwort = INSTANZ.frage("::engine::HashSizes {%s} %d" % (hash_size, avail))
+            return [tuple(int(x) for x in p.split()) for p in
+                    INSTANZ.frage("join [::engine::HashSizes {%s} %d] |"
+                                  % (hash_size, avail)).split("|")] if antwort else []
+
+        # Speicher begrenzt: 3000 MB -> bis 2048, grau 3072
+        g = groessen("1 33554432", 3000 * mb)
+        self.assertEqual(g[0], (16, 0))
+        self.assertEqual(g[-2:], [(2048, 0), (3072, 1)])
+        # Engine begrenzt: hoechstens 1024, keine graue Zeile darueber
+        g = groessen("1 1024", 22000 * mb)
+        self.assertEqual(g[-1], (1024, 0))
+        # Engine ohne Grenze: Speicher begrenzt
+        g = groessen("", 22000 * mb)
+        self.assertEqual(g[-2:], [(16384, 0), (24576, 1)])
+        # Speicher unbekannt: bis 2048, ohne graue Zeile
+        g = groessen("", -1)
+        self.assertEqual(g[-1], (2048, 0))
+        self.assertFalse(any(grau for _, grau in g))
+
     def test_verfuegbarer_speicher_aus_memavailable(self):
         """Seit 26.12.06-b15 liest ::scidc::misc::memAvail unter Linux den
         Eintrag MemAvailable des Kerns; vorher eine Summe aus MemFree, Cached
