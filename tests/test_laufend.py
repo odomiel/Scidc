@@ -515,7 +515,9 @@ class TestLaufend(unittest.TestCase):
                 # seit 26.12.06-b3; aus "Motor auswaehlen" bleibt sie modal
                 ("::engine::openAdmininstration .application", ".application.adminEngines"),
                 # seit 26.12.06-b8
-                ("::help::open .application", ".application.help")):
+                ("::help::open .application", ".application.help"),
+                # seit 26.12.06-b11; aus dem Speichern-Dialog bleibt er modal
+                ("::menu::setupPgnOptions .application", ".application.pgnOptions")):
             with self.subTest(dlg=dlg):
                 INSTANZ.frage(f"{oeffnen}; update")
                 self.assertEqual(INSTANZ.frage(f"{nb} select"), dlg)

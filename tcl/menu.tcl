@@ -465,7 +465,18 @@ proc addVariantsToMenu {parent m {excludeNormal 0}} {
 }
 
 
+proc PgnOptionsTitle {} { return [::mc::stripAmpersand $mc::PgnOptions] }
+
+
 proc setupPgnOptions {parent} {
+	# Aus dem Hauptmenue seit 26.12.06-b11 ein Reiter; aus einem (modalen)
+	# Dialog heraus bleibt es ein modaler Dialog ueber diesem.
+	set embed [expr {$parent eq ".application" && [winfo exists .application.nb]}]
+	if {$embed && [winfo exists $parent.pgnOptions]} {
+		::widget::dialogRaise $parent.pgnOptions
+		return
+	}
+
 	set dlg [tk::toplevel $parent.pgnOptions -class Dialog]
 	::widget::dialogButtons $dlg {ok}
 	$dlg.ok configure -command [list destroy $dlg]
@@ -474,6 +485,13 @@ proc setupPgnOptions {parent} {
 	pack $top -fill both
 
 	wm protocol $dlg WM_DELETE_WINDOW [$dlg.ok cget -command]
+	if {$embed} {
+		::theme::configureBackground $dlg
+		bind $dlg <<ThemeChanged>> [list ::theme::configureBackground $dlg]
+		::application::embedDialog $dlg -titlecmd [namespace code PgnOptionsTitle]
+		focus $top
+		return
+	}
 	wm transient $dlg [winfo toplevel $parent]
 	wm withdraw $dlg
 	wm title $dlg [::mc::stripAmpersand $mc::PgnOptions]
