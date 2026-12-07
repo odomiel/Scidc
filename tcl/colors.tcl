@@ -68,6 +68,8 @@ array set Colors {
 	lite:pgn,background:current			#ffdd76
 	lite:pgn,background:nextmove			#eeff00
 	lite:pgn,background:merge				#f0f0f0
+	lite:pgn,background:inserted			#c0ffc0
+	lite:pgn,background:changed			#c0c0ff
 	lite:pgn,hilite:comment					#7a5807
 	lite:pgn,hilite:info						#b22222
 	lite:pgn,hilite:move						#dce4e5
@@ -346,6 +348,8 @@ array set Colors {
 	night:pgn,background:current			#3a3a2a
 	night:pgn,background:nextmove			#2a3a2a
 	night:pgn,background:merge				#3c3f41
+	night:pgn,background:inserted			#2f4a2f
+	night:pgn,background:changed			#33345a
 	night:pgn,hilite:comment				#d19a66
 	night:pgn,hilite:info					#f07178
 	night:pgn,hilite:move					#3c3f41

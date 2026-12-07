@@ -348,5 +348,50 @@ class TestFideXml(unittest.TestCase):
         self.assertIn("ET.iterparse(vet_prolog(", aufrufe[0])
 
 
+def _leuchtdichte(farbe):
+    """Relative Leuchtdichte nach WCAG 2 fuer "#rrggbb"."""
+    def kanal(c):
+        c /= 255
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    r, g, b = (int(farbe[i:i + 2], 16) for i in (1, 3, 5))
+    return 0.2126 * kanal(r) + 0.7152 * kanal(g) + 0.0722 * kanal(b)
+
+
+def _kontrast(a, b):
+    hell, dunkel = sorted((_leuchtdichte(a), _leuchtdichte(b)), reverse=True)
+    return (hell + 0.05) / (dunkel + 0.05)
+
+
+class TestZusammenfuehrenFarben(unittest.TestCase):
+    """Seit 26.12.07-b4 kommen die Hintergruende eingefuegter und
+    geaenderter Zuege in der Zusammenfuehren-Ansicht aus `colors.tcl`.
+    Vorher standen #c0ffc0/#c0c0ff fest in `pgn-setup.tcl`; im Nachtmodus
+    lag darauf der helle Text #bbbbbb -- Kontrast 1,67 bzw. 1,12, am
+    laufenden Programm gemessen. Lage 3 laeuft im Schema "dark" (heller
+    Grund) und sieht den Fall nicht, darum steht er hier."""
+
+    SCHLUESSEL = ("pgn,background:inserted", "pgn,background:changed")
+    TEXT = {"lite": "#000000", "night": "pgn,foreground:main"}
+
+    def setUp(self):
+        self.farben = dict(re.findall(r"^\s*(\w+:[\w,:]+)\s+(#[0-9a-fA-F]{6})\s*$",
+                                      lies("tcl/colors.tcl"), re.M))
+
+    def test_lesbar_in_hell_und_nacht(self):
+        for schema, text in self.TEXT.items():
+            vorder = text if text.startswith("#") else self.farben["%s:%s" % (schema, text)]
+            for k in self.SCHLUESSEL:
+                hinter = self.farben["%s:%s" % (schema, k)]
+                self.assertGreaterEqual(_kontrast(vorder, hinter), 4.5, (schema, k, hinter))
+
+    def test_keine_feste_farbe_in_pgn_setup(self):
+        zeilen = [z for z in lies("tcl/pgn-setup.tcl").splitlines()
+                  if re.search(r"tag configure h:(ins|chg)\b", z)]
+        self.assertEqual(len(zeilen), 2)
+        for z in zeilen:
+            self.assertNotRegex(z, r"#[0-9a-fA-F]{6}")
+            self.assertIn("::colors::lookup pgn,background:", z)
+
+
 if __name__ == "__main__":
     unittest.main()

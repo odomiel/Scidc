@@ -438,8 +438,8 @@ proc configureText {path {fontContext ""}} {
 	}
 
 	if {$context eq "merge"} {
-		$w tag configure h:ins     -background #c0ffc0 -indentbackground 0 ;# TODO use color base
-		$w tag configure h:chg     -background #c0c0ff -indentbackground 0
+		$w tag configure h:ins     -background [::colors::lookup pgn,background:inserted] -indentbackground 0
+		$w tag configure h:chg     -background [::colors::lookup pgn,background:changed] -indentbackground 0
 		$w tag configure unchanged -background [::colors::lookup $Colors(background)] -indentbackground 0
 	} else {
 		$w tag configure result    -foreground [::colors::lookup $Colors(foreground:result)]
