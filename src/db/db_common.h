@@ -1031,7 +1031,9 @@ namespace position
 	// http://en.wikipedia.org/wiki/World_records_in_chess
 	// the maximum number of moves is possibly 218.
 	// We have to add maximal 304 for piece drops (Zhouse),
-	// TODO: Make a sharper calculation.
+	// Obergrenze, nicht scharf, aber sicher: vier Figurenarten auf hoechstens
+	// 62 freie Felder plus Bauern auf hoechstens 48 ergeben 296 Einsetzzuege,
+	// und Brettzuege und Einsetzzuege erreichen ihr Maximum nie zugleich.
 	enum { Maximum_Moves = 522 };
 
 	enum ID { Initial, Current };

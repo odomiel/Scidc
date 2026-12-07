@@ -629,8 +629,9 @@ uci::Engine::processMessage(mstl::string const& message)
 						// currently this is known only for Stockfish.
 						m_clearHashOnTheFly = ::strncmp(identifier, "Stockfish", 9) == 0;
 
-						// TODO: test whether engine is understanding null moves.
-						// Possibly we have to test this while probing the engine.
+						// Nullzuege erreichen die Engine nicht: enthaelt der Verlauf
+						// einen, schickt startAnalysis die Stellung als FEN statt
+						// "position ... moves" (siehe dort).
 					}
 					else if (::strncmp(message, "id author ", 10) == 0)
 					{

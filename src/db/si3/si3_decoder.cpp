@@ -303,7 +303,9 @@ Decoder::handleInvalidMove(Byte value)
 			return;
 	}
 
-	// TODO: more clever error handling
+	// Geordnet: Database::loadGame macht daraus load::Failed, der Export
+	// save::DecodingFailed. Die bis hier gelesenen Zuege zu retten waere eine
+	// eigene Funktion, keine Fehlerbehandlung.
 	M_THROW(DecodingFailedException("Invalid move"));
 }
 
