@@ -26,27 +26,15 @@
 
 \def\xhtml-head#lang#title#style{%
 	\ucusemap\0
-	<?xml version="1.0" encoding="utf-8"?>\cr\cr
-	<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"\cr
-	\incr\indent
-		"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">\cr\cr
-	\decr\indent
-	<html xmlns='http://www.w3.org/1999/xhtml' xml:lang='en' lang='#lang'>\cr
+	<!DOCTYPE html>\cr\cr
+	<html lang="#lang">\cr
 	<head>\cr
 	\incr\indent
-		<meta http-equiv="content-type" content="text/html; charset=utf-8" />\cr
-		<meta http-equiv="content-language" content="#lang" />\cr
-		<meta http-equiv="content-style-type" content="text/css" />\cr
-		<meta name="author" content="Scidb" />\cr
-		<meta name="keywords" content="chess, scidb">\cr
-		<meta name="generator" content="scidb.sourceforge.net" />\cr
-%		<meta name="page-type" content="Player Card">\cr
-%		<meta name="description" content="Player Card" />\cr
-		<link rel="icon" href="http://scidb.sourceforge.net/images/scidb.ico" type="image/x-icon" />\cr
-		<link rel="shortcut icon" href="http://scidb.sourceforge.net/images/scidb.ico" />\cr
+		<meta charset="utf-8" />\cr
+		<meta name="generator" content="Scidc" />\cr
 		<title>#title</title>\cr
 		\unless\ifempty#style%
-			<link rel="stylesheet" type="text/css" media="screen" href="#style" />\cr
+			<link rel="stylesheet" href="#style" />\cr
 		\fi
 	\decr\indent
 	</head>\cr

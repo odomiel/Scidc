@@ -1401,6 +1401,92 @@ class TestDatenbank(unittest.TestCase):
                           "::__probeLog ::__probeVorher")
             INSTANZ.frage("::application::database::closeBase .application {%s}" % ziel)
 
+    def test_html_kopf_ohne_fremdzugriff_und_gespeichert_vollstaendig(self):
+        """Seit 26.12.07-b1 beginnen Spieler-Steckbrief und Kreuztabelle mit
+        einem HTML5-Kopf. Vorher: XHTML 1.0 mit XML-Prolog, "xml:lang" fest
+        auf "en", Autor "Scidb", Erzeuger "scidb.sourceforge.net" und ein
+        Symbol, das von dort geladen wurde -- eine gespeicherte Kreuztabelle
+        fragte beim Oeffnen im Browser also eine fremde Seite an. Dazu
+        verlor "Als HTML-Datei speichern" das "</head>" (es wurde durch den
+        Flaggen-Stil ersetzt statt ergaenzt), und das Stylesheet blieb ein
+        relativer Verweis auf eine Datei, die neben der gespeicherten nie
+        liegt. Gemessen wird auch, dass die Darstellung im Programm bleibt:
+        Tkhtml3 waehlt seinen Modus nicht nach dem Doctype (-mode, Vorgabe
+        "standards")."""
+        ziel = self.datei("kopf", "sci")
+        self.anlegen(ziel)
+        try:
+            self.importieren(ziel)
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+        INSTANZ.frage("::application::database::openBase .application {%s} no" % ziel)
+        gespeichert = self.datei("kopf-gespeichert", "html")
+        INSTANZ.frage("set ::__probeBg {}; set ::__probeBgAlt [interp bgerror {}]; "
+                      "interp bgerror {} {apply {{m o} { lappend ::__probeBg $m }}}; "
+                      "rename ::scidc::db::playerCard ::__probePc; "
+                      "proc ::scidc::db::playerCard {args} { ::lappend ::__probePcR [::__probePc {*}$args] }; "
+                      "rename ::scidc::crosstable::emit ::__probeCe; "
+                      "proc ::scidc::crosstable::emit {args} { ::set ::__probeCeR [::__probeCe {*}$args] }; "
+                      "rename ::dialog::saveFile ::__probeSf; "
+                      "proc ::dialog::saveFile {args} { return [list {%s}] }" % gespeichert)
+        try:
+            INSTANZ.frage("set ::__probePcR {}; set ::__probeVorher [winfo children .application]; "
+                          "::playercard::show {%s} Normal 0; update" % ziel)
+            INSTANZ.frage("::crosstable::open .application {%s} Normal 0 0 game; update" % ziel)
+            sprache = INSTANZ.frage("set ::mc::langID")
+            karte = INSTANZ.frage("lindex $::__probePcR 0 0")
+            tabelle = INSTANZ.frage("lindex $::__probeCeR 0")
+            for html in (karte, tabelle):
+                kopf = html.split("</head>")[0]
+                self.assertTrue(html.startswith("<!DOCTYPE html>"), html[:120])
+                self.assertIn('<html lang="%s">' % sprache, kopf)
+                self.assertIn('<meta charset="utf-8" />', kopf)
+                for alt in ("<?xml", "XHTML", "xml:lang", "sourceforge", "Scidb", "http"):
+                    self.assertNotIn(alt, kopf)
+                self.assertEqual(html.count("</head>"), 1)
+
+            # Darstellung: gemessen vor und nach dem Wechsel, gleiche Flaeche,
+            # gleicher Text bis auf sieben Weissraum-Knoten aus dem alten Kopf
+            INSTANZ.frage(
+                "set ::__probeT {}; foreach t [winfo children .application] { "
+                "if {$t in $::__probeVorher} continue; "
+                "foreach w [info commands $t.*.sub.html] { "
+                "lappend ::__probeT [$w cget -mode] [lindex [$w bbox] 2] [$w text text] } }")
+            self.assertEqual(INSTANZ.frage("llength $::__probeT"), "6")
+            for i in (0, 3):
+                self.assertEqual(INSTANZ.frage("lindex $::__probeT %d" % i), "standards")
+                self.assertGreater(int(INSTANZ.frage("lindex $::__probeT %d" % (i + 1))), 100)
+            self.assertIn("Schwarz", INSTANZ.frage("lindex $::__probeT 2"))
+            self.assertIn("Weiss, W", INSTANZ.frage("lindex $::__probeT 5"))
+
+            # Speichern
+            INSTANZ.frage("foreach t [winfo children .application] { "
+                          "if {$t ni $::__probeVorher && [namespace exists ::crosstable::$t]} { "
+                          "::crosstable::SaveAsHTML $t } }")
+            with open(gespeichert, encoding="utf-8") as f:
+                datei = f.read()
+            kopf = datei.split("</head>")[0]
+            self.assertEqual(datei.count("</head>"), 1)
+            self.assertNotIn('href="crosstable.css"', datei)
+            with open(pfad("tcl", "scripts", "crosstable.css"),
+                      encoding="utf-8") as f:
+                css = [z.strip() for z in f if "{" in z and not z.lstrip().startswith("/*")]
+            self.assertTrue(css)
+            for z in css:
+                self.assertIn(z, kopf)
+            self.assertEqual(INSTANZ.frage("set ::__probeBg"), "")
+        finally:
+            INSTANZ.frage("foreach w [winfo children .application] { "
+                          "if {$w ni $::__probeVorher && [winfo toplevel $w] eq $w} { destroy $w } }; "
+                          "update")
+            INSTANZ.frage("rename ::scidc::db::playerCard {}; rename ::__probePc ::scidc::db::playerCard; "
+                          "rename ::scidc::crosstable::emit {}; rename ::__probeCe ::scidc::crosstable::emit; "
+                          "rename ::dialog::saveFile {}; rename ::__probeSf ::dialog::saveFile; "
+                          "interp bgerror {} $::__probeBgAlt; "
+                          "unset -nocomplain ::__probeBg ::__probeBgAlt ::__probePcR ::__probeCeR "
+                          "::__probeVorher ::__probeT")
+            INSTANZ.frage("::application::database::closeBase .application {%s}" % ziel)
+
     def test_dateiinfo_zeigt_partien_und_gesamtgroesse(self):
         """Seit 26.12.06-b32 zeigt die Dateiinfo des Dateidialogs (mittlere
         Maustaste) fuer eine Datenbank Partienzahl und Beschreibung, und die

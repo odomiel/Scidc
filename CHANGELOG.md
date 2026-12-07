@@ -6,6 +6,10 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 > mit der neuen Versionsnummer ergänzen – analog zum Versions-Bump in den drei Versionsdateien.
 > Reine Housekeeping-Commits ohne `bN` müssen nicht eingetragen werden.
 
+## 26.12.07
+
+- **b1** – Spieler-Steckbrief und Kreuztabelle: xhtml.eXt schreibt einen HTML5-Kopf (Doctype, lang, meta charset, Erzeuger Scidc). Vorher XHTML 1.0 mit XML-Prolog, xml:lang fest auf en, Autor Scidb, Erzeuger scidb.sourceforge.net und ein von dort geladenes Symbol – eine gespeicherte Kreuztabelle fragte im Browser also eine fremde Seite an. Darstellung in Tkhtml3 vor/nach gemessen gleich (Modus kommt aus -mode, nicht aus dem Doctype). Als HTML speichern: </head> ging verloren (durch den Flaggen-Stil ersetzt statt ergaenzt), crosstable.css blieb ein relativer Verweis ins Leere und steht jetzt in der Datei
+
 ## 26.12.06
 
 - **b39** – Spieler-Steckbrief und Kreuztabelle: Spieler-, Turnier- und Ortsnamen sowie Lexikoneintraege gehen HTML-maskiert in die Ausgabe (util::misc::html::escape), der Titel wird zusaetzlich fuer den TeXt-Tokenizer maskiert (::util::texText). Vorher stand Markup aus Namen als HTML in der Ausgabe (in einer gespeicherten Kreuztabelle also auch Skript), eine } im Namen leerte die Ausgabe, und Makros im Namen wurden ausgefuehrt. Dazu: % im Spielernamen zerlegte die bind-Skripte des Steckbriefs, der Fehlerdialog hielt das Programm an; libTeXt \\input dereferenzierte bei Dateinamen mit .eXt-Endung einen leeren Zeiger

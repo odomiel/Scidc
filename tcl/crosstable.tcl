@@ -1495,11 +1495,20 @@ proc SaveAsHTML {dlg} {
 			append data "background-image:url(data:image/png;base64,$img); }\n"
 		}
 	}
+	# Das Stylesheet liegt neben der gespeicherten Datei nicht, also hinein
+	# damit; "</head>" bleibt stehen (frueher wurde es durch den Stil ersetzt).
+	set cssFile [file join $::scidc::dir::share scripts crosstable.css]
+	if {[file readable $cssFile]} {
+		set fd [::open $cssFile r]
+		chan configure $fd -encoding utf-8
+		set data "[string trim [::read $fd]]\n$data"
+		close $fd
+		regsub {[ \t]*<link rel="stylesheet"[^>]*>\n?} $html "" html
+	}
 	if {[string length $data]} {
-		append style "  <style type=\"text/css\">\n"
-		append style $data
-		append style "  </style>\n"
-		set html [regsub {</head>} $html $style]
+		append style "  <style>\n" $data "  </style>\n"
+		set n [string first "</head>" $html]
+		if {$n >= 0} { set html "[string range $html 0 $n-1]$style[string range $html $n end]" }
 	}
 	if {[set n [string first "<img src=" $html]] != -1} {
 		set i1 [expr {$n + 10}]
