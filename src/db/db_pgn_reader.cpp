@@ -3446,8 +3446,12 @@ PgnReader::readTagValue(mstl::string& s)
 						}
 						if (c != '"')
 						{
-							c = '\\';
+							// Nur "\"" ist eine Maskierung; sonst bleibt der Backslash stehen,
+							// und das folgende Zeichen wird regulaer gelesen. Vorher wurde
+							// statt des Zeichens ein Backslash zurueckgestellt, und der Rest
+							// des Werts wurde zu Backslashes.
 							putback(c);
+							c = '\\';
 						}
 					}
 				}

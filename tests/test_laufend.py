@@ -1487,6 +1487,34 @@ class TestDatenbank(unittest.TestCase):
                           "::__probeVorher ::__probeT")
             INSTANZ.frage("::application::database::closeBase .application {%s}" % ziel)
 
+    def test_pgn_backslash_im_tag_wert(self):
+        """Seit 26.12.07-b2 behaelt der PGN-Leser einen Backslash im
+        Tag-Wert samt folgendem Zeichen. Vorher schrieb er statt des
+        Zeichens einen Backslash zurueck, und jedes weitere Zeichen bis zum
+        Anfuehrungszeichen wurde ebenfalls zum Backslash: aus
+        "a \input b" wurde "a \\\\\\\\\\\\\\". "\"" bleibt das maskierte
+        Anfuehrungszeichen, ein Backslash vor dem schliessenden ist einer."""
+        faelle = {
+            "Event": (r'a \input b', r'a \input b'),
+            "Site": (r'x \"y\" z', r'x "y" z'),
+            "Annotator": ('c:\\\\d\\e ende\\', 'c:\\\\d\\e ende\\'),
+        }
+        with open(self.pgn, "w", encoding="utf-8") as f:
+            for k, (roh, _) in faelle.items():
+                f.write('[%s "%s"]\n' % (k, roh))
+            f.write('[White "W"]\n[Black "S"]\n[Result "1-0"]\n\n1. e4 e5 1-0\n')
+        ziel = self.datei("backslash", "sci")
+        self.anlegen(ziel)
+        try:
+            self.importieren(ziel)
+            self.assertEqual(self.partien(ziel), "1")
+            INSTANZ.frage("set ::__probeT {}; foreach p [::scidc::db::get tags 0 {%s} Normal] { "
+                          "lassign $p k v; dict set ::__probeT $k $v }" % ziel)
+            for k, (roh, erwartet) in faelle.items():
+                self.assertEqual(INSTANZ.frage("dict get $::__probeT %s" % k), erwartet, k)
+        finally:
+            INSTANZ.frage("unset -nocomplain ::__probeT; ::scidc::db::close {%s}" % ziel)
+
     def test_dateiinfo_zeigt_partien_und_gesamtgroesse(self):
         """Seit 26.12.06-b32 zeigt die Dateiinfo des Dateidialogs (mittlere
         Maustaste) fuer eine Datenbank Partienzahl und Beschreibung, und die

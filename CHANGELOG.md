@@ -8,6 +8,7 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.07
 
+- **b2** – PGN-Leser: ein Backslash im Tag-Wert (ausser vor ") behaelt das folgende Zeichen. Vorher wurde statt des Zeichens ein Backslash zurueckgestellt, und der Rest des Werts bis zum Anfuehrungszeichen wurde zu Backslashes (aus "a \\input b" wurde "a " und acht Backslashes)
 - **b1** – Spieler-Steckbrief und Kreuztabelle: xhtml.eXt schreibt einen HTML5-Kopf (Doctype, lang, meta charset, Erzeuger Scidc). Vorher XHTML 1.0 mit XML-Prolog, xml:lang fest auf en, Autor Scidb, Erzeuger scidb.sourceforge.net und ein von dort geladenes Symbol – eine gespeicherte Kreuztabelle fragte im Browser also eine fremde Seite an. Darstellung in Tkhtml3 vor/nach gemessen gleich (Modus kommt aus -mode, nicht aus dem Doctype). Als HTML speichern: </head> ging verloren (durch den Flaggen-Stil ersetzt statt ergaenzt), crosstable.css blieb ein relativer Verweis ins Leere und steht jetzt in der Datei
 
 ## 26.12.06
