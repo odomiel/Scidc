@@ -2080,7 +2080,7 @@ proc BuildMenu {gamebar id side menu} {
 		menu $menu.configuration -tearoff no
 		$menu add cascade \
 			-label " $::mc::Configuration" \
-			-image $icon::16x16::none \
+			-image $::icon::16x16::none \
 			-compound left \
 			-menu $menu.configuration \
 			;

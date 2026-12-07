@@ -29,6 +29,7 @@
 
 import base64
 import os
+import re
 import select
 import shutil
 import signal
@@ -2588,6 +2589,118 @@ class TestStellungssuche(unittest.TestCase):
                         "::scidc::view::count games {%s} Normal 0" % ziel), "6")
                 finally:
                     INSTANZ.roh("::application::database::closeBase .application {%s}" % ziel)
+
+
+class TestKommentareditor(unittest.TestCase):
+    """Der Kommentareditor (comment.tcl).
+
+    Bis 26.12.07-b9 liess er sich unter Tcl 9 gar nicht oeffnen: "open"
+    las $icon::iconClear, und Tcl 9 loest einen relativ qualifizierten
+    Namen nur noch im aktuellen Namensraum auf -- dort gibt es
+    ::comment::icon, aber kein iconClear. Tcl 8 fiel noch auf ::icon
+    zurueck. Der Editor ist modal, er wird deshalb ueber "after" geoeffnet.
+    """
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+        self.ziel = TestDatenbank.datei(self, "kommentar", "sci")
+        TestDatenbank.anlegen(self, self.ziel)
+        try:
+            TestDatenbank.importieren(self, self.ziel)
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % self.ziel)
+        INSTANZ.frage("::application::database::openBase .application {%s} no" % self.ziel)
+        INSTANZ.frage("::game::load .application [::scidc::game::current] {%s} -number 0"
+                      % self.ziel)
+        INSTANZ.frage("::scidc::game::go [::scidc::game::current] ply 1; update")
+        INSTANZ.frage("after 0 {::comment::open .application after xx}")
+        ende = time.time() + 10
+        while time.time() < ende:
+            if INSTANZ.frage("winfo exists .application.__comment__") == "1":
+                break
+            time.sleep(0.1)
+
+    def tearDown(self):
+        INSTANZ.roh("destroy .application.__comment__")
+        INSTANZ.roh("::scidc::game::go [::scidc::game::current] start")
+        INSTANZ.roh("::application::database::closeBase .application {%s}" % self.ziel)
+
+    def test_editor_oeffnet_und_erkennt_emoticons_beim_einfuegen(self):
+        """Seit b9 erkennt das Einfuegen Emoticons wie das Laden eines
+        Kommentars; vorher blieb ":-)" Text. Dazu DumpToComment: ein
+        Emoticon zaehlt als Element, aus "gut :-)" wurde vorher "gut:-)"."""
+        # Das Fenster entsteht vor dem Absturz, die Knoepfe danach.
+        self.assertEqual(INSTANZ.frage(
+            "winfo exists .application.__comment__.top.buttons.clear"), "1",
+            "der Kommentareditor oeffnet nicht")
+        w = INSTANZ.frage("string cat $::comment::Vars(widget:text:xx) .text")
+        # Bilder im Editor, und was daraus beim Uebernehmen wird. Vorher stand
+        # ":-)" im Editor als Text (DumpToComment erkennt es erst danach), und
+        # ein echtes Bild am Ende kostete das Leerzeichen davor.
+        for text, bilder, erwartet in (
+            ("gut :-)", 1, "{str {gut }} {emo :-)}"),
+            ("  vorn ;-) weiter", 1, "{str {vorn }} {emo {;-)}} {str { weiter}}"),
+            ("kein Emoticon", 0, "{str {kein Emoticon}}"),
+        ):
+            with self.subTest(text=text):
+                INSTANZ.frage("%s delete 1.0 end; ::comment::PasteText %s {%s}" % (w, w, text))
+                self.assertEqual(INSTANZ.frage(
+                    "llength [%s dump -image 1.0 end]" % w), str(3 * bilder))
+                self.assertEqual(INSTANZ.frage(
+                    "::comment::DumpToComment [%s dump -tag -image -text 1.0 end]" % w),
+                    erwartet)
+
+        # Der Hilfe-Knopf legt ueber ::mc::stripped eine Schreibspur auf
+        # ::widget::mc::Label(help), die das Schliessen ueberdauert. Bis b9
+        # scheiterte danach jeder Sprachwechsel ("variable is array").
+        INSTANZ.frage("destroy .application.__comment__; update")
+        INSTANZ.frage("::mc::setLang de")
+        INSTANZ.frage("::mc::setLang en")
+
+
+class TestSymbolverweise(unittest.TestCase):
+    """Kein Rumpf einer Prozedur liest ein Symbol $icon::..., das es in
+    ihrem Namensraum nicht gibt (Tcl 9 faellt nicht mehr auf ::icon
+    zurueck, siehe TestKommentareditor). Gemessen wird in der laufenden
+    Instanz, nicht am Quelltext: dort ist der Namensraum jeder Prozedur
+    bekannt. Ausnahme sind Symbole, die eine Prozedur selbst erst bei
+    Bedarf anlegt."""
+
+    BEI_BEDARF = {
+        "::fsbox::bookmarks::Build", "::fsbox::filelist::Build",
+        # legt icon::16x16::filesystem ueber "variable" in fsbox.tcl an
+        "::fsbox::fsbox",
+    }
+
+    def test_alle_icon_verweise_sind_aufloesbar(self):
+        INSTANZ.frage(r"""
+            proc ::__probeWalk {ns} {
+                set r [list $ns]
+                foreach c [namespace children $ns] { lappend r {*}[::__probeWalk $c] }
+                return $r
+            }""")
+        try:
+            treffer = INSTANZ.frage(r"""
+                set out {}
+                foreach ns [::__probeWalk ::] {
+                    foreach p [namespace eval $ns {::info procs}] {
+                        set full [string trimright $ns :]::$p
+                        if {[catch {::info body $full} body]} continue
+                        foreach m [regexp -all -inline {\$\{?icon::[A-Za-z0-9_:]+(?:\([^)$\[]*\))?} $body] {
+                            set v [string trim [string range $m 1 end] "{}"]
+                            if {![namespace eval $ns [list ::info exists $v]]
+                                && ![namespace eval $ns [list ::array exists $v]]} {
+                                lappend out [list $full $v]
+                            }
+                        }
+                    }
+                }
+                lsort -unique $out""")
+        finally:
+            INSTANZ.frage("rename ::__probeWalk {}")
+        fehlt = [t for t in re.findall(r"\{(\S+) (\S+)\}", treffer)
+                 if t[0] not in self.BEI_BEDARF]
+        self.assertEqual(fehlt, [])
 
 
 class TestBeschaedigteDatenbank(unittest.TestCase):

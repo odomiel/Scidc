@@ -733,7 +733,12 @@ proc SetVar {str var {unused {}} {unused {}}} {
 }
 
 
-proc SetStripped {var {unused {}} {unused {}}} {
+proc SetStripped {name1 {name2 {}} {op {}}} {
+	# Bei einem Feldelement liefert die Schreibspur Feldname und Index
+	# getrennt. Bis 26.12.07-b9 wurde nur der Feldname gelesen: nach einem
+	# Dialog mit Hilfe-Knopf (::widget::mc::Label(help)) scheiterte jeder
+	# Sprachwechsel mit "variable is array".
+	if {[string length $name2]} { set var ${name1}($name2) } else { set var $name1 }
 	set ${var}_() [stripAmpersand [set $var]]
 }
 

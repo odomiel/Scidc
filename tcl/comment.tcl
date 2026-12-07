@@ -144,13 +144,13 @@ proc open {parent pos lang} {
 	ttk::button $butts.clear \
 		-style aligned.TButton \
 		-compound left \
-		-image $icon::iconClear \
+		-image $::icon::iconClear \
 		-command [namespace code Clear] \
 		;
 	ttk::button $butts.revert \
 		-style aligned.TButton \
 		-compound left \
-		-image $icon::iconReset \
+		-image $::icon::iconReset \
 		-command [namespace code [list Revert $dlg]] \
 		-state disabled \
 		;
@@ -761,7 +761,6 @@ proc DoFormatting {w start end} {
 
 
 proc PasteText {w {str ""}} {
-	variable Symbols
 
 	if {[string length $str] == 0} {
 		set str [::clipboard::getSelection]
@@ -774,7 +773,30 @@ proc PasteText {w {str ""}} {
 
 	SetUndoPoint $w
 
-	# TODO detect emoticons
+	# Seit 26.12.07-b9 werden Emoticons auch beim Einfuegen erkannt, mit
+	# derselben Erkennung wie beim Laden eines Kommentars. Fuehrender Leerraum
+	# geht direkt in den Text: "xml toList" schneidet ihn ab.
+	if {[DetectEmoticons] && [regexp {^(\s*)(.+)$} $str -> lead rest]} {
+		PasteChunk $w $lead
+		set xml [::scidc::misc::xml fromList [list [list xx [list [list str $rest]]]]]
+		foreach part [lindex [::scidc::misc::xml toList $xml -detectemoticons 1] 0 0 1] {
+			lassign $part token value
+			if {$token eq "emo"} {
+				InsertEmoticon $w $value
+			} else {
+				PasteChunk $w $value
+			}
+		}
+	} else {
+		PasteChunk $w $str
+	}
+
+	SetUndoPoint $w
+}
+
+
+proc PasteChunk {w str} {
+	variable Symbols
 
 	set n [string length $str]
 	set i 0
@@ -824,8 +846,6 @@ proc PasteText {w {str ""}} {
 			incr i
 		}
 	}
-
-	SetUndoPoint $w
 }
 
 
@@ -986,10 +1006,17 @@ proc DumpToComment {dump} {
 	foreach {key value index} $dump {
 		switch $key {
 			text {
-				# TODO count emoticons
 				incr count $n
 				set lst 1
 				if {$fst == 0} { set fst 1 }
+			}
+
+			image {
+				# Ein Emoticon begrenzt den Text wie ein Symbol. Bis 26.12.07-b9
+				# zaehlte es nicht mit: aus "gut :-)" wurde "gut:-)", der Text
+				# galt als letzter und wurde rechts beschnitten.
+				set lst 2
+				if {$fst == 0} { set fst 2 }
 			}
 
 			tagon {
@@ -1436,7 +1463,7 @@ proc PopupMenu {parent} {
 	menu $m.symbol -tearoff no
 	$m add cascade \
 		-compound left \
-		-image $icon::16x16::blackPawn \
+		-image $::icon::16x16::blackPawn \
 		-label " [string map {"..." ""} [::mc::stripAmpersand $mc::InsertSymbol]]" \
 		-menu $m.symbol \
 		;

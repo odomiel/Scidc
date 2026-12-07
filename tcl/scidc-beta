@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.07 b8 Beta"
+	set version "26.12.07 b9 Beta"
 }
 
 
@@ -18187,7 +18187,8 @@ proc SetVar {str var {unused {}} {unused {}}} {
 }
 
 
-proc SetStripped {var {unused {}} {unused {}}} {
+proc SetStripped {name1 {name2 {}} {op {}}} {
+	if {[string length $name2]} { set var ${name1}($name2) } else { set var $name1 }
 	set ${var}_() [stripAmpersand [set $var]]
 }
 
@@ -53364,7 +53365,7 @@ proc BuildMenu {gamebar id side menu} {
 		menu $menu.configuration -tearoff no
 		$menu add cascade \
 			-label " $::mc::Configuration" \
-			-image $icon::16x16::none \
+			-image $::icon::16x16::none \
 			-compound left \
 			-menu $menu.configuration \
 			;
@@ -91914,13 +91915,13 @@ proc open {parent pos lang} {
 	ttk::button $butts.clear \
 		-style aligned.TButton \
 		-compound left \
-		-image $icon::iconClear \
+		-image $::icon::iconClear \
 		-command [namespace code Clear] \
 		;
 	ttk::button $butts.revert \
 		-style aligned.TButton \
 		-compound left \
-		-image $icon::iconReset \
+		-image $::icon::iconReset \
 		-command [namespace code [list Revert $dlg]] \
 		-state disabled \
 		;
@@ -92529,7 +92530,6 @@ proc DoFormatting {w start end} {
 
 
 proc PasteText {w {str ""}} {
-	variable Symbols
 
 	if {[string length $str] == 0} {
 		set str [::clipboard::getSelection]
@@ -92542,6 +92542,27 @@ proc PasteText {w {str ""}} {
 
 	SetUndoPoint $w
 
+	if {[DetectEmoticons] && [regexp {^(\s*)(.+)$} $str -> lead rest]} {
+		PasteChunk $w $lead
+		set xml [::scidc::misc::xml fromList [list [list xx [list [list str $rest]]]]]
+		foreach part [lindex [::scidc::misc::xml toList $xml -detectemoticons 1] 0 0 1] {
+			lassign $part token value
+			if {$token eq "emo"} {
+				InsertEmoticon $w $value
+			} else {
+				PasteChunk $w $value
+			}
+		}
+	} else {
+		PasteChunk $w $str
+	}
+
+	SetUndoPoint $w
+}
+
+
+proc PasteChunk {w str} {
+	variable Symbols
 
 	set n [string length $str]
 	set i 0
@@ -92591,8 +92612,6 @@ proc PasteText {w {str ""}} {
 			incr i
 		}
 	}
-
-	SetUndoPoint $w
 }
 
 
@@ -92756,6 +92775,11 @@ proc DumpToComment {dump} {
 				incr count $n
 				set lst 1
 				if {$fst == 0} { set fst 1 }
+			}
+
+			image {
+				set lst 2
+				if {$fst == 0} { set fst 2 }
 			}
 
 			tagon {
@@ -93198,7 +93222,7 @@ proc PopupMenu {parent} {
 	menu $m.symbol -tearoff no
 	$m add cascade \
 		-compound left \
-		-image $icon::16x16::blackPawn \
+		-image $::icon::16x16::blackPawn \
 		-label " [string map {"..." ""} [::mc::stripAmpersand $mc::InsertSymbol]]" \
 		-menu $m.symbol \
 		;
