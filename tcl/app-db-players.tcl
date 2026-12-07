@@ -337,7 +337,10 @@ proc Search {path base variant view {selected -1}} {
 	}
 
 	if {$selected >= 0} {
-		# TODO: we do an exact search, but probably we like to seach only for player name!
+		# Bewusst exakt: ein Spieler-Eintrag ist Name samt FIDE-ID, Verband, Titel,
+		# Art und Geschlecht. "Weiss, W" ohne Angaben, mit GER und mit FM sind drei
+		# Zeilen der Liste (gemessen 26.12.07); gezeigt werden die Turniere der
+		# gewaehlten Zeile, nicht die aller gleichnamigen.
 		set Vars($base:$variant:lastChange) [::scidc::db::get lastChange $base $variant]
 		::scidc::view::search $base $variant $view null events [list player $selected]
 		::eventtable::scroll $Vars(frame:event) home

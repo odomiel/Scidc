@@ -64,7 +64,9 @@ BlockFileReader::Buffer::reset()
 }
 
 
-// TODO: use member m_mtime
+// m_mtime wird gesetzt, aber nicht gelesen. Fremde Aenderungen an der Datei
+// erkennt Database ueber m_fileTime (sys::file::changed); ein zweiter Waechter
+// hier waere doppelt. Die Marke "use member m_mtime" ist damit beantwortet.
 BlockFile::BlockFile(mstl::fstream* stream, unsigned blockSize, Mode mode)
 	:m_stream(stream)
 	,m_view(*this)

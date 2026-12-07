@@ -1165,7 +1165,9 @@ public:
 
 	void boardSetup(Board const& board, variant::Type variant) override
 	{
-		// TODO: realize that the board contains the variant, then remove the parameter 'variant'
+		// Der Parameter bleibt: Board fuehrt keine eigene Variante, jede seiner
+		// Methoden (doMove, setup, ...) bekommt sie uebergeben. Gebraucht wird sie
+		// hier fuer die Umwandlungsliste bei Crazyhouse.
 		pos::resetMoveCache();
 
 		if (!m_board.empty())

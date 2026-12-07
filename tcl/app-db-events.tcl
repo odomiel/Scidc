@@ -340,7 +340,9 @@ proc Search {path base variant view {selected -1}} {
 	}
 
 	if {$selected >= 0} {
-		# TODO: we do an exact search, but probably we like to seach only for player name!
+		# Bewusst exakt: gezeigt werden die Spieler-Eintraege dieses Turniers, so wie
+		# sie in der Spielerliste stehen (Name samt Verband, Titel usw., siehe
+		# app-db-players.tcl).
 		::scidc::view::search $base $variant $view null player [list event $selected]
 		::playertable::scroll $Vars(frame:player) home
 		::gamestable::scroll $Vars(frame:games) home

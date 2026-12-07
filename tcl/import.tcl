@@ -557,7 +557,11 @@ proc Import {parent base files msg encoding} {
 			.sci - .si3 - .si4 - .si5	{ set encoding utf-8 }
 			default					{ set encoding auto }
 		}
-		# TODO: set flag whether illegal games will be included
+		# Bewusst ohne Schalter im Dialog: -illegal wirkt nur beim Import aus
+		# einer Datenbankdatei in ein Ziel, das illegale Zuege darstellen kann
+		# (Scidb, PGN). Scid-Ziele sortieren sie immer aus und zaehlen sie, der
+		# PGN-Leser wertet den Schalter nicht aus (cmdImport, tcl_database.cpp).
+		# Dort gehen sie markiert mit, statt verloren zu gehen.
 		set illegal 1
 
 		set cmd [list ::progress::start $parent $cmd \
