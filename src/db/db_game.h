@@ -736,6 +736,7 @@ private:
 	bool updateLanguageSet();
 	void incrementChangeCounter();
 	bool checkConsistency(MoveNode* node, Board& board, Force flag) const;
+	bool goToPositionInLine(Board const& position, unsigned depth);
 	MoveNode* findPosition(	Board wanted,
 									MoveNode* node,
 									Board board,

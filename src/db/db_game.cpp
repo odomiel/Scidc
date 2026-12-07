@@ -2168,11 +2168,50 @@ Game::goToPosition(mstl::string const& fen)
 
 	moveToMainlineStart();
 
-	// TODO: also search in variations
+	// Zuerst die Hauptvariante: eine Stellung, die dort und in einer Variante
+	// vorkommt, soll wie bisher in der Hauptvariante gefunden werden.
 	while (!atMainlineEnd() && !position.isEqualZHPosition(m_currentBoard))
 		forward();
 
+	// Seit 26.12.07-b8 auch in den Varianten. Bleibt die Suche erfolglos, steht
+	// die Partie danach wie bisher am Ende der Hauptvariante.
+	if (!position.isEqualZHPosition(m_currentBoard))
+	{
+		moveToMainlineStart();
+		goToPositionInLine(position, 0);
+	}
+
 	goToCurrentMove();
+}
+
+
+bool
+Game::goToPositionInLine(Board const& position, unsigned depth)
+{
+	// Tiefe wie der Deckel der Decoder (MaxVariationLevel)
+	enum { MaxDepth = 300 };
+
+	while (!position.isEqualZHPosition(m_currentBoard))
+	{
+		if (!forward())
+			return false;
+
+		if (depth < MaxDepth)
+		{
+			// Varianten sind Alternativen zum eben ausgefuehrten Zug
+			for (unsigned i = 0, n = variationCount(); i < n; ++i)
+			{
+				enterVariation(i);
+
+				if (goToPositionInLine(position, depth + 1))
+					return true;
+
+				exitVariation();
+			}
+		}
+	}
+
+	return true;
 }
 
 

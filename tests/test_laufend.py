@@ -1939,6 +1939,47 @@ class TestDatenbank(unittest.TestCase):
         finally:
             self.pgn_schliessen(ziel)
 
+    def test_stellung_wird_auch_in_varianten_gefunden(self):
+        """Seit 26.12.07-b8 sucht ::scidc::game::go position auch in den
+        Varianten (Game::goToPosition). Vorher nur in der Hauptvariante:
+        eine Stellung aus einer Variante endete am Ende der Partie (m-0.4).
+        Die Hauptvariante bleibt bevorzugt, eine fremde Stellung endet wie
+        bisher am Ende der Hauptvariante."""
+        quelle = self.datei("varianten", "pgn")
+        with open(quelle, "w", encoding="utf-8") as f:
+            f.write('[Event "V"]\n[Site "?"]\n[Date "????.??.??"]\n[Round "?"]\n'
+                    '[White "A"]\n[Black "B"]\n[Result "*"]\n\n'
+                    '1. e4 e5 (1... c5 2. Nf3 (2. Nc3 Nc6 (2... e6 3. g3)) 2... d6) '
+                    '2. Nf3 Nc6 *\n\n')
+        ziel = self.datei("varianten", "sci")
+        self.anlegen(ziel)
+        try:
+            INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                          % (ziel, quelle))
+            pos = INSTANZ.frage("::scidc::game::current")
+            INSTANZ.frage("::scidc::game::load %s {%s} Normal 0" % (pos, ziel))
+            faelle = [
+                # Variante 1... c5, nach 2... d6
+                ("rnbqkbnr/pp2pppp/3p4/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3",
+                 "m-0.2.0.4"),
+                # zweifach geschachtelt, nach 3. g3
+                ("rnbqkbnr/pp1p1ppp/4p3/2p5/4P3/2N3P1/PPPP1P1P/R1BQKBNR b KQkq - 0 3",
+                 "m-0.2.0.3.0.4.0.5"),
+                ("r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3",
+                 "m-0.4"),
+                ("8/8/8/8/8/8/k7/K7 w - - 0 1", "m-0.4"),
+            ]
+            for fen, schluessel in faelle:
+                with self.subTest(fen=fen):
+                    INSTANZ.frage("::scidc::game::go %s position {%s}" % (pos, fen))
+                    self.assertEqual(
+                        INSTANZ.frage("::scidc::game::position %s key" % pos), schluessel)
+        finally:
+            # zurueck auf den Anfang: der Stellungsfilter folgt dem Brett
+            # (test_umschalter_kopiert_den_stellungsfilter)
+            INSTANZ.frage("::scidc::game::go [::scidc::game::current] start")
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+
     def test_gescheitertes_umbenennen_wird_gemeldet(self):
         """Seit 26.12.07-b7 meldet sys::file::rename sein Ergebnis, und die
         Aufrufer werfen einen Schreibfehler. Vorher wurde es uebergangen:
