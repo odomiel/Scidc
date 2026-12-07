@@ -726,13 +726,26 @@ DatabaseCodec::rename(mstl::string const& oldName, mstl::string const& newName)
 	StringList result;
 	getSuffixes(newName, result);
 
+	StringList done;
+
 	for (unsigned i = 0; i < result.size(); ++i)
 	{
 		mstl::string oldFile(oldRoot + "." + result[i]);
 		mstl::string newFile(newRoot + "." + result[i]);
 
-		if (sys::file::access(oldFile, sys::file::Existence))
-			::sys::file::rename(oldFile, newFile, true);
+		if (!sys::file::access(oldFile, sys::file::Existence))
+			continue;
+
+		if (!::sys::file::rename(oldFile, newFile, true))
+		{
+			// zurueck, damit die Datenbank nicht auf zwei Namen verteilt bleibt
+			for (unsigned k = 0; k < done.size(); ++k)
+				::sys::file::rename(newRoot + "." + done[k], oldRoot + "." + done[k], true);
+
+			IO_RAISE(Unspecified, Write_Failed, "cannot rename '%s'", oldFile.c_str());
+		}
+
+		done.push_back(result[i]);
 	}
 }
 

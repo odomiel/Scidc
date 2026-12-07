@@ -95,7 +95,9 @@ bool changed(char const* filename, uint32_t& time);
 bool isHardLinked(char const* filename1, char const* filename2);
 Type type(char const* filename);
 
-void rename(char const* oldFilename, char const* newFilename, bool preserveOldAttrs = false);
+// Schreibt oldFilename auf die Platte und benennt es um; false, wenn eins
+// davon scheitert (die Datei liegt dann noch unter oldFilename).
+bool rename(char const* oldFilename, char const* newFilename, bool preserveOldAttrs = false);
 void deleteIt(char const* filename);
 bool setModificationTime(char const* filename, uint32_t time);
 

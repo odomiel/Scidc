@@ -864,7 +864,17 @@ MultiBase::save(mstl::string const& encoding, unsigned flags, util::Progress& pr
 	ostrm->close();
 	writer.release();
 	if (ostrm->filename() != internalName)
-		sys::file::rename(ostrm->filename(), m_leader->name());
+	{
+		// Bis 26.12.07 unbeachtet: die Aenderungen blieben in der Zwischendatei,
+		// und gemeldet wurde "Updated".
+		mstl::string tmpName(ostrm->filename());
+
+		if (!sys::file::rename(tmpName, m_leader->name()))
+		{
+			sys::file::deleteIt(tmpName);
+			IO_RAISE(PgnFile, Write_Failed, "cannot replace '%s'", m_leader->name().c_str());
+		}
+	}
 
 	for (unsigned variant = 0; variant < variant::NumberOfVariants; ++variant)
 	{

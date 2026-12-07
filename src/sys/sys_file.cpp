@@ -453,14 +453,14 @@ sys::file::dirIsEmpty(char const* dirname)
 #endif
 
 
-void
+bool
 sys::file::rename(char const* oldFilename, char const* newFilename, bool preserveOldAttrs)
 {
 	M_REQUIRE(oldFilename);
 	M_REQUIRE(newFilename);
 
 	if (::strcmp(oldFilename, newFilename) == 0)
-		return;
+		return true;
 
 	struct stat st;
 
@@ -470,14 +470,36 @@ sys::file::rename(char const* oldFilename, char const* newFilename, bool preserv
 			preserveOldAttrs = false;
 	}
 
+#if defined(__unix__) || defined(__MacOSX__)
+	// Erst auf die Platte, dann umbenennen. Ersetzt die Datei eine vorhandene,
+	// kann diese nach einem Stromausfall sonst leer sein.
+	{
+		int fd = ::open(oldFilename, O_RDONLY);
+
+		if (fd != -1)
+		{
+			int rc = ::fsync(fd);
+			::close(fd);
+
+			if (rc == -1)
+				return false;
+		}
+	}
+#endif
+
 	Tcl_Obj* src(Tcl_NewStringObj(oldFilename, -1));
 	Tcl_Obj* dst(Tcl_NewStringObj(newFilename, -1));
 
 	Tcl_IncrRefCount(src);
 	Tcl_IncrRefCount(dst);
-	Tcl_FSRenameFile(src, dst);
+	// Bis 26.12.07 wurde das Ergebnis uebergangen: ein gescheitertes Umbenennen
+	// liess die Zwischendatei liegen, und der Aufrufer meldete Erfolg.
+	int renamed = Tcl_FSRenameFile(src, dst);
 	Tcl_DecrRefCount(dst);
 	Tcl_DecrRefCount(src);
+
+	if (renamed != TCL_OK)
+		return false;
 
 	if (preserveOldAttrs)
 	{
@@ -494,6 +516,8 @@ sys::file::rename(char const* oldFilename, char const* newFilename, bool preserv
 		int rc __attribute__((unused)) = chown(newFilename, st.st_uid, st.st_gid);
 #endif
 	}
+
+	return true;
 }
 
 

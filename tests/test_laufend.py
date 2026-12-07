@@ -1939,6 +1939,84 @@ class TestDatenbank(unittest.TestCase):
         finally:
             self.pgn_schliessen(ziel)
 
+    def test_gescheitertes_umbenennen_wird_gemeldet(self):
+        """Seit 26.12.07-b7 meldet sys::file::rename sein Ergebnis, und die
+        Aufrufer werfen einen Schreibfehler. Vorher wurde es uebergangen:
+        "PGN speichern" meldete "Updated", die Datei blieb alt und die
+        Aenderungen lagen nur in <datei>.part. Provoziert wird das Scheitern
+        ohne Root-Rechte: die Zwischendatei liegt beschreibbar bereit, der
+        Ordner ist schreibgeschuetzt -- alles gelingt bis aufs Umbenennen."""
+        ordner = os.path.join(INSTANZ.heim, "festordner")
+        os.makedirs(ordner, exist_ok=True)
+        ziel = os.path.join(ordner, "umbenennen.pgn")
+        with open(ziel, "w", encoding="utf-8") as f:
+            f.write(PROBE_PGN + "\n" + PROBE_PGN)
+        with open(ziel, encoding="utf-8") as f:
+            vorher = f.read()
+        speichern = "::scidc::db::savePGN {%s} iso8859-1 0 ::probeProgress {}" % ziel
+        INSTANZ.frage("::scidc::db::open {%s} ::probeLog {} ::probeProgress {}" % ziel)
+        try:
+            INSTANZ.frage("::scidc::db::set readonly {%s} 0" % ziel)
+            INSTANZ.frage("::scidc::db::set delete 0 0 {%s} Normal 1" % ziel)
+            open(ziel + ".part", "w").close()
+            os.chmod(ordner, 0o555)
+            try:
+                gut, antwort = INSTANZ.roh(speichern)
+            finally:
+                os.chmod(ordner, 0o755)
+            self.assertFalse(gut and antwort == "Updated", antwort[:200])
+            with open(ziel, encoding="utf-8") as f:
+                self.assertEqual(f.read(), vorher)
+            # nichts verloren: ein zweiter Versuch schreibt die Loeschung
+            self.assertEqual(INSTANZ.frage(speichern), "Updated")
+            with open(ziel, encoding="utf-8") as f:
+                self.assertEqual(f.read().count("[Event "), 3)
+        finally:
+            self.pgn_schliessen(ziel)
+
+    def test_gescheitertes_ersetzen_der_namensdatei_wird_gemeldet(self):
+        """Seit 26.12.07-b7: kann die Namensdatei nicht ersetzt werden, meldet
+        das Schliessen einen Schreibfehler, die Datenbank bleibt offen, und
+        ein zweiter Versuch schreibt alles. Vorher meldete das Schliessen
+        Erfolg -- und die Datenbank liess sich danach nicht mehr oeffnen:
+        der Index verwies auf Namen, die in der Namensdatei fehlten."""
+        ordner = os.path.join(INSTANZ.heim, "festordner2")
+        os.makedirs(ordner, exist_ok=True)
+        ziel = os.path.join(ordner, "namen.sci")
+        neu = os.path.join(INSTANZ.heim, "neue-namen.pgn")
+        with open(neu, "w", encoding="utf-8") as f:
+            f.write(PROBE_PGN.replace("Weiss, W", "Neu, N").replace("Probe", "Neues Turnier"))
+        self.anlegen(ziel)
+        try:
+            self.importieren(ziel)
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+        INSTANZ.frage("::scidc::db::load {%s} ::probeProgress {} -readonly 0" % ziel)
+        offen = True
+        try:
+            INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                          % (ziel, neu))
+            open(os.path.join(ordner, "namen.scn.temp.38583276"), "w").close()
+            os.chmod(ordner, 0o555)
+            try:
+                gut, antwort = INSTANZ.roh("::scidc::db::close {%s}" % ziel)
+            finally:
+                os.chmod(ordner, 0o755)
+            self.assertFalse(gut, antwort)
+            self.assertIn("WriteFailed", antwort)
+            self.assertEqual(self.partien(ziel), "4")
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+            offen = False
+            INSTANZ.frage("::scidc::db::load {%s} ::probeProgress {} -readonly 1" % ziel)
+            offen = True
+            self.assertEqual(self.partien(ziel), "4")
+            self.assertEqual(INSTANZ.frage(
+                "foreach p [::scidc::db::get tags 2 {%s} Normal] { lassign $p k v; "
+                "if {$k eq {White}} { return $v } }" % ziel), "Neu, N")
+        finally:
+            if offen:
+                INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+
     def test_pgn_speichern_meldet_fremde_aenderung(self):
         """Seit 26.12.06-b25 meldet "Aenderungen speichern", wenn ein anderes
         Programm die PGN-Datei seit dem Oeffnen veraendert hat. Gespeichert

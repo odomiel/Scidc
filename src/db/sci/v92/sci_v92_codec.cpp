@@ -1939,11 +1939,15 @@ Codec::writeNamebases(mstl::string const& filename)
 		openFile(namebaseStream, namebaseTempFilename, MagicNamebase, Truncate);
 		writeNamebases(namebaseStream);
 		namebaseStream.close();
-		sys::file::rename(namebaseTempFilename, filename, true);
+		if (!sys::file::rename(namebaseTempFilename, filename, true))
+			IO_RAISE(Namebase, Write_Failed, "cannot replace name-base file '%s'", filename.c_str());
 	}
 	catch (...)
 	{
 		sys::file::deleteIt(namebaseTempFilename);
+		// beim naechsten Sichern erneut schreiben, writeNamebases(stream) hat
+		// das Flag schon zurueckgesetzt
+		namebases().setModified(true);
 		throw;
 	}
 }
@@ -2311,7 +2315,14 @@ Codec::rename(mstl::string const& oldName, mstl::string const& newName)
 		mstl::string oldFile(oldBase + ".sc" + Type[i]);
 		mstl::string newFile(newBase + ".sc" + Type[i]);
 
-		::sys::file::rename(oldFile, newFile, true);
+		if (!::sys::file::rename(oldFile, newFile, true))
+		{
+			// zurueck, damit die Datenbank nicht auf zwei Namen verteilt bleibt
+			while (i-- > 0)
+				::sys::file::rename(newBase + ".sc" + Type[i], oldBase + ".sc" + Type[i], true);
+
+			IO_RAISE(Unspecified, Write_Failed, "cannot rename '%s'", oldFile.c_str());
+		}
 	}
 }
 

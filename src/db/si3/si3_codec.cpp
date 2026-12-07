@@ -1677,8 +1677,9 @@ Codec::writeNamebasesSi5(mstl::string const& filename)
 		writeNamebase(namebase(Namebase::Site),   m_siteList.get(),   2);
 		writeNamebase(namebase(Namebase::Round),  m_roundList.get(),  3);
 
-		fstrm.flush();
-		sys::file::rename(tempname, filename, true);
+		fstrm.close();
+		if (!sys::file::rename(tempname, filename, true))
+			IO_RAISE(Namebase, Write_Failed, "cannot replace name-base file '%s'", filename.c_str());
 		namebases().setModified(false);
 	} catch (...) {
 		sys::file::deleteIt(tempname);
@@ -2617,11 +2618,16 @@ Codec::writeNamebases(mstl::string const& filename)
 		mstl::fstream namebaseStream;
 		openFile(namebaseStream, namebaseTempFilename, MagicNamebase, Truncate);
 		writeNamebases(namebaseStream);
-		sys::file::rename(namebaseTempFilename, filename, true);
+		namebaseStream.close();
+		if (!sys::file::rename(namebaseTempFilename, filename, true))
+			IO_RAISE(Namebase, Write_Failed, "cannot replace name-base file '%s'", filename.c_str());
 	}
 	catch (...)
 	{
 		sys::file::deleteIt(namebaseTempFilename);
+		// beim naechsten Sichern erneut schreiben, writeNamebases(stream) hat
+		// das Flag schon zurueckgesetzt
+		namebases().setModified(true);
 		throw;
 	}
 }

@@ -2319,14 +2319,21 @@ Application::saveGame(Cursor& cursor, bool replace)
 		M_ASSERT(cursor.name() == g.sink.cursor->name());
 		M_ASSERT(g.sink.index < db.countGames());
 		g.data.game->setIndex(g.sink.index);
-		// TODO: should be transaction save
+		// Keine Transaktion, aber eine Schreibreihenfolge, in der jeder Schritt nur
+		// auf schon Geschriebenes verweist: Partiedaten, dann die Namensbasis ueber
+		// Zwischendatei + fsync + Umbenennen, zuletzt der Indexsatz (bei addGame
+		// danach der Kopf mit der Partienzahl). Bricht es dazwischen ab, bleiben
+		// unbenutzte Daten oder Namen liegen, der alte Index gilt weiter. Nicht
+		// abgedeckt: ein Abbruch mitten im Ueberschreiben an Ort und Stelle (Indexsatz,
+		// eine ersetzte Partie, die an ihren alten Platz passt). Scheitert das
+		// Ersetzen der Namensdatei, wird das seit 26.12.07-b7 geworfen statt verschluckt.
 		state = db.updateGame(*g.data.game);
 	}
 	else
 	{
 		int oldIndex = g.data.game->index();
 		g.data.game->setIndex(-1);
-		// TODO: should be transaction save
+		// Schreibreihenfolge wie bei updateGame oben
 		state = db.addGame(*g.data.game);
 
 		// Gescheitert (z.B. GameTooLong) bleibt die Datenbank unveraendert. Bis
