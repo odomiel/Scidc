@@ -2527,7 +2527,9 @@ proc Undock {nb index {geometry {}}} {
 		wm geometry $w $geometry
 	}
 	set id [lindex [split $w .] end]
-	# TODO: use [computeHeight $Vars($id) 8] instead
+	# Nicht computeHeight: das gibt es nur fuer einen Teil der Reiter (Partien
+	# mit Zeilenzahl, Orte/Kommentatoren/Stellungen ohne, Spieler und Turniere
+	# gar nicht). overhang und linespace fuehrt jeder Reiter.
 	set overhang [${id}::overhang $Vars($id)]
 	set linespace [${id}::linespace $Vars($id)]
 	set minheight [expr {8*$linespace + $overhang}]

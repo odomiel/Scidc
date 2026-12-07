@@ -3632,7 +3632,11 @@ Node::computeDimensionsRecursively(int size, int gapSize)
 		}
 		else if (isPanedWindow())
 		{
-			// TODO nothing to do!?
+			// Nichts zu tun: die Mindestgroesse eines Paned-Window ist oben aus den
+			// Mindestgroessen der Kinder zusammengesetzt (addDimen), und die sind
+			// schon je Kind auf ihr Raster gebracht. Anders als bei Notebook und
+			// MultiWindow liegen die Kinder nebeneinander, nicht uebereinander --
+			// ein gemeinsames Raster fuer die Summe gibt es nicht.
 		}
 	}
 	
