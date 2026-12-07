@@ -1073,24 +1073,6 @@ proc TabChanged {} {
 }
 
 
-proc LogCopyDb {unused arguments} {
-	lassign $arguments type code gameNo
-	set line ""
-
-	append line $::import::mc::GameNumber " " [::locale::formatNumber $gameNo]
-	append line ": "
-
-	if {[info exists import::mc::$code]} {
-		append line [set ::import::mc::$code]
-	} else {
-		append line $code
-	}
-
-	::log::$type $line
-	update idletasks
-}
-
-
 proc UpdateVariants {{variant ""}} {
 	variable Variants
 	variable Vars

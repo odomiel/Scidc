@@ -2710,6 +2710,132 @@ class TestSymbolverweise(unittest.TestCase):
                  if t[0] not in self.BEI_BEDARF]
         self.assertEqual(fehlt, [])
 
+    # Tks eigener Bibliothekscode (::tk::print legt dlg:: erst beim Drucken an)
+    FREMD = ("::tk::", "::ttk::", "::tcl::", "::msgcat::", "::oo::")
+
+    def test_zugriffe_ohne_dollar_sind_aufloesbar(self):
+        """Dieselbe Pruefung fuer Zugriffe ohne $: [set a::b], info exists,
+        array names/get/size/exists -- gelesen wird im Namensraum der
+        Prozedur. Ein Name mit veraenderlichem Ende (a::b::$x) wird am
+        Namensraum a::b gemessen. Schreibzugriffe (set/lappend/append/incr/
+        array set/unset) brauchen den Elternnamensraum. Bis b11 rot:
+        ::application::database::LogCopyDb fragte "info exists
+        import::mc::$code" -- unter Tcl 9 immer 0. Die Prozedur hatte keinen
+        Aufrufer (benutzt wird die in database-switcher.tcl) und ist entfernt."""
+        INSTANZ.frage(r"""
+            proc ::__probeWalk {ns} {
+                set r [list $ns]
+                foreach c [namespace children $ns] { lappend r {*}[::__probeWalk $c] }
+                return $r
+            }""")
+        try:
+            treffer = INSTANZ.frage(r"""
+                set N {(?:[A-Za-z0-9_]+::)+[A-Za-z0-9_]+}
+                set R [list \
+                    read   [format {\[set (%s)()\]} $N] \
+                    exists [format {info exists (%s)(::\$)?} $N] \
+                    read   [format {array (?:names|get|size|exists) (%s)()\M} $N] \
+                    write  [format {(?:^|[[;\s])(?:set|lappend|append|incr|array set|unset) (%s)()[\s(]} $N]]
+                set out {}
+                foreach ns [::__probeWalk ::] {
+                    if {$ns eq "::"} continue
+                    foreach p [namespace eval $ns {::info procs}] {
+                        set full ${ns}::$p
+                        if {[namespace origin $full] ne $full} continue
+                        if {[catch {::info body $full} body]} continue
+                        foreach {art re} $R {
+                            foreach {m v dyn} [regexp -all -inline $re $body] {
+                                if {$art eq "write"} {
+                                    set ok [namespace eval $ns [list ::namespace exists [namespace qualifiers $v]]]
+                                } elseif {$art eq "exists" && $dyn ne ""} {
+                                    set ok [namespace eval $ns [list ::namespace exists $v]]
+                                } else {
+                                    set ok [expr {[namespace eval $ns [list ::info exists $v]]
+                                                  || [namespace eval $ns [list ::array exists $v]]}]
+                                }
+                                if {!$ok} { lappend out [list $full $v] }
+                            }
+                        }
+                    }
+                }
+                lsort -unique $out""")
+        finally:
+            INSTANZ.frage("rename ::__probeWalk {}")
+        fehlt = [t for t in re.findall(r"\{(\S+) (\S+)\}", treffer)
+                 if not t[0].startswith(self.FREMD)]
+        self.assertEqual(fehlt, [])
+
+    def test_skripte_ausserhalb_von_prozeduren_sind_aufloesbar(self):
+        """Bindungen aller Bindtags, -command & Co. jedes Widgets,
+        Menueeintraege und after-Skripte laufen im globalen Namensraum
+        (oder dem aus "namespace inscope"); ebenso werden -variable/
+        -textvariable/-listvariable global aufgeloest. Gemessen am
+        Startzustand -- Dialoge, die erst spaeter entstehen, deckt das
+        nicht ab. Beim Einfuehren 26.12.07 gruen (gut 4000 Skripte)."""
+        INSTANZ.frage(r"""
+            proc ::__probeTree {w} {
+                set r [list $w]
+                foreach c [winfo children $w] { lappend r {*}[::__probeTree $c] }
+                return $r
+            }""")
+        try:
+            antwort = INSTANZ.frage(r"""
+                set N {(?:[A-Za-z0-9_]+::)+[A-Za-z0-9_]+}
+                set RV [format {\$[%c]?(%s)} 123 $N]
+                set skripte {}; set vars {}; set tags {}
+                foreach w [::__probeTree .] {
+                    foreach t [bindtags $w] { dict set tags $t 1 }
+                    foreach o {-command -postcommand -validatecommand -invalidcommand
+                               -xscrollcommand -yscrollcommand} {
+                        if {![catch {$w cget $o} v] && $v ne ""} { lappend skripte [list "$w $o" $v] }
+                    }
+                    foreach o {-variable -textvariable -listvariable} {
+                        if {![catch {$w cget $o} v] && $v ne ""} { lappend vars [list "$w $o" $v] }
+                    }
+                    if {[winfo class $w] eq "Menu" && [$w index end] ne "none"} {
+                        for {set k 0} {$k <= [$w index end]} {incr k} {
+                            if {![catch {$w entrycget $k -command} v] && $v ne ""} {
+                                lappend skripte [list "$w#$k" $v]
+                            }
+                            if {![catch {$w entrycget $k -variable} v] && $v ne ""} {
+                                lappend vars [list "$w#$k" $v]
+                            }
+                        }
+                    }
+                }
+                foreach t [dict keys $tags] {
+                    foreach e [bind $t] { lappend skripte [list "bind $t $e" [bind $t $e]] }
+                }
+                foreach a [after info] {
+                    catch { lappend skripte [list "after $a" [lindex [after info $a] 0]] }
+                }
+                set out {}
+                foreach s $skripte {
+                    lassign $s wo skript
+                    set ns ::
+                    regexp {^\s*:*namespace inscope (\S+) (.*)$} $skript -> ns skript
+                    foreach {m v} [regexp -all -inline $RV $skript] {
+                        if {![namespace eval $ns [list ::info exists $v]]
+                            && ![namespace eval $ns [list ::array exists $v]]} {
+                            lappend out [list $wo $v]
+                        }
+                    }
+                }
+                foreach s $vars {
+                    lassign $s wo v
+                    if {[string match ::* $v] || ![string match *::* $v]} continue
+                    set basis [regsub {\(.*$} $v {}]
+                    if {![::info exists ::$basis] && ![::array exists ::$basis]} {
+                        lappend out [list $wo $v]
+                    }
+                }
+                list [llength $skripte] [lsort -unique $out]""")
+        finally:
+            INSTANZ.frage("rename ::__probeTree {}")
+        anzahl, rest = antwort.split(" ", 1)
+        self.assertGreater(int(anzahl), 1000, "zu wenige Skripte gefunden -- Lauf greift nicht")
+        self.assertEqual(rest, "{}")
+
 
 class TestBeschaedigteDatenbank(unittest.TestCase):
     """Eine praeparierte Datei muss einen geordneten Fehler ergeben.
