@@ -1666,7 +1666,8 @@ proc translate {moves} {
 
 	if {$UseFigurines && $Options(figurine:use)} { return $moves }
 
-	# TODO: use proc mapToLocal in widget/figurines.tcl
+	# Bewusst nicht ::figurines::mapToLocal: das setzt auch den Bauern um
+	# (de "B"), GraphicMap laesst ihn weg wie die Zugnotation (useLanguage).
 	variable GraphicMap
 	return [string map $GraphicMap $moves]
 }
@@ -1697,7 +1698,7 @@ proc splitMoves {text {tag figurine}} {
 			}
 		}
 	} else {
-		# TODO: use proc mapToLocal in widget/figurines.tcl
+		# GraphicMap statt mapToLocal, siehe oben (Bauer ohne Buchstaben)
 		variable GraphicMap
 		set result [list [string map $GraphicMap $text] {}]
 	}

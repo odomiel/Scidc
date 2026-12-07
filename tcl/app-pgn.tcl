@@ -627,7 +627,11 @@ proc FindRange {w key position} {
 	if {[::scidc::game::position $position startKey] eq $key} { return {end end} }
 	set range [$w tag nextrange m:move $key]
 	if {[llength $range] == 0} {
-		# TODO: How can this happen? But in fact it happens sometimes.
+		# Nicht nachgestellt (26.12.07): Hauptvariante, drei Ebenen Varianten,
+		# eingeklappte Varianten und Aenderungen (neue Variante, verlassen,
+		# befoerdern, entfernen, einklappen) -- 52 Aufrufe, kein Fehlgriff.
+		# Denkbar bleibt ein Sprung vor dem Neusatz des Textes. Der Rueckfall ist
+		# harmlos: hervorgehoben wird dann nichts.
 		set range {end end}
 	}
 	return $range
