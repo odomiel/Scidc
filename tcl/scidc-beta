@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.07 b5 Beta"
+	set version "26.12.07 b6 Beta"
 }
 
 
@@ -3395,6 +3395,9 @@ bind TSpinbox <FocusOut> {+ if {![%W cget -exportselection]} { %W selection clea
 
 bindRedo Text { catch { %W edit redo } }
 
+event delete <<LineStart>> <Control-Key-a> <Control-Lock-Key-A>
+event delete <<SelectLineStart>> <Control-Key-A> <Control-Lock-Key-a>
+event add <<SelectAll>> <Control-Key-a> <Control-Key-A> <Control-Lock-Key-a> <Control-Lock-Key-A>
 
 bind TCombobox <<ComboboxSelected>> +[namespace code { ComboboxSelected %W }]
 bind TCombobox <FocusOut> {+ after idle { if {![%W cget -exportselection]} { %W selection clear } } }

@@ -791,7 +791,13 @@ bind TSpinbox <FocusOut> {+ if {![%W cget -exportselection]} { %W selection clea
 
 bindRedo Text { catch { %W edit redo } }
 
-# TODO: probably we want to override <Ctrl-A> of text/entry/ttk::entry
+# Strg+A waehlt alles aus, wie auf dem Desktop ueblich. Tk legt es auf
+# <<LineStart>> bzw. mit Umschalt auf <<SelectLineStart>> (Emacs-Stil); der
+# Zeilenanfang bleibt mit Pos1 erreichbar. Gilt fuer alle Klassen, die die
+# virtuellen Ereignisse binden (Entry, Text, Spinbox, Combobox, Listbox).
+event delete <<LineStart>> <Control-Key-a> <Control-Lock-Key-A>
+event delete <<SelectLineStart>> <Control-Key-A> <Control-Lock-Key-a>
+event add <<SelectAll>> <Control-Key-a> <Control-Key-A> <Control-Lock-Key-a> <Control-Lock-Key-A>
 
 bind TCombobox <<ComboboxSelected>> +[namespace code { ComboboxSelected %W }]
 bind TCombobox <FocusOut> {+ after idle { if {![%W cget -exportselection]} { %W selection clear } } }

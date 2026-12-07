@@ -838,6 +838,40 @@ class TestLaufend(unittest.TestCase):
         finally:
             INSTANZ.frage("::help::Destroy; destroy .probeDlg; update")
 
+    def test_strg_a_waehlt_alles_aus(self):
+        """Seit 26.12.07-b6 waehlt Strg+A in Eingabe-, Text- und
+        Kombinationsfeldern alles aus (mit und ohne Umschalt). Vorher lag es
+        nach Tk-Vorgabe auf <<LineStart>>/<<SelectLineStart>> und sprang an
+        den Zeilenanfang; Pos1 tut das weiterhin."""
+        w = ".application.probeStrgA"
+        INSTANZ.frage("toplevel %s; entry %s.e; ttk::entry %s.t; text %s.x -height 2; "
+                      "ttk::combobox %s.c; pack %s.e %s.t %s.x %s.c; "
+                      "foreach f {e t c} { %s.$f insert 0 {abc def} }; "
+                      "%s.x insert end {abc def}; update" % ((w,) * 11))
+        try:
+            def auswahl(feld):
+                if feld == "x":
+                    return INSTANZ.frage("%s.x get sel.first sel.last" % w)
+                return INSTANZ.frage(
+                    "apply {{f} { if {![$f selection present]} { return {} }; "
+                    "string range [$f get] [$f index sel.first] [expr {[$f index sel.last] - 1}] }} "
+                    "%s.%s" % (w, feld))
+            for feld in ("e", "t", "x", "c"):
+                for taste in ("<Control-a>", "<Control-A>"):
+                    INSTANZ.frage("focus -force %s.%s; update; "
+                                  "%s.%s icursor end; " % (w, feld, w, feld)
+                                  if feld != "x" else
+                                  "focus -force %s.x; update; %s.x mark set insert end; " % (w, w))
+                    INSTANZ.frage("catch {%s.%s selection clear}; catch {%s.%s tag remove sel 1.0 end}; "
+                                  "event generate %s.%s %s; update" % (w, feld, w, feld, w, feld, taste))
+                    self.assertEqual(auswahl(feld).strip(), "abc def", (feld, taste))
+            # Pos1 springt weiter an den Zeilenanfang
+            INSTANZ.frage("focus -force %s.e; update; %s.e selection clear; %s.e icursor end; "
+                          "event generate %s.e <Home>; update" % (w, w, w, w))
+            self.assertEqual(INSTANZ.frage("%s.e index insert" % w), "0")
+        finally:
+            INSTANZ.frage("destroy %s" % w)
+
     def test_html_mausrad(self):
         """Seit 26.12.06-b9 scrollt jede HTML-Ansicht mit dem Mausrad. Tk 9
         meldet das Rad unter X11 als <MouseWheel>; html.tcl band dort nur

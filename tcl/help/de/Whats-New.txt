@@ -44,6 +44,7 @@ geändert oder behoben:</p>
   <li class="space">Ebenso die PGN-Export-Einstellungen aus dem Men&uuml; &bdquo;Einstellungen&ldquo;; aus dem Speichern-Dialog heraus bleiben sie ein Dialog</li>
   <li class="space">Offene Reiter (Hilfe samt Seite, Protokoll, &Uuml;ber Scidc, Spielerlexikon, Brettkonfiguration, Motorenverwaltung, PGN-Export-Einstellungen) werden beim Beenden gemerkt und beim n&auml;chsten Start wieder ge&ouml;ffnet; abschaltbar unter Einstellungen &rarr; &bdquo;Ge&ouml;ffnete Reiter merken&ldquo;</li>
   <li class="space">Die Brettkonfiguration passt sich der Fenstergr&ouml;&szlig;e an: die Vorschau nutzt die ganze H&ouml;he, das Brett darin w&auml;chst und schrumpft mit dem Fenster</li>
+  <li class="space">Strg+A w&auml;hlt in allen Eingabe- und Textfeldern den ganzen Inhalt aus; bisher sprang es an den Zeilenanfang (daf&uuml;r gibt es weiterhin Pos1).</li>
   <li class="space">Engines, die als &bdquo;Comp &lt;Name&gt;&ldquo; in einer Partie stehen (Schreibweise von ChessBase), erkennt das Spielerlexikon jetzt als Programm.</li>
   <li class="space">Im Nachtmodus sind eingef&uuml;gte und ge&auml;nderte Z&uuml;ge beim Zusammenf&uuml;hren von Partien wieder lesbar; bisher stand heller Text auf hellem Grund.</li>
   <li class="space">Beim Einlesen einer PGN-Datei bleibt ein Backslash in Kopfdaten wie Turnier oder Kommentator erhalten; bisher wurde der Rest des Eintrags zu einer Folge von Backslashes.</li>

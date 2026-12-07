@@ -45,6 +45,7 @@ or fixed since the fork:</p>
   <li class="space">Likewise the PGN export options from the &ldquo;Setup&rdquo; menu; opened from the save dialog they remain a dialog</li>
   <li class="space">Open tabs (help with its page, log, About Scidc, player dictionary, board setup, engine administration, PGN export options) are remembered on exit and reopened at the next start; can be switched off under Setup &rarr; &ldquo;Remember open tabs&rdquo;</li>
   <li class="space">The board setup adapts to the window size: the preview uses the full height, and the board in it grows and shrinks with the window</li>
+  <li class="space">Ctrl+A now selects the whole content of all entry and text fields; previously it moved to the start of the line (Home still does that).</li>
   <li class="space">Engines named &ldquo;Comp &lt;name&gt;&rdquo; in a game (ChessBase style) are now recognized as programs by the player dictionary.</li>
   <li class="space">In night mode, inserted and changed moves are readable again when merging games; previously light text was shown on a light background.</li>
   <li class="space">When reading a PGN file, a backslash in header data such as event or annotator is kept; previously the rest of the entry was turned into a series of backslashes.</li>
