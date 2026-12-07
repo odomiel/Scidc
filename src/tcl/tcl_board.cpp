@@ -216,7 +216,9 @@ cmdAnalyseFen(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 	}
 	else
 	{
-		// TODO: strip zeroes from first part
+		// Nullen in der Aufstellung ("08", "04P3") nimmt Board::setup an, und
+		// normalizeFen gibt die Aufstellung ohne sie zurueck (gemessen 26.12.07);
+		// analyseFen selbst liefert keine FEN.
 
 		if (objc > 2)
 		{

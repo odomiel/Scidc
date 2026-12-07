@@ -2274,10 +2274,8 @@ NotebookWidgetObjCmd(ClientData clientData,	// Information about square widget
 			}
 			else
 			{
-				//Tk_Window tkwin = Tk_NameToWindow(interp, Tcl_GetString(objv[2]), nb->tkwin);
-
-				// TODO: hide given tab
-				// TODO: probably switch tab
+				// Nicht umgesetzt und ohne Aufrufer (geprueft 26.12.07): kein
+				// Tcl-Code ruft "hide" auf, der Befehl tut nichts.
 			}
 			break;
 	}
