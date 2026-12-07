@@ -114,12 +114,11 @@ Decoder::decodeKing(sq::ID from, Byte nybble)
 		switch (nybble)
 		{
 			case 5:
-				// TODO:
-				// If variant is Bughouse or Crazyhouse we will use this
-				// code for moves with piece number > 32, otherwise it
-				// is a null move.
-				// However if next piece number is 32, then it's a null
-				// move in Bughouse/Crazyhouse.
+				// Immer ein Nullzug: v92 wird nur gelesen (Codec::isWritable()
+				// ist false), die Variante ist fest Normal, und Einsetzzuege
+				// weist decodeDroppedPiece als beschaedigt ab. Die Doppelbelegung
+				// fuer Figurennummern > 32 (Bughouse/Crazyhouse) hat es in
+				// diesem Format nie gegeben.
 				return Move::null();
 
 			case 14:	return m_position.makeShortCastlingMove(from);
