@@ -526,26 +526,38 @@ Namebase::insertPlayer(	mstl::string const& name,
 	}
 	else
 	{
-		// TODO: strip prefix "Comp " for player search (used by ChessBase)
-		p = Player::findPlayer(name, federation, sex);
+		// ChessBase schreibt Programme als "Comp <Name>". Gesucht wird ohne das
+		// Praefix, gespeichert bleibt der Name wie gelesen. Namen mit Komma sind
+		// Personen ("Nachname, Vorname") und bleiben unberuehrt.
+		mstl::string search(name);
+
+		if (	search.size() > 5
+			&& ::strncmp(search.c_str(), "Comp ", 5) == 0
+			&& search[5] != ' '
+			&& search.find(',') == mstl::string::npos)
+		{
+			search = search.substr(5);
+		}
+
+		p = Player::findPlayer(search, federation, sex);
 
 		if (!p)
 		{
 			if (myType == species::Program)
 			{
 				mstl::string shortName;
-				sys::utf8::Codec::makeShortName(name, shortName);
+				sys::utf8::Codec::makeShortName(search, shortName);
 				p = Player::findEngine(shortName);
 			}
-			else if (name.find(',') == mstl::string::npos)
+			else if (search.find(',') == mstl::string::npos)
 			{
 				mstl::string shortName;
 
-				sys::utf8::Codec::makeShortName(name, shortName);
+				sys::utf8::Codec::makeShortName(search, shortName);
 
 				if ((p = Player::findEngine(shortName)) && myType == species::Unspecified && !p->isUnique())
 				{
-					char const *p = name.c_str() + shortName.size();
+					char const *p = search.c_str() + shortName.size();
 
 					while (*p == '-' || *p == '_' || *p == '.' || ::isspace(*p))
 						++p;

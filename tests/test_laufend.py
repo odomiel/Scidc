@@ -1515,6 +1515,33 @@ class TestDatenbank(unittest.TestCase):
         finally:
             INSTANZ.frage("unset -nocomplain ::__probeT; ::scidc::db::close {%s}" % ziel)
 
+    def test_spielerlexikon_erkennt_comp_praefix(self):
+        """Seit 26.12.07-b5 findet das Spielerlexikon Programme auch unter
+        "Comp <Name>", wie ChessBase sie schreibt. Vorher wurde aus dem
+        ganzen Namen der Kurzname "Comp" gebildet, und nichts passte.
+        Gespeichert bleibt der Name wie gelesen; Namen mit Komma sind
+        Personen und bleiben unberuehrt."""
+        partien = [("Fritz 6", "Comp Fritz 6"), ("Comp, A", "Mueller, Hans")]
+        with open(self.pgn, "w", encoding="utf-8") as f:
+            for n, (w, b) in enumerate(partien):
+                f.write('[Event "E"]\n[Site "S"]\n[Date "2026.01.01"]\n[Round "%d"]\n'
+                        '[White "%s"]\n[Black "%s"]\n[Result "1-0"]\n\n1. e4 e5 1-0\n\n'
+                        % (n + 1, w, b))
+        ziel = self.datei("comp", "sci")
+        self.anlegen(ziel)
+        try:
+            self.importieren(ziel)
+            art = lambda g, seite: INSTANZ.frage(
+                "lindex [::scidc::db::playerInfo {%s} Normal %d %s] 2" % (ziel, g, seite))
+            self.assertEqual(art(0, "white"), "program")      # Gegenprobe
+            self.assertEqual(art(0, "black"), "program")
+            self.assertEqual(art(1, "white"), "")
+            self.assertEqual(INSTANZ.frage(
+                "foreach p [::scidc::db::get tags 0 {%s} Normal] { lassign $p k v; "
+                "if {$k eq {Black}} { return $v } }" % ziel), "Comp Fritz 6")
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+
     def test_dateiinfo_zeigt_partien_und_gesamtgroesse(self):
         """Seit 26.12.06-b32 zeigt die Dateiinfo des Dateidialogs (mittlere
         Maustaste) fuer eine Datenbank Partienzahl und Beschreibung, und die

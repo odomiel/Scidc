@@ -8,6 +8,7 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.07
 
+- **b5** – Spielerlexikon: Programme werden auch unter "Comp <Name>" gefunden (ChessBase-Schreibweise); gesucht wird ohne Praefix, gespeichert bleibt der Name wie gelesen, Namen mit Komma bleiben unberuehrt. Vorher wurde aus dem ganzen Namen der Kurzname "Comp" gebildet, und "Comp Fritz 6" blieb ohne Lexikoneintrag
 - **b4** – Zusammenfuehren-Ansicht: Hintergruende eingefuegter und geaenderter Zuege aus colors.tcl (pgn,background:inserted/changed), mit eigenen Nachtwerten. Vorher #c0ffc0/#c0c0ff fest in pgn-setup.tcl; im Nachtmodus stand heller Text #bbbbbb darauf, Kontrast 1,67 bzw. 1,12 (gemessen), jetzt 5,11 bzw. 6,15
 - **b3** – Exportdialog: fuenf nie angezeigte Texte entfernt (::export::mc::NoGamesCopied und die Optionstexte zu PlyCount, Termination, Mode und TimeMode, die in Fields(pgn) fehlen), aus export.tcl und beiden Sprachdateien. Die Flag-Tabelle bleibt, sie ist an die Bits von db::PgnWriter gebunden
 - **b2** – PGN-Leser: ein Backslash im Tag-Wert (ausser vor ") behaelt das folgende Zeichen. Vorher wurde statt des Zeichens ein Backslash zurueckgestellt, und der Rest des Werts bis zum Anfuehrungszeichen wurde zu Backslashes (aus "a \\input b" wurde "a " und acht Backslashes)
