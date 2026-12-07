@@ -5398,7 +5398,10 @@ Node::doExpandPanes(int space, bool expandable, int stage)
 					if (share > 0)
 					{
 						int myShare = child->applyGrid<D>(share, remaining);
-						// TODO: ensure that remaining >= available
+						// Haelt: applyGrid liefert hoechstens remaining. Ohne Raster oder
+						// beim letzten Kind kommt share zurueck (oben auf remaining
+						// begrenzt), sonst lower <= share oder upper, und upper nur, wenn
+						// upper <= remaining; die Klemme auf Min/Max verkleinert nur.
 
 						if (myShare == 0)
 						{
@@ -5541,7 +5544,10 @@ Node::doShrinkPanes(int space, bool expandable, int stage)
 					if (share > 0)
 					{
 						int myShare = -child->applyGrid<D>(-share, remaining);
-						// TODO: ensure that remaining >= available
+						// Haelt: applyGrid liefert hoechstens remaining. Ohne Raster oder
+						// beim letzten Kind kommt share zurueck (oben auf remaining
+						// begrenzt), sonst lower <= share oder upper, und upper nur, wenn
+						// upper <= remaining; die Klemme auf Min/Max verkleinert nur.
 
 						if (myShare == 0)
 						{
