@@ -1187,8 +1187,6 @@ proc TableFill {path args} {
 					allFlag - engFlag - othFlag {
 						if {$codec eq "sci"} {
 							if {$item} {
-								# TODO: only for 12pt; use U+2716 (or U+2718) for other sizes
-								# TODO: or use icon font
 								set image $Check
 							} else {
 								set image {}
@@ -1200,8 +1198,6 @@ proc TableFill {path args} {
 					}
 
 					deleted {
-						# TODO: only for 12pt; use U+2716 (or U+2718) for other sizes
-						# TODO: or use icon font
 						if {$item} { set image $CrossHandRed } else { set image {} }
 						lappend text [list @ $image]
 					}
@@ -1217,15 +1213,11 @@ proc TableFill {path args} {
 					}
 
 					promotion - underPromo {
-						# TODO: only for 12pt; use U+2714 for other sizes
-						# TODO: or use icon font
 						if {$item} { set image $Check } else { set image {} }
 						lappend text [list @ $image]
 					}
 
 					standardPos - chess960Pos - added {
-						# TODO: only for 12pt; use U+2714 for other sizes
-						# TODO: or use icon font
 						if {$item} { set image $Check } else { set image {} }
 						lappend text [list @ $image]
 					}
@@ -2166,6 +2158,10 @@ set CrossHandBlack [image create photo -data {
 	sb1yJ55STrUAAAAASUVORK5CYII=
 }]
 
+# Feste 12x12-Bilder wie in allen Symbolspalten (Abschlussart, Geschlecht,
+# Flaggen). Gemessen 26.12.07: die Zeile waechst mit der Schrift (19..41 px
+# bei 9..22 pt), das Bild wird nie beschnitten. Zeichen statt Bild nur fuer
+# Haken/Kreuz waeren uneinheitlich.
 set CrossHandRed $::icon::12x12::deleted
 set Added $::icon::12x12::plus
 set Check $::icon::12x12::check

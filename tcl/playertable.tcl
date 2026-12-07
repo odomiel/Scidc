@@ -615,7 +615,7 @@ proc TableFill {path args} {
 				}
 
 				playerInfo {
-					# TODO: only for 12pt; use U+2716 (or U+2718) for other sizes
+					# festes 12x12-Bild wie in der Partienliste (gametable.tcl, bei Check)
 					if {$item} { set image $check } else { set image {} }
 					lappend text [list @ $image]
 				}
