@@ -4642,20 +4642,13 @@ PgnReader::parseMove(Token prevToken, int c)
 	{
 		if (!board().isValidMove(m_move, m_variant, move::AllowIllegalMove))
 		{
-#if 0
-			if (	!isAntichessExceptLosers(m_variant)
-				&& board().isValidMove(m_move, variant::Suicide, move::DontAllowIllegalMove))
-			{
-				// TODO: we have to check the move history!
-				setupVariant(variant::Suicide);
-			}
-			else
-#endif
-			{
-				sendError(	InvalidMove,
-								m_prevPos,
-								inverseFigurineMapping(mstl::string(m_linePos - 1, e)));
-			}
+			// Hier wurde einmal auf Suicide umgeschaltet, wenn der Zug nur dort
+			// gueltig ist (abgeschaltet, entfernt 26.12.07). Ohne Pruefung der
+			// bisherigen Zuege machte das jede Partie mit einem ungueltigen Zug
+			// still zu Suicide; erkannt wird Suicide nur aus Losers (oben).
+			sendError(	InvalidMove,
+							m_prevPos,
+							inverseFigurineMapping(mstl::string(m_linePos - 1, e)));
 		}
 
 		if (!m_move.isLegal())

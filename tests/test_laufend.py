@@ -1488,11 +1488,11 @@ class TestDatenbank(unittest.TestCase):
             INSTANZ.frage("::application::database::closeBase .application {%s}" % ziel)
 
     def test_pgn_backslash_im_tag_wert(self):
-        """Seit 26.12.07-b2 behaelt der PGN-Leser einen Backslash im
+        r"""Seit 26.12.07-b2 behaelt der PGN-Leser einen Backslash im
         Tag-Wert samt folgendem Zeichen. Vorher schrieb er statt des
         Zeichens einen Backslash zurueck, und jedes weitere Zeichen bis zum
         Anfuehrungszeichen wurde ebenfalls zum Backslash: aus
-        "a \input b" wurde "a \\\\\\\\\\\\\\". "\"" bleibt das maskierte
+        "a \input b" wurde "a " und acht Backslashes. \" bleibt das maskierte
         Anfuehrungszeichen, ein Backslash vor dem schliessenden ist einer."""
         faelle = {
             "Event": (r'a \input b', r'a \input b'),
