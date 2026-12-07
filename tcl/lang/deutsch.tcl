@@ -1550,6 +1550,7 @@
 ::font::mc::CopyingChessBaseFonts				"ChessBase-Zeichensätze kopieren"
 ::font::mc::CopyFile									"Datei %s kopieren"
 ::font::mc::UpdateFontCache						"Zeichensatz-Cache aktualisieren"
+::font::mc::CannotCreateDirectory					"Der Ordner '%s' kann nicht angelegt werden."
 
 ::font::mc::ChooseFigurineFont					"Figurensatz auswählen"
 ::font::mc::ChooseSymbolFont						"Symbolzeichensatz auswählen"

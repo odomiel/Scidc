@@ -364,7 +364,7 @@ proc makeLog {arguments} {
 	}
 	if {[::info exists Priv(gameNo)] && $Priv(gameNo) && $gameNo > 0} {
 		append line " " $mc::GameNumber " " [::locale::formatNumber $gameNo]
-		append line " (" $mc::VariantName($variant) ")"
+		append line " (" $::mc::VariantName($variant) ")"
 	}
 	append line ": "
 

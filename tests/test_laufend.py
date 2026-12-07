@@ -2659,20 +2659,27 @@ class TestKommentareditor(unittest.TestCase):
 
 
 class TestSymbolverweise(unittest.TestCase):
-    """Kein Rumpf einer Prozedur liest ein Symbol $icon::..., das es in
-    ihrem Namensraum nicht gibt (Tcl 9 faellt nicht mehr auf ::icon
-    zurueck, siehe TestKommentareditor). Gemessen wird in der laufenden
-    Instanz, nicht am Quelltext: dort ist der Namensraum jeder Prozedur
-    bekannt. Ausnahme sind Symbole, die eine Prozedur selbst erst bei
-    Bedarf anlegt."""
+    """Kein Rumpf einer Prozedur liest eine relativ qualifizierte Variable
+    ($icon::..., $mc::..., ...), die es in ihrem Namensraum nicht gibt.
+    Tcl 9 loest solche Namen nur noch im aktuellen Namensraum auf, Tcl 8
+    fiel auf den globalen zurueck (siehe TestKommentareditor) -- Befehle
+    fallen weiterhin zurueck, nachgemessen mit tclsh 9.0.4, darum nur
+    Variablen. Gemessen wird in der laufenden Instanz, nicht am Quelltext:
+    dort ist der Namensraum jeder Prozedur bekannt. Importierte Prozeduren
+    laufen im Namensraum ihres Ursprungs (namespace origin).
 
+    Bis 26.12.07-b10 rot an zwei weiteren Stellen: ::import::makeLog las
+    $mc::VariantName (gemeint ::mc::), ::font::installChessBaseFonts einen
+    Text, den es nirgends gab."""
+
+    # Prozeduren, die ihre Variablen selbst erst bei Bedarf anlegen
     BEI_BEDARF = {
         "::fsbox::bookmarks::Build", "::fsbox::filelist::Build",
         # legt icon::16x16::filesystem ueber "variable" in fsbox.tcl an
         "::fsbox::fsbox",
     }
 
-    def test_alle_icon_verweise_sind_aufloesbar(self):
+    def test_alle_relativen_variablen_sind_aufloesbar(self):
         INSTANZ.frage(r"""
             proc ::__probeWalk {ns} {
                 set r [list $ns]
@@ -2685,9 +2692,10 @@ class TestSymbolverweise(unittest.TestCase):
                 foreach ns [::__probeWalk ::] {
                     foreach p [namespace eval $ns {::info procs}] {
                         set full [string trimright $ns :]::$p
+                        set origin [namespace origin $full]
+                        if {$origin ne $full} continue
                         if {[catch {::info body $full} body]} continue
-                        foreach m [regexp -all -inline {\$\{?icon::[A-Za-z0-9_:]+(?:\([^)$\[]*\))?} $body] {
-                            set v [string trim [string range $m 1 end] "{}"]
+                        foreach {m v} [regexp -all -inline {\$\{?((?:[A-Za-z0-9_]+::)+[A-Za-z0-9_]+)} $body] {
                             if {![namespace eval $ns [list ::info exists $v]]
                                 && ![namespace eval $ns [list ::array exists $v]]} {
                                 lappend out [list $full $v]

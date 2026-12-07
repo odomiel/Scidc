@@ -1542,6 +1542,7 @@
 ::font::mc::CopyingChessBaseFonts				"Copying ChessBase fonts"
 ::font::mc::CopyFile									"Copy file %s"
 ::font::mc::UpdateFontCache						"Updating font cache"
+::font::mc::CannotCreateDirectory					"Cannot create folder '%s'."
 
 ::font::mc::ChooseFigurineFont					"Choose figurine font"
 ::font::mc::ChooseSymbolFont						"Choose symbol font"

@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.07 b9 Beta"
+	set version "26.12.07 b10 Beta"
 }
 
 
@@ -18228,6 +18228,7 @@ set ChooseMountPoint							"Mount point of Windows installation partition"
 set CopyingChessBaseFonts					"Copying ChessBase fonts"
 set CopyFile									"Copy file %s"
 set UpdateFontCache							"Updating font cache"
+set CannotCreateDirectory					"Cannot create folder '%s'."
 
 set ChooseFigurineFont						"Choose figurine font"
 set ChooseSymbolFont							"Choose symbol font"
@@ -132700,7 +132701,7 @@ proc makeLog {arguments} {
 	}
 	if {[::info exists Priv(gameNo)] && $Priv(gameNo) && $gameNo > 0} {
 		append line " " $mc::GameNumber " " [::locale::formatNumber $gameNo]
-		append line " (" $mc::VariantName($variant) ")"
+		append line " (" $::mc::VariantName($variant) ")"
 	}
 	append line ": "
 
