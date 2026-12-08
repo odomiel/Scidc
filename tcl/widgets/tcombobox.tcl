@@ -256,6 +256,20 @@ proc WidgetProc {w command args} {
 				return [$w.popdown.l $command {*}$args]
 			}
 
+			# Tk 9 meldet "keine Auswahl" mit "" statt -1 (Tk 8.6) und weist
+			# "current -1" ab. Die Aufrufer rechnen mit -1 ("$item <= 0",
+			# "expr {[current] - 1}", "incr current"); daran hing u.a. das
+			# Oeffnen von "Partie importieren" (import.tcl, SetVariants).
+			if {[llength $args] == 0} {
+				set index [$w.__combobox__ current]
+				if {$index eq ""} { return -1 }
+				return $index
+			}
+			if {[lindex $args 0] == -1} {
+				$w.__combobox__ set ""
+				return
+			}
+
 			if {[llength $args] > 0} {
 				set index [lindex $args 0]
 				$w.popdown.l select $index

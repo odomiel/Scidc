@@ -249,7 +249,7 @@ proc openEdit {parent position args} {
 		-takefocus 0 \
 		-selectmode single \
 		-state disabled \
-		-disabledforeground $colors(info) \
+		-disabledforeground [::colors::lookup $colors(info)] \
 		-exportselection 0 \
 		;
 	bind $log.text <<ListboxSelect>> [namespace code [list ListboxSelect $position]]
@@ -1228,7 +1228,9 @@ proc Show {type line} {
 	}
 
 	$log insert end $line
-	$log itemconfigure end -foreground $colors($type) -selectforeground $colors($type)
+	# ::log::colors haelt Farbschluessel (info = log,foreground), keine Farben
+	set fg [::colors::lookup $colors($type)]
+	$log itemconfigure end -foreground $fg -selectforeground $fg
 	$log yview moveto 1.0
 }
 

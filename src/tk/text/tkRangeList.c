@@ -421,6 +421,15 @@ TkRangeListAdd(
 	    /* new lower bound of current range */
 	    ranges->count += curr->low - low;
 	    curr->low = low;
+	    /*
+	     * Scidc 26.12.08-b1: the new range may also reach beyond the current
+	     * one ({29,30}{32,34} + {26,32}); before, the upper part was lost.
+	     */
+	    if (curr->high < high) {
+		ranges->count += high - curr->high;
+		curr->high = high;
+		Amalgamate(ranges, curr);
+	    }
 	} else {
 	    /* insert new entry before current */
 	    curr = Insert(&ranges, curr);
@@ -591,16 +600,55 @@ TkRangeListRemove(
 }
 
 
+/*
+ * Delete the integers low..high and shift every greater one down by the
+ * span. Rewritten 26.12.08-b1 (Scidc): the former version did not amalgamate
+ * a shifted range with its predecessor ({1,3}{6,8} minus {4,5} gave
+ * {1,3}{4,6}, which violates the invariant checked in CountIntegers - the
+ * assertion crashed the application when closing the PGN editor setup or
+ * switching the language twice). It also cut a range overlapping "low" to
+ * a single integer instead of low-1, and copied one item too many when
+ * amalgamating.
+ *
+ * Every range splits into the part below "low" and the shifted part above
+ * "high"; a range covering the deleted span yields two adjacent parts that
+ * merge again. So the result never has more items than the input and can
+ * be written in place.
+ */
+
+static void
+AppendMerged(
+    TkRangeList *ranges,
+    unsigned *size,
+    int low,
+    int high)
+{
+    if (*size > 0) {
+	TkRange *prev = ranges->items + *size - 1;
+
+	assert(prev->low <= low);
+
+	if (prev->high + 1 >= low) {
+	    if (prev->high < high) {
+		prev->high = high;
+	    }
+	    return;
+	}
+    }
+
+    ranges->items[*size].low = low;
+    ranges->items[*size].high = high;
+    *size += 1;
+}
+
+
 TkRangeList *
 TkRangeListDelete(
     TkRangeList *ranges,
     int low,
     int high)
 {
-    TkRange *curr;
-    TkRange *last;
-    TkRange *next;
-    unsigned size;
+    unsigned i, n, size;
     int span;
 
     assert(ranges);
@@ -610,78 +658,26 @@ TkRangeListDelete(
 	return ranges;
     }
 
-    last = ranges->items + ranges->size;
     span = high - low + 1;
-    curr = LowerBound(ranges->items, last, low);
-    assert(curr != last);
+    n = ranges->size;
+    size = 0;
 
-    while (curr != last && curr->high < low) {
-	curr += 1;
-    }
+    for (i = 0; i < n; ++i) {
+	int rlow = ranges->items[i].low;
+	int rhigh = ranges->items[i].high;
 
-    /* we have: low <= curr->high */
-
-    for ( ; curr != last && curr->low < low; ++curr) {
-	if (curr->high <= high) {
-	    ranges->count -= TkRangeSpan(curr);
-	    curr->high = curr->low;
-	    ranges->count += 1;
-	} else {
-	    ranges->count -= span;
-	    curr->high -= span;
+	if (rlow < low) {
+	    AppendMerged(ranges, &size, rlow, MIN(rhigh, low - 1));
+	}
+	if (rhigh > high) {
+	    AppendMerged(ranges, &size, MAX(rlow, high + 1) - span, rhigh - span);
 	}
     }
 
-    /* we have: low <= curr->low AND low <= curr->high */
-
-    for (next = curr; next != last && next->high <= high; ++next) {
-	ranges->count -= TkRangeSpan(next);
-    }
-    memmove(curr, next, (last - next)*sizeof(TkRange));
-    ranges->size -= (size = next - curr);
-    last -= size;
-
-    if (curr != last) {
-	/* we have: low <= curr->low AND high < curr->high */
-
-	if (curr->low <= high) {
-	    ranges->count -= TkRangeSpan(curr);
-	    if (curr->low <= high) {
-		curr->low = high + 1 - span;
-	    } else {
-		curr->low -= span;
-	    }
-	    curr->high -= span;
-	    assert(curr->low <= curr->high);
-	    ranges->count += TkRangeSpan(curr);
-
-	    /* possibly we have to amalgamate with previous */
-
-	    if (curr > ranges->items) {
-		TkRange *prev = curr - 1;
-
-		if (prev->high + 1 >= curr->low) {
-		    ranges->count -= TkRangeSpan(curr);
-		    ranges->count -= TkRangeSpan(prev);
-		    prev->high = curr->high;
-		    ranges->count += TkRangeSpan(prev);
-		    next = curr + 1;
-		    memmove(curr, next, (last - curr)*sizeof(TkRange));
-		    ranges->size -= 1;
-		    last -= 1;
-		}
-	    } else {
-		curr += 1;
-	    }
-	}
-
-	/* reduce the rest by span: */
-
-	for ( ; curr != last; ++curr) {
-	    assert(curr->low > high);
-	    curr->low -= span;
-	    curr->high -= span;
-	}
+    ranges->size = size;
+    ranges->count = 0;
+    for (i = 0; i < size; ++i) {
+	ranges->count += TkRangeSpan(ranges->items + i);
     }
 
     assert(CountIntegers(ranges) == ranges->count);

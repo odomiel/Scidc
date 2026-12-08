@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.07 b11 Beta"
+	set version "26.12.08 b1 Beta"
 }
 
 
@@ -46404,6 +46404,16 @@ proc WidgetProc {w command args} {
 				return [$w.popdown.l $command {*}$args]
 			}
 
+			if {[llength $args] == 0} {
+				set index [$w.__combobox__ current]
+				if {$index eq ""} { return -1 }
+				return $index
+			}
+			if {[lindex $args 0] == -1} {
+				$w.__combobox__ set ""
+				return
+			}
+
 			if {[llength $args] > 0} {
 				set index [lindex $args 0]
 				$w.popdown.l select $index
@@ -81885,6 +81895,7 @@ proc open {parent args} {
 	bind $tb <<TableSelected>>	[namespace code [list SelectEco $dlg %d]]
 	bind $tb <<TableActivated>> [namespace code [list HandleSelection $dlg %d]]
 	bind $dlg <Escape> [list $dlg.cancel invoke]
+	wm protocol $dlg WM_DELETE_WINDOW [list $dlg.cancel invoke]
 	wm grid $dlg 400 [::scrolledtable::computeHeight $tb 1] 1 [::scrolledtable::linespace $tb]
 	wm minsize $dlg 400 6
 	::widget::dialogGeometry $dlg $parent -init 1000x30 -heightincr -1
@@ -132569,7 +132580,7 @@ proc openEdit {parent position args} {
 		-takefocus 0 \
 		-selectmode single \
 		-state disabled \
-		-disabledforeground $colors(info) \
+		-disabledforeground [::colors::lookup $colors(info)] \
 		-exportselection 0 \
 		;
 	bind $log.text <<ListboxSelect>> [namespace code [list ListboxSelect $position]]
@@ -133532,7 +133543,8 @@ proc Show {type line} {
 	}
 
 	$log insert end $line
-	$log itemconfigure end -foreground $colors($type) -selectforeground $colors($type)
+	set fg [::colors::lookup $colors($type)]
+	$log itemconfigure end -foreground $fg -selectforeground $fg
 	$log yview moveto 1.0
 }
 
@@ -133807,7 +133819,7 @@ proc openDialog {parent primary secondary} {
 		$dlg.cancel configure -command [list destroy $dlg]
 		$dlg.saveAs configure -command [namespace code [list Save $dlg new]]
 		$dlg.save configure -command [namespace code [list Save $dlg replace]]
-		bind $dlg.cancel <Destroy> [namespace code [list Destroy $dlg]]
+		bind $dlg.cancel <Destroy> +[namespace code [list Destroy $dlg]]
 		::font::addChangeFontSizeBindings merge $dlg
 
 		wm protocol $dlg WM_DELETE_WINDOW [$dlg.cancel cget -command]

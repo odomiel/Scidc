@@ -269,7 +269,10 @@ proc openDialog {parent primary secondary} {
 		$dlg.cancel configure -command [list destroy $dlg]
 		$dlg.saveAs configure -command [namespace code [list Save $dlg new]]
 		$dlg.save configure -command [namespace code [list Save $dlg replace]]
-		bind $dlg.cancel <Destroy> [namespace code [list Destroy $dlg]]
+		# mit "+": dialogButtons entfernt dort seine Schreibspur auf
+		# ::widget::mc::Label(cancel); ohne sie scheiterte nach dem Schliessen
+		# jeder Sprachwechsel (bis 26.12.07-b11)
+		bind $dlg.cancel <Destroy> +[namespace code [list Destroy $dlg]]
 		::font::addChangeFontSizeBindings merge $dlg
 
 		wm protocol $dlg WM_DELETE_WINDOW [$dlg.cancel cget -command]

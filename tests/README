@@ -376,6 +376,19 @@ jedes SVG-Sets laesst sich mit Scidcs eigenem Leser zeichnen und bleibt nicht
 leer; Kreis und Ellipse fuellen genau ihre Flaeche (vor b14 wies der Leser
 Kreise ab und kannte keine Ellipsen).
 
+Dazu die Tcl-9-Namensaufloesung (seit 26.12.07-b9): Tcl 9 loest einen
+relativ qualifizierten Variablennamen ($icon::x, $mc::x) nur noch im
+aktuellen Namensraum auf, Tcl 8 fiel auf den globalen zurueck.
+TestKommentareditor oeffnet den Editor, der daran scheiterte.
+TestSymbolverweise misst jeden Prozedurrumpf und, ueber SKRIPTSCAN, jedes
+Skript ausserhalb von Prozeduren im Startzustand. TestDialoge (seit
+26.12.08-b1) oeffnet 30 Dialoge, die beim Start noch nicht existieren,
+verlangt, dass jeder ohne Fehler aufgeht, und misst danach dasselbe; daran
+fiel der Importdialog auf (Farbschluessel als Farbe, Tk 9 meldet combobox
+"current" ohne Auswahl als "" statt -1). Modale Dialoge werden ueber
+"after" geoeffnet und danach zerstoert, Reiter ueber
+::application::closeDialog geschlossen.
+
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine
 SCI-Datenbank an, verfaelscht in der .scn den Index des ersten Spielers und

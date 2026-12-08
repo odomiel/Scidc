@@ -215,6 +215,9 @@ proc open {parent args} {
 	bind $tb <<TableSelected>>	[namespace code [list SelectEco $dlg %d]]
 	bind $tb <<TableActivated>> [namespace code [list HandleSelection $dlg %d]]
 	bind $dlg <Escape> [list $dlg.cancel invoke]
+	# Ohne das zerstoerte der Fensterknopf den Dialog, und "tkwait variable"
+	# unten kehrte nie zurueck (bis 26.12.07-b11)
+	wm protocol $dlg WM_DELETE_WINDOW [list $dlg.cancel invoke]
 	wm grid $dlg 400 [::scrolledtable::computeHeight $tb 1] 1 [::scrolledtable::linespace $tb]
 	wm minsize $dlg 400 6
 	::widget::dialogGeometry $dlg $parent -init 1000x30 -heightincr -1

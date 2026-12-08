@@ -2770,71 +2770,276 @@ class TestSymbolverweise(unittest.TestCase):
         Menueeintraege und after-Skripte laufen im globalen Namensraum
         (oder dem aus "namespace inscope"); ebenso werden -variable/
         -textvariable/-listvariable global aufgeloest. Gemessen am
-        Startzustand -- Dialoge, die erst spaeter entstehen, deckt das
-        nicht ab. Beim Einfuehren 26.12.07 gruen (gut 4000 Skripte)."""
-        INSTANZ.frage(r"""
-            proc ::__probeTree {w} {
-                set r [list $w]
-                foreach c [winfo children $w] { lappend r {*}[::__probeTree $c] }
-                return $r
-            }""")
+        Startzustand; die spaeter entstehenden Dialoge misst TestDialoge.
+        Beim Einfuehren 26.12.07 gruen (gut 4000 Skripte)."""
+        INSTANZ.frage(SKRIPTSCAN)
         try:
-            antwort = INSTANZ.frage(r"""
-                set N {(?:[A-Za-z0-9_]+::)+[A-Za-z0-9_]+}
-                set RV [format {\$[%c]?(%s)} 123 $N]
-                set skripte {}; set vars {}; set tags {}
-                foreach w [::__probeTree .] {
-                    foreach t [bindtags $w] { dict set tags $t 1 }
-                    foreach o {-command -postcommand -validatecommand -invalidcommand
-                               -xscrollcommand -yscrollcommand} {
-                        if {![catch {$w cget $o} v] && $v ne ""} { lappend skripte [list "$w $o" $v] }
-                    }
-                    foreach o {-variable -textvariable -listvariable} {
-                        if {![catch {$w cget $o} v] && $v ne ""} { lappend vars [list "$w $o" $v] }
-                    }
-                    if {[winfo class $w] eq "Menu" && [$w index end] ne "none"} {
-                        for {set k 0} {$k <= [$w index end]} {incr k} {
-                            if {![catch {$w entrycget $k -command} v] && $v ne ""} {
-                                lappend skripte [list "$w#$k" $v]
-                            }
-                            if {![catch {$w entrycget $k -variable} v] && $v ne ""} {
-                                lappend vars [list "$w#$k" $v]
-                            }
-                        }
-                    }
-                }
-                foreach t [dict keys $tags] {
-                    foreach e [bind $t] { lappend skripte [list "bind $t $e" [bind $t $e]] }
-                }
-                foreach a [after info] {
-                    catch { lappend skripte [list "after $a" [lindex [after info $a] 0]] }
-                }
-                set out {}
-                foreach s $skripte {
-                    lassign $s wo skript
-                    set ns ::
-                    regexp {^\s*:*namespace inscope (\S+) (.*)$} $skript -> ns skript
-                    foreach {m v} [regexp -all -inline $RV $skript] {
-                        if {![namespace eval $ns [list ::info exists $v]]
-                            && ![namespace eval $ns [list ::array exists $v]]} {
-                            lappend out [list $wo $v]
-                        }
-                    }
-                }
-                foreach s $vars {
-                    lassign $s wo v
-                    if {[string match ::* $v] || ![string match *::* $v]} continue
-                    set basis [regsub {\(.*$} $v {}]
-                    if {![::info exists ::$basis] && ![::array exists ::$basis]} {
-                        lappend out [list $wo $v]
-                    }
-                }
-                list [llength $skripte] [lsort -unique $out]""")
+            anzahl, rest = INSTANZ.frage("::__probeScan").split(" ", 1)
         finally:
-            INSTANZ.frage("rename ::__probeTree {}")
-        anzahl, rest = antwort.split(" ", 1)
+            INSTANZ.frage("rename ::__probeScan {}; rename ::__probeTree {}")
         self.assertGreater(int(anzahl), 1000, "zu wenige Skripte gefunden -- Lauf greift nicht")
         self.assertEqual(rest, "{}")
+
+
+# Sammelt die Skripte ausserhalb von Prozeduren -- Bindungen aller Bindtags,
+# "wm protocol", -command & Co., Menueeintraege, Text- und Canvas-Bindungen,
+# after-Skripte -- und meldet jeden relativ qualifizierten Variablennamen,
+# der im Namensraum des Skripts nicht aufloesbar ist. Ergebnis:
+# "<Anzahl Skripte> {<Funde>}". Die Klammer um RV entsteht ueber format,
+# weil eine "{" im Tcl-Quelltext die geschweifte Klammerung stoeren wuerde.
+SKRIPTSCAN = r"""
+proc ::__probeTree {w} {
+    set r [list $w]
+    foreach c [winfo children $w] { lappend r {*}[::__probeTree $c] }
+    return $r
+}
+proc ::__probeScan {} {
+    set N {(?:[A-Za-z0-9_]+::)+[A-Za-z0-9_]+}
+    set RV [format {\$[%c]?(%s)} 123 $N]
+    set skripte {}; set vars {}; set tags {}
+    foreach w [::__probeTree .] {
+        foreach t [bindtags $w] { dict set tags $t 1 }
+        if {[winfo toplevel $w] eq $w} {
+            foreach p [wm protocol $w] { lappend skripte [list "$w wm $p" [wm protocol $w $p]] }
+        }
+        foreach o {-command -postcommand -validatecommand -invalidcommand
+                   -xscrollcommand -yscrollcommand} {
+            if {![catch {$w cget $o} v] && $v ne ""} { lappend skripte [list "$w $o" $v] }
+        }
+        foreach o {-variable -textvariable -listvariable} {
+            if {![catch {$w cget $o} v] && $v ne ""} { lappend vars [list "$w $o" $v] }
+        }
+        set k [winfo class $w]
+        if {$k eq "Menu" && [$w index end] ne "none"} {
+            for {set i 0} {$i <= [$w index end]} {incr i} {
+                if {![catch {$w entrycget $i -command} v] && $v ne ""} {
+                    lappend skripte [list "$w#$i" $v]
+                }
+                if {![catch {$w entrycget $i -variable} v] && $v ne ""} {
+                    lappend vars [list "$w#$i" $v]
+                }
+            }
+        }
+        # Eigene Widgetklassen tragen teils dieselben Klassennamen
+        if {$k eq "Text"} {
+            catch {
+                foreach t [$w tag names] {
+                    foreach e [$w tag bind $t] { lappend skripte [list "$w tag $t $e" [$w tag bind $t $e]] }
+                }
+            }
+        }
+        if {$k eq "Canvas"} {
+            catch {
+                set ct {}
+                foreach i [$w find all] { foreach t [$w gettags $i] { dict set ct $t 1 } }
+                foreach t [dict keys $ct] {
+                    foreach e [$w bind $t] { lappend skripte [list "$w bind $t $e" [$w bind $t $e]] }
+                }
+            }
+        }
+    }
+    foreach t [dict keys $tags] {
+        foreach e [bind $t] { lappend skripte [list "bind $t $e" [bind $t $e]] }
+    }
+    foreach a [after info] {
+        catch { lappend skripte [list "after $a" [lindex [after info $a] 0]] }
+    }
+    set out {}
+    foreach s $skripte {
+        lassign $s wo skript
+        set ns ::
+        regexp {^\s*:*namespace inscope (\S+) (.*)$} $skript -> ns skript
+        foreach {m v} [regexp -all -inline $RV $skript] {
+            if {![namespace eval $ns [list ::info exists $v]]
+                && ![namespace eval $ns [list ::array exists $v]]} {
+                lappend out [list $wo $v]
+            }
+        }
+    }
+    foreach s $vars {
+        lassign $s wo v
+        if {[string match ::* $v] || ![string match *::* $v]} continue
+        set basis [regsub {\(.*$} $v {}]
+        if {![::info exists ::$basis] && ![::array exists ::$basis]} {
+            lappend out [list $wo $v]
+        }
+    }
+    list [llength $skripte] [lsort -unique $out]
+}
+"""
+
+
+class TestDialoge(unittest.TestCase):
+    """Oeffnet die Dialoge, die beim Start noch nicht existieren, und misst
+    danach dasselbe wie TestSymbolverweise an den Skripten ausserhalb von
+    Prozeduren. Dazu muss jeder Dialog ohne Fehler aufgehen.
+
+    Beim Einfuehren 26.12.08-b1 war der Namensscan in allen Dialogen
+    gruen, aber "PGN-Partie importieren/einfuegen" ging auf keinem der
+    drei Wege auf: import.tcl setzte die Eintraege von ::log::colors roh
+    als Farbe ein, seit dem Nachtmodus-Umbau steht dort aber der Schluessel
+    log,foreground; und unter Tk 9 meldet combobox "current" ohne Auswahl
+    "" statt -1 (SetVariants: 'index "-1" out of range'). Dazu liess der
+    Zusammenfuehren-Dialog eine Schreibspur zurueck, an der danach jeder
+    Sprachwechsel scheiterte (merge.tcl). Und das Schliessen der
+    Partietext-Einstellungen wie ein zweiter Sprachwechsel mit einer Partie
+    im Editor brachte das Programm zum Absturz (tkRangeList.c, siehe
+    src/tests/t_range_list.cpp)."""
+
+    # Oeffner, Art: "reiter" laeuft sofort durch (Reiter oder nicht modal),
+    # "modal" wird ueber after geoeffnet und nach dem Messen zerstoert.
+    OEFFNER = (
+        ("::help::open .application", "reiter"),
+        ("::info::openDialog .application", "reiter"),
+        ("::log::show 1", "reiter"),
+        ("::menu::setupPgnOptions .application", "reiter"),
+        ("::board::options::openConfigDialog .application ::application::board::Redraw", "reiter"),
+        ("::playerdict::open .application", "reiter"),
+        ("::engine::openAdmininstration .application", "reiter"),
+        ("::engine::openEngineLog .application", "modal"),
+        ("::engine::openSetup .application", "modal"),
+        ("::engine::download::open .application", "modal"),
+        ("::menu::AssignFileTypes .application", "modal"),
+        ("::setup::board::open .application", "modal"),
+        ("::setup::position::open .application", "modal"),
+        ("::marks::open .application", "modal"),
+        ("::annotation::open .application", "modal"),
+        ("::comment::open .application after xx", "modal"),
+        ("::export::open .application -base {%(db)s} -variant Normal -extension sci -name d -view 0", "modal"),
+        ("::gamebar::exportGame .application", "modal"),
+        ("::gamebar::mergeGame .application [::scidc::game::current]", "modal"),
+        ("::dialog::save::open .application {%(db)s} Normal [::scidc::game::current] 1", "modal"),
+        ("::application::pgn::PasteClipboardGame", "modal"),
+        ("::application::pgn::PasteClipboardVariation", "modal"),
+        ("::application::pgn::ConfigureEditor", "modal"),
+        ("::gamestable::Open(browse) %(tabelle)s 0", "modal"),
+        ("::gamestable::Open(overview) %(tabelle)s 0", "modal"),
+        ("::gamestable::Open(tourntable) %(tabelle)s 0", "modal"),
+        ("::playercard::show {%(db)s} Normal 0 white", "modal"),
+        ("application::eco::open .application -id ecobox -mode compact", "modal"),
+        ("::figurines::openDialog .application graphic", "modal"),
+        # zuletzt: ersetzt nach Rueckfrage die Partie im Editor
+        ("::application::pgn::importGame", "modal"),
+    )
+
+    TABELLE = ".application.nb.database.contents.games.twm.games.table"
+
+    TOPLEVELS = "lsort [lmap w [::__probeTree .] {expr {[winfo toplevel $w] eq $w ? $w : [continue]}}]"
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+        self.ziel = TestDatenbank.datei(self, "dialoge", "sci")
+        TestDatenbank.anlegen(self, self.ziel)
+        try:
+            TestDatenbank.importieren(self, self.ziel)
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % self.ziel)
+        INSTANZ.frage("::application::database::openBase .application {%s} no" % self.ziel)
+        # wie die Oberflaeche: in die Partieleiste, nicht in die Ablage 9
+        self.partie = INSTANZ.frage("::game::new .application -base {%s} -number 0"
+                                    " -variant Normal" % self.ziel)
+        INSTANZ.frage("::scidc::game::go %s ply 1; update" % self.partie)
+        INSTANZ.frage(SKRIPTSCAN)
+
+    def tearDown(self):
+        INSTANZ.roh("rename ::__probeScan {}; rename ::__probeTree {}")
+        INSTANZ.roh("::application::pgn::release %s; update" % self.partie)
+        INSTANZ.roh("::application::database::closeBase .application {%s}" % self.ziel)
+        INSTANZ.roh(".application.nb select .application.nb.board; update")
+
+    def test_jeder_dialog_oeffnet_und_ist_aufloesbar(self):
+        werte = {"db": self.ziel, "tabelle": self.TABELLE}
+        fehler = []
+        for skript, art in self.OEFFNER:
+            skript = skript % werte
+            with self.subTest(dialog=skript):
+                vorher = INSTANZ.frage(self.TOPLEVELS).split()
+                if art == "reiter":
+                    # Reiter im Hauptfenster: laeuft durch, danach wieder zu
+                    reiter = INSTANZ.frage(".application.nb tabs").split()
+                    gut, text = INSTANZ.roh(skript + "; update")
+                    if not gut:
+                        fehler.append((skript, text))
+                    gefunden = INSTANZ.frage("lindex [::__probeScan] 1")
+                    if gefunden:
+                        fehler.append((skript, "unaufloesbar: " + gefunden))
+                    neu = [t for t in INSTANZ.frage(".application.nb tabs").split()
+                           if t not in reiter]
+                    if gut and not neu:
+                        fehler.append((skript, "kein Reiter erschienen"))
+                    for t in neu:
+                        INSTANZ.roh("::application::closeDialog %s; update" % t)
+                    continue
+                INSTANZ.frage("set ::__probeFehler {}; after 0 {if {[catch {%s} e]} "
+                              "{set ::__probeFehler $e}}" % skript)
+                neu = []
+                ende = time.time() + 5
+                while time.time() < ende:
+                    if INSTANZ.frage("set ::__probeFehler"):
+                        break
+                    neu = [w for w in INSTANZ.frage(self.TOPLEVELS).split() if w not in vorher]
+                    if neu:
+                        break
+                    time.sleep(0.1)
+                # Fehler nach dem Anlegen des Fensters abwarten (so brach der
+                # Importdialog ab)
+                time.sleep(0.3)
+                INSTANZ.roh("update")
+                gefunden = INSTANZ.frage("lindex [::__probeScan] 1")
+                if gefunden:
+                    fehler.append((skript, "unaufloesbar: " + gefunden))
+                text = INSTANZ.frage("set ::__probeFehler")
+                if text:
+                    fehler.append((skript, text))
+                elif not neu:
+                    fehler.append((skript, "kein Fenster erschienen"))
+                # Schliessen wie der Benutzer (Fensterknopf): ein blosses
+                # destroy beendet das vwait einer Meldung nicht. Reihum, bis
+                # kein neues Fenster mehr steht: hinter einer Rueckfrage
+                # (importGame: "Partie ersetzen?") geht der Dialog erst auf,
+                # wenn sie beantwortet ist.
+                for runde in range(4):
+                    for w in sorted(neu, key=len):
+                        INSTANZ.roh("if {[winfo exists %s]} { set c [wm protocol %s WM_DELETE_WINDOW];"
+                                    " if {$c ne {}} { uplevel #0 $c } }; update" % (w, w))
+                        # Meldungen (messagebox.tcl) verwerfen den Fensterknopf
+                        # und warten mit vwait auf einen ihrer Knoepfe
+                        INSTANZ.roh("if {[winfo exists %s]} { foreach b [::__probeTree %s] {"
+                                    " if {[string match *.bt-* $b]} { $b invoke; break } } }; update"
+                                    % (w, w))
+                        INSTANZ.roh("if {[winfo exists %s]} { destroy %s }; update" % (w, w))
+                    time.sleep(0.3)
+                    neu = [w for w in INSTANZ.frage(self.TOPLEVELS).split() if w not in vorher]
+                    if not neu:
+                        break
+                if neu:
+                    fehler.append((skript, "bleibt offen: %s" % " ".join(neu)))
+                # Kein Dialog darf danach noch in einer eigenen Ereignisschleife
+                # warten: dort gaebe "return" auf oberster Ebene einen Fehler.
+                # (ConfigureEditor baut danach noch den Editor neu auf.)
+                ende = time.time() + 3
+                while INSTANZ.roh("return ok") != (True, "ok"):
+                    if time.time() > ende:
+                        fehler.append((skript, "wartet nach dem Schliessen weiter"))
+                        break
+                    time.sleep(0.1)
+        # Geschlossene Dialoge duerfen keine Schreibspur auf einem Sprachtext
+        # zuruecklassen: bis 26.12.07-b11 ersetzte merge.tcl die <Destroy>-Bindung des
+        # Abbrechen-Knopfs, die Spur auf ::widget::mc::Label(cancel) blieb,
+        # und jeder Sprachwechsel scheiterte an ".mergeDialog.cancel".
+        # Mit der Partie im Editor: bis 26.12.07-b11 stuerzte dabei der zweite Wechsel
+        # (de -> en) ab, ebenso das Schliessen der Partietext-Einstellungen
+        # (ConfigureEditor oben) -- TkRangeListDelete, tkRangeList.c:68,
+        # siehe src/tests/t_range_list.cpp.
+        INSTANZ.roh("::application::pgn::release %s; update" % self.partie)
+        self.partie = INSTANZ.frage("::game::new .application -base {%s} -number 0"
+                                    " -variant Normal" % self.ziel)
+        INSTANZ.frage("::scidc::game::go %s ply 1; update" % self.partie)
+        for sprache in ("de", "en", "de", "en"):
+            gut, text = INSTANZ.roh("::mc::setLang %s; update" % sprache)
+            if not gut:
+                fehler.append(("::mc::setLang " + sprache, text))
+        self.assertEqual(fehler, [])
 
 
 class TestBeschaedigteDatenbank(unittest.TestCase):

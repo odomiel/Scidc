@@ -91,8 +91,11 @@ TEST_SRC = \
 	tests/t_mark.cpp \
 	tests/t_bit_functions.cpp \
 	tests/t_sevenzip.cpp \
+	tests/t_range_list.cpp \
 
-TEST_OBJ = $(TEST_SRC:.cpp=.o)
+# tkRangeList.c gehoert zum Text-Widget (libTkText.a); fuer t_range_list
+# wird nur diese eine Datei uebersetzt, das Widget selbst braucht Tk.
+TEST_OBJ = $(TEST_SRC:.cpp=.o) tests/tk_range_list.o
 
 all: check-mtime recursive cdb2sci $(TK_PROGRAM) $(TCL_PROGRAM)
 tkscidc-only: recursive $(TK_PROGRAM)
@@ -332,6 +335,11 @@ tests/%.o: tests/%.cpp
 	@echo "Compiling $@"
 	@$(CXX) -c -o $@ -MMD -MP $(ALL_CXXFLAGS) $(EXTRA_CXXFLAGS) $(EXTRA_DEBUG_FLAGS) \
 		$(ALL_INCLUDE) -DSHAREDIR=\"$(DATADIR)\" $(SCIDB_VERSION) $(SCIDB_REVISION) $<
+
+tests/tk_range_list.o: tk/text/tkRangeList.c
+	@echo "Compiling $@"
+	@$(CC) -c -o $@ -MMD -MP -std=c99 $(CFLAGS) $(EXTRA_CFLAGS) -DMODULE_SCOPE="" \
+		-Itk/text $(TCL_INCLUDE) $(TK_INCLUDE) $(X_INCLUDE) $<
 
 -include $(TEST_OBJ:.o=.d)
 

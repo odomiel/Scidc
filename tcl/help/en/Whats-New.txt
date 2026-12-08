@@ -91,6 +91,10 @@ or fixed since the fork:</p>
 <h3>Bug Fixes</h3>
 
 <ul style="padding: 5px;">
+  <li class="space">The dialog &quot;Import PGN game&quot; (also pasting a game or variation from the clipboard) did not open any more but stopped with an error message. Fixed.</li>
+  <li class="space">After closing the dialog &quot;Merge with games&quot; the language could no longer be switched. Fixed.</li>
+  <li class="space">The application crashed when closing the game text settings or when switching the language twice with a game in the editor. Fixed.</li>
+  <li class="space">Closing the ECO selection with the window button left the application stuck in an internal wait. Fixed.</li>
   <li class="space">Fixed crash in file selection dialog</li>
   <li class="space">Fixed missing engine entries</li>
   <li class="space">Various SI5 export and import bugs fixed</li>

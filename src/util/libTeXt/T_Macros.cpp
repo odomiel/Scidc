@@ -95,6 +95,12 @@ struct PopUnboundToken : public PopToken
 struct PopFinalToken : public PopToken
 {
 	// TODO: we have to expand TextToken and ListToken to avoid recursions!?
+	// Beantwortet 26.12.07: nur eine Frage an die festen .eXt-Skripte des
+	// Programms. Werte aus Datenbanken kommen als TextToken herein
+	// (T_Receptacle.cpp, add) und werden nie neu zerlegt, koennen also keine
+	// Makros definieren; der Titel wird seit 26.12.06-b39 vor dem Zerlegen
+	// maskiert. Listen expandieren ueber den Produzentenstapel
+	// (ListToken, pushProducer), nicht rekursiv auf dem C-Stapel.
 	TokenP operator()(Environment& env) const { return env.getFinalToken(); }
 };
 
