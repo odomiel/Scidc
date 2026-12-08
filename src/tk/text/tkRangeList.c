@@ -283,7 +283,15 @@ TkRangeListTruncateAtFront(
     last = ranges->items + ranges->size;
     curr = LowerBound(ranges->items, last, untilThisValue);
 
+    /*
+     * Every range lies below 'untilThisValue': nothing remains. Up to
+     * 26.12.07 (Scidc) this returned without truncating anything, so
+     * {1,2} truncated until 10 stayed {1,2}. The function has no caller.
+     */
+
     if (curr == last) {
+	ranges->size = 0;
+	ranges->count = 0;
 	return;
     }
 

@@ -18,7 +18,11 @@
 // {26,32} ergab {26,30}{32,34}, die 31 fehlte. Fuer das Widget heisst
 // das: Zeilen, die neu vermessen werden muessten, fallen heraus.
 //
-// Beide Gruppen fallen am alten Stand durch. Die Zufallsprobe vergleicht
+// TkRangeListTruncateAtFront (ohne Aufrufer) liess bis 26.12.08-b1 alles
+// stehen, wenn jeder Bereich unter der Grenze lag: {1,2} bis 10 blieb
+// {1,2}.
+//
+// Alle drei Gruppen fallen am alten Stand durch. Die Zufallsprobe vergleicht
 // jede aendernde Operation mit einem schlichten Mengenmodell.
 // ======================================================================
 
@@ -37,6 +41,7 @@ struct TkRangeList { unsigned size; unsigned capacity; unsigned count; TkRange i
 TkRangeList* TkRangeListCreate(unsigned capacity);
 void TkRangeListDestroy(TkRangeList** rangesPtr);
 void TkRangeListTruncateAtEnd(TkRangeList* ranges, int maxValue);
+void TkRangeListTruncateAtFront(TkRangeList* ranges, int untilThisValue);
 TkRangeList* TkRangeListAdd(TkRangeList* ranges, int low, int high);
 TkRangeList* TkRangeListRemove(TkRangeList* ranges, int low, int high);
 TkRangeList* TkRangeListInsert(TkRangeList* ranges, int low, int high);
@@ -87,6 +92,7 @@ struct Model
 	}
 
 	void truncateAtEnd(int maxValue) { memset(bit + maxValue + 1, 0, M - maxValue - 1); }
+	void truncateAtFront(int until)	{ memset(bit, 0, until + 1); }
 };
 
 
@@ -169,6 +175,18 @@ TEST(RangeList, add_extends_beyond_the_range_it_starts_before)
 }
 
 
+TEST(RangeList, truncate_at_front_beyond_every_range_empties_the_list)
+{
+	int const pairs[] = { 1, 2, 5, 6 };
+	TkRangeList* r = make(pairs, 4);
+
+	TkRangeListTruncateAtFront(r, 10);
+	CHECK_EQ(int(r->size), 0);		// vorher {1,2}{5,6}
+	CHECK_EQ(int(r->count), 0);
+	TkRangeListDestroy(&r);
+}
+
+
 TEST(RangeList, random_operations_match_a_plain_set)
 {
 	srand(4711);
@@ -184,7 +202,7 @@ TEST(RangeList, random_operations_match_a_plain_set)
 			int lo = rand() % N;
 			int hi = lo + rand() % 8;
 
-			switch (rand() % 5)
+			switch (rand() % 6)
 			{
 				case 0: r = TkRangeListAdd(r, lo, hi); m.add(lo, hi); break;
 				case 1: r = TkRangeListRemove(r, lo, hi); m.remove(lo, hi); break;
@@ -194,6 +212,9 @@ TEST(RangeList, random_operations_match_a_plain_set)
 					break;
 				case 4:
 					if (rand() % 4 == 0) { TkRangeListTruncateAtEnd(r, lo); m.truncateAtEnd(lo); }
+					break;
+				case 5:
+					if (rand() % 4 == 0) { TkRangeListTruncateAtFront(r, lo); m.truncateAtFront(lo); }
 					break;
 			}
 

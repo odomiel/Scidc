@@ -388,6 +388,12 @@ fiel der Importdialog auf (Farbschluessel als Farbe, Tk 9 meldet combobox
 "current" ohne Auswahl als "" statt -1). Modale Dialoge werden ueber
 "after" geoeffnet und danach zerstoert, Reiter ueber
 ::application::closeDialog geschlossen.
+TestEditorOhnePartie (seit 26.12.08-b2) oeffnet die Partietext-
+Einstellungen ohne Partie im Editor und verlangt, dass das Schliessen kein
+Fehlerfenster hinterlaesst. TestSuchabfrage (ebenso) schickt
+::scidc::view::search jeden Abfragekopf: player und NOT zaehlen richtig,
+AND/OR/REMOVE/RESET/NULL melden "not implemented", NOT mit ungueltiger
+Unterabfrage reicht den Fehler durch statt einer Vorbedingungsverletzung.
 
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine

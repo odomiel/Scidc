@@ -1371,7 +1371,12 @@ db::Guess:recogKPK(color::ID side)
 	}
 
 	// Black king is clearly the closest king to the pawn: draw.
-	// TODO: check if the "+ 2" below can safely be "+ 1".
+	// Answered 26.12.08 (Scidc), by solving KPK completely: neither "+ 2" nor
+	// "+ 1" is safe. With "+ 2" the rule declares 356 of 9064 positions a
+	// draw that are won, e.g. white to move, Ka1 Ph6 vs. Ke7 (h7, h8=Q). The
+	// distance to the pawn ignores the rule of the square; a runaway pawn has
+	// to be excluded first. This whole recognizer is under "#if 0" and would
+	// not compile anyway ("db::Guess:", "pawn", "recogDraw").
 	if (sq::distance(bk, wp) + (stm == White) + 2 < sq::distance(wk, wp))
 		return RecogDraw;
 

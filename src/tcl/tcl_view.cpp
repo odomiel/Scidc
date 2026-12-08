@@ -188,24 +188,38 @@ buildSearch(Database const& db, Tcl_Interp* ti, Tcl_Obj* query)
 
 	SearchP search;
 
-	switch (tcl::uniqueMatchObj(objv[0], subcommands))
+	int index = tcl::uniqueMatchObj(objv[0], subcommands);
+
+	switch (index)
 	{
 		case Or:
 		case And:
 		case Remove:
 		case Reset:
 		case Null:
-			// TODO
+			// Linked searches are not implemented (see Query/SearchOp* in
+			// db_search.h). The interface never sends these heads -- only
+			// player, event, gameevent, site and annotator, as measured
+			// 26.12.08 --, but up to 26.12.08-b1 the command failed here
+			// without any message.
+			error(CmdSearch, subcommands[index], 0, "not implemented");
 			return search;
 
 		case Not:
+		{
 			if (objc != 2)
 			{
 				error(CmdSearch, "NOT", 0, "invalid query");
 				return search;
 			}
-			search = new SearchOpNot(buildSearch(db, ti, objv[1]));
+			// An invalid inner query used to reach SearchOpNot as a null
+			// pointer (precondition violation, a crash with -DNREQ).
+			SearchP inner = buildSearch(db, ti, objv[1]);
+			if (!inner)
+				return search;
+			search = new SearchOpNot(inner);
 			break;
+		}
 
 		case Player:
 			if (objc != 2)

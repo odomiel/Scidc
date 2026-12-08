@@ -1158,6 +1158,11 @@ proc ConfigureEditor {} {
 	::scidc::tree::freeze 0
 	refresh
 
+	# Ohne Partie im Editor ist position -1, und es gibt keinen Zug, zu dem
+	# gesprungen werden koennte. Bis 26.12.08-b1 endete das Schliessen des
+	# Dialogs dann mit 'can't read "Vars(successor:-1)"'.
+	if {$position == -1} { return }
+
 	set Vars(current:$position) ""
 	ProcessGoto $position [::scidc::game::position key] $Vars(successor:$position)
 }

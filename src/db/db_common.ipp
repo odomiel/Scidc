@@ -120,7 +120,9 @@ inline Rank flipRank(Rank rank)	{ return Rank(Rank8 - rank); }
 inline Rank homeRank(db::color::ID color) { return color == db::color::White ? Rank1 : Rank8; }
 inline Rank pawnRank(db::color::ID color) { return color == db::color::White ? Rank2 : Rank7; }
 
-inline bool isAdjacent(ID a, ID b) { return distance(a, b) > 1; }
+// Was "distance(a, b) > 1" -- the opposite -- until 26.12.08 (Scidc). The only
+// caller is the recognizer in db_guess.cpp, which is under "#if 0".
+inline bool isAdjacent(ID a, ID b) { return distance(a, b) == 1; }
 
 inline bool isValidFyle(Byte fyle) { return fyle <= FyleH; }
 inline bool isValidRank(Byte rank) { return rank <= Rank8; }

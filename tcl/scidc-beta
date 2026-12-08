@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.08 b1 Beta"
+	set version "26.12.08 b2 Beta"
 }
 
 
@@ -117817,6 +117817,8 @@ proc ConfigureEditor {} {
 	::scidc::game::switch $position
 	::scidc::tree::freeze 0
 	refresh
+
+	if {$position == -1} { return }
 
 	set Vars(current:$position) ""
 	ProcessGoto $position [::scidc::game::position key] $Vars(successor:$position)

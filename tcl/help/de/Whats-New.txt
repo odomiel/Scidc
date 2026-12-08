@@ -44,8 +44,6 @@ geändert oder behoben:</p>
   <li class="space">Ebenso die PGN-Export-Einstellungen aus dem Men&uuml; &bdquo;Einstellungen&ldquo;; aus dem Speichern-Dialog heraus bleiben sie ein Dialog</li>
   <li class="space">Offene Reiter (Hilfe samt Seite, Protokoll, &Uuml;ber Scidc, Spielerlexikon, Brettkonfiguration, Motorenverwaltung, PGN-Export-Einstellungen) werden beim Beenden gemerkt und beim n&auml;chsten Start wieder ge&ouml;ffnet; abschaltbar unter Einstellungen &rarr; &bdquo;Ge&ouml;ffnete Reiter merken&ldquo;</li>
   <li class="space">Die Brettkonfiguration passt sich der Fenstergr&ouml;&szlig;e an: die Vorschau nutzt die ganze H&ouml;he, das Brett darin w&auml;chst und schrumpft mit dem Fenster</li>
-  <li class="space">Das Importprotokoll bricht nicht mehr ab, wenn es eine Meldung samt Partienummer und Variante ausgeben will; die ChessBase-Schriftinstallation meldet einen nicht anlegbaren Ordner wieder richtig.</li>
-  <li class="space">Der Kommentar-Editor l&auml;sst sich wieder &ouml;ffnen (seit dem Wechsel auf Tcl/Tk 9 brach er mit einer Fehlermeldung ab), ebenso das Konfigurationsmen&uuml; der Partieleiste. Eingef&uuml;gte Emoticons wie :-) erscheinen sofort als Bild, und ein Leerzeichen vor einem Emoticon am Kommentarende bleibt erhalten. Nach dem &Ouml;ffnen eines Dialogs mit Hilfe-Knopf lie&szlig; sich die Sprache nicht mehr umstellen; auch das ist behoben.</li>
   <li class="space">Wird eine Partie an einer bestimmten Stellung ge&ouml;ffnet, findet Scidc diese Stellung jetzt auch in Varianten. Bisher stand die Partie dann am Ende der Hauptvariante.</li>
   <li class="space">Scheitert beim Speichern das Ersetzen der Datei (z.B. fehlende Schreibrechte im Ordner), meldet Scidc jetzt einen Fehler. Bisher hie&szlig; es &bdquo;gespeichert&ldquo;, obwohl die PGN-Datei unver&auml;ndert blieb, und eine Datenbank lie&szlig; sich danach nicht mehr &ouml;ffnen.</li>
   <li class="space">Strg+A w&auml;hlt in allen Eingabe- und Textfeldern den ganzen Inhalt aus; bisher sprang es an den Zeilenanfang (daf&uuml;r gibt es weiterhin Pos1).</li>
@@ -91,6 +89,9 @@ geändert oder behoben:</p>
 <h3>Behobene Fehler</h3>
 
 <ul style="padding: 5px;">
+  <li class="space">Wurden die Partietext-Einstellungen aus dem Kontextmen&uuml; des Editors ge&ouml;ffnet, w&auml;hrend dort keine Partie stand, endete das Schlie&szlig;en mit einem Applikationsfehler. Behoben.</li>
+  <li class="space">Das Importprotokoll bricht nicht mehr ab, wenn es eine Meldung samt Partienummer und Variante ausgeben will; die ChessBase-Schriftinstallation meldet einen nicht anlegbaren Ordner wieder richtig.</li>
+  <li class="space">Der Kommentar-Editor l&auml;sst sich wieder &ouml;ffnen (seit dem Wechsel auf Tcl/Tk 9 brach er mit einer Fehlermeldung ab), ebenso das Konfigurationsmen&uuml; der Partieleiste. Eingef&uuml;gte Emoticons wie :-) erscheinen sofort als Bild, und ein Leerzeichen vor einem Emoticon am Kommentarende bleibt erhalten. Nach dem &Ouml;ffnen eines Dialogs mit Hilfe-Knopf lie&szlig; sich die Sprache nicht mehr umstellen; auch das ist behoben.</li>
   <li class="space">Der Dialog &bdquo;PGN-Partie importieren&ldquo; (auch Einf&uuml;gen von Partie oder Variante aus der Zwischenablage) &ouml;ffnete sich nicht mehr, sondern brach mit einer Fehlermeldung ab. Behoben.</li>
   <li class="space">Nach dem Schlie&szlig;en des Dialogs &bdquo;Mit Partien zusammenf&uuml;gen&ldquo; lie&szlig; sich die Sprache nicht mehr umstellen. Behoben.</li>
   <li class="space">Das Programm st&uuml;rzte ab, wenn man die Einstellungen des Partietexts schloss oder mit einer Partie im Editor zweimal die Sprache wechselte. Behoben.</li>

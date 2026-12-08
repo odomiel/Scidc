@@ -995,6 +995,44 @@ class TestLaufend(unittest.TestCase):
         self.assertEqual(INSTANZ.frage("::scidc::misc::suffixes x.si5"), "si5 sg5 sn5")
 
 
+class TestEditorOhnePartie(unittest.TestCase):
+    """Partietext-Einstellungen aus dem Kontextmenü des Editors, wenn dort
+    keine Partie steht. Bis 26.12.08-b1 endete das Schließen des Dialogs
+    mit 'can't read "Vars(successor:-1)"' (ConfigureEditor sprang danach
+    zu einem Zug der nicht vorhandenen Partie)."""
+
+    FENSTER = ".application.pgnSetup"
+
+    def setUp(self):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        if INSTANZ.frage("set ::application::pgn::Vars(position)") != "-1":
+            raise unittest.SkipTest("im Editor steht eine Partie")
+
+    def test_einstellungen_ohne_partie_schliessen_ohne_fehler(self):
+        INSTANZ.frage("after 0 ::application::pgn::ConfigureEditor")
+        for _ in range(50):
+            if INSTANZ.frage("winfo exists %s" % self.FENSTER) == "1":
+                break
+            time.sleep(0.1)
+        else:
+            self.fail("Dialog erscheint nicht")
+
+        INSTANZ.frage("uplevel #0 [wm protocol %s WM_DELETE_WINDOW]" % self.FENSTER)
+
+        # "return" auf oberster Ebene gilt als Fehler, solange ein
+        # verschachtelter Ereignisloop läuft -- etwa der des Fehlerfensters.
+        for _ in range(30):
+            if INSTANZ.roh("return ok") == (True, "ok"):
+                break
+            time.sleep(0.1)
+        fehler = INSTANZ.frage("winfo exists .bgerrorDialog")
+        if fehler == "1":
+            INSTANZ.roh("destroy .bgerrorDialog")
+        self.assertEqual(fehler, "0", "Applikationsfehler nach dem Schließen")
+        self.assertEqual(INSTANZ.roh("return ok"), (True, "ok"))
+
+
 class TestFarbschema(unittest.TestCase):
     """Farbschema "Wie das System" (seit 26.12.05-b13).
 
@@ -2589,6 +2627,60 @@ class TestStellungssuche(unittest.TestCase):
                         "::scidc::view::count games {%s} Normal 0" % ziel), "6")
                 finally:
                     INSTANZ.roh("::application::database::closeBase .application {%s}" % ziel)
+
+
+class TestSuchabfrage(unittest.TestCase):
+    """::scidc::view::search mit den Abfrageköpfen, die buildSearch kennt.
+
+    Die Oberfläche schickt nur player, event, gameevent, site und
+    annotator. AND, OR, REMOVE, RESET und NULL sind nicht umgesetzt und
+    scheiterten bis 26.12.08-b1 ohne jede Meldung; NOT mit ungültiger
+    Unterabfrage gab einen Nullzeiger an SearchOpNot (Vorbedingung
+    db_search.cpp:47, mit -DNREQ ein Absturz).
+    """
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+
+    def test_koepfe_melden_sich_und_not_prueft_die_unterabfrage(self):
+        ziel = TestDatenbank.datei(self, "suche", "sci")
+        TestDatenbank.anlegen(self, ziel)
+        try:
+            TestDatenbank.importieren(self, ziel)
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+        try:
+            INSTANZ.frage("::application::database::openBase .application {%s} no" % ziel)
+            v = INSTANZ.frage(
+                "::scidc::view::new {%s} Normal unused unused unused unused unused slave" % ziel)
+
+            def suche(abfrage):
+                return INSTANZ.roh(
+                    "::scidc::view::search {%s} Normal %s null none {%s}" % (ziel, v, abfrage))
+
+            def zahl():
+                return INSTANZ.frage("::scidc::view::count games {%s} Normal %s" % (ziel, v))
+
+            vorher = len(INSTANZ.ausgabe())
+
+            # Beide Spieler stehen in beiden Partien.
+            self.assertEqual(suche("player 0"), (True, ""))
+            self.assertEqual(zahl(), "2")
+            self.assertEqual(suche("NOT {player 0}"), (True, ""))
+            self.assertEqual(zahl(), "0")
+
+            for kopf in ("AND", "OR", "REMOVE", "RESET", "NULL"):
+                with self.subTest(kopf=kopf):
+                    self.assertEqual(
+                        suche("%s {player 0} {player 0}" % kopf),
+                        (False, "::scidc::view::search %s: not implemented" % kopf))
+
+            self.assertEqual(
+                suche("NOT {AND {player 0} {player 0}}"),
+                (False, "::scidc::view::search AND: not implemented"))
+            self.assertNotIn("precondition", INSTANZ.ausgabe()[vorher:])
+        finally:
+            INSTANZ.roh("::application::database::closeBase .application {%s}" % ziel)
 
 
 class TestKommentareditor(unittest.TestCase):
