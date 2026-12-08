@@ -1344,10 +1344,12 @@ proc Destroy {dlg w position} {
 	variable ${position}::Vars
 	variable Priv
 
-#	XXX
-#	::scidc::game::unsubscribe board {*}$Vars(subscribe:board)
-#	::scidc::game::unsubscribe pgn {*}$Vars(subscribe:pgn)
+	# board/pgn haengen an der Partie: ::scidc::game::release unten nimmt sie
+	# samt ihrem Rueckruf-Objekt aus der Anwendung (Application::releaseGame).
+	# gameData dagegen gehoert zur Datenbank und blieb bis 26.12.08-b5 nach
+	# jedem Schliessen angemeldet (gemessen).
 	::scidc::db::unsubscribe gameInfo {*}$Vars(subscribe:info)
+	::scidc::db::unsubscribe gameData {*}$Vars(subscribe:data)
 	::scidc::db::unsubscribe gameList {*}$Vars(subscribe:list)
 	::scidc::view::unsubscribe {*}$Vars(subscribe:close)
 

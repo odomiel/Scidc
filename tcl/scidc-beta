@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.08 b5 Beta"
+	set version "26.12.08 b6 Beta"
 }
 
 
@@ -44764,6 +44764,7 @@ proc Build {w args} {
 	set Priv(index) 0
 	set Priv(resized) 0
 	set Priv(charwidth) [font measure $opts(-font) "0"]
+	set Priv(font) $opts(-font)
 	set Priv(expand) ""
 	set Priv(itembackgrounds) {}
 	set Priv(background:normal) [lookupColor $opts(-background)]
@@ -44784,6 +44785,7 @@ proc Build {w args} {
 		Focus $t
 	}
 
+	bind $t <<TkWorldChanged>> +[list [namespace current]::FontChanged $w %d]
 	return $w
 }
 
@@ -44864,6 +44866,7 @@ proc WidgetProc {w command args} {
 					set width $opts(-width)
 				} else {
 					set width [expr {$opts(-width)*$charwidth}]
+					set Priv(chars:$id) $opts(-width)
 				}
 				set width [expr {$width + 2*$Priv(padx) + $Priv(padding)}]
 				$t column configure $id -width $width
@@ -44873,6 +44876,7 @@ proc WidgetProc {w command args} {
 					set width $opts(-minwidth)
 				} else {
 					set width [expr {$opts(-minwidth)*$charwidth}]
+					set Priv(minchars:$id) $opts(-minwidth)
 				}
 				set opts(-minwidth) [expr {$width + 2*$Priv(padx) + $Priv(padding)}]
 			}
@@ -44924,6 +44928,7 @@ proc WidgetProc {w command args} {
 							set width $opts(-width)
 						} else {
 							set width [expr {$opts(-width)*$Priv(charwidth:$id)}]
+							set Priv(chars:$id) $opts(-width)
 						}
 						set width [expr {$width + 2*$Priv(padx) + $Priv(padding)}]
 						$t column configure $id -width $width
@@ -45573,6 +45578,32 @@ proc WidgetProc {w command args} {
 	}
 
 	return $w
+}
+
+
+proc FontChanged {w what} {
+	if {$what ne "FontChanged"} { return }
+	if {![namespace exists [namespace current]::$w]} { return }
+	variable [namespace current]::${w}::Priv
+
+	set t $w.__tlistbox__
+	set pad [expr {2*$Priv(padx) + $Priv(padding)}]
+	set Priv(charwidth) [font measure $Priv(font) "0"]
+
+	foreach id $Priv(columns) {
+		if {[llength $Priv(font:$id)]} {
+			set charwidth [font measure $Priv(font:$id) "0"]
+		} else {
+			set charwidth $Priv(charwidth)
+		}
+		set Priv(charwidth:$id) $charwidth
+		if {[info exists Priv(chars:$id)]} {
+			$t column configure $id -width [expr {$Priv(chars:$id)*$charwidth + $pad}]
+		}
+		if {[info exists Priv(minchars:$id)]} {
+			set Priv(minwidth:$id) [expr {$Priv(minchars:$id)*$charwidth + $pad}]
+		}
+	}
 }
 
 
@@ -55294,7 +55325,7 @@ proc setOptions {id options} {
 
 
 proc loadOptions {id options} {
-	::table::loadOptions $id $options false
+	::table::loadOptions $id $options
 }
 
 
@@ -117924,7 +117955,7 @@ proc DoLayout {position content {context editor} {w {}}} {
 					}
 
 					clear {
- 						$w delete m-start m-0 ;# TODO use option -marks?
+						$w delete m-start m-0
 						set Vars(result:$position) ""
 					}
 
@@ -135514,6 +135545,7 @@ proc Destroy {dlg w position} {
 	variable Priv
 
 	::scidc::db::unsubscribe gameInfo {*}$Vars(subscribe:info)
+	::scidc::db::unsubscribe gameData {*}$Vars(subscribe:data)
 	::scidc::db::unsubscribe gameList {*}$Vars(subscribe:list)
 	::scidc::view::unsubscribe {*}$Vars(subscribe:close)
 
@@ -146553,11 +146585,6 @@ proc twm::WriteOptions {chan} { ::options::writeItem $chan [twm::nameOfOptionsAr
 proc ecobox::tooltip {args} { ::tooltip {*}$args }
 proc ecobox::openEcoDialog {parent} { return [application::eco::open $parent -id ecobox -mode compact] }
 
-rename ::table::setOptions ::table::setOptions_
-proc ::table::setOptions {args} {
-	lassign $args id options
-	setOptions_ $id $options
-}
 
 log::finishLayout
 

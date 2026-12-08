@@ -411,6 +411,12 @@ Turnierliste und mit einer Partie als Quelle. TestExportProtokoll (ebenso)
 exportiert 60 Partien mit ungueltiger Runde von SI4 nach SCI und verlangt
 40 Rundenwarnungen und genau eine Grenzmeldung, und dass der Exportdialog
 einer Crazyhouse-Datenbank kein Scid anbietet.
+TestBrowserAbmeldung (seit 26.12.08-b6) oeffnet und schliesst den
+Partiebrowser und verlangt, dass ::scidc::db::unsubscribe danach fuer
+gameInfo und gameData "unsubscribe failed" meldet -- also nichts mehr
+angemeldet ist. TestListenSpaltenbreite (ebenso) vergroessert TkTextFont
+und verlangt, dass eine Elo-Spalte von 4 Zeichen "2850" weiter fasst;
+die Schriftgroesse wird danach zurueckgesetzt.
 
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine

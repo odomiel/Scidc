@@ -307,6 +307,7 @@ proc Build {w args} {
 	set Priv(index) 0
 	set Priv(resized) 0
 	set Priv(charwidth) [font measure $opts(-font) "0"]
+	set Priv(font) $opts(-font)
 	set Priv(expand) ""
 	set Priv(itembackgrounds) {}
 	set Priv(background:normal) [lookupColor $opts(-background)]
@@ -327,6 +328,7 @@ proc Build {w args} {
 		Focus $t
 	}
 
+	bind $t <<TkWorldChanged>> +[list [namespace current]::FontChanged $w %d]
 	return $w
 }
 
@@ -407,6 +409,7 @@ proc WidgetProc {w command args} {
 					set width $opts(-width)
 				} else {
 					set width [expr {$opts(-width)*$charwidth}]
+					set Priv(chars:$id) $opts(-width)
 				}
 				set width [expr {$width + 2*$Priv(padx) + $Priv(padding)}]
 				$t column configure $id -width $width
@@ -416,6 +419,7 @@ proc WidgetProc {w command args} {
 					set width $opts(-minwidth)
 				} else {
 					set width [expr {$opts(-minwidth)*$charwidth}]
+					set Priv(minchars:$id) $opts(-minwidth)
 				}
 				set opts(-minwidth) [expr {$width + 2*$Priv(padx) + $Priv(padding)}]
 			}
@@ -467,6 +471,7 @@ proc WidgetProc {w command args} {
 							set width $opts(-width)
 						} else {
 							set width [expr {$opts(-width)*$Priv(charwidth:$id)}]
+							set Priv(chars:$id) $opts(-width)
 						}
 						set width [expr {$width + 2*$Priv(padx) + $Priv(padding)}]
 						$t column configure $id -width $width
@@ -1120,6 +1125,37 @@ proc WidgetProc {w command args} {
 	}
 
 	return $w
+}
+
+
+# Spaltenbreiten in Zeichen werden beim Anlegen in Pixel umgerechnet. Bis
+# 26.12.08-b5 blieben sie danach stehen: nach einer Schriftvergroesserung
+# (::font::changeFontSize) passte z.B. "2850" nicht mehr in die Elo-Spalte des
+# wiederverwendeten Speicherdialogs. Tk meldet die Aenderung dem TreeCtrl als
+# <<TkWorldChanged>> mit "FontChanged".
+proc FontChanged {w what} {
+	if {$what ne "FontChanged"} { return }
+	if {![namespace exists [namespace current]::$w]} { return }
+	variable [namespace current]::${w}::Priv
+
+	set t $w.__tlistbox__
+	set pad [expr {2*$Priv(padx) + $Priv(padding)}]
+	set Priv(charwidth) [font measure $Priv(font) "0"]
+
+	foreach id $Priv(columns) {
+		if {[llength $Priv(font:$id)]} {
+			set charwidth [font measure $Priv(font:$id) "0"]
+		} else {
+			set charwidth $Priv(charwidth)
+		}
+		set Priv(charwidth:$id) $charwidth
+		if {[info exists Priv(chars:$id)]} {
+			$t column configure $id -width [expr {$Priv(chars:$id)*$charwidth + $pad}]
+		}
+		if {[info exists Priv(minchars:$id)]} {
+			set Priv(minwidth:$id) [expr {$Priv(minchars:$id)*$charwidth + $pad}]
+		}
+	}
 }
 
 

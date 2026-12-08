@@ -224,12 +224,9 @@ proc twm::WriteOptions {chan} { ::options::writeItem $chan [twm::nameOfOptionsAr
 proc ecobox::tooltip {args} { ::tooltip {*}$args }
 proc ecobox::openEcoDialog {parent} { return [application::eco::open $parent -id ecobox -mode compact] }
 
-rename ::table::setOptions ::table::setOptions_
-# XXX work-around because of a bug in older versions
-proc ::table::setOptions {args} {
-	lassign $args id options
-	setOptions_ $id $options
-}
+# Hier stand bis 26.12.08-b5 eine Huelle um ::table::setOptions, die
+# ueberzaehlige Argumente verschluckte ("bug in older versions"). Alle Aufrufer
+# und alle geschriebenen Optionsdateien uebergeben genau zwei (nachgemessen).
 
 log::finishLayout
 

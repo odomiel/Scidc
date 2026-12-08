@@ -71,7 +71,7 @@
 #include <fcntl.h>
 
 #ifdef CODEBLOCKS
-# define SCIDB_VERSION	"26.12.08 b5 Beta"
+# define SCIDB_VERSION	"26.12.08 b6 Beta"
 # define SCIDB_REVISION	"1532"
 #endif
 
@@ -1399,7 +1399,10 @@ cmdExtraTags(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 			objs[count++] = Tcl_NewStringObj(::db::tag::toName(::db::tag::ID(i)), -1);
 	}
 
-	// XXX we have to add Bughouse tags if variant is Bughouse
+	// Bughouse-Tags (WhiteA ... BlackBTeamCountry) fehlen hier mit Absicht: der
+	// SCI-Encoder schreibt nur Tags bis tag::LastTag (encodeTagSection), sie lagen
+	// in der Auswahl also wirkungslos. Sie in SCI zu speichern ist ein eigenes
+	// Vorhaben (geprueft 26.12.08).
 
 	setResult(count, objs);
 	return TCL_OK;

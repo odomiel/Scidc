@@ -2823,6 +2823,73 @@ class TestExportProtokoll(unittest.TestCase):
         self.assertEqual(typen, "scidb pgn")
 
 
+class TestBrowserAbmeldung(unittest.TestCase):
+    """Partiebrowser schliessen (browser.tcl, Destroy). gameData blieb bis
+    26.12.08-b5 nach jedem Schliessen bei der Datenbank angemeldet. Gemessen
+    wird über die Warnung, die ::scidc::db::unsubscribe für einen nicht
+    (mehr) angemeldeten Rückruf auf stderr schreibt: nach dem Schliessen muss
+    sie für gameData kommen -- wie für gameInfo, das immer abgemeldet wurde."""
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+
+    def test_schliessen_meldet_alles_ab(self):
+        ziel = TestDatenbank.datei(self, "browser", "sci")
+        TestDatenbank.anlegen(self, ziel)
+        try:
+            TestDatenbank.importieren(self, ziel)
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+        try:
+            INSTANZ.frage("::application::database::openBase .application {%s} no" % ziel)
+            vorher = set(INSTANZ.frage(
+                "lsearch -all -inline [winfo children .application] *browser*").split())
+            INSTANZ.frage("set info [::scidc::db::get gameInfo 0 0 {%s} Normal]; "
+                          "::browser::open .application {%s} Normal $info 0 0; update"
+                          % (ziel, ziel))
+            neu = set(INSTANZ.frage(
+                "lsearch -all -inline [winfo children .application] *browser*").split()) - vorher
+            self.assertEqual(len(neu), 1, neu)
+            dlg = neu.pop()
+            position = dlg.replace(".application.browser", "")
+            INSTANZ.frage("destroy %s; update" % dlg)
+
+            for art, proc in (("gameInfo", "UpdateInfo"), ("gameData", "UpdateData")):
+                stand = len(INSTANZ.ausgabe())
+                INSTANZ.frage("::scidc::db::unsubscribe %s [list ::browser::%s %s]"
+                              % (art, proc, position))
+                self.assertIn("unsubscribe failed", INSTANZ.ausgabe()[stand:],
+                              "%s nach dem Schliessen noch angemeldet" % art)
+        finally:
+            INSTANZ.roh("::application::database::closeBase .application {%s}" % ziel)
+
+
+class TestListenSpaltenbreite(unittest.TestCase):
+    """Spalten einer tlistbox mit Breite in Zeichen (tlistbox.tcl,
+    FontChanged). Bis 26.12.08-b5 blieb die beim Anlegen errechnete Breite
+    stehen; nach einer Schriftvergrößerung passte "2850" nicht mehr in die
+    Elo-Spalte des wiederverwendeten Speicherdialogs (save-replace.tcl)."""
+
+    def setUp(self):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        self.groesse = INSTANZ.frage("font configure TkTextFont -size")
+
+    def tearDown(self):
+        INSTANZ.frage("catch {destroy .probeLb}; font configure TkTextFont -size %s; update"
+                      % self.groesse)
+
+    def test_elo_spalte_waechst_mit_der_schrift(self):
+        INSTANZ.frage("toplevel .probeLb; pack [tlistbox .probeLb.lb -height 3 -borderwidth 0]; "
+                      ".probeLb.lb addcol text -id elo -width 4 -justify right; update")
+        t = ".probeLb.lb.__tlistbox__"
+        for groesse in (-20, -26):
+            INSTANZ.frage("font configure TkTextFont -size %d; update" % groesse)
+            text = int(INSTANZ.frage("font measure TkTextFont 2850"))
+            spalte = int(INSTANZ.frage("%s column cget elo -width" % t))
+            self.assertGreater(spalte, text, "Groesse %d" % groesse)
+
+
 class TestTurnierUrl(unittest.TestCase):
     """"URL öffnen" im Kontextmenü eines Turniers (eventtable.tcl,
     popupMenu/GetSite). Bis 26.12.08-b4 las GetSite den Turniernamen statt

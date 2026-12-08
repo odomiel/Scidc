@@ -550,7 +550,7 @@ proc setOptions {id options} {
 
 
 proc loadOptions {id options} {
-	::table::loadOptions $id $options false
+	::table::loadOptions $id $options
 }
 
 

@@ -1362,8 +1362,9 @@ proc registerTextFonts {context {styles {normal}}} {
 		set text($context:$style) [font create ::font::text($context:$style) \
 			-family $family -weight [Weight $style] -slant [Slant $style] -size $size]
 
-		# XXX work-around for font problems, see
-		# https://groups.google.com/forum/#!topic/comp.lang.tcl/XnkRQ5TI-Nc
+		# Waechter, kein Umweg: meldet eine Schrift mit Breite <= 1 (Tk/Xft-Fehler, siehe
+		# https://groups.google.com/forum/#!topic/comp.lang.tcl/XnkRQ5TI-Nc). Unter Tk 9
+		# nicht beobachtet (26.12.08: 7-14 px; eine unbekannte Familie faellt zurueck).
 		if {[font measure $text($context:$style) "A"] <= 1} {
 			variable TextFontAlert
 			set fam [lindex [font actual $text($context:$style)] 1]
@@ -1440,8 +1441,9 @@ proc registerSymbolFonts {context} {
 		set symbol($context:bold) $text($context:bold)
 	}
 
-	# XXX work-around for font problems, see
-	# https://groups.google.com/forum/#!topic/comp.lang.tcl/XnkRQ5TI-Nc
+	# Waechter, kein Umweg: meldet eine Schrift mit Breite <= 1 (Tk/Xft-Fehler, siehe
+	# https://groups.google.com/forum/#!topic/comp.lang.tcl/XnkRQ5TI-Nc). Unter Tk 9
+	# nicht beobachtet (26.12.08: 7-14 px; eine unbekannte Familie faellt zurueck).
 	if {!$UseSymbols} { return }
 	set sym [mapNagToUtfSymbol 40]
 	if {	[font measure $symbol($context:normal) $sym] <= 1
@@ -1527,8 +1529,9 @@ proc registerFigurineFonts {context} {
 		}
 	}
 
-	# XXX work-around for font problems, see
-	# https://groups.google.com/forum/#!topic/comp.lang.tcl/XnkRQ5TI-Nc
+	# Waechter, kein Umweg: meldet eine Schrift mit Breite <= 1 (Tk/Xft-Fehler, siehe
+	# https://groups.google.com/forum/#!topic/comp.lang.tcl/XnkRQ5TI-Nc). Unter Tk 9
+	# nicht beobachtet (26.12.08: 7-14 px; eine unbekannte Familie faellt zurueck).
 	if {!$UseFigurines} { return }
 	if {	[font measure $figurine($context:normal) "\u2654"] <= 1
 		|| [font measure $figurine($context:bold) "\u2654"] <= 1} {

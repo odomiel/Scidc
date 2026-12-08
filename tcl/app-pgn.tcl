@@ -1268,7 +1268,10 @@ proc DoLayout {position content {context editor} {w {}}} {
 					}
 
 					clear {
- 						$w delete m-start m-0 ;# TODO use option -marks?
+						# Ohne -marks: siehe den Hinweis zu Vars(deletemarks) oben. Die Marken
+						# wachsen dabei nicht an (gemessen 26.12.08: 124 nach einer langen,
+						# 5 nach einer kurzen Partie, im Wechsel gleichbleibend).
+						$w delete m-start m-0
 						set Vars(result:$position) ""
 					}
 
