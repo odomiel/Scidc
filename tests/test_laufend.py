@@ -2680,6 +2680,117 @@ class TestNagUmlauf(unittest.TestCase):
         self.assertEqual(self.umlauf(TestDatenbank.datei(self, "nag1", "pgn"), 2), erwartet)
 
 
+class TestEngineKommentare(unittest.TestCase):
+    """Kommentare aus Engine-Turnieren (Arena, CCRL) werden zu Zuginfos.
+
+    "(Rd6) +1.85/17 88s": Bewertung mit Tiefe und Zeit gehen in [%eval]
+    und [%emt], der vorhergesagte Zug bleibt Kommentar. Bis 26.12.08-b3
+    blieb alles Kommentar, sobald ein Zug in SAN davorstand, Text dazwischen
+    oder Matt ("+M5/20"). Verlangt werden genau zwei Nachkommastellen, damit
+    "+1/2 reicht" oder "+0.5/10" Kommentare bleiben.
+
+    Dazu der Export: die Zeittabelle einer Engine-Partie hält je Zug einen
+    Platz für jede Art Zuginfo; bis 26.12.08-b3 schrieb der PGN-Export jeden
+    leeren Platz als "{}".
+    """
+
+    PGN = """[Event "E"]
+[Site "?"]
+[Date "2026.12.08"]
+[Round "1"]
+[White "W"]
+[Black "S"]
+[Result "*"]
+
+1. e4 {(e7e5) +0.31/15 12s} e5 {(Ng1f3) -0.25/16 9s} 2. Nf3 {(Rd6) +1.85/17 88s} Nc6 {(Kc3) Draw accepted +0.00/18 510s} 3. Bb5 {+M5/20 3s} a6 {-0.40/14} 4. Ba4 {+1/2 reicht} b5 {Draw accepted +0.00/18 510s} 5. Bb3 {+0.31/15 12s} Nf6 {Weiss steht +0.5/10} *
+"""
+
+    ERWARTET = (
+        "1.e4 {(e7e5)} {[%eval 15:+0.31]} {[%emt 12.0]} "
+        "1...e5 {(Ng1f3)} {[%eval 16:-0.25]} {[%emt 9.0]} "
+        "2.Nf3 {(Rd6)} {[%eval 17:+1.85]} {[%emt 88.0]} "
+        "2...Nc6 {(Kc3) Draw accepted} {[%eval 18:+0.00]} {[%emt 510.0]} "
+        "3.Bb5 {[%eval 20:+M5]} {[%emt 3.0]} a6 {[%eval 14:-0.40]} "
+        "4.Ba4 {+1/2 reicht} "
+        "4...b5 {Draw accepted} {[%eval 18:+0.00]} {[%emt 510.0]} "
+        "5.Bb3 {[%eval 15:+0.31]} {[%emt 12.0]} "
+        "Nf6 {Weiss steht +0.5/10} *")
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+        with open(self.pgn, "w", encoding="utf-8") as f:
+            f.write(self.PGN)
+
+    def test_bewertung_und_zeit_werden_zuginfos(self):
+        ziel = TestDatenbank.datei(self, "engine", "sci")
+        aus = TestDatenbank.datei(self, "engine", "pgn")
+        TestDatenbank.anlegen(self, ziel)
+        try:
+            TestDatenbank.importieren(self, ziel)
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+        try:
+            INSTANZ.frage("::application::database::openBase .application {%s} no" % ziel)
+            # 15: Varianten, Kommentare, Anmerkungen, Zuginfos
+            self.assertEqual(INSTANZ.frage(
+                "::scidc::view::export {%s} Normal 0 {%s} 15 0 utf-8 0 {} {} "
+                "::probeProgress {} ::probeLog {}" % (ziel, aus)), "1 0")
+        finally:
+            INSTANZ.roh("::application::database::closeBase .application {%s}" % ziel)
+        with open(aus, encoding="utf-8") as f:
+            zuege = " ".join(f.read().split("\n\n", 1)[1].split())
+        self.assertEqual(zuege, self.ERWARTET)
+
+
+class TestTwmAndocken(unittest.TestCase):
+    """Ein schwebendes Fenster, das wieder angedockt wird (tk_twm.cpp,
+    Node::unfloat). "fullscreen" wird mit set! am Rahmen im Metarahmen
+    gesetzt, unfloat setzte es bis 26.12.08-b3 nur am Metarahmen zurück:
+    der angedockte Rahmen behielt "fullscreen 1", es ging ins Layout und
+    kam beim nächsten Abdocken wieder mit."""
+
+    TWM = ".application.nb.board"
+
+    def setUp(self):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        if INSTANZ.frage("%s floats" % self.TWM):
+            raise unittest.SkipTest("es schwebt schon ein Fenster")
+        self.reiter = INSTANZ.frage(".application.nb select")
+
+    def tearDown(self):
+        for tl in INSTANZ.frage("%s floats" % self.TWM).split():
+            INSTANZ.roh("::twm::Dock %s %s; update" % (self.TWM, tl))
+        INSTANZ.roh(".application.nb select %s; update" % self.reiter)
+
+    def abdocken(self):
+        ok, text = INSTANZ.roh(
+            "::twm::Undock %s [%s leaf tree]; update; %s floats"
+            % (self.TWM, self.TWM, self.TWM))
+        self.assertTrue(ok, text)
+        self.assertEqual(len(text.split()), 1, text)
+        return text
+
+    def test_fullscreen_bleibt_nicht_am_angedockten_rahmen(self):
+        INSTANZ.frage(".application.nb select %s; update" % self.TWM)
+        tl = self.abdocken()
+        self.assertEqual(INSTANZ.frage(
+            "%s set! %s fullscreen 1; %s get! %s fullscreen"
+            % (self.TWM, tl, self.TWM, tl)), "1")
+        ok, text = INSTANZ.roh("::twm::Dock %s %s; update; %s floats"
+                               % (self.TWM, tl, self.TWM))
+        self.assertTrue(ok, text)
+        self.assertEqual(text, "")
+
+        self.assertEqual(INSTANZ.frage(
+            "%s get! [%s leaf tree] fullscreen 0" % (self.TWM, self.TWM)), "0")
+        self.assertNotIn("fullscreen", INSTANZ.frage("%s inspect" % self.TWM))
+
+        tl = self.abdocken()
+        self.assertEqual(INSTANZ.frage(
+            "%s get! %s fullscreen 0" % (self.TWM, tl)), "0")
+
+
 class TestOrtUndLand(unittest.TestCase):
     """Verwechselte Ländercodes beim Einlesen (db_reader.cpp, checkCountry).
 

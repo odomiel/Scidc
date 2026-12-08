@@ -144,6 +144,47 @@ skipTimeInfo(char const* s)
 }
 
 
+// Arena/CCRL style evaluation at the end of a comment: "+1.85/17" or
+// "-M5/20" (exactly two decimals, so that ordinary comments such as
+// "+1/2" are not taken for an evaluation). Returns the end of the token
+// on success.
+static char const*
+matchEngineEvaluation(char const* s, char const* e)
+{
+	if (s >= e || (*s != '+' && *s != '-'))
+		return 0;
+
+	char const* p = s + 1;
+
+	if (*p == 'M')
+	{
+		char const* q = ++p;
+		while (p < e && isdigit(*p))
+			++p;
+		if (p == q)
+			return 0;
+	}
+	else
+	{
+		char const* q = p;
+		while (p < e && isdigit(*p))
+			++p;
+		if (p == q || p + 3 > e || p[0] != '.' || !isdigit(p[1]) || !isdigit(p[2]))
+			return 0;
+		p += 3;
+	}
+
+	if (p >= e || *p != '/')
+		return 0;
+
+	char const* q = ++p;
+	while (p < e && isdigit(*p))
+		++p;
+
+	return p > q && p == e ? p : 0;
+}
+
+
 char const*
 skipMove(char const* s)
 {
@@ -391,7 +432,8 @@ MoveInfoSet::extractFromComment(EngineList& engineList, mstl::string& comment)
 			}
 			else
 			{
-				return false;
+				// No engine name, but possibly "Draw accepted +0.00/18 510s".
+				goto arenaStyle;
 			}
 
 			char const* q = info.parsePlayersClock(s);
@@ -497,6 +539,81 @@ MoveInfoSet::extractFromComment(EngineList& engineList, mstl::string& comment)
 			result.append(s, comment.end());
 			comment.swap(result);
 			comment.trim();
+		}
+	}
+
+arenaStyle:
+	if (!rc && !comment.empty())
+	{
+		// Engine matches written by Arena and the like (Scidc 26.12.08):
+		//   "(Rd6) +1.85/17 88s", "(Kc3) Draw accepted +0.00/18 510s",
+		//   "(e7e5) +0.31/15 12s", "+M5/20 3s"
+		// Evaluation (with depth) and time become move information; the text
+		// before them -- usually the expected reply -- remains the comment.
+
+		char const* b = comment.begin();
+		char const* t = comment.end();
+		char const* timeStart = 0;
+
+		if (t - b >= 2 && t[-1] == 's' && ::isdigit(t[-2]))
+		{
+			char const* r = t - 2;
+
+			while (r > b && ::isdigit(r[-1]))
+				--r;
+
+			if (r > b && r[-1] == ' ')
+			{
+				timeStart = r;
+				t = r;
+				while (t > b && t[-1] == ' ')
+					--t;
+			}
+		}
+
+		char const* e0 = t;
+
+		while (e0 > b && e0[-1] != ' ')
+			--e0;
+
+		if (::matchEngineEvaluation(e0, t))
+		{
+			char const* slash = ::strchr(e0, '/');
+			mstl::string buf(slash + 1, t - slash - 1);
+
+			buf.append(':');
+
+			if (e0[1] == 'M')
+			{
+				buf.append(e0[0] == '-' ? 'm' : 'M');
+				buf.append(e0 + 2, slash - e0 - 2);
+			}
+			else
+			{
+				buf.append(e0, slash - e0);
+			}
+
+			MoveInfo eval;
+
+			if (eval.parseEvaluation(buf))
+			{
+				add(eval);
+
+				if (timeStart)
+				{
+					MoveInfo time;
+
+					if (time.parseTimeInfo(timeStart))
+						add(time);
+				}
+
+				while (e0 > b && e0[-1] == ' ')
+					--e0;
+
+				comment.erase(e0, comment.end());
+				comment.trim();
+				return true;
+			}
 		}
 	}
 

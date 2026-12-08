@@ -1336,7 +1336,13 @@ proc DoLayout {position content {context editor} {w {}}} {
 			}
 
 			merge {
-				return ;# XXX
+				# Hervorhebung der uebernommenen Zuege, von Scidb abgeschaltet. Der
+				# Knoten kommt nur in der Vorschau des Zusammenfuehren-Dialogs an
+				# (merge.tcl, DoUpdateDisplay -> ::pgn::editor::doLayout ... merge)
+				# und immer allein; das return uebergeht deshalb nur diese
+				# Hervorhebung. Ob sie richtig aussieht, liesse sich nur am
+				# Bildschirm beurteilen -- nicht eingeschaltet (26.12.08).
+				return
 				$w tag configure h:merge \
 					-indentbackground 0 \
 					-background [::colors::lookup pgn,background:merge] \

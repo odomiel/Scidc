@@ -399,6 +399,12 @@ PGN -> SCI -> PGN: eigene Nummern bleiben, Scids $201 und ChessPads $220
 werden zum Diagramm $155. TestOrtUndLand liest vier Partien mit Site
 "... MON" ein und verlangt fuer die Orte in der Mongolei MGL, auch mit
 Zusatz wie "Ulaanbaatar Open" (wortweise Ortssuche), fuer Monte Carlo MNC.
+TestEngineKommentare (seit 26.12.08-b4) liest Arena-Kommentare wie
+"+0.31/15 12s" ein und verlangt im PGN-Export [%eval]/[%emt] statt des
+Kommentars, ohne leere {}; "+1/2 reicht" bleibt Kommentar. TestTwmAndocken
+(ebenso) dockt den Zugbaum ab, setzt "fullscreen", dockt wieder an und
+verlangt, dass der Wert weder am Rahmen noch im Layout noch beim
+naechsten Abdocken wieder auftaucht.
 
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine

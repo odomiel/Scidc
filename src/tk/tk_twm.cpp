@@ -2488,7 +2488,10 @@ Node::removeAttr(char const* attribute)
 {
 	AttrMap::iterator i = m_attrMap.find(attribute);
 	if (i != m_attrMap.end())
+	{
+		tcl::decrRef(i->second);
 		m_attrMap.erase(i);
+	}
 }
 
 
@@ -5869,9 +5872,20 @@ Node::unfloat(Node* toplevel)
 	if (!toplevel)
 		toplevel = this->toplevel();
 
+	// "fullscreen" gilt nur fuer ein schwebendes Fenster. Gesetzt wird es mit
+	// "set!" aber am Rahmen im Metarahmen, nicht am Metarahmen selbst; bis
+	// 26.12.08-b3 blieb es dort stehen, ging ins Layout und kam beim naechsten
+	// Abdocken wieder mit.
 	m_temporary = false;
 	m_amalgamate = false;
+	removeAttr("amalgamate");
 	m_fullscreen = false;
+	removeAttr("fullscreen");
+	if (isMetaFrame() && child())
+	{
+		child()->m_fullscreen = false;
+		child()->removeAttr("fullscreen");
+	}
 	performUnpackChildsRecursively();
 	::captureWindow(path(), toplevel->path());
 	setState(Withdrawn);
@@ -5951,7 +5965,15 @@ Node::inspectAttrs(AttrSet const& exportList, tcl::DString& str) const
 	for (unsigned i = 0; i < exportList.size(); ++i)
 	{
 		AttrMap::const_iterator k = m_attrMap.find(exportList[i]);
-		// XXX may not contain actual value
+
+		// Die Sonderattribute (amalgamate, fullscreen, transient, hgrid, vgrid)
+		// stehen auch als Feld im Knoten; setAttr() haelt beide gleich und
+		// nimmt den Eintrag bei 0 heraus. Wer das Feld direkt zuruecksetzt,
+		// muss den Eintrag mit removeAttr() entfernen -- sonst steht hier ein
+		// veralteter Wert (gemessen 26.12.08 an unfloat()). Die uebrigen
+		// Rueckstellungen von m_amalgamate (updateHeader & Co.) lassen den
+		// Eintrag stehen; ob das als Wunsch fuer spaeter gewollt ist, ist
+		// nicht nachgemessen.
 
 		if (k != m_attrMap.end())
 		{

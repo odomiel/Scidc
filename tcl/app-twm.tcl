@@ -250,7 +250,13 @@ proc workArea {twm} {
 	}
 	decr height [::theme::notebookTabPaneSize .application.nb]
 	if {$Vars($twm:id) ne "board"} {
-# XXX problem: returns 0 because it is called too early
+		# Gemessen 26.12.08: beim Start fragt der Fenstermanager jeden Bereich
+		# einmal ab, bevor der Umschalter eine Hoehe hat (0) und bevor die
+		# Fensterraender bekannt sind -- die ganze Flaeche ist dann zu gross,
+		# nicht nur um den Umschalter. Sobald der Reiter erscheint, fragt
+		# updateDimen (tk_twm.cpp) erneut und bekommt den richtigen Wert
+		# (dort 121 Pixel Umschalter). Der fruehe Wert gilt also nur fuer
+		# den ersten Aufbau eines noch unsichtbaren Reiters.
 		decr height [::application::database::switcherSize]
 	}
 	set bd [expr {2*[::theme::notebookBorderwidth]}]

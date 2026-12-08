@@ -75,6 +75,7 @@ or fixed since the fork:</p>
   <li class="space">The &ldquo;Game Number&rdquo; field of the game list reports a number that is not in the list and an entry that is not a number</li>
   <li class="space">The Tip of the Day is now shown on the start page below the welcome texts, with a &ldquo;Next Tip&rdquo; link; the separate window is gone</li>
   <li class="space">Open and create SC7 archives of Scidc2go: the database is extracted next to the archive and opened; &ldquo;Save as SC7 Archive&rdquo; in the context menu of a database packs it (<see/> <a href="Database-Formats.html#SC7">SC7 archive</a>)</li>
+  <li class="space">Arena/Winboard-style engine comments such as &ldquo;+0.31/15 12s&rdquo; (evaluation/depth, optionally with time) are taken over as evaluation and move time when reading a PGN file, also after text such as &ldquo;Draw accepted&rdquo;.</li>
 </ul>
 
 <h3>Removed Features</h3>
@@ -93,6 +94,8 @@ or fixed since the fork:</p>
 <h3>Bug Fixes</h3>
 
 <ul style="padding: 5px;">
+  <li class="space">PGN export wrote empty comments <code>{}</code> for games with move times or evaluations. Fixed.</li>
+  <li class="space">A floating window that was in fullscreen kept this setting in the saved layout after docking it again, and brought it back the next time it was undocked. Fixed.</li>
   <li class="space">A confused country code (e.g. MON for Mongolia instead of Monaco) is now also corrected on import when the site carries an addition, such as &ldquo;Ulaanbaatar Open MON&rdquo;. Before, this only worked for the bare site name.</li>
   <li class="space">Opening the game text settings from the editor's context menu while no game was shown ended with an application error when the dialog was closed. Fixed.</li>
   <li class="space">The import log no longer fails when it reports a message together with game number and variant; the ChessBase font installation reports a folder that cannot be created correctly again.</li>

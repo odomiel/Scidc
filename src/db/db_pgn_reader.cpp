@@ -3881,9 +3881,8 @@ PgnReader::parseComment(Token prevToken, int c)
 			}
 		}
 
-		// TODO:
-		// "(Rd6) +1.85/17 88s"
-		// "(Kc3) Draw accepted +0.00/18 510s"
+		// Engine-Kommentare wie "(Rd6) +1.85/17 88s" oder "(Kc3) Draw accepted
+		// +0.00/18 510s" wertet MoveInfoSet::extractFromComment aus (seit 26.12.08-b4).
 
 		consumer().preparseComment(m_content);
 	}

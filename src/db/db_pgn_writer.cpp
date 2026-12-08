@@ -660,9 +660,17 @@ PgnWriter::writeMoveInfo(MoveInfoSet const& moveInfo)
 	if (!moveInfo.isEmpty())
 	{
 		bool needSpace = this->needSpace();
+		bool written = false;
 
 		for (unsigned i = 0; i < moveInfo.count(); ++i)
 		{
+			// Rows coming from the time table hold a slot for every type,
+			// most of them empty. Up to 26.12.08-b3 (Scidc) each empty slot
+			// was written as "{}" -- seven of them after every move of an
+			// engine game.
+			if (moveInfo[i].isEmpty())
+				continue;
+
 			mstl::string result;
 
 			if (needSpace)
@@ -676,9 +684,11 @@ PgnWriter::writeMoveInfo(MoveInfoSet const& moveInfo)
 				putComment(result);
 
 			result.clear();
+			written = true;
 		}
 
-		m_needPostComment = false;
+		if (written)
+			m_needPostComment = false;
 	}
 }
 

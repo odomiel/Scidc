@@ -75,6 +75,7 @@ geändert oder behoben:</p>
   <li class="space">Der Tip des Tages steht jetzt auf der Startseite unter den Willkommenstexten, mit einem Verweis &bdquo;N&auml;chster Tip&ldquo;; das eigene Fenster entf&auml;llt</li>
   <li class="space">Stellungssuche in der Partienliste: die Lupe neben dem Feld &bdquo;Partiennummer&ldquo; zeigt nur die Partien, deren Hauptvariante die aktuelle Brettstellung enth&auml;lt &ndash; auch &uuml;ber Zugumstellungen; ein zweiter Klick zeigt wieder alle</li>
   <li class="space">SC7-Archive von Scidc2go &ouml;ffnen und anlegen: die Datenbank wird neben das Archiv entpackt und ge&ouml;ffnet; &bdquo;Als SC7-Archiv speichern&ldquo; im Kontextmen&uuml; einer Datenbank packt sie (<see/> <a href="Database-Formats.html#SC7">SC7-Archiv</a>)</li>
+  <li class="space">Engine-Kommentare im Arena-/Winboard-Stil wie &bdquo;+0.31/15 12s&ldquo; (Bewertung/Tiefe, wahlweise mit Zeit) werden beim Einlesen einer PGN-Datei als Bewertung und Zugzeit &uuml;bernommen, auch hinter einem Text wie &bdquo;Draw accepted&ldquo;.</li>
 </ul>
 
 <h3>Entfernte Funktionen</h3>
@@ -93,6 +94,8 @@ geändert oder behoben:</p>
 <h3>Behobene Fehler</h3>
 
 <ul style="padding: 5px;">
+  <li class="space">Der PGN-Export schrieb bei Partien mit Zugzeiten oder Bewertungen leere Kommentare <code>{}</code> mit. Behoben.</li>
+  <li class="space">Ein schwebendes Fenster, das im Vollbild war, behielt diese Einstellung nach dem Wiederandocken im gespeicherten Layout und brachte sie beim n&auml;chsten Abdocken wieder mit. Behoben.</li>
   <li class="space">Ein verwechselter L&auml;ndercode (z.B. MON f&uuml;r die Mongolei statt Monaco) wird beim Einlesen jetzt auch berichtigt, wenn dem Ort noch etwas folgt, etwa &bdquo;Ulaanbaatar Open MON&ldquo;. Bisher half das nur beim blo&szlig;en Ortsnamen.</li>
   <li class="space">Wurden die Partietext-Einstellungen aus dem Kontextmen&uuml; des Editors ge&ouml;ffnet, w&auml;hrend dort keine Partie stand, endete das Schlie&szlig;en mit einem Applikationsfehler. Behoben.</li>
   <li class="space">Das Importprotokoll bricht nicht mehr ab, wenn es eine Meldung samt Partienummer und Variante ausgeben will; die ChessBase-Schriftinstallation meldet einen nicht anlegbaren Ordner wieder richtig.</li>
