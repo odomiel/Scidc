@@ -405,6 +405,12 @@ Kommentars, ohne leere {}; "+1/2 reicht" bleibt Kommentar. TestTwmAndocken
 (ebenso) dockt den Zugbaum ab, setzt "fullscreen", dockt wieder an und
 verlangt, dass der Wert weder am Rahmen noch im Layout noch beim
 naechsten Abdocken wieder auftaucht.
+TestTurnierUrl (seit 26.12.08-b5) baut das Kontextmenue eines Turniers mit
+Lichess-Adresse als Ort und verlangt "URL oeffnen" genau dort -- aus der
+Turnierliste und mit einer Partie als Quelle. TestExportProtokoll (ebenso)
+exportiert 60 Partien mit ungueltiger Runde von SI4 nach SCI und verlangt
+40 Rundenwarnungen und genau eine Grenzmeldung, und dass der Exportdialog
+einer Crazyhouse-Datenbank kein Scid anbietet.
 
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine

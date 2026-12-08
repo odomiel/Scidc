@@ -645,7 +645,9 @@ proc Tooltip {w msg} {
 	if {$msg eq "hide"} {
 		::tooltip::hide yes
 	} elseif {[string length $msg]} {
-		::tooltip::hide no ;# XXX probably we need a fix in tooltip.tcl
+		::tooltip::hide no ;# show plant nur ein; ohne hide bliebe der Tooltip des
+		# vorigen Knotens bis zum Ablauf der Verzoegerung stehen (gemessen 26.12.08).
+		# Im HTML-Widget gibt es kein <Leave> je Knoten, das ihn sonst wegnimmt.
 		::tooltip::show $w $msg
 	}
 }

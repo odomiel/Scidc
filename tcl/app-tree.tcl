@@ -443,7 +443,9 @@ proc build {twm parent width height} {
 		-tooltipvar [namespace current]::mc::AutomaticSearch \
 		-command [namespace code [list AutomaticSearch $tb]] \
 		;
-# XXX not yet working, the tree list is incorrect
+# Suche in Varianten: gemessen 26.12.08-b3 findet sie nichts zusaetzlich
+# (Decoder brechen an der Bauernstruktur der Hauptvariante ab, buildTree518
+# filtert ueber deren Signatur); DoSearch setzt die Option auf 0.
 #	::toolbar::add $tbControl checkbutton \
 #		-image $::icon::toolbarArrowDivide \
 #		-variable [namespace current]::Options(search:variations) \

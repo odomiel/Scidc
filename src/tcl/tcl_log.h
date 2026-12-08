@@ -40,7 +40,15 @@ private:
 	Tcl_Obj* m_cmd;
 	Tcl_Obj* m_arg;
 
+	void report(char const* type, char const* msg, unsigned gameNumber);
+
+	// Meldungen je Partie, nach denen der Vorgang weiterlaeuft, werden je Art
+	// hoechstens MaxErrors-mal gemeldet, dann einmal MaximalErrorCountExceeded
+	// -- wie im PGN-Leser (db_pgn_reader.cpp). Bis 26.12.08-b4 kam jede.
+	enum { MaxErrors = 40 };
+
 	bool m_tooManyRounds;
+	unsigned m_count[::db::save::TooManyAnnotatorNames + 1];
 };
 
 } // namespace tcl

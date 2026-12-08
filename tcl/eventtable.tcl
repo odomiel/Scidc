@@ -434,8 +434,7 @@ proc popupMenu {parent menu base variant view index source} {
 	::bind $menu <Key-[string tolower $accel]> $cmd
 
 	set accel $::gamestable::mc::Accel(openurl)
-	# XXX not working, because parent is not table
-	set site [GetSite $base $variant $view $index]
+	set site [GetSite $base $variant $view $index $source]
 	if {[::web::isWebLink $site]} {
 		set cmd [namespace code [list ::web::open $parent $site]]
 		$menu add command \
@@ -675,10 +674,20 @@ proc ShowInfo {path x y} {
 }
 
 
-proc GetSite {base variant view index} {
+# Bis 26.12.08-b4 stand hier [lindex $line 0] -- das ist der Turniername
+# (db::attribute::event::Title), nicht der Ort; "URL oeffnen" erschien darum
+# nie. Partieleiste und Browser uebergeben ausserdem eine Partie, keine
+# Zeile der Turnierliste ($source "game", wie bei ::crosstable::open).
+proc GetSite {base variant view index {source event}} {
 	if {$index == -1} { return "" }
-	set line [::scidc::db::get eventInfo $index $view $base $variant]
-	return [lindex $line 0]
+	if {$source eq "game"} {
+		set number [::scidc::db::get gameNumber $base $variant $index $view]
+		set line [::scidc::db::fetch eventInfo $number $base $variant]
+	} else {
+		set line [::scidc::db::get eventInfo $index $view $base $variant]
+	}
+	lassign $line title type date mode timeMode country site
+	return $site
 }
 
 

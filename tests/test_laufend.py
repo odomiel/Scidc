@@ -2742,6 +2742,156 @@ class TestEngineKommentare(unittest.TestCase):
         self.assertEqual(zuege, self.ERWARTET)
 
 
+class TestExportProtokoll(unittest.TestCase):
+    """Meldungen beim Exportieren (db_database.cpp exportGames, tcl_log.cpp)
+    und das Zielformat im Exportdialog (export.tcl).
+
+    Nach 40 ungültigen Runden (Scid -> Scidb) kam bis 26.12.08-b4 für jede
+    weitere Partie "maximal warning count exceeded", obwohl der Text
+    verspricht, dass danach keine mehr kommen. Der Dialog bot "Scid" auch
+    für eine Crazyhouse-Datenbank an; Scid nimmt nur Normal und
+    Three-Check auf, der Export endete mit einer Vorbedingungsverletzung."""
+
+    PARTIE = """[Event "E"]
+[Site "S"]
+[Date "2026.12.08"]
+[Round "%s"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+%s
+1. e4 *
+
+"""
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+
+    def schreiben(self, runden, variante=""):
+        zusatz = '[Variant "%s"]\n' % variante if variante else ""
+        with open(self.pgn, "w", encoding="utf-8") as f:
+            f.write("".join(self.PARTIE % (r, zusatz) for r in runden))
+
+    def test_rundenwarnung_nur_bis_zur_grenze(self):
+        self.schreiben("x%d" % i for i in range(60))
+        quelle = TestDatenbank.datei(self, "runde", "si4")
+        ziel = TestDatenbank.datei(self, "runde_aus", "sci")
+        TestDatenbank.anlegen(self, quelle)
+        try:
+            TestDatenbank.importieren(self, quelle)
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % quelle)
+        INSTANZ.frage("set ::probeZeilen {}; "
+                      "proc ::probeSammle {unused args} { lappend ::probeZeilen $args; return 0 }")
+        try:
+            INSTANZ.frage("::application::database::openBase .application {%s} no" % quelle)
+            self.assertEqual(INSTANZ.frage(
+                "::scidc::view::export {%s} Normal 0 {%s} 0 0 utf-8 0 {} {} "
+                "::probeProgress {} ::probeSammle {}" % (quelle, ziel)), "60 0")
+            arten = INSTANZ.frage("lmap z $::probeZeilen {lindex $z 0 1}").split()
+        finally:
+            INSTANZ.roh("::application::database::closeBase .application {%s}" % quelle)
+            INSTANZ.frage("unset -nocomplain ::probeZeilen")
+        self.assertEqual(arten, ["InvalidRoundTag"] * 40 + ["MaximalWarningCountExceeded"])
+
+    def test_scid_nur_fuer_normal_und_dreischach(self):
+        self.schreiben(["1", "2"], "Crazyhouse")
+        quelle = TestDatenbank.datei(self, "zh", "sci")
+        INSTANZ.frage("::scidc::db::new {%s} Crazyhouse 0" % quelle)
+        INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (quelle, quelle))
+        try:
+            TestDatenbank.importieren(self, quelle)
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % quelle)
+        try:
+            INSTANZ.frage("::application::database::openBase .application {%s} no" % quelle)
+            # Normal (alle drei Formate) prueft test_export_kennt_nur_noch_scidb_scid_pgn;
+            # hier gibt es keine Normal-Partien, der Dialog ginge gar nicht auf.
+            INSTANZ.frage("after 0 {::export::open .application -base {%s} -variant Crazyhouse "
+                          "-extension sci -name zh -view 0}" % quelle)
+            for _ in range(50):
+                if INSTANZ.frage("expr {[winfo exists .application.export] "
+                                 "&& [winfo ismapped .application.export]}") == "1":
+                    break
+                time.sleep(0.1)
+            else:
+                self.fail("Exportdialog erscheint nicht")
+            typen = INSTANZ.frage("set ::export::Values(Types)")
+            INSTANZ.frage("catch {destroy .application.export}; update")
+        finally:
+            INSTANZ.roh("::application::database::closeBase .application {%s}" % quelle)
+        self.assertEqual(typen, "scidb pgn")
+
+
+class TestTurnierUrl(unittest.TestCase):
+    """"URL öffnen" im Kontextmenü eines Turniers (eventtable.tcl,
+    popupMenu/GetSite). Bis 26.12.08-b4 las GetSite den Turniernamen statt
+    des Orts, der Eintrag erschien nie; aus Partieleiste und Browser kommt
+    eine Partie, die als Zeile der Turnierliste gelesen wurde. Gemessen
+    wird nur, ob der Eintrag da ist und wohin er zeigt -- geöffnet wird
+    nichts."""
+
+    URL = "https://lichess.org/abcd1234"
+    PGN = """[Event "Rated Blitz game"]
+[Site "%s"]
+[Date "2026.12.08"]
+[Round "-"]
+[White "A"]
+[Black "B"]
+[Result "1-0"]
+
+1. e4 e5 1-0
+
+[Event "Open"]
+[Site "Berlin GER"]
+[Date "2026.12.08"]
+[Round "1"]
+[White "C"]
+[Black "D"]
+[Result "0-1"]
+
+1. d4 d5 0-1
+""" % URL
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+        with open(self.pgn, "w", encoding="utf-8") as f:
+            f.write(self.PGN)
+
+    def eintraege(self, ziel, index, quelle):
+        INSTANZ.frage("destroy .probeMenu; menu .probeMenu")
+        try:
+            INSTANZ.frage("::eventtable::popupMenu .application .probeMenu {%s} Normal %s %d %s"
+                          % (ziel, "0" if quelle == "game" else "-1", index, quelle))
+            return INSTANZ.frage(
+                "set r {}; for {set i 0} {$i <= [.probeMenu index end]} {incr i} "
+                "{ if {[string match *$::engine::mc::OpenUrl [.probeMenu entrycget $i -label]]} "
+                "{ lappend r [.probeMenu entrycget $i -command] } }; set r")
+        finally:
+            INSTANZ.frage("destroy .probeMenu")
+
+    def test_url_nur_beim_turnier_mit_weblink(self):
+        ziel = TestDatenbank.datei(self, "url", "sci")
+        TestDatenbank.anlegen(self, ziel)
+        try:
+            TestDatenbank.importieren(self, ziel)
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+        try:
+            INSTANZ.frage("::application::database::openBase .application {%s} no" % ziel)
+            for quelle in ("event", "game"):
+                treffer = []
+                for index in (0, 1):
+                    eintrag = self.eintraege(ziel, index, quelle)
+                    if eintrag:
+                        self.assertIn(self.URL, eintrag, quelle)
+                        treffer.append(index)
+                # Turniere: 0 ist "Open" (sortiert), Partien: 0 ist Lichess.
+                self.assertEqual(treffer, [1] if quelle == "event" else [0], quelle)
+        finally:
+            INSTANZ.roh("::application::database::closeBase .application {%s}" % ziel)
+
+
 class TestTwmAndocken(unittest.TestCase):
     """Ein schwebendes Fenster, das wieder angedockt wird (tk_twm.cpp,
     Node::unfloat). "fullscreen" wird mit set! am Rahmen im Metarahmen

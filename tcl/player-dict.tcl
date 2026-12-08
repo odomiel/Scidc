@@ -1318,7 +1318,10 @@ proc EvalTrophyFlags {} {
 	variable Options
 	variable Priv
 
-return ;# XXX not yet available
+	# Trophaeen gibt es nicht: Spalte und Filter sind auskommentiert, die
+	# C++-Seite (tcl_player.cpp, -trophyflags/filterTrophy) steht unter #if 0,
+	# und db::player::Champion samt Meisterschaftsdaten fehlt im Baum.
+	return
 	set Priv(trophy:flags) ""
 	set Priv(trophy:ageset) {}
 

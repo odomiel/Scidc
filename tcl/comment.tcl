@@ -483,13 +483,11 @@ proc Init {parent lang} {
 	array unset Vars content:*
 	array unset Vars symbol:*
 
-	foreach l $Vars(langSet) {
-		if {[info exists Vars(widget:text:$l).text]} {
-			set w $Vars(widget:text:$l).text
-			$w delete begin end
-			$w edit reset ;# XXX
-		}
-	}
+	# Hier stand bis 26.12.08-b4 eine Schleife, die die Textfelder leerte und
+	# "edit reset" rief. Sie lief nie: "info exists Vars(widget:text:$l).text"
+	# fragt nach einer Skalarvariablen dieses Namens. Noetig ist sie auch
+	# nicht -- Init laeuft nur aus open, und open baut den Dialog jedes Mal
+	# neu (modal, tkwait).
 
 	lremove Vars(langSet) ""
 

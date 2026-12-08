@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.08 b4 Beta"
+	set version "26.12.08 b5 Beta"
 }
 
 
@@ -80836,7 +80836,7 @@ proc popupMenu {parent menu base variant view index source} {
 	::bind $menu <Key-[string tolower $accel]> $cmd
 
 	set accel $::gamestable::mc::Accel(openurl)
-	set site [GetSite $base $variant $view $index]
+	set site [GetSite $base $variant $view $index $source]
 	if {[::web::isWebLink $site]} {
 		set cmd [namespace code [list ::web::open $parent $site]]
 		$menu add command \
@@ -81076,10 +81076,16 @@ proc ShowInfo {path x y} {
 }
 
 
-proc GetSite {base variant view index} {
+proc GetSite {base variant view index {source event}} {
 	if {$index == -1} { return "" }
-	set line [::scidc::db::get eventInfo $index $view $base $variant]
-	return [lindex $line 0]
+	if {$source eq "game"} {
+		set number [::scidc::db::get gameNumber $base $variant $index $view]
+		set line [::scidc::db::fetch eventInfo $number $base $variant]
+	} else {
+		set line [::scidc::db::get eventInfo $index $view $base $variant]
+	}
+	lassign $line title type date mode timeMode country site
+	return $site
 }
 
 
@@ -92264,13 +92270,6 @@ proc Init {parent lang} {
 	array unset Vars content:*
 	array unset Vars symbol:*
 
-	foreach l $Vars(langSet) {
-		if {[info exists Vars(widget:text:$l).text]} {
-			set w $Vars(widget:text:$l).text
-			$w delete begin end
-			$w edit reset ;# XXX
-		}
-	}
 
 	lremove Vars(langSet) ""
 
@@ -100832,7 +100831,7 @@ proc EvalTrophyFlags {} {
 	variable Options
 	variable Priv
 
-return ;# XXX not yet available
+	return
 	set Priv(trophy:flags) ""
 	set Priv(trophy:ageset) {}
 
@@ -131347,6 +131346,9 @@ proc open {parent args} {
 	} else {
 		set Values(Type) scidb
 		set Values(Types) {scidb scid pgn}
+		if {$Info(variant) ni {Normal ThreeCheck}} {
+			set Values(Types) {scidb pgn}
+		}
 		set tabs {	options OptionsSetup
 						tags_si3 TagsSetup
 						tags_sci TagsSetup
@@ -137294,7 +137296,7 @@ proc Tooltip {w msg} {
 	if {$msg eq "hide"} {
 		::tooltip::hide yes
 	} elseif {[string length $msg]} {
-		::tooltip::hide no ;# XXX probably we need a fix in tooltip.tcl
+		::tooltip::hide no ;# show plant nur ein; ohne hide bliebe der Tooltip des
 		::tooltip::show $w $msg
 	}
 }
@@ -140895,7 +140897,7 @@ proc Tooltip {dlg msg} {
 	if {$msg eq "hide"} {
 		::tooltip::hide yes
 	} else {
-		::tooltip::hide no ;# XXX probably we need a fix in tooltip.tcl
+		::tooltip::hide no ;# show plant nur ein; ohne hide bliebe der Tooltip des
 		::tooltip::show $Vars(html) $msg
 	}
 }

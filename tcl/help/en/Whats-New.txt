@@ -72,6 +72,9 @@ or fixed since the fork:</p>
 <h3>Bug Fixes</h3>
 
 <ul style="padding: 5px;">
+  <li class="space">The context menu of a tournament (tournament list, game bar, game browser) never offered &ldquo;Open URL&rdquo;, even when the site is a web address (e.g. Lichess games). Fixed.</li>
+  <li class="space">The export dialog offered the Scid format for databases with Crazyhouse, Bughouse, Antichess or Losers, which Scid cannot hold; the export ended with an error. Scid is now offered for standard chess and Three-check only.</li>
+  <li class="space">When exporting, after 40 warnings of the same kind the message that the maximum was reached appeared for every further game. It now appears once; errors per game are no longer reported individually after 40 of the same kind either.</li>
   <li class="space">PGN export wrote empty comments <code>{}</code> for games with move times or evaluations. Fixed.</li>
   <li class="space">A floating window that was in fullscreen kept this setting in the saved layout after docking it again, and brought it back the next time it was undocked. Fixed.</li>
   <li class="space">A confused country code (e.g. MON for Mongolia instead of Monaco) is now also corrected on import when the site carries an addition, such as &ldquo;Ulaanbaatar Open MON&rdquo;. Before, this only worked for the bare site name.</li>

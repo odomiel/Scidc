@@ -1589,11 +1589,16 @@ Database::exportGames(	Destination& destination,
 				unsigned unused;
 				mstl::string const& round = ((const si3::Codec&)codec()).getRoundEntry(index);
 
+				// Bis 26.12.08-b4 kam nach MaxWarnings fuer *jede* weitere Partie
+				// "maximal warning count exceeded" -- die Meldung verspricht aber,
+				// dass danach keine mehr kommen.
 				if (!Reader::parseRound(round, unused, unused))
 				{
-					log.warning(
-						warnings++ >= MaxWarnings ? Log::MaximalWarningCountExceeded : Log::InvalidRoundTag,
-						gameSelector.map(infoIndex));
+					if (warnings < MaxWarnings)
+						log.warning(Log::InvalidRoundTag, gameSelector.map(infoIndex));
+					else if (warnings == MaxWarnings)
+						log.warning(Log::MaximalWarningCountExceeded, gameSelector.map(infoIndex));
+					++warnings;
 				}
 			}
 

@@ -292,6 +292,13 @@ proc open {parent args} {
 	} else {
 		set Values(Type) scidb
 		set Values(Types) {scidb scid pgn}
+		# Scid-Datenbanken nehmen nur Normal und Three-Check auf
+		# (db::Database, Vorbedingung in db_database.cpp). Bis 26.12.08-b4 bot
+		# der Dialog "Scid" auch fuer Crazyhouse & Co. an, das Exportieren
+		# endete mit einer Vorbedingungsverletzung.
+		if {$Info(variant) ni {Normal ThreeCheck}} {
+			set Values(Types) {scidb pgn}
+		}
 		set tabs {	options OptionsSetup
 						tags_si3 TagsSetup
 						tags_sci TagsSetup
@@ -318,7 +325,8 @@ proc open {parent args} {
 	lappend opts -cancelcommand [list destroy $dlg]
 	lappend opts -parent $nb
 	lappend opts -embed 1
-	# XXX verifymcd needed?
+	# Kein eigenes -validatecommand: fsbox setzt dann ValidateFile ein (wie bei
+	# jeder Dateiauswahl hier), und DoExport prueft Schreibrecht und Nur-Lesen.
 	lappend opts -initialfile $initialfile
 	lappend opts -filetypes {{dummy .___}}
 	lappend opts -width 720
@@ -1187,7 +1195,10 @@ proc DoExport {parent dlg file} {
 		lappend options -interrupt yes
 		lappend args [namespace current]::Log {}
 
-		# XXX text widget may overflow (too many messages)
+		# Gemessen 26.12.08: das Protokoll laeuft nicht ueber; eine Zeile kostet
+		# gleichbleibend rund 1,6 ms und 0,8 KB, auch nach 50 000 Zeilen. Begrenzt
+		# wird die Zahl: je Meldungsart hoechstens 40, dann eine Grenzmeldung
+		# (exportGames, tcl::Log).
 		set parent [winfo toplevel $parent]
 		set formatName $mc::FormatName($Values(Type))
 		if {$formatName eq "scid"} {

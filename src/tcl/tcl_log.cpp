@@ -32,6 +32,9 @@ Log::Log(Tcl_Obj* cmd, Tcl_Obj* arg)
 	,m_arg(arg)
 	,m_tooManyRounds(false)
 {
+	for (unsigned i = 0; i < U_NUMBER_OF(m_count); ++i)
+		m_count[i] = 0;
+
 	Tcl_IncrRefCount(m_cmd);
 	Tcl_IncrRefCount(m_arg);
 }
@@ -70,24 +73,41 @@ Log::error(db::save::State code, unsigned gameNumber)
 			break;
 	}
 
-	Tcl_Obj* objv[3];
-
-	objv[0] = Tcl_NewStringObj("state", -1);
-	objv[1] = Tcl_NewStringObj(msg, -1);
-	objv[2] = Tcl_NewIntObj(gameNumber + 1);
-
-	invoke(__func__, m_cmd, m_arg, 0, U_NUMBER_OF(objv), objv);
-
 	switch (int(code))
 	{
 		case db::save::GameTooLong:
-		case db::save::TooManyRoundNames:
 		case db::save::UnsupportedVariant:
 		case db::save::DecodingFailed:
+		{
+			unsigned count = m_count[code]++;
+
+			if (count < MaxErrors)
+				report("state", msg, gameNumber);
+			else if (count == MaxErrors)
+				report("warning", "MaximalErrorCountExceeded", gameNumber);
+			return true;
+		}
+
+		case db::save::TooManyRoundNames:
+			report("state", msg, gameNumber);
 			return true;
 	}
 
+	report("state", msg, gameNumber);
 	return false;
+}
+
+
+void
+Log::report(char const* type, char const* msg, unsigned gameNumber)
+{
+	Tcl_Obj* objv[3];
+
+	objv[0] = Tcl_NewStringObj(type, -1);
+	objv[1] = Tcl_NewStringObj(msg, -1);
+	objv[2] = Tcl_NewIntObj(gameNumber + 1);
+
+	invoke("Log::error", m_cmd, m_arg, 0, U_NUMBER_OF(objv), objv);
 }
 
 
@@ -102,13 +122,7 @@ Log::warning(Warning code, unsigned gameNumber)
 		case MaximalWarningCountExceeded:	msg = "MaximalWarningCountExceeded"; break;
 	}
 
-	Tcl_Obj* objv[3];
-
-	objv[0] = Tcl_NewStringObj("warning", -1);
-	objv[1] = Tcl_NewStringObj(msg, -1);
-	objv[2] = Tcl_NewIntObj(gameNumber + 1);
-
-	invoke(__func__, m_cmd, m_arg, 0, U_NUMBER_OF(objv), objv);
+	report("warning", msg, gameNumber);
 }
 
 // vi:set ts=3 sw=3:
