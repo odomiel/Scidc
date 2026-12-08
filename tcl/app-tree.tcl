@@ -740,6 +740,7 @@ proc DoSearch {table} {
 if {[::scidc::game::query mainvariant?] ne "Normal"} { return }
 #################################################
 
+	set Options(search:variations) 0 ;# nicht umgesetzt, siehe PopupMenu
 	if {[::scidc::tree::update $Options(rating:type) $Options(search:mode) $Options(search:variations)]} {
 		if {$Vars(searching)} {
 			$Vars(progress) configure -background [::colors::lookup $Colors(progress:finished)]
@@ -1724,14 +1725,20 @@ proc PopupMenu {table x y} {
 		-compound left \
 		;
 	::theme::configureCheckEntry $m
-	$m add checkbutton \
-		-label $mc::SearchInsideVariations \
-		-variable [namespace current]::Options(search:variations) \
-		-image $::icon::16x16::none \
-		-compound left \
-		-command [namespace code [list InvalidateSearch $table]] \
-		;
-	::theme::configureCheckEntry $m
+	# "In Varianten suchen" ist bis 26.12.08-b2 hier angeboten worden, obwohl
+	# der Knopf in der Werkzeugleiste aus demselben Grund abgeschaltet ist: die
+	# Decoder brechen ab, sobald die Bauernstruktur der Hauptvariante die
+	# Stellung nicht mehr erreichen kann (sci_decoder.cpp, findExactPosition),
+	# und sehen die Varianten dann nicht an. Gemessen 26.12.08: mit und ohne
+	# die Option dasselbe Ergebnis.
+#	$m add checkbutton \
+#		-label $mc::SearchInsideVariations \
+#		-variable [namespace current]::Options(search:variations) \
+#		-image $::icon::16x16::none \
+#		-compound left \
+#		-command [namespace code [list InvalidateSearch $table]] \
+#		;
+#	::theme::configureCheckEntry $m
 	$m add checkbutton \
 		-label $mc::LockReferenceBase \
 		-variable [namespace current]::Options(base:lock) \

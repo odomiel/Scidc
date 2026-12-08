@@ -727,7 +727,13 @@ PgnWriter::writeMove(Move const& move,
 		if (test(Flag_Extended_Symbolic_Annotation_Style))
 			f |= Annotation::Flag_Extended_Symbolic_Annotation_Style;
 
-		// XXX what should we do with non-PGN-Standard Nags (>= Pgn_Last) ?
+		// Non-standard NAGs (> Pgn_Last) are written with their own numbers.
+		// Answered 26.12.08 (Scidc): "$n" up to 255 is valid PGN syntax, and
+		// the reader maps Scid's and ChessPad's numbers onto ours (nag::map), so
+		// a round trip through Scidc is lossless -- measured: "$201" (Scid) and
+		// "$220" (ChessPad) both come back as "$155", "$156" and "$173" stay.
+		// Mapping to Scid's numbers on export (nag::toScid3) would cover six
+		// of our thirty specific NAGs and turn DiagramFromBlack into Diagram.
 		annotation.print(m_move, f);
 	}
 

@@ -394,6 +394,11 @@ Fehlerfenster hinterlaesst. TestSuchabfrage (ebenso) schickt
 ::scidc::view::search jeden Abfragekopf: player und NOT zaehlen richtig,
 AND/OR/REMOVE/RESET/NULL melden "not implemented", NOT mit ungueltiger
 Unterabfrage reicht den Fehler durch statt einer Vorbedingungsverletzung.
+TestNagUmlauf (seit 26.12.08-b3) schickt Nicht-Standard-NAGs zweimal durch
+PGN -> SCI -> PGN: eigene Nummern bleiben, Scids $201 und ChessPads $220
+werden zum Diagramm $155. TestOrtUndLand liest vier Partien mit Site
+"... MON" ein und verlangt fuer die Orte in der Mongolei MGL, auch mit
+Zusatz wie "Ulaanbaatar Open" (wortweise Ortssuche), fuer Monte Carlo MNC.
 
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine

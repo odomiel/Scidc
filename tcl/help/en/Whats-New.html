@@ -67,29 +67,9 @@ or fixed since the fork:</p>
   <li class="space">Likewise the PGN export options from the &ldquo;Setup&rdquo; menu; opened from the save dialog they remain a dialog</li>
   <li class="space">Open tabs (help with its page, log, About Scidc, player dictionary, board setup, engine administration, PGN export options) are remembered on exit and reopened at the next start; can be switched off under Setup &rarr; &ldquo;Remember open tabs&rdquo;</li>
   <li class="space">The board setup adapts to the window size: the preview uses the full height, and the board in it grows and shrinks with the window</li>
-  <li class="space">When a game is opened at a given position, Scidc now also finds that position inside variations. Previously the game was left at the end of the main line.</li>
-  <li class="space">If replacing the file fails while saving (e.g. no write permission in the folder), Scidc now reports an error. Previously it claimed success although the PGN file was unchanged, and a database could no longer be opened afterwards.</li>
   <li class="space">Ctrl+A now selects the whole content of all entry and text fields; previously it moved to the start of the line (Home still does that).</li>
   <li class="space">Engines named &ldquo;Comp &lt;name&gt;&rdquo; in a game (ChessBase style) are now recognized as programs by the player dictionary.</li>
-  <li class="space">In night mode, inserted and changed moves are readable again when merging games; previously light text was shown on a light background.</li>
-  <li class="space">When reading a PGN file, a backslash in header data such as event or annotator is kept; previously the rest of the entry was turned into a series of backslashes.</li>
-  <li class="space">A tournament table saved as an HTML file is now complete: the style sheet is included in the file, and opening it in a browser no longer loads anything from a third-party site.</li>
-  <li class="space">Player card and tournament table now show names containing special characters such as angle brackets, braces or percent signs correctly; such names are no longer interpreted as formatting.</li>
-  <li class="space">Export offers only the formats Scidb, Scid and PGN; the never finished formats HTML, LaTeX and PDF have been removed. The language selection for comments is now respected on export.</li>
-  <li class="space">Opening a game whose header data was changed from outside since it was last opened no longer warns that it may not be the expected game. The warning now only appears if the moves differ.</li>
-  <li class="space">Saving a game whose database has been closed in the meantime now reopens that database. Previously the game was added as a new game to the current database.</li>
-  <li class="space">Ukrainian piece letters corrected: queen and rook had run together, the rook appeared as a Latin T.</li>
   <li class="space">When an engine already in the list is probed again, Scidc asks before replacing differing author, e-mail, country, Elo, CCRL or web page details. A known Elo is no longer overwritten with 0.</li>
-  <li class="space">The file info in the file dialog shows the number of games and the description for databases again, and the size covers all files of the database.</li>
-  <li class="space">After closing the current database the switcher selects the clipbase again, even if the database tab was never shown.</li>
-  <li class="space">The "Move list" column of the game list now sorts by opening instead of not at all.</li>
-  <li class="space">"Save game" now reports when a game is too long for an SI3/SI4 database; the database can then be closed without error.</li>
-  <li class="space">"Games of current filter" when copying a database in the switcher now copies the games of the position filter.</li>
-  <li class="space">"Save changes" on a PGN file no longer fails with an internal error after a game was deleted.</li>
-  <li class="space">"Save changes" now reports when another program has modified a PGN file since it was opened, instead of silently saving nothing.</li>
-  <li class="space">After a layout with a maximum width, the main window can again be stretched to the full screen width</li>
-  <li class="space">Ctrl+Shift+Plus/Minus now change the font size on the main keyboard too, not only on the numeric keypad</li>
-  <li class="space">The engine hash selection no longer offers a size above the engine maximum and no longer greys out sizes that fit into available memory</li>
   <li class="space">The save dialog warns about a country code in an unusual form (e.g. DEU instead of GER) in the team country extra tags</li>
   <li class="space">A Zip archive without a PGN file is rejected when dropped onto the database switcher instead of failing only when opened</li>
   <li class="space">The &ldquo;Game Number&rdquo; field of the game list reports a number that is not in the list and an entry that is not a number</li>
@@ -100,6 +80,8 @@ or fixed since the fork:</p>
 <h3>Removed Features</h3>
 
 <ul style="padding: 5px;">
+  <li class="space">&ldquo;Search inside variations&rdquo; in the context menu of the tree: the search found nothing more there, because it stops as soon as the main line can no longer reach the position. The toolbar button next to it had already been disabled for the same reason.</li>
+  <li class="space">Export offers only the formats Scidb, Scid and PGN; the never finished formats HTML, LaTeX and PDF have been removed. The language selection for comments is now respected on export.</li>
   <li class="space">Player photos subsystem removed</li>
   <li class="space">Engine console removed from menu</li>
   <li class="space">Engine dictionary removed</li>
@@ -111,9 +93,29 @@ or fixed since the fork:</p>
 <h3>Bug Fixes</h3>
 
 <ul style="padding: 5px;">
+  <li class="space">A confused country code (e.g. MON for Mongolia instead of Monaco) is now also corrected on import when the site carries an addition, such as &ldquo;Ulaanbaatar Open MON&rdquo;. Before, this only worked for the bare site name.</li>
   <li class="space">Opening the game text settings from the editor's context menu while no game was shown ended with an application error when the dialog was closed. Fixed.</li>
   <li class="space">The import log no longer fails when it reports a message together with game number and variant; the ChessBase font installation reports a folder that cannot be created correctly again.</li>
   <li class="space">The comment editor opens again (since the switch to Tcl/Tk 9 it failed with an error message), as does the configuration menu of the game bar. Pasted emoticons such as :-) appear as images right away, and a space before an emoticon at the end of a comment is kept. After opening a dialog with a help button the language could no longer be switched; this is fixed as well.</li>
+  <li class="space">When a game is opened at a given position, Scidc now also finds that position inside variations. Previously the game was left at the end of the main line.</li>
+  <li class="space">If replacing the file fails while saving (e.g. no write permission in the folder), Scidc now reports an error. Previously it claimed success although the PGN file was unchanged, and a database could no longer be opened afterwards.</li>
+  <li class="space">In night mode, inserted and changed moves are readable again when merging games; previously light text was shown on a light background.</li>
+  <li class="space">When reading a PGN file, a backslash in header data such as event or annotator is kept; previously the rest of the entry was turned into a series of backslashes.</li>
+  <li class="space">A tournament table saved as an HTML file is now complete: the style sheet is included in the file, and opening it in a browser no longer loads anything from a third-party site.</li>
+  <li class="space">Player card and tournament table now show names containing special characters such as angle brackets, braces or percent signs correctly; such names are no longer interpreted as formatting.</li>
+  <li class="space">Opening a game whose header data was changed from outside since it was last opened no longer warns that it may not be the expected game. The warning now only appears if the moves differ.</li>
+  <li class="space">Saving a game whose database has been closed in the meantime now reopens that database. Previously the game was added as a new game to the current database.</li>
+  <li class="space">Ukrainian piece letters corrected: queen and rook had run together, the rook appeared as a Latin T.</li>
+  <li class="space">The file info in the file dialog shows the number of games and the description for databases again, and the size covers all files of the database.</li>
+  <li class="space">After closing the current database the switcher selects the clipbase again, even if the database tab was never shown.</li>
+  <li class="space">The "Move list" column of the game list now sorts by opening instead of not at all.</li>
+  <li class="space">"Save game" now reports when a game is too long for an SI3/SI4 database; the database can then be closed without error.</li>
+  <li class="space">"Games of current filter" when copying a database in the switcher now copies the games of the position filter.</li>
+  <li class="space">"Save changes" on a PGN file no longer fails with an internal error after a game was deleted.</li>
+  <li class="space">"Save changes" now reports when another program has modified a PGN file since it was opened, instead of silently saving nothing.</li>
+  <li class="space">After a layout with a maximum width, the main window can again be stretched to the full screen width</li>
+  <li class="space">Ctrl+Shift+Plus/Minus now change the font size on the main keyboard too, not only on the numeric keypad</li>
+  <li class="space">The engine hash selection no longer offers a size above the engine maximum and no longer greys out sizes that fit into available memory</li>
   <li class="space">The dialog &quot;Import PGN game&quot; (also pasting a game or variation from the clipboard) did not open any more but stopped with an error message. Fixed.</li>
   <li class="space">After closing the dialog &quot;Merge with games&quot; the language could no longer be switched. Fixed.</li>
   <li class="space">The application crashed when closing the game text settings or when switching the language twice with a game in the editor. Fixed.</li>

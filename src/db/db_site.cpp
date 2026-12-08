@@ -285,8 +285,49 @@ Site::findSite(mstl::string const& name)
 Site*
 Site::searchSite(mstl::string const& name)
 {
-	// TODO: search word-wise
-	return findSite(name);
+	if (Site* site = findSite(name))
+		return site;
+
+	// Word-wise (Scidc 26.12.08): the longest run of consecutive words that
+	// names a known site wins, so "Ulaanbaatar Open" finds Ulaanbaatar and
+	// "Monte Carlo Rapid" finds Monte Carlo. The only caller is the country
+	// check of the reader (db_reader.cpp, checkCountry), which corrects a
+	// country code only if the site belongs to the alternative country and
+	// not to the given one.
+
+	enum { MaxWords = 12 };
+
+	char const* first[MaxWords];
+	char const* last[MaxWords];
+	unsigned count = 0;
+
+	for (char const* s = name.begin(); s < name.end() && count < MaxWords; )
+	{
+		while (s < name.end() && (*s == ' ' || *s == ',' || *s == '(' || *s == ')' || *s == '/'))
+			++s;
+		if (s == name.end())
+			break;
+		first[count] = s;
+		while (s < name.end() && *s != ' ' && *s != ',' && *s != '(' && *s != ')' && *s != '/')
+			++s;
+		last[count++] = s;
+	}
+
+	if (count < 2)
+		return nullptr;
+
+	for (unsigned len = count - 1; len > 0; --len)
+	{
+		for (unsigned i = 0; i + len <= count; ++i)
+		{
+			mstl::string words(first[i], last[i + len - 1] - first[i]);
+
+			if (Site* site = findSite(words))
+				return site;
+		}
+	}
+
+	return nullptr;
 }
 
 

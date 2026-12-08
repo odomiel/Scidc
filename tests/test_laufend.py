@@ -2629,6 +2629,133 @@ class TestStellungssuche(unittest.TestCase):
                     INSTANZ.roh("::application::database::closeBase .application {%s}" % ziel)
 
 
+class TestNagUmlauf(unittest.TestCase):
+    """Nicht-Standard-NAGs über PGN → SCI → PGN, zweimal.
+
+    Der Schreiber gibt die eigenen Nummern aus (db_pgn_writer.cpp), der
+    Leser bildet Scids und ChessPads Nummern darauf ab (nag::map): $201
+    und $220 werden zum Diagramm $155, $156 (Diagramm von Schwarz) und
+    $173 (Raum) bleiben. Der zweite Umlauf muss den ersten genau treffen.
+    """
+
+    PGN = """[Event "N"]
+[Site "?"]
+[Date "2026.12.08"]
+[Round "1"]
+[White "W"]
+[Black "S"]
+[Result "*"]
+
+1. e4 $156 $173 $160 e5 $201 2. Nf3 $220 Nc6 $140 *
+"""
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+        with open(self.pgn, "w", encoding="utf-8") as f:
+            f.write(self.PGN)
+
+    def umlauf(self, quelle, runde):
+        ziel = TestDatenbank.datei(self, "nag%d" % runde, "sci")
+        aus = TestDatenbank.datei(self, "nag%d" % runde, "pgn")
+        TestDatenbank.anlegen(self, ziel)
+        try:
+            INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                          % (ziel, quelle))
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+        try:
+            INSTANZ.frage("::application::database::openBase .application {%s} no" % ziel)
+            self.assertEqual(INSTANZ.frage(
+                "::scidc::view::export {%s} Normal 0 {%s} 0 0 utf-8 0 {} {} "
+                "::probeProgress {} ::probeLog {}" % (ziel, aus)), "1 0")
+        finally:
+            INSTANZ.roh("::application::database::closeBase .application {%s}" % ziel)
+        with open(aus, encoding="utf-8") as f:
+            return [z for z in f.read().splitlines() if z.startswith("1.")]
+
+    def test_eigene_nummern_bleiben_fremde_werden_abgebildet(self):
+        erwartet = ["1.e4 $156 $173 $160 e5 $155 2.Nf3 $155 Nc6 $140 *"]
+        erst = self.umlauf(self.pgn, 1)
+        self.assertEqual(erst, erwartet)
+        self.assertEqual(self.umlauf(TestDatenbank.datei(self, "nag1", "pgn"), 2), erwartet)
+
+
+class TestOrtUndLand(unittest.TestCase):
+    """Verwechselte Ländercodes beim Einlesen (db_reader.cpp, checkCountry).
+
+    MON (Monaco) steht oft für die Mongolei (MGL). Korrigiert wird, wenn der
+    Ort zur Mongolei gehört und nicht zu Monaco. Bis 26.12.08-b2 fand
+    Site::searchSite nur den ganzen Ortsnamen: "Ulaanbaatar Open" blieb
+    Monaco. Jetzt gewinnt die längste bekannte Wortfolge; Monte Carlo
+    bleibt in beiden Schreibweisen Monaco.
+    """
+
+    PGN = """[Event "M1"]
+[Site "Ulaanbaatar MON"]
+[Date "2026.12.08"]
+[Round "1"]
+[White "W"]
+[Black "S"]
+[Result "*"]
+
+1. e4 *
+
+[Event "M2"]
+[Site "Ulaanbaatar Open MON"]
+[Date "2026.12.08"]
+[Round "1"]
+[White "W"]
+[Black "S"]
+[Result "*"]
+
+1. e4 *
+
+[Event "M3"]
+[Site "Monte Carlo MON"]
+[Date "2026.12.08"]
+[Round "1"]
+[White "W"]
+[Black "S"]
+[Result "*"]
+
+1. e4 *
+
+[Event "M4"]
+[Site "Monte Carlo Rapid MON"]
+[Date "2026.12.08"]
+[Round "1"]
+[White "W"]
+[Black "S"]
+[Result "*"]
+
+1. e4 *
+"""
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+        with open(self.pgn, "w", encoding="utf-8") as f:
+            f.write(self.PGN)
+
+    def test_ortsname_mit_zusatz_berichtigt_den_laendercode(self):
+        ziel = TestDatenbank.datei(self, "orte", "sci")
+        aus = TestDatenbank.datei(self, "orte", "pgn")
+        TestDatenbank.anlegen(self, ziel)
+        try:
+            TestDatenbank.importieren(self, ziel)
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+        try:
+            INSTANZ.frage("::application::database::openBase .application {%s} no" % ziel)
+            self.assertEqual(INSTANZ.frage(
+                "::scidc::view::export {%s} Normal 0 {%s} 0 0 utf-8 0 {} {} "
+                "::probeProgress {} ::probeLog {}" % (ziel, aus)), "4 0")
+        finally:
+            INSTANZ.roh("::application::database::closeBase .application {%s}" % ziel)
+        with open(aus, encoding="utf-8") as f:
+            land = re.findall(r'\[EventCountry "([A-Z]+)"\]', f.read())
+        self.assertEqual(land, ["MGL", "MGL", "MNC", "MNC"])
+
+
 class TestSuchabfrage(unittest.TestCase):
     """::scidc::view::search mit den Abfrageköpfen, die buildSearch kennt.
 

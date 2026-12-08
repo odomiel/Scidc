@@ -66,29 +66,9 @@ geändert oder behoben:</p>
   <li class="space">Ebenso die PGN-Export-Einstellungen aus dem Men&uuml; &bdquo;Einstellungen&ldquo;; aus dem Speichern-Dialog heraus bleiben sie ein Dialog</li>
   <li class="space">Offene Reiter (Hilfe samt Seite, Protokoll, &Uuml;ber Scidc, Spielerlexikon, Brettkonfiguration, Motorenverwaltung, PGN-Export-Einstellungen) werden beim Beenden gemerkt und beim n&auml;chsten Start wieder ge&ouml;ffnet; abschaltbar unter Einstellungen &rarr; &bdquo;Ge&ouml;ffnete Reiter merken&ldquo;</li>
   <li class="space">Die Brettkonfiguration passt sich der Fenstergr&ouml;&szlig;e an: die Vorschau nutzt die ganze H&ouml;he, das Brett darin w&auml;chst und schrumpft mit dem Fenster</li>
-  <li class="space">Wird eine Partie an einer bestimmten Stellung ge&ouml;ffnet, findet Scidc diese Stellung jetzt auch in Varianten. Bisher stand die Partie dann am Ende der Hauptvariante.</li>
-  <li class="space">Scheitert beim Speichern das Ersetzen der Datei (z.B. fehlende Schreibrechte im Ordner), meldet Scidc jetzt einen Fehler. Bisher hie&szlig; es &bdquo;gespeichert&ldquo;, obwohl die PGN-Datei unver&auml;ndert blieb, und eine Datenbank lie&szlig; sich danach nicht mehr &ouml;ffnen.</li>
   <li class="space">Strg+A w&auml;hlt in allen Eingabe- und Textfeldern den ganzen Inhalt aus; bisher sprang es an den Zeilenanfang (daf&uuml;r gibt es weiterhin Pos1).</li>
   <li class="space">Engines, die als &bdquo;Comp &lt;Name&gt;&ldquo; in einer Partie stehen (Schreibweise von ChessBase), erkennt das Spielerlexikon jetzt als Programm.</li>
-  <li class="space">Im Nachtmodus sind eingef&uuml;gte und ge&auml;nderte Z&uuml;ge beim Zusammenf&uuml;hren von Partien wieder lesbar; bisher stand heller Text auf hellem Grund.</li>
-  <li class="space">Beim Einlesen einer PGN-Datei bleibt ein Backslash in Kopfdaten wie Turnier oder Kommentator erhalten; bisher wurde der Rest des Eintrags zu einer Folge von Backslashes.</li>
-  <li class="space">Eine als HTML-Datei gespeicherte Turniertabelle ist jetzt vollst&auml;ndig: das Stylesheet steht in der Datei, und beim &Ouml;ffnen im Browser wird nichts mehr von einer fremden Seite geladen.</li>
-  <li class="space">Spieler-Steckbrief und Turniertabelle zeigen Namen mit Sonderzeichen wie spitzen Klammern, geschweiften Klammern oder Prozentzeichen jetzt korrekt an; solche Namen werden nicht mehr als Formatierung gedeutet.</li>
-  <li class="space">Der Export bietet nur noch die Formate Scidb, Scid und PGN an; die nie fertiggestellten Formate HTML, LaTeX und PDF sind entfernt. Die Sprachwahl der Kommentare wird beim Export jetzt beachtet.</li>
-  <li class="space">Beim Oeffnen einer Partie, deren Kopfdaten seit dem letzten Mal von aussen geaendert wurden, warnt Scidc nicht mehr, es sei nicht die erwartete Partie. Gewarnt wird nur noch, wenn sich die Zuege unterscheiden.</li>
-  <li class="space">Wird eine Partie gespeichert, deren Datenbank inzwischen geschlossen ist, oeffnet Scidc diese Datenbank wieder. Bisher landete die Partie als neue Partie in der aktuellen Datenbank.</li>
-  <li class="space">Ukrainische Figurenbuchstaben korrigiert: Dame und Turm waren zusammengezogen, der Turm stand als lateinisches T da.</li>
   <li class="space">Wird eine schon eingetragene Engine erneut eingelesen, fragt Scidc nach, bevor es abweichende Angaben zu Autor, E-Mail, Land, Elo, CCRL oder Webseite ersetzt. Eine bekannte Elo wird nicht mehr durch 0 ueberschrieben.</li>
-  <li class="space">Die Dateiinfo im Dateidialog zeigt bei Datenbanken wieder Partienzahl und Beschreibung, und die Größe umfasst alle Dateien der Datenbank.</li>
-  <li class="space">Nach dem Schließen der aktuellen Datenbank ist im Umschalter wieder die Ablage ausgewählt, auch wenn der Datenbank-Reiter noch nie offen war.</li>
-  <li class="space">Die Spalte "Zugfolge" der Partienliste sortiert jetzt nach Eröffnung statt gar nicht.</li>
-  <li class="space">"Partie speichern" meldet jetzt, wenn eine Partie zu lang für eine SI3/SI4-Datenbank ist; danach lässt sich die Datenbank wieder fehlerfrei schließen.</li>
-  <li class="space">"Partien des aktuellen Filters" beim Kopieren einer Datenbank im Umschalter übernimmt jetzt die Partien des Stellungsfilters.</li>
-  <li class="space">"Änderungen speichern" einer PGN-Datei scheitert nach dem Löschen einer Partie nicht mehr mit einem internen Fehler.</li>
-  <li class="space">"Änderungen speichern" meldet, wenn eine PGN-Datei inzwischen von einem anderen Programm verändert wurde, statt still nichts zu speichern.</li>
-  <li class="space">Das Hauptfenster l&auml;sst sich nach einem Layout mit fester H&ouml;chstbreite wieder &uuml;ber die volle Bildschirmbreite ziehen</li>
-  <li class="space">Strg+Umschalt+Plus/Minus &auml;ndern die Schriftgr&ouml;&szlig;e jetzt auch auf der Haupttastatur, nicht nur auf dem Ziffernblock</li>
-  <li class="space">Die Hash-Auswahl der Engine bietet keine Gr&ouml;&szlig;e &uuml;ber dem H&ouml;chstwert der Engine mehr an und f&auml;rbt Gr&ouml;&szlig;en nicht mehr grau, die in den verf&uuml;gbaren Speicher passen</li>
   <li class="space">Der Speicherdialog warnt bei einem L&auml;ndercode in un&uuml;blicher Form (z.B. DEU statt GER) bei den Zusatz-Tags der Mannschaftsl&auml;nder</li>
   <li class="space">Ein Zip-Archiv ohne PGN-Datei wird beim Hineinziehen in den Datenbank-Umschalter abgewiesen statt erst beim &Ouml;ffnen zu scheitern</li>
   <li class="space">Das Feld &bdquo;Partiennummer&ldquo; der Partienliste meldet eine Nummer, die es in der Liste nicht gibt, und eine Eingabe, die keine Zahl ist</li>
@@ -100,6 +80,8 @@ geändert oder behoben:</p>
 <h3>Entfernte Funktionen</h3>
 
 <ul style="padding: 5px;">
+  <li class="space">&bdquo;In Varianten suchen&ldquo; im Kontextmen&uuml; des Zugbaums: Die Suche fand dort nichts zus&auml;tzlich, weil sie abbricht, sobald die Hauptvariante die Stellung nicht mehr erreichen kann. Der Knopf daneben war aus demselben Grund schon abgeschaltet.</li>
+  <li class="space">Der Export bietet nur noch die Formate Scidb, Scid und PGN an; die nie fertiggestellten Formate HTML, LaTeX und PDF sind entfernt. Die Sprachwahl der Kommentare wird beim Export jetzt beachtet.</li>
   <li class="space">Spielerfotos-Subsystem entfernt</li>
   <li class="space">Engine-Konsole aus dem Menü entfernt</li>
   <li class="space">Motorenlexikon entfernt</li>
@@ -111,9 +93,29 @@ geändert oder behoben:</p>
 <h3>Behobene Fehler</h3>
 
 <ul style="padding: 5px;">
+  <li class="space">Ein verwechselter L&auml;ndercode (z.B. MON f&uuml;r die Mongolei statt Monaco) wird beim Einlesen jetzt auch berichtigt, wenn dem Ort noch etwas folgt, etwa &bdquo;Ulaanbaatar Open MON&ldquo;. Bisher half das nur beim blo&szlig;en Ortsnamen.</li>
   <li class="space">Wurden die Partietext-Einstellungen aus dem Kontextmen&uuml; des Editors ge&ouml;ffnet, w&auml;hrend dort keine Partie stand, endete das Schlie&szlig;en mit einem Applikationsfehler. Behoben.</li>
   <li class="space">Das Importprotokoll bricht nicht mehr ab, wenn es eine Meldung samt Partienummer und Variante ausgeben will; die ChessBase-Schriftinstallation meldet einen nicht anlegbaren Ordner wieder richtig.</li>
   <li class="space">Der Kommentar-Editor l&auml;sst sich wieder &ouml;ffnen (seit dem Wechsel auf Tcl/Tk 9 brach er mit einer Fehlermeldung ab), ebenso das Konfigurationsmen&uuml; der Partieleiste. Eingef&uuml;gte Emoticons wie :-) erscheinen sofort als Bild, und ein Leerzeichen vor einem Emoticon am Kommentarende bleibt erhalten. Nach dem &Ouml;ffnen eines Dialogs mit Hilfe-Knopf lie&szlig; sich die Sprache nicht mehr umstellen; auch das ist behoben.</li>
+  <li class="space">Wird eine Partie an einer bestimmten Stellung ge&ouml;ffnet, findet Scidc diese Stellung jetzt auch in Varianten. Bisher stand die Partie dann am Ende der Hauptvariante.</li>
+  <li class="space">Scheitert beim Speichern das Ersetzen der Datei (z.B. fehlende Schreibrechte im Ordner), meldet Scidc jetzt einen Fehler. Bisher hie&szlig; es &bdquo;gespeichert&ldquo;, obwohl die PGN-Datei unver&auml;ndert blieb, und eine Datenbank lie&szlig; sich danach nicht mehr &ouml;ffnen.</li>
+  <li class="space">Im Nachtmodus sind eingef&uuml;gte und ge&auml;nderte Z&uuml;ge beim Zusammenf&uuml;hren von Partien wieder lesbar; bisher stand heller Text auf hellem Grund.</li>
+  <li class="space">Beim Einlesen einer PGN-Datei bleibt ein Backslash in Kopfdaten wie Turnier oder Kommentator erhalten; bisher wurde der Rest des Eintrags zu einer Folge von Backslashes.</li>
+  <li class="space">Eine als HTML-Datei gespeicherte Turniertabelle ist jetzt vollst&auml;ndig: das Stylesheet steht in der Datei, und beim &Ouml;ffnen im Browser wird nichts mehr von einer fremden Seite geladen.</li>
+  <li class="space">Spieler-Steckbrief und Turniertabelle zeigen Namen mit Sonderzeichen wie spitzen Klammern, geschweiften Klammern oder Prozentzeichen jetzt korrekt an; solche Namen werden nicht mehr als Formatierung gedeutet.</li>
+  <li class="space">Beim Oeffnen einer Partie, deren Kopfdaten seit dem letzten Mal von aussen geaendert wurden, warnt Scidc nicht mehr, es sei nicht die erwartete Partie. Gewarnt wird nur noch, wenn sich die Zuege unterscheiden.</li>
+  <li class="space">Wird eine Partie gespeichert, deren Datenbank inzwischen geschlossen ist, oeffnet Scidc diese Datenbank wieder. Bisher landete die Partie als neue Partie in der aktuellen Datenbank.</li>
+  <li class="space">Ukrainische Figurenbuchstaben korrigiert: Dame und Turm waren zusammengezogen, der Turm stand als lateinisches T da.</li>
+  <li class="space">Die Dateiinfo im Dateidialog zeigt bei Datenbanken wieder Partienzahl und Beschreibung, und die Größe umfasst alle Dateien der Datenbank.</li>
+  <li class="space">Nach dem Schließen der aktuellen Datenbank ist im Umschalter wieder die Ablage ausgewählt, auch wenn der Datenbank-Reiter noch nie offen war.</li>
+  <li class="space">Die Spalte "Zugfolge" der Partienliste sortiert jetzt nach Eröffnung statt gar nicht.</li>
+  <li class="space">"Partie speichern" meldet jetzt, wenn eine Partie zu lang für eine SI3/SI4-Datenbank ist; danach lässt sich die Datenbank wieder fehlerfrei schließen.</li>
+  <li class="space">"Partien des aktuellen Filters" beim Kopieren einer Datenbank im Umschalter übernimmt jetzt die Partien des Stellungsfilters.</li>
+  <li class="space">"Änderungen speichern" einer PGN-Datei scheitert nach dem Löschen einer Partie nicht mehr mit einem internen Fehler.</li>
+  <li class="space">"Änderungen speichern" meldet, wenn eine PGN-Datei inzwischen von einem anderen Programm verändert wurde, statt still nichts zu speichern.</li>
+  <li class="space">Das Hauptfenster l&auml;sst sich nach einem Layout mit fester H&ouml;chstbreite wieder &uuml;ber die volle Bildschirmbreite ziehen</li>
+  <li class="space">Strg+Umschalt+Plus/Minus &auml;ndern die Schriftgr&ouml;&szlig;e jetzt auch auf der Haupttastatur, nicht nur auf dem Ziffernblock</li>
+  <li class="space">Die Hash-Auswahl der Engine bietet keine Gr&ouml;&szlig;e &uuml;ber dem H&ouml;chstwert der Engine mehr an und f&auml;rbt Gr&ouml;&szlig;en nicht mehr grau, die in den verf&uuml;gbaren Speicher passen</li>
   <li class="space">Der Dialog &bdquo;PGN-Partie importieren&ldquo; (auch Einf&uuml;gen von Partie oder Variante aus der Zwischenablage) &ouml;ffnete sich nicht mehr, sondern brach mit einer Fehlermeldung ab. Behoben.</li>
   <li class="space">Nach dem Schlie&szlig;en des Dialogs &bdquo;Mit Partien zusammenf&uuml;gen&ldquo; lie&szlig; sich die Sprache nicht mehr umstellen. Behoben.</li>
   <li class="space">Das Programm st&uuml;rzte ab, wenn man die Einstellungen des Partietexts schloss oder mit einer Partie im Editor zweimal die Sprache wechselte. Behoben.</li>

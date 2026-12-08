@@ -1451,7 +1451,12 @@ uci::Engine::sendOption(mstl::string const& name, mstl::string const& value)
 	{
 		if (m_state != Stop)
 			send("stop");
-		// XXX probably "ucinewgame" is required
+		// No "ucinewgame" here (answered 26.12.08, Scidc): the UCI protocol
+		// only demands that the engine is not searching when "setoption"
+		// arrives, which "stop" and "isready" ensure. "ucinewgame" would also
+		// clear the hash table. Measured with Stockfish: after stop, isready,
+		// "setoption name MultiPV value 2", isready and "go infinite" it keeps
+		// the position, reports two lines and keeps the hash (hashfull 328).
 		m_waitingOn = "setoption";
 		m_state = Pause;
 		send("isready");

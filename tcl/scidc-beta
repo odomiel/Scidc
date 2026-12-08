@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.08 b2 Beta"
+	set version "26.12.08 b3 Beta"
 }
 
 
@@ -120614,6 +120614,7 @@ proc DoSearch {table} {
 
 if {[::scidc::game::query mainvariant?] ne "Normal"} { return }
 
+	set Options(search:variations) 0 ;# nicht umgesetzt, siehe PopupMenu
 	if {[::scidc::tree::update $Options(rating:type) $Options(search:mode) $Options(search:variations)]} {
 		if {$Vars(searching)} {
 			$Vars(progress) configure -background [::colors::lookup $Colors(progress:finished)]
@@ -121569,14 +121570,6 @@ proc PopupMenu {table x y} {
 		-variable [namespace current]::Options(search:automatic) \
 		-image $::icon::16x16::search \
 		-compound left \
-		;
-	::theme::configureCheckEntry $m
-	$m add checkbutton \
-		-label $mc::SearchInsideVariations \
-		-variable [namespace current]::Options(search:variations) \
-		-image $::icon::16x16::none \
-		-compound left \
-		-command [namespace code [list InvalidateSearch $table]] \
 		;
 	::theme::configureCheckEntry $m
 	$m add checkbutton \
