@@ -242,7 +242,10 @@ proc open {parent pos lang} {
 	catch { wm attributes $dlg -type dialog }
 	wm resizable $dlg true true
 	wm protocol $dlg WM_DELETE_WINDOW [namespace code [list Close $dlg]]
-	# TODO need correction for minimal height, why?
+	# Zuschlag fuer die Formatleiste: Werkzeugleisten packen sich erst bei
+	# <Map> (toolbar.tcl, Finish), hier fehlt sie noch in der angeforderten
+	# Hoehe -- gemessen 210 px jetzt, 243 px nach dem Oeffnen. Ein weiteres
+	# "update idletasks" aendert daran nichts (nachgemessen 26.12.09).
 	wm minsize $dlg [winfo reqwidth $dlg] [expr {[winfo reqheight $dlg] + 40}]
 	::widget::dialogGeometry $dlg $parent
 	Init $parent $lang

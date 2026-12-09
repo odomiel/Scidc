@@ -4314,3 +4314,44 @@ class TestSchluesselSprung(unittest.TestCase):
         finally:
             INSTANZ.roh("::scidc::game::go [::scidc::game::current] start")
             INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+
+
+class TestListenMindestbreite(unittest.TestCase):
+    """Mindestbreite der Partienliste nach einem Theme-Wechsel.
+
+    Im Layout "rechts" rechnet scrolledtable::TableMinSize die Breite der
+    Bildlaufleiste hinzu, und die ist je Theme verschieden (13/15/16 px).
+    Bis 26.12.09-b1 nahm es die tatsaechliche Breite (winfo width); das
+    Ereignis kommt aber, bevor der Geometriemanager die neue gesetzt hat --
+    die Mindestbreite hing einen Theme-Wechsel hinterher.
+    """
+
+    TABELLE = ".application.nb.database.contents.games.twm.games.table"
+
+    def setUp(self):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        self.ns = "::application::database::games::" + self.TABELLE
+        self.theme = INSTANZ.frage("::theme::currentTheme")
+        self.layout = INSTANZ.frage("set ::application::database::games::Options(layout)")
+        INSTANZ.frage("::application::database::games::ChangeLayout %s right; update"
+                      % self.TABELLE)
+
+    def tearDown(self):
+        INSTANZ.roh("::theme::setTheme %s; update" % self.theme)
+        INSTANZ.roh("::application::database::games::ChangeLayout %s %s; update"
+                    % (self.TABELLE, self.layout))
+
+    def test_bildlaufleiste_des_neuen_themes(self):
+        grund = None
+        for theme in ("darkmode", "alt", "clam", "alt"):
+            with self.subTest(theme=theme):
+                INSTANZ.frage("::theme::setTheme %s; update; update" % theme)
+                breite, leiste = INSTANZ.frage(
+                    "list [lindex [set %s::Vars(minsize)] 0] "
+                    "[winfo reqwidth %s.top.scrollbar]"
+                    % (self.ns, self.TABELLE)).split()
+                if grund is None:
+                    grund = int(breite) - int(leiste)
+                self.assertEqual(int(breite), grund + int(leiste),
+                                 "Leiste %s px, Mindestbreite %s" % (leiste, breite))

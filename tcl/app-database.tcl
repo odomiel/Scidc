@@ -1258,7 +1258,10 @@ proc AlignList {main contents switcher} {
 
 	set zeroHeight [expr {[games::computeHeight $Vars(games) 0]}]
 	set tabbarSize [::theme::notebookTabPaneSize $contents]
-	set minsize [expr {$zeroHeight + $tabbarSize + 1}] ;# XXX any border, probably in tabbar?
+	# Die 1 gehoert zur erprobten Konstante; nachgemessen 26.12.09: die
+	# Hoehe der Liste springt in ganzen Zeilen (567, 586, 605 bei 19 px),
+	# keine Zeile wird angeschnitten.
+	set minsize [expr {$zeroHeight + $tabbarSize + 1}]
 	set linespace [games::linespace $Vars(games)]
 	set height [winfo height $contents]
 
@@ -1305,7 +1308,7 @@ proc InitList {main contents switcher height} {
 	set linespace [games::linespace $Vars(games)]
 	set n [expr {($height - $switcherHeight - $tabbarSize - $zeroHeight - $sashwidth + 1)/$linespace}]
 	set paneHeight [expr {[games::computeHeight $Vars(games) $n] + $tabbarSize}]
-	incr paneHeight 1 ;# XXX any border, probably in tabbar?
+	incr paneHeight 1 ;# dieselbe Konstante wie in AlignList
 	lassign [$main sash coord 0] x y
 	decr height $paneHeight
 	$main sash place 0 $x [expr {$height - $sashwidth}]

@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.09 b1 Beta"
+	set version "26.12.09 b2 Beta"
 }
 
 
@@ -55585,7 +55585,7 @@ proc TableMinSize {table minsize} {
 	if {[llength $minsize] == 0} { return }
 	lassign $minsize minwidth minheight
 	if {$(layout) eq "right"} {
-		incr minwidth [winfo width $(scrollbar)]
+		incr minwidth [winfo reqwidth $(scrollbar)]
 	} else {
 		incr minheight [expr {[winfo height $(scale)] + 2*$Defaults(scale:pady)}]
 	}
@@ -106679,7 +106679,7 @@ proc AlignList {main contents switcher} {
 
 	set zeroHeight [expr {[games::computeHeight $Vars(games) 0]}]
 	set tabbarSize [::theme::notebookTabPaneSize $contents]
-	set minsize [expr {$zeroHeight + $tabbarSize + 1}] ;# XXX any border, probably in tabbar?
+	set minsize [expr {$zeroHeight + $tabbarSize + 1}]
 	set linespace [games::linespace $Vars(games)]
 	set height [winfo height $contents]
 
@@ -106726,7 +106726,7 @@ proc InitList {main contents switcher height} {
 	set linespace [games::linespace $Vars(games)]
 	set n [expr {($height - $switcherHeight - $tabbarSize - $zeroHeight - $sashwidth + 1)/$linespace}]
 	set paneHeight [expr {[games::computeHeight $Vars(games) $n] + $tabbarSize}]
-	incr paneHeight 1 ;# XXX any border, probably in tabbar?
+	incr paneHeight 1 ;# dieselbe Konstante wie in AlignList
 	lassign [$main sash coord 0] x y
 	decr height $paneHeight
 	$main sash place 0 $x [expr {$height - $sashwidth}]

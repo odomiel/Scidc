@@ -724,7 +724,12 @@ proc DoAddMove {sq1 sq2 allowIllegalMove} {
 		}
 		set Leave 0
 		variable trigger_ 0
-		# XXX <<MenuUnpost>> only available under X11.
+		# <<MenuUnpost>> kommt nicht aus Tk, sondern aus dem eigenen
+		# ::tk::MenuUnpost (contrib/tkmenu.tcl), und dort nur im Zweig, den Tk
+		# allein unter X11 durchlaeuft. Scidc laeuft ausschliesslich unter X11
+		# (auch unter Wayland ueber Xwayland). Nachgemessen 26.12.09 mit
+		# Tk 9.0.4: Escape und Schliessen ueber tk::MenuUnpost loesen es aus,
+		# vwait endet.
 		bind $board.popup_promotion <<MenuUnpost>> [list set [namespace current]::trigger_ 1]
 		tk_popup $board.popup_promotion {*}[winfo pointerxy $board]
 		vwait [namespace current]::trigger_

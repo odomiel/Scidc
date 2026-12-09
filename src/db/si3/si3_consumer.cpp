@@ -344,7 +344,10 @@ Consumer::checkMove(Move const& move)
 	Move m(move);
 
 	board.prepareForPrint(m, variant::Normal, Board::ExternalRepresentation);
-	m.printSAN(san, protocol::Standard, m_encoding); // XXX use language dependent pieces if not UTF-8
+	// UTF-8: Figurinen (piece::utf8), sonst englische Buchstaben. Keine
+	// sprachabhaengigen Buchstaben: die Phrase ist mehrsprachig (Englisch und
+	// andere), ein deutsches "S" waere im englischen Teil falsch.
+	m.printSAN(san, protocol::Standard, m_encoding);
 	m_strm.put(token::Comment);
 	preparePhrase(comment, Phrase);
 	comment.appendCommonSuffix(": " + san);

@@ -809,7 +809,11 @@ proc TableMinSize {table minsize} {
 	if {[llength $minsize] == 0} { return }
 	lassign $minsize minwidth minheight
 	if {$(layout) eq "right"} {
-		incr minwidth [winfo width $(scrollbar)]
+		# Angeforderte, nicht tatsaechliche Breite: nach einem Theme-Wechsel
+		# kommt das Ereignis, bevor der Geometriemanager die neue Breite der
+		# Bildlaufleiste gesetzt hat (13/15/16 px je Theme); bis 26.12.09-b1
+		# hing die Mindestbreite einen Wechsel hinterher.
+		incr minwidth [winfo reqwidth $(scrollbar)]
 	} else {
 		incr minheight [expr {[winfo height $(scale)] + 2*$Defaults(scale:pady)}]
 	}

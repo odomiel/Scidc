@@ -424,6 +424,9 @@ fuegt PGN-Text nach 1. e4 und mit eigener Untervariante als Variante ein.
 TestSchluesselSprung (ebenso) faehrt jeden Schluessel der Navigation an,
 vergleicht die FEN und verlangt, dass "go trykey" mit einer Zugnummer unter
 dem Variantenanfang stehenbleibt statt zu werfen.
+TestListenMindestbreite (seit 26.12.09-b2) schaltet die Partienliste auf das
+Layout "rechts", wechselt das Theme und verlangt, dass die Mindestbreite der
+Bildlaufleiste des neuen Themes folgt (13/15/16 px).
 
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine
