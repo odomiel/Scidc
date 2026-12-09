@@ -124,20 +124,25 @@ NameList::update(Namebase& base, sys::utf8::Codec& codec)
 
 	m_maxFrequency = 0;
 
+	if (base.nextId() > m_lookup.size())
+		reserve(base.nextId());
+
+	// Dateinummern bleiben fest. Ein nicht mehr benutzter Name bleibt mit
+	// Haeufigkeit 0 in der Liste und wird so geschrieben -- wie bei Scid, bis
+	// zum Kompaktieren --, seine Nummer wird nicht neu vergeben.
+	// Grund: Database::updateCharacteristics schreibt nach der Namensbasis
+	// nur den Indexeintrag der einen Partie; jede andere Partie haelt ihre
+	// Nummern aus frueheren Laeufen. Bis 26.12.08-b6 gab update() die Nummer
+	// eines Namens mit Haeufigkeit 0 frei, und das sogar mit der Nummer der
+	// Namensbasis (entry->id()) statt der Dateinummer (Node::id): nach
+	// "Anna" aus Partie 1 entfernen und in Partie 2 statt "Cleo" eintragen
+	// trugen Anna und Dora dieselbe Nummer, Partie 2 las "Dora Dora"; laengere
+	// Folgen endeten in Zusicherungen (adjustListSize, writeNamebase).
+
 	for (unsigned i = 0; i < m_list.size(); ++i)
 	{
 		m_list[i]->entry = 0;
 		m_list[i]->frequency = 0;
-	}
-
-	if (base.nextId() > m_lookup.size())
-		reserve(base.nextId());
-
-	for (unsigned i = 0; i < base.size(); ++i)
-	{
-		// XXX but this entry may still remain in namebase!
-		if (base.entryAt(i)->frequency() == 0)
-			m_usedIdSet.reset(base.entryAt(i)->id());
 	}
 
 	m_nextId = m_usedIdSet.find_first_not();

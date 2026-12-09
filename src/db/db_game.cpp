@@ -100,7 +100,10 @@ isValidVariation(Board board, MoveNode const* node, variant::Type variant)
 		{
 			for (unsigned i = 0; i < n; ++i)
 			{
-				if (!isValidVariation(board, node->variation(i)->next(), variant))
+				// Der Anfangsknoten, nicht sein erster Zug: bis 26.12.08-b6 stand
+				// hier ->next(), und jede eingefuegte Variante mit einer
+				// Untervariante scheiterte an M_ASSERT(node->atLineStart()).
+				if (!isValidVariation(board, node->variation(i), variant))
 					return false;
 			}
 		}

@@ -134,7 +134,12 @@ VarConsumer::sendMove(Move const& move)
 
 	Board const& board = this->board();
 
-	if (!board.isValidMove(move, variant())) // XXX
+	// Zweite Linie hinter dem PGN-Leser: der Consumer prueft Zuege einer
+	// Normal-Partie ohne ECO gegen Crazyhouse (useVariant), damit Einsatzzuege
+	// erkannt werden; hier gilt die Variante der Partie. Nachgemessen
+	// 26.12.08: "P@e4" in einer Normal-Partie weist schon der Leser ab
+	// ("illegal move P@e4"). false beendet die Variante (m_terminated).
+	if (!board.isValidMove(move, variant()))
 		return false;
 
 	MoveNode* node = new MoveNode(board, move, variant());

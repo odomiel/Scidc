@@ -417,6 +417,13 @@ gameInfo und gameData "unsubscribe failed" meldet -- also nichts mehr
 angemeldet ist. TestListenSpaltenbreite (ebenso) vergroessert TkTextFont
 und verlangt, dass eine Elo-Spalte von 4 Zeichen "2850" weiter fasst;
 die Schriftgroesse wird danach zurueckgesetzt.
+TestNamensbasisUmbenennen (seit 26.12.09-b1) benennt in SI3/SI4/SI5 Spieler
+so um, dass Namen wegfallen und wiederkehren, oeffnet neu und verlangt
+dieselben Namen (SI5 ist die Gegenprobe). TestVarianteEinfuegen (ebenso)
+fuegt PGN-Text nach 1. e4 und mit eigener Untervariante als Variante ein.
+TestSchluesselSprung (ebenso) faehrt jeden Schluessel der Navigation an,
+vergleicht die FEN und verlangt, dass "go trykey" mit einer Zugnummer unter
+dem Variantenanfang stehenbleibt statt zu werfen.
 
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine

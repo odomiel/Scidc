@@ -2142,11 +2142,17 @@ Database::playerStatistic(NamebasePlayer const& player, PlayerStats& stats) cons
 			stats.addRating(rating::Elo, info.elo(color));
 			stats.addDate(info.date());
 			stats.addScore(color, info.result());
-if (m_variant == variant::Normal) { // XXX
-			// NOTE: in .si4 databases the ECO code may be undefined
-			if (info.idn() == variant::Standard && info.eco(variant::Normal))
+
+			// Nur Normalschach: m_eco wird gegen die ECO-Tabelle der
+			// Datenbankvariante klassifiziert (GameInfo, EcoTable::specimen),
+			// der Steckbrief liest die Codes als ECO des Normalschachs.
+			// In .si4-Datenbanken kann der ECO-Code fehlen.
+			if (	m_variant == variant::Normal
+				&& info.idn() == variant::Standard
+				&& info.eco(variant::Normal))
+			{
 				stats.addEco(color, info.eco(variant::Normal));
-}
+			}
 		}
 	}
 

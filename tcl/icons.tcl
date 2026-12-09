@@ -2327,7 +2327,9 @@ namespace eval 16x16 {
 		nJFFtL/NAAAAAElFTkSuQmCC
 	}]
 
-	set filetypeBPGN $filetypePGN ;# TODO
+	# BPGN ist PGN fuer Tandem; das Symbol erscheint nur im Dateidialog
+	# neben .bpgn/.bpgn.gz, ein eigenes unterschiede nichts Erkennbares.
+	set filetypeBPGN $filetypePGN
 
 	set filetypePGN-1 [image create photo -data {
 		iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAADZklEQVQ4y12TXUxbBQCFv/vX

@@ -839,7 +839,16 @@ PgnReader::process(Progress& progress)
 				if (variant::isAntichessExceptLosers(m_variant) && m_idn <= 960)
 					m_idn += 3*960;
 
-				if (!consumer().startGame(m_tags, m_idn))
+				// Eine Variante beginnt an der Stellung, die der Empfaenger mit
+				// setStartBoard() mitbringt (VarConsumer: die aktuelle Stellung
+				// der Partie). Mit m_idn (= Standard) setzte startGame() das
+				// Brett bis 26.12.08-b6 auf die Grundstellung zurueck -- eine
+				// Variante liess sich nur vor dem ersten Zug einfuegen.
+				bool started = m_readMode == Variation
+										? consumer().startGame(m_tags)
+										: consumer().startGame(m_tags, m_idn);
+
+				if (!started)
 					sendError(UnsupportedVariant, m_currPos, m_tags.value(tag::Variant));
 
 				if (!m_eco && (m_variant == variant::Undetermined || m_variant == variant::Normal))

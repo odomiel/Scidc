@@ -72,6 +72,8 @@ geändert oder behoben:</p>
 <h3>Behobene Fehler</h3>
 
 <ul style="padding: 5px;">
+  <li class="space">In Scid-Datenbanken (<abbr>.si3</abbr>/<abbr>.si4</abbr>) konnte das &Auml;ndern von Spielernamen &uuml;ber &bdquo;Kenndaten bearbeiten&ldquo; die Namensdatei besch&auml;digen: wurde ein Name in einer Partie entfernt und in einer anderen wieder eingetragen, standen nach dem n&auml;chsten &Ouml;ffnen falsche Namen in anderen Partien, l&auml;ngere Folgen endeten mit einem Fehler. Behoben; ein nicht mehr benutzter Name bleibt bis zum Kompaktieren in der Datei.</li>
+  <li class="space">Eine Variante lie&szlig; sich per Import nur vor dem ersten Zug einf&uuml;gen; an jeder anderen Stelle wurde ihr erster Zug als ung&uuml;ltig abgewiesen. Varianten mit eigener Untervariante scheiterten immer. Behoben.</li>
   <li class="space">Nach einer Vergr&ouml;&szlig;erung der Schrift im laufenden Programm wurden Zahlen in Listen mit fester Spaltenbreite abgeschnitten, etwa die Elo-Zahl in den Vorschlagslisten des Speicherdialogs. Die Spalten wachsen jetzt mit der Schrift.</li>
   <li class="space">Im Kontextmen&uuml; eines Turniers (Turnierliste, Partieleiste, Partiebrowser) fehlte &bdquo;URL &ouml;ffnen&ldquo; immer, auch wenn der Ort eine Webadresse ist (etwa bei Lichess-Partien). Behoben.</li>
   <li class="space">Der Exportdialog bot f&uuml;r Datenbanken mit Crazyhouse, Bughouse, Antichess oder Losers das Format Scid an, das diese Varianten nicht aufnehmen kann; der Export endete mit einem Fehler. Scid wird jetzt nur noch f&uuml;r normales Schach und Three-Check angeboten.</li>

@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.08 b6 Beta"
+	set version "26.12.09 b1 Beta"
 }
 
 
@@ -22630,7 +22630,7 @@ namespace eval 16x16 {
 		nJFFtL/NAAAAAElFTkSuQmCC
 	}]
 
-	set filetypeBPGN $filetypePGN ;# TODO
+	set filetypeBPGN $filetypePGN
 
 	set filetypePGN-1 [image create photo -data {
 		iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAADZklEQVQ4y12TXUxbBQCFv/vX
@@ -54882,7 +54882,6 @@ proc build {path columns args} {
 	set (popupcmd)			$opts(-popupcmd)
 	set (lock)				$opts(-lock)
 	set (takefocus)		$opts(-takefocus)
-	set (theme)				[::theme::currentTheme]
 	set (lineBasedMenu)	$opts(-lineBasedMenu)
 	set (hidebar)			$opts(-hidebar)
 	set (usescale)			$opts(-usescale)
@@ -55528,16 +55527,6 @@ proc setColumnJustification {path id justification} {
 
 proc keepFocus {path {flag {}}} {
 	::table::keepFocus $path.top.table $flag
-}
-
-
-proc GenerateTableMinSizeEvent {table} {
-	variable ${table}::
-
-	if {$(theme) ne [::theme::currentTheme]} {
-		after idle [event generate $table <<TableLayout>>]
-		set (theme) [::theme::currentTheme]
-	}
 }
 
 
@@ -114941,7 +114930,6 @@ proc BuildPane {twm frame uid width height} {
 		;
 
 	bind $tb <<TableMinSize>>		 [namespace code [list TableMinSize $tb %d]]
-	bind $tb <<TableLayout>>		 [namespace code [list TableLayout $tb]]
 	bind $tb <<LanguageChanged>>	+[namespace code [list ::scrolledtable::refresh $tb]]
 
 	::toolbar::setup $frame -id games -layout games
@@ -115219,16 +115207,6 @@ proc TableMinSize {table minsize} {
 	lassign $minsize minwidth minheight
 	set Vars(minsize) [list $minwidth $minheight $gridsize]
 	GenerateTableMinSizeEvent $table
-}
-
-
-proc TableLayout {table} {
-	variable ${table}::Vars
-
-	if {[llength $Vars(minsize)]} {
-		ChangeLayout $table ""
-		ChangeLayout $table ""
-	}
 }
 
 

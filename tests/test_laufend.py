@@ -4137,3 +4137,180 @@ class TestBeschaedigteDatenbank(unittest.TestCase):
 
         self.assertEqual(vergleichbar(INSTANZ.frage("set ::scidc::version")),
                          vergleichbar(version_aus_makefile()))
+
+
+class TestNamensbasisUmbenennen(unittest.TestCase):
+    """Spieler umbenennen in SI3/SI4: die Dateinummern bleiben fest.
+
+    Bis 26.12.08-b6 gab NameList::update() die Nummer eines Namens mit
+    Haeufigkeit 0 frei -- mit der Nummer der Namensbasis statt der
+    Dateinummer. "Anna" aus Partie 0 entfernen, dann in Partie 1 statt
+    "Cleo" eintragen: in der .sn4 trugen Anna und Dora dieselbe Nummer,
+    nach dem Wiederoeffnen las Partie 1 "Dora Dora". Laengere Folgen
+    endeten in Zusicherungen (adjustListSize, writeNamebase). SI5 geht
+    einen eigenen Weg und war nie betroffen; es laeuft als Gegenprobe mit.
+    """
+
+    PARTIE = ('[Event "E"]\n[Site "?"]\n[Date "????.??.??"]\n[Round "?"]\n'
+              '[White "%s"]\n[Black "%s"]\n[Result "*"]\n\n1. e4 *\n\n')
+
+    SCHRITTE = [(0, "Emil", "Bert"), (1, "Anna", "Dora"),
+                (0, "Emil", "Fritz"), (1, "Bert", "Anna")]
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+        with open(self.pgn, "w", encoding="utf-8") as f:
+            f.write(self.PARTIE % ("Anna", "Bert") + self.PARTIE % ("Cleo", "Dora"))
+
+    def spieler(self, ziel):
+        return [INSTANZ.frage(
+            "apply {{z g} { foreach p [::scidc::db::get tags $g $z Normal] "
+            "{ lassign $p k v; set T($k) $v }; list $T(White) $T(Black) }} {%s} %d"
+            % (ziel, g)) for g in (0, 1)]
+
+    def test_namen_ueberstehen_das_wiederoeffnen(self):
+        for endung in ("si3", "si4", "si5"):
+            for folge in ((0, 1), (0, 1, 2, 3), (2, 3), (0, 2, 3)):
+                with self.subTest(format=endung, folge=folge):
+                    ziel = TestDatenbank.datei(
+                        self, "umbenennen%s" % "".join(map(str, folge)), endung)
+                    TestDatenbank.anlegen(self, ziel)
+                    try:
+                        TestDatenbank.importieren(self, ziel)
+                        for g, weiss, schwarz in (self.SCHRITTE[k] for k in folge):
+                            self.assertEqual(INSTANZ.frage(
+                                "::scidc::db::update {%s} Normal %d {Event E Site ? "
+                                "Date ????.??.?? Round ? White %s Black %s Result *}"
+                                % (ziel, g, weiss, schwarz)), "1")
+                        vorher = self.spieler(ziel)
+                    finally:
+                        INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+                    INSTANZ.frage("::scidc::db::load {%s} ::probeProgress {} -readonly 1"
+                                  % ziel)
+                    try:
+                        self.assertEqual(self.spieler(ziel), vorher)
+                    finally:
+                        INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+
+
+class TestVarianteEinfuegen(unittest.TestCase):
+    """PGN-Text als Variante einfuegen (::scidc::game::import -variation).
+
+    Bis 26.12.08-b6 setzte der PGN-Leser im Variantenmodus das Brett ueber
+    startGame(tags, idn) auf die Grundstellung zurueck: nach 1. e4 war
+    "1... c5" ein "illegal move". Und das statische isValidVariation reichte
+    einer Untervariante deren ersten Zug statt des Anfangsknotens weiter --
+    jede eingefuegte Variante mit eigener Untervariante scheiterte an
+    M_ASSERT(node->atLineStart()).
+    """
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+        INSTANZ.frage("set ::__probeVarLog {}; "
+                      "proc ::probeVarLog {args} { lappend ::__probeVarLog $args; return 0 }")
+
+    def tearDown(self):
+        INSTANZ.frage("unset -nocomplain ::__probeVarLog")
+
+    def einfuegen(self, pos, text, probe):
+        INSTANZ.frage("set ::__probeVarLog {}")
+        return INSTANZ.frage(
+            "::scidc::game::import %s {%s} ::probeVarLog {} -variant Normal "
+            "-encoding utf-8 -variation 1 -varno -1 -trial %d" % (pos, text, probe))
+
+    def test_variante_beginnt_an_der_aktuellen_stellung(self):
+        ziel = TestDatenbank.datei(self, "variante", "sci")
+        TestDatenbank.anlegen(self, ziel)
+        try:
+            TestDatenbank.importieren(self, ziel)
+            pos = INSTANZ.frage("::scidc::game::current")
+            INSTANZ.frage("::scidc::game::load %s {%s} Normal 0" % (pos, ziel))
+            faelle = [
+                ("m-0.1", "1... c5 2. Nf3", "1", "0"),
+                ("m-0.1", "1... c5 (1... e6 2. d4) 2. Nf3", "1", "1"),
+                ("m-0.0", "1. d4 d5", "1", "0"),
+                # Untervariante an der Grundstellung -- der Leser war hier
+                # schon richtig, gescheitert ist isValidVariation
+                ("m-0.0", "1. c4 (1. Nf3 d5) e5", "1", "1"),
+            ]
+            for schluessel, text, probe, nummer in faelle:
+                with self.subTest(text=text):
+                    INSTANZ.frage("::scidc::game::go %s key %s" % (pos, schluessel))
+                    self.assertEqual(self.einfuegen(pos, text, 1), probe,
+                                     INSTANZ.frage("set ::__probeVarLog"))
+                    self.assertEqual(self.einfuegen(pos, text, 0), nummer,
+                                     INSTANZ.frage("set ::__probeVarLog"))
+            # ein unmoeglicher Zug bleibt abgewiesen
+            INSTANZ.frage("::scidc::game::go %s key m-0.1" % pos)
+            self.assertEqual(self.einfuegen(pos, "1... c5 2. Kf3", 1), "-1")
+            self.assertIn("InvalidMove", INSTANZ.frage("set ::__probeVarLog"))
+        finally:
+            INSTANZ.roh("::scidc::game::go [::scidc::game::current] start")
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+
+
+class TestSchluesselSprung(unittest.TestCase):
+    """Sprung ueber Edit-Schluessel (Key::findPosition/setPosition).
+
+    Jeder Schluessel, den die Navigation selbst erzeugt, fuehrt auf dieselbe
+    Stellung. Bis 26.12.08-b6 hielt isValidKey() auch Zugnummern unter dem
+    Anfang einer Variante fuer gueltig (m-0.3.0.0, Anfang ist m-0.3.0.2);
+    setPosition() fand sie nicht, und "go trykey" warf, statt stehenzubleiben.
+    """
+
+    PGN = ('[Event "K"]\n[Site "?"]\n[Date "????.??.??"]\n[Round "?"]\n'
+           '[White "W"]\n[Black "S"]\n[Result "*"]\n\n'
+           '1. e4 (1. d4 d5 (1... Nf6 2. c4) 2. c4) e5 2. Nf3 (2. Nc3 Nc6 (2... Nf6)) '
+           'Nc6 3. Bb5 (3. Bc4 Bc5) (3. d4) *\n')
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+        with open(self.pgn, "w", encoding="utf-8") as f:
+            f.write(self.PGN)
+
+    def test_schluessel(self):
+        ziel = TestDatenbank.datei(self, "schluessel", "sci")
+        TestDatenbank.anlegen(self, ziel)
+        try:
+            TestDatenbank.importieren(self, ziel)
+            pos = INSTANZ.frage("::scidc::game::current")
+            INSTANZ.frage("::scidc::game::load %s {%s} Normal 0" % (pos, ziel))
+            # Schluessel und Stellung aus der Navigation selbst
+            weg = INSTANZ.frage("""apply {{pos} {
+                set r {}
+                ::scidc::game::go $pos start
+                foreach s {1 1 v0 1 v0 1 s 1 1 1 1 v1 1 s v0 1 v0 1} {
+                    switch -glob $s {
+                        v* { ::scidc::game::go $pos variation [string range $s 1 end] }
+                        s  { ::scidc::game::go $pos start }
+                        default { ::scidc::game::go $pos $s }
+                    }
+                    lappend r [list [::scidc::game::position $pos key] [::scidc::game::fen $pos]]
+                }
+                return $r
+            }} %s""" % pos)
+            paare = INSTANZ.frage("llength {%s}" % weg)
+            self.assertGreater(int(paare), 10)
+            falsch = INSTANZ.frage("""apply {{pos weg} {
+                set r {}
+                foreach p $weg {
+                    lassign $p k fen
+                    ::scidc::game::go $pos start
+                    ::scidc::game::go $pos key $k
+                    if {[::scidc::game::fen $pos] ne $fen} { lappend r $k }
+                }
+                return $r
+            }} %s {%s}""" % (pos, weg))
+            self.assertEqual(falsch, "")
+            self.assertIn("m-0.3.0.2", weg)   # Anfang der Variante 2. Nc3
+            # unter dem Anfang: stehenbleiben statt werfen
+            for schluessel in ("m-0.3.0.0", "m-0.3.0.1", "m-0.5.1.2", "m-0.1.0.2.0.0"):
+                with self.subTest(schluessel=schluessel):
+                    INSTANZ.frage("::scidc::game::go %s key m-0.2" % pos)
+                    ok, text = INSTANZ.roh("::scidc::game::go %s trykey %s" % (pos, schluessel))
+                    self.assertTrue(ok, text)
+                    self.assertEqual(INSTANZ.frage("::scidc::game::position %s key" % pos),
+                                     "m-0.2")
+        finally:
+            INSTANZ.roh("::scidc::game::go [::scidc::game::current] start")
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)

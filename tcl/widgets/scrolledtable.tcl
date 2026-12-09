@@ -90,7 +90,6 @@ proc build {path columns args} {
 	set (popupcmd)			$opts(-popupcmd)
 	set (lock)				$opts(-lock)
 	set (takefocus)		$opts(-takefocus)
-	set (theme)				[::theme::currentTheme]
 	set (lineBasedMenu)	$opts(-lineBasedMenu)
 	set (hidebar)			$opts(-hidebar)
 	set (usescale)			$opts(-usescale)
@@ -182,7 +181,6 @@ proc build {path columns args} {
 	::bind $tb <<TableHide>>					 [namespace code [list TableHide $tb %d]]
 	::bind $tb <<TableShow>>					 [namespace code [list TableShow $tb %d]]
 	::bind $tb <<TableScrollbar>>				 [namespace code [list TableScrollbar $tb %d]]
-#	::bind $sb <<ThemeChanged>>				 [namespace code [list GenerateTableMinSizeEvent $tb]]
 #	::bind $sb <Destroy>							+[list namespace delete [namespace current]::$tb]
 	::bind $sb <Configure>						 [namespace code [list ConfigureScrollbar $tb]]
 	if {$(usescale)} {
@@ -753,16 +751,6 @@ proc setColumnJustification {path id justification} {
 
 proc keepFocus {path {flag {}}} {
 	::table::keepFocus $path.top.table $flag
-}
-
-
-proc GenerateTableMinSizeEvent {table} {
-	variable ${table}::
-
-	if {$(theme) ne [::theme::currentTheme]} {
-		after idle [event generate $table <<TableLayout>>]
-		set (theme) [::theme::currentTheme]
-	}
 }
 
 

@@ -213,7 +213,6 @@ proc BuildPane {twm frame uid width height} {
 		;
 
 	bind $tb <<TableMinSize>>		 [namespace code [list TableMinSize $tb %d]]
-	bind $tb <<TableLayout>>		 [namespace code [list TableLayout $tb]]
 	bind $tb <<LanguageChanged>>	+[namespace code [list ::scrolledtable::refresh $tb]]
 
 	::toolbar::setup $frame -id games -layout games
@@ -497,17 +496,6 @@ proc TableMinSize {table minsize} {
 	lassign $minsize minwidth minheight
 	set Vars(minsize) [list $minwidth $minheight $gridsize]
 	GenerateTableMinSizeEvent $table
-}
-
-
-proc TableLayout {table} {
-	variable ${table}::Vars
-
-	if {[llength $Vars(minsize)]} {
-		# XXX its a trick, but it works!
-		ChangeLayout $table ""
-		ChangeLayout $table ""
-	}
 }
 
 

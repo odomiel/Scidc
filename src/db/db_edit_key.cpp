@@ -371,14 +371,26 @@ Key::setPosition(Game& game) const
 	while (*s)
 	{
 		unsigned num = ::strtoul(s, &e, 10) - plyNumber;
-		unsigned n   = game.forward(num); // XXX correct
+		// Nachgemessen 26.12.08 an allen Schluesseln, die die Navigation
+		// selbst erzeugt (::scidc::game::go 1/variation/first/last): jeder
+		// fuehrt auf dieselbe Stellung. Eine Zugnummer unter der aktuellen
+		// laeuft hier ueber (unsigned) und endet mit false; findPosition()
+		// weist solche Schluessel seit b7 schon vorher ab.
+		unsigned n   = game.forward(num);
 
 		if (n == num - 1)
 		{
 			if (*e++ == '\0')
 				return true; // trailing comment position
 
+			// Am Zeilenende gibt es keine Untervarianten; findPosition() laesst
+			// solche Schluessel nicht durch, enterSubVariation() setzte es nur
+			// mit M_REQUIRE voraus.
 			unsigned varNo = ::strtoul(e, &e, 10);
+
+			if (varNo >= game.subVariationCount())
+				return false;
+
 			game.enterSubVariation(varNo);
 			plyNumber = game.currentBoard().plyNumber();
 			s = *e == '.' ? e + 1 : e;
@@ -426,9 +438,20 @@ Key::findPosition(MoveNode* node, unsigned plyNumber) const
 
 	char* e = 0;
 
+	// Kleinste zulaessige Zugnummer: in der Hauptvariante die der Ausgangs-
+	// stellung, in einer Variante die ihres Anfangs (Zugnummer des ersten
+	// Zuges minus eins, so legt Game::enterVariation den Schluessel an).
+	// Bis 26.12.08-b6 fehlte die Pruefung; ein Schluessel wie m-0.3.0.0
+	// galt hier als gueltig, setPosition() fand ihn nicht, und
+	// "::scidc::game::go trykey" warf statt stehenzubleiben.
+	unsigned minPly = plyNumber;
+
 	while (*s)
 	{
 		unsigned nextPly = ::strtoul(s, &e, 10);
+
+		if (nextPly < minPly)
+			return 0;
 
 		for ( ; plyNumber < nextPly; ++plyNumber)
 		{
@@ -442,12 +465,17 @@ Key::findPosition(MoveNode* node, unsigned plyNumber) const
 		{
 			unsigned varNo = ::strtoul(s, &e, 10);
 
+			// Der Anfang einer Variante (Zugnummer minus eins) landet auf ihrem
+			// ersten Zug, nicht auf dem leeren Anfangsknoten; marks() und
+			// containsLanguage() lesen fuer ihn also den ersten Zug.
 			if (varNo < node->variationCount())
 				node = node->variation(varNo)->next();
 			else
 				return 0; // should not happen
 
 			M_ASSERT(node);
+			M_ASSERT(plyNumber > 0);
+			minPly = plyNumber - 1;
 			s = *e == '.' ? e + 1 : e;
 		}
 	}
