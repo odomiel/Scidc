@@ -211,14 +211,20 @@ if [ -n "$NOTES_FILE" ]; then
 	[ -f "$NOTES_FILE" ] || fail "Notizdatei fehlt: $NOTES_FILE"
 	NOTES=$(cat "$NOTES_FILE")
 elif [ -z "$NOTES" ]; then
-	# Vorgabe: der Eintrag zu diesem Build aus CHANGELOG.md (eine Zeile).
+	# Vorgabe: der Eintrag zu diesem Build aus CHANGELOG.md, samt seiner
+	# eingerueckten Folgezeilen (bis 26.12.09 nur die erste Zeile - ein
+	# umbrochener Eintrag endete im Release mitten im Satz). Die Folgezeilen
+	# werden zu einem Absatz verbunden.
 	# Der Zaehler bN faengt an jedem Tag wieder bei b1 an - die Suche muss
 	# deshalb auf den Abschnitt "## JJ.MM.TT" dieser Version begrenzt sein,
 	# sonst findet sie das b8 eines frueheren Tages.
 	NOTES=$(awk -v head="## $DATE" -v build="$BUILD" '
 	           $0 == head            { inside = 1; next }
 	           /^## /                { inside = 0 }
-	           inside && index($0, "- **" build "** ") == 1 { print; exit }
+	           found && /^[ \t]+[^ \t]/ { sub(/^[ \t]+/, ""); text = text " " $0; next }
+	           found                 { exit }
+	           inside && index($0, "- **" build "** ") == 1 { found = 1; text = $0 }
+	           END                   { if (found) print text }
 	        ' CHANGELOG.md)
 	[ -n "$NOTES" ] || fail "kein CHANGELOG-Eintrag fuer $BUILD unter \"## $DATE\" - Text mit -m/-n angeben"
 	NOTES="${NOTES#- }"
