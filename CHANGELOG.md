@@ -8,6 +8,14 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.09
 
+- **b9** – Paket 28. **Lage abgedockter Fenster** (`twm.tcl`): gemerkt wird die Lage des
+  Inhalts, `wm geometry +x+y` setzt aber die Außenkante samt Titelleiste. `Undock` glich das gar
+  nicht aus (abgedocktes Fenster 37 px tiefer als angedockt), `DoDeiconify` (Laden eines Layouts)
+  mit dem festen KDE-Wert `-4/-18` (unter GNOME 4 px links, 19 px tiefer). Jetzt an beiden
+  Stellen die Rahmenmaße des Fenstermanagers; Lage 3 `TestAbdockLage`. `theme.tcl:236/276`
+  (14×14 statt 16×16 im Menü) gemessen und beantwortet: ein „zusätzliches Pixel“ gibt es nicht,
+  bei der Vorgabeschrift sind alle Zeilen gleich hoch.
+
 - **b8** – Paket 27, **Monitore**. Neuer Unterbefehl `::scidc::tk::wm monitors` (RandR 1.5,
   `XRRGetMonitors`; `libXrandr.so.2` wird zur Laufzeit geladen, ohne sie gilt wie bisher die
   ganze Fläche). `utils/place.tcl` platziert auf dem Monitor geschnitten mit der Arbeitsfläche

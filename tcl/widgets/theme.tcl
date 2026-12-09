@@ -233,8 +233,13 @@ proc configureCheckEntry {menu {index end}} {
 	if {$useCustomStyleMenuEntries} {
 		set img [$menu entrycget $entry -image]
 		if {[string length $img] == 0} {
-			# TODO: using 14x14 is only a work-around, because the menu is adding
-			# an extra pixel, otherwise 16x16 should be preferred.
+			# 14x14 statt 16x16: gemessen 26.12.09, ein Menue gibt jeder Zeile
+			# 3 px zu ihrer Hoehe (Text oder Bild, das Groessere) -- ein
+			# "zusaetzliches Pixel" fuer Bilder gibt es nicht. Bei der Vorgabe-
+			# schrift (19 px) sind alle Zeilen 22 px hoch, gleich welches Symbol.
+			# Erst unter 16 px Zeilenhoehe bestimmt das Bild die Zeile; 14x14
+			# haelt die Ankreuzzeilen dann naeher an den reinen Textzeilen
+			# (bei 12 px: Text 15, 14x14 17, 16x16 19).
 			$menu entryconfigure $entry \
 				-image $icon::14x14::checkNo \
 				-selectimage $icon::14x14::checkYes \
@@ -273,8 +278,13 @@ proc configureRadioEntry {menu {index end}} {
 		}
 		set img [$menu entrycget $entry -image]
 		if {[string length $img] == 0} {
-			# TODO: using 14x14 is only a work-around, because the menu is adding
-			# an extra pixel, otherwise 16x16 should be preferred.
+			# 14x14 statt 16x16: gemessen 26.12.09, ein Menue gibt jeder Zeile
+			# 3 px zu ihrer Hoehe (Text oder Bild, das Groessere) -- ein
+			# "zusaetzliches Pixel" fuer Bilder gibt es nicht. Bei der Vorgabe-
+			# schrift (19 px) sind alle Zeilen 22 px hoch, gleich welches Symbol.
+			# Erst unter 16 px Zeilenhoehe bestimmt das Bild die Zeile; 14x14
+			# haelt die Ankreuzzeilen dann naeher an den reinen Textzeilen
+			# (bei 12 px: Text 15, 14x14 17, 16x16 19).
 			$menu entryconfigure $entry \
 				-indicatoron off \
 				-image $icon::14x14::radioOff \

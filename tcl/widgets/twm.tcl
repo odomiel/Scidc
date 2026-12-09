@@ -2255,10 +2255,14 @@ proc Deiconify {twm toplevel width height x y force} {
 proc DoDeiconify {twm toplevel width height x y force} {
 	variable ${twm}::Vars
 
-	set x [expr {$x + [winfo rootx $twm]}]
-	set y [expr {$y + [winfo rooty $twm]}]
-	incr x -4	;# magic value, this works under KDE (TODO: find the reason)
-	incr y -18	;# magic value, this works under KDE (TODO: find the reason)
+	# x/y ist die Lage des Inhalts (so merkt sie sich updateDimen), "wm
+	# geometry +x+y" setzt aber die Aussenkante samt Titelleiste. Hier stand
+	# bis 26.12.09-b8 "-4/-18, magic value, works under KDE" -- genau die
+	# Rahmenmasse von KDE; unter GNOME (0 0 37 0) lag das Fenster nach jedem
+	# Laden eines Layouts 4 px links und 19 px tiefer.
+	lassign [winfo extents $toplevel] el _ et _
+	set x [expr {$x + [winfo rootx $twm] - $el}]
+	set y [expr {$y + [winfo rooty $twm] - $et}]
 	if {[$twm get! $toplevel stayontop 0]} {
 		wm transient $toplevel [winfo toplevel $twm]
 		# NOTE: not every window manager is re-decorating the window.
@@ -2298,8 +2302,11 @@ proc Undock {twm frame} {
 		catch { wm attributes $toplevel -type dialog }
 	}
 	::update idletasks ;# is reducing flickering
-	#wm geometry $toplevel ${wd}x${ht}+${x}+${y}
-	wm geometry $toplevel +${x}+${y}
+	# Der Inhalt soll bleiben, wo er angedockt war; "wm geometry" setzt die
+	# Aussenkante. Bis 26.12.09-b8 ohne Ausgleich: das Fenster erschien um die
+	# Titelleiste tiefer (gemessen 37 px unter GNOME).
+	lassign [winfo extents $toplevel] el _ et _
+	wm geometry $toplevel +[expr {$x - $el}]+[expr {$y - $et}]
 	SetTitle $twm $toplevel [$twm get $frame name]
 	wm state $toplevel normal
 	wm protocol $toplevel WM_DELETE_WINDOW [list [namespace current]::Dock $twm $toplevel]

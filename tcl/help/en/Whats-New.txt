@@ -72,6 +72,7 @@ or fixed since the fork:</p>
 <h3>Bug Fixes</h3>
 
 <ul style="padding: 5px;">
+  <li class="space">An undocked window appeared lower than its docked position by the height of the title bar, and after loading a layout floating windows were a few pixels off their saved position. Fixed.</li>
   <li class="space">With two monitors, dialogs without a parent window appeared across the seam between the monitors, and tooltips and drop-down lists extended onto the other monitor. Dialogs centered over their parent window were shifted slightly to the lower right. Fixed.</li>
   <li class="space">With two monitors, full screen mode could only be left with a second click, and the menu showed it as switched off. Fixed.</li>
   <li class="space">The frame headers in the main window were computed 2 pixels too low; saved layouts therefore carried oversized dimensions, and after a theme change the headers kept their old height. Fixed.</li>

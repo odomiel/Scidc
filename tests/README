@@ -462,6 +462,10 @@ Seit 26.12.09-b8: TestMonitore (::scidc::tk::wm monitors; ein Dialog
 Hauptflaeche fuer Layouts liegen auf einem Monitor -- die letzten beiden nur
 mit zwei Monitoren, sonst uebersprungen; am alten Stand drei Fehlschlaege:
 46,5 px Versatz, x=1646 ueber der Naht, Hauptflaeche 3789 px).
+Seit 26.12.09-b9: TestAbdockLage (abgedockt bleibt der Inhalt stehen;
+verschoben, im Layout gemerkt, verborgen und wieder angezeigt liegt er wie
+vorher -- am alten Stand (454, 814) statt (454, 777) und (296, 356) statt
+(300, 337)).
 
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine

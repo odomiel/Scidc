@@ -4654,6 +4654,62 @@ class TestMonitore(unittest.TestCase):
         self.assertLessEqual(breite, self.monitor_von(cx)[2])
 
 
+class TestAbdockLage(unittest.TestCase):
+    """Lage abgedockter Fenster (twm.tcl, Undock und DoDeiconify).
+
+    Gemerkt wird die Lage des Inhalts, "wm geometry +x+y" setzt aber die
+    Aussenkante samt Titelleiste. Bis 26.12.09-b8 erschien ein abgedocktes
+    Fenster um die Titelleiste tiefer, und beim Wiederanzeigen (Laden eines
+    Layouts) stand der feste KDE-Wert -4/-18.
+    """
+
+    T = ".application.nb.board"
+
+    def setUp(self):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        INSTANZ.frage(".application.nb select %s; update" % self.T)
+        time.sleep(0.5)
+        self.blatt = INSTANZ.frage("%s leaf tree" % self.T)
+        self.schwebend = None
+
+    def tearDown(self):
+        if INSTANZ is not None and self.schwebend:
+            INSTANZ.roh("wm deiconify %s; ::twm::Dock %s %s; update" % (self.schwebend, self.T, self.schwebend))
+
+    def lage(self, w):
+        return tuple(int(v) for v in INSTANZ.frage(
+            "list [winfo rootx %s] [winfo rooty %s]" % (w, w)).split())
+
+    def warte(self):
+        time.sleep(1.5)
+        INSTANZ.frage("update")
+
+    def abdocken(self):
+        vorher = self.lage(self.blatt)
+        INSTANZ.frage("::twm::Undock %s %s; update" % (self.T, self.blatt))
+        self.warte()
+        self.schwebend = INSTANZ.frage("%s floats" % self.T).split()[0]
+        return vorher
+
+    def test_abdocken_laesst_den_inhalt_stehen(self):
+        vorher = self.abdocken()
+        self.assertEqual(self.lage(self.schwebend), vorher)
+
+    def test_wiederanzeigen_aus_dem_layout(self):
+        self.abdocken()
+        INSTANZ.frage("wm geometry %s +300+300; update" % self.schwebend)
+        self.warte()
+        soll = self.lage(self.schwebend)
+        x, y = re.findall(r"-x (-?\d+) -y (-?\d+)", INSTANZ.frage("%s inspect" % self.T))[-1]
+        INSTANZ.frage("wm withdraw %s; update" % self.schwebend)
+        time.sleep(0.8)
+        INSTANZ.frage("::twm::DoDeiconify %s %s [winfo width %s] [winfo height %s] %s %s 1; update"
+                      % (self.T, self.schwebend, self.schwebend, self.schwebend, x, y))
+        self.warte()
+        self.assertEqual(self.lage(self.schwebend), soll)
+
+
 class TestVollbild(unittest.TestCase):
     """Vollbild ein und aus ueber das Menue (menu.tcl, CheckFullscreen).
 
