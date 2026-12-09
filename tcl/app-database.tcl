@@ -1253,15 +1253,27 @@ proc TableMinSize {main contents switcher sizeInfo} {
 }
 
 
+# Hoehe, die das Notizbuch ausserhalb der Partienliste belegt: Reiterleiste
+# samt oberem Rand (= Lage der Liste) und unterer Rand (= notebookBorderwidth,
+# gemessen in default/darkmode/clam/alt). Bis 26.12.09-b2 stand hier die
+# geschaetzte Reiterleiste plus 1 -- das stimmte nur fuer "default"; in den
+# anderen Themes fehlten 1 bis 3 px, und unter der letzten Zeile blieben
+# 16 bis 18 px leer. Ist die Liste nicht abgebildet, bleibt die Schaetzung.
+proc PaneOverhead {contents} {
+	variable Vars
+
+	if {[winfo ismapped $Vars(games)]} {
+		return [expr {[winfo y $Vars(games)] + [::theme::notebookBorderwidth]}]
+	}
+	return [expr {[::theme::notebookTabPaneSize $contents] + 1}]
+}
+
+
 proc AlignList {main contents switcher} {
 	variable Vars
 
 	set zeroHeight [expr {[games::computeHeight $Vars(games) 0]}]
-	set tabbarSize [::theme::notebookTabPaneSize $contents]
-	# Die 1 gehoert zur erprobten Konstante; nachgemessen 26.12.09: die
-	# Hoehe der Liste springt in ganzen Zeilen (567, 586, 605 bei 19 px),
-	# keine Zeile wird angeschnitten.
-	set minsize [expr {$zeroHeight + $tabbarSize + 1}]
+	set minsize [expr {$zeroHeight + [PaneOverhead $contents]}]
 	set linespace [games::linespace $Vars(games)]
 	set height [winfo height $contents]
 
@@ -1304,11 +1316,10 @@ proc InitList {main contents switcher height} {
 	set sashwidth [$main cget -sashwidth]
 	set switcherHeight [expr {[$switcher minheight] + [::toolbar::totalHeight $switcher]}]
 	set zeroHeight [expr {[games::computeHeight $Vars(games) 0]}]
-	set tabbarSize [::theme::notebookTabPaneSize $contents]
+	set overhead [PaneOverhead $contents]
 	set linespace [games::linespace $Vars(games)]
-	set n [expr {($height - $switcherHeight - $tabbarSize - $zeroHeight - $sashwidth + 1)/$linespace}]
-	set paneHeight [expr {[games::computeHeight $Vars(games) $n] + $tabbarSize}]
-	incr paneHeight 1 ;# dieselbe Konstante wie in AlignList
+	set n [expr {($height - $switcherHeight - $overhead - $zeroHeight - $sashwidth + 2)/$linespace}]
+	set paneHeight [expr {[games::computeHeight $Vars(games) $n] + $overhead}]
 	lassign [$main sash coord 0] x y
 	decr height $paneHeight
 	$main sash place 0 $x [expr {$height - $sashwidth}]

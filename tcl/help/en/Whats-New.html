@@ -94,7 +94,11 @@ or fixed since the fork:</p>
 <h3>Bug Fixes</h3>
 
 <ul style="padding: 5px;">
-  <li class="space">In Scid databases (<abbr>.si3</abbr>/<abbr>.si4</abbr>) changing player names via &ldquo;Edit Characteristics&rdquo; could damage the name file: when a name was removed from one game and entered in another, other games showed wrong names after the next opening, and longer sequences ended with an error. Fixed; a name no longer in use stays in the file until the database is compacted.</li>
+  <li class="space">In Scidb databases (<abbr>.sci</abbr>) changing player names via &ldquo;Edit Characteristics&rdquo; could leave the name file unwritten: when one name came back into use while another dropped out, a game showed a different player after the next opening. Fixed.</li>
+  <li class="space">The tree stayed empty for a game starting from a set-up position, even when games from the initial position reach that position. Fixed.</li>
+  <li class="space">In the dialog for saving and replacing a game, the ECO code of a game without ECO tag could not be read from the database. Fixed.</li>
+  <li class="space">In the game list 16 to 18 pixels stayed empty below the last row with the <i>darkmode</i>, <i>clam</i> and <i>alt</i> themes; the height now snaps to whole rows in every theme. In the &ldquo;right&rdquo; layout the minimum width of the list follows a theme change at once instead of one change later.</li>
+  <li class="space">In Scid databases (<abbr>.si3</abbr>/<abbr>.si4</abbr>) changing player names via &ldquo;Edit Characteristics&rdquo; could damage the name file: when a name was removed from one game and entered in another, other games showed wrong names after the next opening, and longer sequences ended with an error. Fixed; a name no longer in use stays in the file but is neither shown nor counted.</li>
   <li class="space">Importing a variation only worked before the first move; anywhere else its first move was rejected as invalid. Variations with a sub-variation of their own always failed. Fixed.</li>
   <li class="space">After enlarging the font while the program was running, numbers in lists with fixed column widths were cut off, e.g. the Elo rating in the suggestion lists of the save dialog. The columns now grow with the font.</li>
   <li class="space">The context menu of a tournament (tournament list, game bar, game browser) never offered &ldquo;Open URL&rdquo;, even when the site is a web address (e.g. Lichess games). Fixed.</li>

@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.09 b2 Beta"
+	set version "26.12.09 b3 Beta"
 }
 
 
@@ -106674,12 +106674,21 @@ proc TableMinSize {main contents switcher sizeInfo} {
 }
 
 
+proc PaneOverhead {contents} {
+	variable Vars
+
+	if {[winfo ismapped $Vars(games)]} {
+		return [expr {[winfo y $Vars(games)] + [::theme::notebookBorderwidth]}]
+	}
+	return [expr {[::theme::notebookTabPaneSize $contents] + 1}]
+}
+
+
 proc AlignList {main contents switcher} {
 	variable Vars
 
 	set zeroHeight [expr {[games::computeHeight $Vars(games) 0]}]
-	set tabbarSize [::theme::notebookTabPaneSize $contents]
-	set minsize [expr {$zeroHeight + $tabbarSize + 1}]
+	set minsize [expr {$zeroHeight + [PaneOverhead $contents]}]
 	set linespace [games::linespace $Vars(games)]
 	set height [winfo height $contents]
 
@@ -106722,11 +106731,10 @@ proc InitList {main contents switcher height} {
 	set sashwidth [$main cget -sashwidth]
 	set switcherHeight [expr {[$switcher minheight] + [::toolbar::totalHeight $switcher]}]
 	set zeroHeight [expr {[games::computeHeight $Vars(games) 0]}]
-	set tabbarSize [::theme::notebookTabPaneSize $contents]
+	set overhead [PaneOverhead $contents]
 	set linespace [games::linespace $Vars(games)]
-	set n [expr {($height - $switcherHeight - $tabbarSize - $zeroHeight - $sashwidth + 1)/$linespace}]
-	set paneHeight [expr {[games::computeHeight $Vars(games) $n] + $tabbarSize}]
-	incr paneHeight 1 ;# dieselbe Konstante wie in AlignList
+	set n [expr {($height - $switcherHeight - $overhead - $zeroHeight - $sashwidth + 2)/$linespace}]
+	set paneHeight [expr {[games::computeHeight $Vars(games) $n] + $overhead}]
 	lassign [$main sash coord 0] x y
 	decr height $paneHeight
 	$main sash place 0 $x [expr {$height - $sashwidth}]

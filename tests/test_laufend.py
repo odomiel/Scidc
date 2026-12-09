@@ -4192,6 +4192,40 @@ class TestNamensbasisUmbenennen(unittest.TestCase):
                     finally:
                         INSTANZ.frage("::scidc::db::close {%s}" % ziel)
 
+    def test_namen_tauschen_bei_gleicher_anzahl(self):
+        """SCI schreibt nur benutzte Namen in die .scn. Bis 26.12.09-b2
+        hielt Namebase::update() die Namensbasis fuer unveraendert, solange
+        Anzahl und Hoechstwerte gleich blieben: Hans wird wieder benutzt,
+        Bert faellt heraus -- die .scn blieb stehen, und nach dem
+        Wiederoeffnen las Partie 0 "Cleo Anna" statt "Cleo Hans"."""
+        with open(self.pgn, "w", encoding="utf-8") as f:
+            f.write(self.PARTIE % ("Anna", "Bert") + self.PARTIE % ("Cleo", "Dora")
+                    + self.PARTIE % ("Emil", "Fritz") + self.PARTIE % ("Gina", "Hans"))
+        for endung in ("sci", "si4", "si5"):
+            with self.subTest(format=endung):
+                ziel = TestDatenbank.datei(self, "tauschen", endung)
+                TestDatenbank.anlegen(self, ziel)
+                try:
+                    TestDatenbank.importieren(self, ziel)
+                    for g, weiss, schwarz in ((3, "Emil", "Anna"), (0, "Cleo", "Hans"),
+                                              (2, "Fritz", "Anna")):
+                        self.assertEqual(INSTANZ.frage(
+                            "::scidc::db::update {%s} Normal %d {Event E Site ? "
+                            "Date ????.??.?? Round ? White %s Black %s Result *}"
+                            % (ziel, g, weiss, schwarz)), "1")
+                finally:
+                    INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+                INSTANZ.frage("::scidc::db::load {%s} ::probeProgress {} -readonly 1" % ziel)
+                try:
+                    self.assertEqual(
+                        [INSTANZ.frage(
+                            "apply {{z g} { foreach p [::scidc::db::get tags $g $z Normal] "
+                            "{ lassign $p k v; set T($k) $v }; list $T(White) $T(Black) }} "
+                            "{%s} %d" % (ziel, g)) for g in range(4)],
+                        ["Cleo Hans", "Cleo Dora", "Fritz Anna", "Emil Anna"])
+                finally:
+                    INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+
 
 class TestVarianteEinfuegen(unittest.TestCase):
     """PGN-Text als Variante einfuegen (::scidc::game::import -variation).
@@ -4355,3 +4389,147 @@ class TestListenMindestbreite(unittest.TestCase):
                     grund = int(breite) - int(leiste)
                 self.assertEqual(int(breite), grund + int(leiste),
                                  "Leiste %s px, Mindestbreite %s" % (leiste, breite))
+
+
+class TestZugbaumGestellt(unittest.TestCase):
+    """Zugbaum fuer eine Partie aus einer gestellten Stellung (db_tree.cpp,
+    buildTree0).
+
+    Game::currentLine liefert ohne Grundstellung hpSig 0, und
+    HomePawns::isReachable(0, ...) laesst nur Partien durch, in denen alle
+    16 Bauern gezogen haben. Bis 26.12.09-b2 blieb der Baum deshalb leer,
+    obwohl Partien aus der Grundstellung dieselbe Stellung erreichen.
+    """
+
+    FEN = "rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2"
+    PARTIE = '[Event "E"]\n[White "W"]\n[Black "B"]\n[Result "*"]\n%s\n%s *\n\n'
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+        self.ref = TestDatenbank.datei(self, "baum_ref", "sci")
+        self.meine = TestDatenbank.datei(self, "baum_gestellt", "sci")
+        for ziel, text in (
+            (self.ref, self.PARTIE % ("", "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6")
+                       + self.PARTIE % ("", "1. e4 e5 2. Nf3 d6 3. d4 exd4")
+                       + self.PARTIE % ("", "1. d4 d5 2. c4 e6")),
+            (self.meine, self.PARTIE % ('[SetUp "1"]\n[FEN "%s"]\n' % self.FEN, "2... Nc6")),
+        ):
+            with open(self.pgn, "w", encoding="utf-8") as f:
+                f.write(text)
+            TestDatenbank.anlegen(self, ziel)
+            try:
+                TestDatenbank.importieren(self, ziel)
+            finally:
+                INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+        for ziel in (self.ref, self.meine):
+            INSTANZ.frage("::application::database::openBase .application {%s} no" % ziel)
+
+    def tearDown(self):
+        INSTANZ.roh("::scidc::tree::set {}")
+        INSTANZ.roh("::scidc::game::go [::scidc::game::current] start")
+        for ziel in (self.meine, self.ref):
+            INSTANZ.roh("::application::database::closeBase .application {%s}" % ziel)
+
+    def test_partien_aus_der_grundstellung_erscheinen(self):
+        INSTANZ.frage("::scidc::tree::set {%s}" % self.ref)
+        INSTANZ.frage("::game::load .application [::scidc::game::current] {%s} -number 0"
+                      % self.meine)
+        INSTANZ.frage("::scidc::game::go [::scidc::game::current] start; update")
+        self.assertEqual(INSTANZ.frage("::scidc::pos::fen"), self.FEN)
+        self.assertEqual(INSTANZ.frage("::scidc::game::query idn"), "0")
+        INSTANZ.roh("::scidc::tree::update Elo exact 0")
+        ende = time.time() + 10
+        while time.time() < ende:
+            INSTANZ.roh("::scidc::tree::finish Elo exact 0")
+            zeilen = INSTANZ.roh("::scidc::tree::fetch")
+            if zeilen[0] and zeilen[1]:
+                break
+            time.sleep(0.1)
+        # zwei Zuege (Sc6, d6) und die Summenzeile mit zwei Partien
+        self.assertEqual(INSTANZ.frage(
+            "set d [::scidc::tree::fetch]; list [llength $d] [lindex $d end 2]"), "3 2")
+
+
+class TestEcoAbfrage(unittest.TestCase):
+    """::scidc::db::get eco <index> <base> ?<variant>? (tcl_database.cpp).
+
+    Bis 26.12.09-b2 wurde die Datenbank nur ohne Variante gelesen
+    (objc == 4). save-replace.tcl uebergibt die Variante, und die Abfrage
+    scheiterte ohne Meldung -- im Dialog "Partie ersetzen" fuer eine Partie
+    ohne ECO-Tag. Gemessen wird an einer Datenbank, die nicht die aktuelle ist.
+    """
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+        self.basen = []
+        for name, zuege in (("eco_a", "1. e4 c5"), ("eco_b", "1. d4 d5 2. c4")):
+            ziel = TestDatenbank.datei(self, name, "sci")
+            with open(self.pgn, "w", encoding="utf-8") as f:
+                f.write('[Event "E"]\n[White "A"]\n[Black "B"]\n[Result "*"]\n\n%s *\n\n'
+                        % zuege)
+            TestDatenbank.anlegen(self, ziel)
+            try:
+                TestDatenbank.importieren(self, ziel)
+            finally:
+                INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+            INSTANZ.frage("::application::database::openBase .application {%s} no" % ziel)
+            self.basen.append(ziel)
+
+    def tearDown(self):
+        for ziel in reversed(self.basen):
+            INSTANZ.roh("::application::database::closeBase .application {%s}" % ziel)
+
+    def test_mit_und_ohne_variante(self):
+        a, b = self.basen
+        self.assertEqual(INSTANZ.frage("::scidc::db::get name"), b)
+        for zusatz in ("", " Normal"):
+            with self.subTest(variante=zusatz or "ohne"):
+                self.assertEqual(INSTANZ.roh("::scidc::db::get eco 0 {%s}%s" % (a, zusatz)),
+                                 (True, "B20"))
+
+
+class TestListenAusrichtung(unittest.TestCase):
+    """Die Partienliste rastet auf ganze Zeilen ein (app-database.tcl,
+    AlignList/InitList).
+
+    Bis 26.12.09-b2 rechnete AlignList mit der geschaetzten Reiterleiste
+    plus 1 px als Rand des Notizbuchs. Das stimmte nur fuer "default"; in
+    darkmode, clam und alt ist der Rand 2 bis 4 px, und unter der letzten
+    Zeile blieben 16 bis 18 px leer (gemessen 18/16/17).
+    """
+
+    TABELLE = ".application.nb.database.contents.games.twm.games.table.top.table.t"
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+        with open(self.pgn, "w", encoding="utf-8") as f:
+            f.write("".join('[Event "E"]\n[White "A%d"]\n[Black "B"]\n[Result "*"]\n\n1. e4 *\n\n'
+                            % k for k in range(80)))
+        self.ziel = TestDatenbank.datei(self, "ausrichtung", "sci")
+        TestDatenbank.anlegen(self, self.ziel)
+        try:
+            TestDatenbank.importieren(self, self.ziel)
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % self.ziel)
+        self.theme = INSTANZ.frage("::theme::currentTheme")
+        self.reiter = INSTANZ.frage(".application.nb select")
+        INSTANZ.frage("::application::database::openBase .application {%s} no" % self.ziel)
+        INSTANZ.frage(".application.nb select .application.nb.database; update; update")
+
+    def tearDown(self):
+        INSTANZ.roh("::theme::setTheme %s; update" % self.theme)
+        INSTANZ.roh(".application.nb select %s; update" % self.reiter)
+        INSTANZ.roh("::application::database::closeBase .application {%s}" % self.ziel)
+
+    def test_keine_halbe_zeile_frei(self):
+        t = self.TABELLE
+        for theme in ("default", "darkmode", "clam", "alt"):
+            with self.subTest(theme=theme):
+                INSTANZ.frage("::theme::setTheme %s; update; update; after 300; update" % theme)
+                frei, zeile = INSTANZ.frage(
+                    "set y [expr {[winfo height %s] - 2}]; "
+                    "set id [%s item id \"nearest 5 $y\"]; "
+                    "list [expr {[winfo height %s] - [lindex [%s item bbox $id] 3]}] "
+                    "[::table::linespace [winfo parent %s]]" % (t, t, t, t, t)).split()
+                self.assertLessEqual(int(frei), 2,
+                                     "%s px frei bei %s px Zeilenhoehe" % (frei, zeile))

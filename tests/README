@@ -427,6 +427,12 @@ dem Variantenanfang stehenbleibt statt zu werfen.
 TestListenMindestbreite (seit 26.12.09-b2) schaltet die Partienliste auf das
 Layout "rechts", wechselt das Theme und verlangt, dass die Mindestbreite der
 Bildlaufleiste des neuen Themes folgt (13/15/16 px).
+Seit 26.12.09-b3: TestNamensbasisUmbenennen.test_namen_tauschen_bei_gleicher_anzahl
+(SCI schreibt die Namensdatei auch, wenn nur die Menge der benutzten Namen
+wechselt), TestZugbaumGestellt (Zugbaum einer gestellten Stellung zeigt
+Partien aus der Grundstellung), TestEcoAbfrage (::scidc::db::get eco mit
+Variante) und TestListenAusrichtung (keine halbe Zeile frei unter der
+Partienliste, in default/darkmode/clam/alt).
 
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine

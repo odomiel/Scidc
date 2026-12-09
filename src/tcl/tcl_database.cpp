@@ -2695,10 +2695,12 @@ getIdn(int index, char const* database, variant::Type variant)
 
 
 static int
-getEco(int index, char const* database)
+getEco(int index, char const* database, variant::Type variant)
 {
-	setResult(Scidb->cursor(database, variant::Normal).database().
-		gameInfo(index).eco(variant::Normal).asShortString());
+	// Die Variante waehlt nur die Datenbank; einen ECO-Code gibt es ohnehin
+	// nur fuer Partien aus der Grundstellung (GameInfo::eco).
+	Cursor const& cursor = database ? Scidb->cursor(database, variant) : Scidb->cursor();
+	setResult(cursor.database().gameInfo(index).eco(variant).asShortString());
 	return TCL_OK;
 }
 
@@ -3503,8 +3505,12 @@ cmdGet(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 		case Cmd_Eco:
 			if (objc < 3 || Tcl_GetIntFromObj(ti, objv[2], &index) != TCL_OK)
 				return usage(::CmdGet, nullptr, nullptr, subcommands, args);
-			// XXX we need variant
-			return getEco(index, objc == 4 ? stringFromObj(objc, objv, 3) : 0);
+			// Bis 26.12.09-b2 las dieser Zweig die Datenbank nur ohne Variante
+			// (objc == 4); save-replace.tcl uebergibt sie aber, und die Abfrage
+			// scheiterte ohne Meldung.
+			return getEco(	index,
+								objc > 3 ? stringFromObj(objc, objv, 3) : 0,
+								objc > 4 ? tcl::game::variantFromObj(objv[4]) : variant::Normal);
 
 		case Cmd_RatingTypes:
 			if (objc < 3 || Tcl_GetIntFromObj(ti, objv[2], &index) != TCL_OK)

@@ -370,7 +370,10 @@ getPlayer(Namebase& base, unsigned index)
 	if (index >= base.size())
 		IO_RAISE(Index, Corrupted, "corrupted namebase index %u", index);
 
-	// XXX we need player with id()==index
+	// "index" ist die Listenposition, nicht die Dateinummer: m_lookup
+	// uebersetzt beim Lesen jede Nummer der Datei in die Position. Nicht
+	// belegte Nummern stehen dort auf 0 und landen still beim ersten Namen
+	// (gesehen 26.12.09 an einer unvollstaendig geschriebenen .scn).
 	return base.playerAt(index);
 }
 

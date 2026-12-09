@@ -967,6 +967,24 @@ Namebase::update()
 	unsigned maxUsage	= m_maxUsage;
 	unsigned maxFreq	= m_maxFreq;
 
+	// Welche Eintraege benutzt sind, nicht nur wie viele: wird ein Name mit
+	// Haeufigkeit 0 wieder benutzt, waehrend ein anderer herausfaellt, bleiben
+	// Anzahl und Hoechstwerte gleich. Bis 26.12.09-b2 galt die Namensbasis
+	// dann als unveraendert, SCI schrieb die .scn nicht neu (dort stehen nur
+	// benutzte Namen), und der Indexsatz verwies auf einen Namen, der in der
+	// Datei fehlte -- nach dem Wiederoeffnen stand ein anderer Spieler da.
+	IdSet usedBefore;
+
+	if (m_used == m_list.size())
+	{
+		usedBefore.resize(m_list.size());
+		usedBefore.set();
+	}
+	else
+	{
+		usedBefore = m_lookupSet;
+	}
+
 	m_maxFreq = 0;
 	m_maxUsage = 0;
 	m_nextId = 0;
@@ -1028,8 +1046,14 @@ Namebase::update()
 	m_isConsistent = true;
 	m_isPrepared = true;
 
-	if (used != m_used || maxUsage != m_maxUsage || maxFreq != m_maxFreq)
+	if (	used != m_used
+		|| maxUsage != m_maxUsage
+		|| maxFreq != m_maxFreq
+		|| usedBefore.size() != m_lookupSet.size()
+		|| usedBefore != m_lookupSet)
+	{
 		m_isModified = true;
+	}
 }
 
 

@@ -271,10 +271,13 @@ Tree::buildTree0(	unsigned myIdn,
 		{
 			possiblyAdd(base, info, mode, Eco(), myPosition);
 		}
-		// XXX reachableFunc should not use home pawns
-		else if (info.idn()
-					? reachableFunc(myPosition.signature(), info.signature(), hpSig)
-					: Signature::isReachable(myPosition.signature(), info.signature()))
+		// Ohne Heimbauern: die eigene Partie beginnt nicht in der
+		// Grundstellung, Game::currentLine liefert dann hpSig 0, und
+		// HomePawns::isReachable(0, ...) laesst nur Partien durch, in denen
+		// alle 16 Bauern gezogen haben. Bis 26.12.09-b2 blieb der Baum einer
+		// gestellten Stellung deshalb leer, obwohl Partien aus der
+		// Grundstellung sie erreichen (dieselbe Wahl trifft SearchBoard).
+		else if (Signature::isReachable(myPosition.signature(), info.signature()))
 		{
 			possiblyAdd(base, info, mode, Eco(), myPosition);
 		}
@@ -365,7 +368,8 @@ Tree::buildTree518(	unsigned myIdn,
 			{
 				// nothing to do
 			}
-			// XXX reachableFunc should not use home pawns if info.idn() == 0
+			// Partien ohne Grundstellung (idn 0) laufen ohne Heimbauern, siehe die
+			// Bedingung: reachableFunc nur bei method == Exact && info.idn().
 			else if (	method == tree::Exact
 					&& info.idn()
 							? reachableFunc(myPosition.signature(), info.signature(), hpSig)

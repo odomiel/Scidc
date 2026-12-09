@@ -1472,7 +1472,11 @@ Database::copyGames(	Database& destination,
 	else if (dstFormat == format::Scidb)
 	{
 		sci::Consumer::Codecs codecs(&dynamic_cast<sci::Codec&>(destination.codec()));
-		// XXX we need the source encoding?
+		// Die Quellkodierung braucht es nicht: die Decoder liefern dem
+		// Consumer UTF-8 (si3_decoder.cpp wandelt beim Lesen um), der
+		// Ziel-Codec kodiert selbst. Nachgemessen 26.12.09: Namen, Ort,
+		// Turnier und Kommentar mit Umlauten und Sonderzeichen ueberstehen
+		// alle Wege zwischen sci, si4 und si5.
 		sci::Consumer consumer(srcFormat, codecs, allowedTags, allowExtraTags);
 		consumer.setupVariant(destination.variant());
 		count = exportGames(	consumer,
@@ -1486,7 +1490,7 @@ Database::copyGames(	Database& destination,
 	{
 		si3::Consumer consumer(	srcFormat,
 										dynamic_cast<si3::Codec&>(destination.codec()),
-										encoding(), // XXX do we need the source encoding?
+										encoding(), // nur Weitergabe, siehe oben beim SCI-Zweig
 										allowedTags,
 										allowExtraTags);
 		consumer.setupVariant(variant::Normal);
