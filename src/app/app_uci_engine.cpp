@@ -604,11 +604,13 @@ uci::Engine::processMessage(mstl::string const& message)
 
 				m_waitingOn.clear();
 			}
-			else if (::strcmp(message, "registration checking") == 0)
+			// Auf "registration checking" folgt "registration ok" oder
+			// "registration error" (UCI). Bis 26.12.09-b5 wurde schon bei
+			// "checking" abgeschaltet -- auch eine registrierte Engine.
+			// Abgeschaltet wird nur bei "error"; "register <name>" zu senden
+			// bleibt ein Ausbau (keine Eingabe dafuer in der Oberflaeche).
+			else if (::strcmp(message, "registration error") == 0)
 			{
-				// TODO:
-				// send("register %s", registration());
-				// wait for "registration ok" or "registration error"
 				error(app::Engine::Engine_Requires_Registration);
 				deactivate();
 			}
@@ -657,7 +659,8 @@ uci::Engine::processMessage(mstl::string const& message)
 			break;
 
 		case 'c':
-			if (::strcmp(message, "copyprotection checking") == 0)
+			// wie "registration": erst "error" entscheidet
+			if (::strcmp(message, "copyprotection error") == 0)
 			{
 				error(app::Engine::Engine_Has_Copy_Protection);
 				deactivate();

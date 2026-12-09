@@ -8,6 +8,16 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.09
 
+- **b6** – Paket 25. **Fensterrahmen waren geraten** (`tk_window_manager.cpp`): `wm extents`
+  lieferte stets die Vorgabe 3 3 16 6 – die Anfrage ging an das nie abgebildete „.“, der Handler
+  verglich mit dem Atom der Anfrage, und `isEmpty()` hält jeden Rand 0 für leer. Unter GNOME ist
+  der Rahmen 0 0 37 0. Jetzt wird `_NET_FRAME_EXTENTS` am Wrapper des Fensters gelesen; davon
+  hängen die Arbeitsfläche des Hauptfensters, das Anpassen geladener Layouts und das Platzieren
+  von Dialogen ab. **`place.tcl`**: beim Platzieren relativ zum Elternfenster wurde oben der
+  rechte Rand abgezogen, ein Dialog „above“ überdeckte die Titelleiste. **UCI**: bei
+  „registration checking“/„copyprotection checking“ wurde die Engine sofort abgeschaltet, auch
+  wenn „ok“ folgte; jetzt erst bei „error“. Lage 3 `TestFensterrahmen`, `TestUciRegistrierung`.
+
 - **b5** – Paket 24. **Hauptfenster schrumpfte mit jedem Theme-Wechsel** (`app-twm.tcl`,
   `geometry`): der Rand zwischen Fenster und Reiterseite wurde aus dem Theme geschätzt und lag
   für clam und alt 1–2 px zu niedrig (721 → 713 px nach acht Wechseln). Jetzt gemessen; beim

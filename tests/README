@@ -445,6 +445,12 @@ Breite des Hauptfensters bleiben gleich; am alten Stand schrumpfte es je
 Wechsel um 1-3 px) und TestTwmAndocken.test_verschmelzen_geht_nicht_als_eintrag_ins_layout
 (Rahmen im Reiterfenster verschmolzen, Nachbar abgedockt: "amalgamate 1"
 darf nicht im Layout stehen bleiben).
+Seit 26.12.09-b6: TestFensterrahmen (winfo extents .application gleich
+_NET_FRAME_EXTENTS am Wrapper, per xprop; ein Dialog "above" endet ueber der
+Titelleiste des Elternfensters -- am alten Stand 3 3 16 6 statt 0 0 37 0 und
+205 > 168) und TestUciRegistrierung (Stub-Engine, vom Fall selbst ins
+Heimverzeichnis geschrieben: "checking" mit folgendem "ok" wird angenommen,
+mit "error" abgewiesen; am alten Stand scheitern beide "ok").
 
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine

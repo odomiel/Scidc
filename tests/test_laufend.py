@@ -34,6 +34,7 @@ import select
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -4422,6 +4423,108 @@ class TestSchluesselSprung(unittest.TestCase):
         finally:
             INSTANZ.roh("::scidc::game::go [::scidc::game::current] start")
             INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+
+
+class TestFensterrahmen(unittest.TestCase):
+    """Rahmenmasse kommen vom Fenstermanager, nicht aus einer Vorgabe.
+
+    "winfo extents" (place.tcl) fragt ::scidc::tk::wm extents. Bis
+    26.12.09-b5 lieferte das immer die Vorgabe 3 3 16 6: die Anfrage ging an
+    das nie abgebildete ".", und der Handler verglich mit dem Atom der
+    Anfrage. Unter GNOME ist der Rahmen 0 0 37 0. Verglichen wird mit
+    _NET_FRAME_EXTENTS am Wrapper, gelesen mit xprop.
+    """
+
+    def setUp(self):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        if not shutil.which("xprop") or not shutil.which("xwininfo"):
+            raise unittest.SkipTest("xprop/xwininfo fehlen")
+
+    def test_rahmen_des_hauptfensters(self):
+        kennung = INSTANZ.frage("winfo id .application")
+        baum = subprocess.run(["xwininfo", "-id", kennung, "-tree"],
+                              capture_output=True, text=True).stdout
+        treffer = re.search(r"Parent window id: (0x[0-9a-f]+)", baum)
+        self.assertIsNotNone(treffer, baum)
+        aus = subprocess.run(["xprop", "-id", treffer.group(1), "_NET_FRAME_EXTENTS"],
+                             capture_output=True, text=True).stdout
+        werte = re.search(r"= (\d+), (\d+), (\d+), (\d+)", aus)
+        if not werte:
+            self.skipTest("Fenstermanager setzt _NET_FRAME_EXTENTS nicht: " + aus)
+        self.assertEqual(INSTANZ.frage("winfo extents .application").split(),
+                         list(werte.groups()))
+
+    def test_dialog_ueber_dem_elternfenster(self):
+        """util::place::geometry -position above: bis 26.12.09-b5 zog es
+        vom oberen Rand des Elternfensters den rechten Rahmen ab (place.tcl)
+        -- der Dialog ueberdeckte dessen Titelleiste."""
+        INSTANZ.frage("toplevel .probeOben; pack [frame .probeOben.f -width 200 "
+                      "-height 30]; wm withdraw .probeOben; update")
+        try:
+            pl, pr, pt, pb = map(int, INSTANZ.frage("winfo extents .application").split())
+            if pt == 0:
+                self.skipTest("Elternfenster ohne Titelleiste")
+            oben = int(INSTANZ.frage("winfo rooty .application")) - pt
+            x, y, w, h = INSTANZ.frage("::util::place::geometry .probeOben "
+                                       "-parent .application -position above").split()
+            if not y.startswith("+") or int(y) == 0:
+                self.skipTest("kein Platz ueber dem Hauptfenster: " + y)
+            el, er, et, eb = map(int, INSTANZ.frage("winfo extents .probeOben").split())
+            self.assertLessEqual(int(y) + int(h) + et + eb, oben,
+                                 "der Dialog reicht in die Titelleiste")
+        finally:
+            INSTANZ.roh("destroy .probeOben")
+
+
+UCI_STUB = """import sys
+art, ausgang = sys.argv[1], sys.argv[2]
+for zeile in sys.stdin:
+    cmd = zeile.strip()
+    if cmd == "uci":
+        print("id name StubEngine 1")
+        print("id author Probe")
+        print("%s checking" % art)
+        print("%s %s" % (art, ausgang))
+        print("uciok", flush=True)
+    elif cmd == "isready":
+        print("readyok", flush=True)
+    elif cmd == "quit":
+        break
+"""
+
+
+class TestUciRegistrierung(unittest.TestCase):
+    """Registrierungs- und Kopierschutzpruefung einer UCI-Engine.
+
+    Auf "registration checking" folgt "registration ok" oder "... error".
+    Bis 26.12.09-b5 schaltete app_uci_engine.cpp schon bei "checking" ab --
+    auch eine registrierte Engine galt als unbrauchbar. Gemessen mit einer
+    Stub-Engine ueber ::scidc::engine::probe.
+    """
+
+    def setUp(self):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        self.skript = os.path.join(INSTANZ.heim, "uci_stub.py")
+        with open(self.skript, "w", encoding="utf-8") as f:
+            f.write(UCI_STUB)
+
+    def probe(self, art, ausgang):
+        return INSTANZ.frage("::scidc::engine::probe [list {%s} {%s} %s %s] {%s} UCI 5000"
+                             % (sys.executable, self.skript, art, ausgang, INSTANZ.heim))
+
+    def test_ok_nach_checking_wird_angenommen(self):
+        for art in ("registration", "copyprotection"):
+            with self.subTest(art=art):
+                antwort = self.probe(art, "ok")
+                self.assertTrue(antwort.startswith("ok "), antwort[:120])
+                self.assertIn("StubEngine", antwort)
+
+    def test_error_wird_abgewiesen(self):
+        for art in ("registration", "copyprotection"):
+            with self.subTest(art=art):
+                self.assertEqual(self.probe(art, "error"), art)
 
 
 class TestThemeWechselFenster(unittest.TestCase):

@@ -72,6 +72,8 @@ or fixed since the fork:</p>
 <h3>Bug Fixes</h3>
 
 <ul style="padding: 5px;">
+  <li class="space">On X11 the window frames were guessed instead of read from the window manager (under GNOME a 16 instead of a 37 pixel title bar). The main window could therefore extend below the screen at full height, and dialogs above a window covered its title bar. Fixed.</li>
+  <li class="space">UCI engines checking a registration or copy protection were rejected as soon as the check began &ndash; even if they reported &ldquo;ok&rdquo; afterwards. Fixed.</li>
   <li class="space">Every change of the theme made the main window one or two pixels shorter. Fixed; the window now keeps its size.</li>
   <li class="space">When a title bar was amalgamated with the tabs and that later became impossible (for instance by undocking a neighbouring window), the amalgamation came back at the next start. Fixed.</li>
   <li class="space">Move guessing ignored the pawn structure: passed pawns, open files and the pawns in front of the king did not enter the evaluation, and pawn endings were judged differently for White and Black. Fixed; suggested moves may change as a result.</li>

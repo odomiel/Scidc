@@ -178,7 +178,9 @@ proc geometry {path args} {
 					lassign [winfo extents $parent] pl pr pt pb
 					set x0 [expr {$x0 - $pl}]
 					set x1 [expr {$x1 + $pr}]
-					set y0 [expr {$y0 - $pr}]
+					# bis 26.12.09-b5 "- $pr" (rechter Rand): ein Dialog "above"
+					# ueberdeckte die Titelleiste des Elternfensters
+					set y0 [expr {$y0 - $pt}]
 					set y1 [expr {$y1 + $pb}]
 				}
 			}

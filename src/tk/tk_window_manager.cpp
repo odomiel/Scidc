@@ -187,6 +187,7 @@ static MyAtom AtomList[] =
 };
 
 static Rect m_extents;
+static bool m_haveExtents = false;	// m_extents stammt vom Fenstermanager
 #ifdef GET_EXTENTS_IMMEDIATELY
 static bool m_timeout = false;
 #endif
@@ -615,10 +616,68 @@ handleDesktopProperties(ClientData clientData, XEvent* xev)
 }
 
 
+// Rahmenmasse eines Fensters aus _NET_FRAME_EXTENTS (links, rechts, oben,
+// unten). Der Fenstermanager setzt die Eigenschaft am Fenster, das er
+// verwaltet -- bei Tk ist das der Wrapper, der Elter von Tk_WindowId.
+// Gemessen 26.12.09 unter GNOME (Xwayland): am Hauptfenster 0 0 37 0, das
+// Programm rechnete bis 26.12.09-b5 mit der Vorgabe 3 3 16 6.
+static bool
+readFrameExtents(Tk_Window tkwin, Rect& result)
+{
+	Display*	display	= Tk_Display(tkwin);
+	Atom		extents;
+
+	if (!Tk_IsTopLevel(tkwin) || !Tk_IsMapped(tkwin) || !Tk_WindowId(tkwin))
+		return false;
+
+	if (!checkAtom(extents, display, XA_NET_FRAME_EXTENTS))
+		return false;
+
+	Window		root, parent;
+	Window*		children = nullptr;
+	unsigned		count;
+	Window		window = Tk_WindowId(tkwin);
+
+	if (XQueryTree(display, window, &root, &parent, &children, &count))
+	{
+		if (children)
+			XFree(children);
+	}
+	else
+	{
+		parent = None;
+	}
+
+	Window const candidates[2] = { parent, window };
+
+	for (unsigned i = 0; i < 2; ++i)
+	{
+		if (candidates[i] == None || candidates[i] == root)
+			continue;
+
+		unsigned long* data = reinterpret_cast<unsigned long*>(
+										getProperty(display, candidates[i], extents, 4));
+
+		if (data)
+		{
+			result.set(data);
+			XFree(data);
+			return true;
+		}
+	}
+
+	return false;
+}
+
+
 static void
 requestDesktopProperties(Tcl_Interp* ti, Tk_Window tkwin)
 {
-	// TODO: see gdkdisplay-x11.c
+	// Fragt beim Start fuer "." an, das nie abgebildet wird; die Antwort
+	// (falls eine kommt) liest handleDesktopProperties nicht, weil dort mit
+	// dem Atom der Anfrage verglichen wird. Massgeblich ist deshalb
+	// readFrameExtents am jeweiligen Fenster; dies bleibt fuer
+	// Fenstermanager, die die Eigenschaft erst auf Anfrage setzen.
 
 	Display*	display	= Tk_Display(tkwin);
 	Window	window	= Tk_WindowId(tkwin);
@@ -633,13 +692,12 @@ requestDesktopProperties(Tcl_Interp* ti, Tk_Window tkwin)
 		xev.xclient.message_type = xaAtom;
 		xev.xclient.type = ClientMessage;
 		xev.xclient.display = display;
-		xev.xclient.window = window; // XXX is this the correct window?
+		xev.xclient.window = window;
 		xev.xclient.format = 32;
 
 		Window root = XDefaultRootWindow(display);
 		XSendEvent(display, root, False, SubstructureRedirectMask | SubstructureNotifyMask, &xev);
 
-		// XXX clientdata is correct?
 		Tk_CreateGenericHandler(handleDesktopProperties, ClientData(xaAtom));
 
 #ifdef GET_EXTENTS_IMMEDIATELY
@@ -790,8 +848,27 @@ cmdWM(ClientData, Tcl_Interp *ti, int objc, Tcl_Obj* const objv[])
 # error "not yet implemented"
 #endif
 
+#if !defined(__WIN32__) && !defined(__MacOSX__)
+		// Am abgebildeten Fenster selbst messen; ein noch nicht abgebildetes
+		// (Dialog vor dem Platzieren) bekommt den zuletzt gemessenen Rahmen
+		// eines Fensters mit Titelleiste, sonst die Vorgabe.
+		if (readFrameExtents(tkwin, result))
+		{
+			if (result.width > 0)
+			{
+				m_extents = result;
+				m_haveExtents = true;
+			}
+
+			setResult(ti, result);
+		}
+		else if (m_haveExtents || !m_extents.isEmpty())
+#else
 		if (!m_extents.isEmpty())
+#endif
+		{
 			setResult(ti, m_extents);
+		}
 
 		return TCL_OK;
 	}
