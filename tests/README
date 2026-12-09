@@ -179,6 +179,13 @@ den Laeufer. Gebunden wird gegen dieselben .a wie cdb2sci.
                       lsb_index() ueber alle vier Breiten: msb war fuer
                       Byte und Kurzwort fuer *jede* Eingabe falsch
                       (21 Fehlschlaege am alten Stand)
+  t_guess_eval.cpp    db::Guess (Zugerratung, seit 26.12.09-b4): eine
+                      Stellung und ihr Farbspiegel muessen sich bis auf
+                      Rundung aufheben; dazu die Bauernbefunde nach
+                      evaluate() (m_pawnData wurde erst nach
+                      evaluatePawns() gesetzt), der Koenigsschutz (ein
+                      Schritt vor = ein Defekt) und die Quadratregel im
+                      Bauernendspiel. Am alten Stand 7 Fehlschlaege
   t_sevenzip.cpp      util::sevenzip (SC7, seit 26.12.05-b1): die beiden
                       Testdateien von Scidc2go byte-genau (eine solid, eine
                       mit Unterordner, eingebettet in t_sevenzip_data.h),
@@ -443,6 +450,14 @@ verlangt beim Laden die Meldung **des Codecs**
 Ohne den Fix scheitert das Laden mit dem leeren Tcl-Ergebnis "0" und schreibt
 "(func) operator[] ... precondition violation: n < size()" ins Protokoll -- in
 einem Bau mit -DNREQ waere es ein Heap-Overflow-Write.
+
+Seit 26.12.09-b4 prueft ein weiterer Fall den **SCI-Index** selbst: das Wort
+u32[2] des ersten Satzes (weisser Spieler, obere Bits des schwarzen) auf
+lauter Einsen. Erwartet ist "namebase file is broken" aus lookupAt; am alten
+Stand antwortet das Laden mit dem leeren Ergebnis "0". Ein Fuellwert
+unsigned(-1) fuer nicht belegte Nummern wurde dabei **verworfen**: von zehn
+echten SCI-Datenbanken aus Scidb verweist eine auf ein Turnier, das in ihrer
+.scn fehlt, und waere damit unlesbar geworden.
 
 Seit 26.11.15-b2 liegen zwei weitere Faelle daneben (Befund H2): eine .sn5,
 die nur noch ein Nullbyte enthaelt -- vier leere Namenslisten, waehrend der

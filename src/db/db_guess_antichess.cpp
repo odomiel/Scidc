@@ -155,6 +155,12 @@ db::Guess::evaluateSuicide(int alpha, int beta)
 	{
 		PawnHashEntry* entry = m_pawnTable + (m_pawnHash & (PawnTableSize - 1));
 
+		// Vor der Bauernbewertung setzen: evaluatePawns() schreibt seine Befunde
+		// ueber m_pawnData. Bis 26.12.09-b3 stand die Zuweisung erst danach,
+		// Freibauern, offene Linien und Bauernbelegung landeten im vorigen
+		// Eintrag und fehlten der Bewertung.
+		m_pawnData = entry;
+
 		if (entry->key != m_pawnHash)
 		{
 			// initialize pawn score structure
@@ -577,6 +583,12 @@ db::Guess::evaluateLosers(int alpha, int beta)
 	if (m_pawnData->key != m_pawnHash)
 	{
 		PawnHashEntry* entry = m_pawnTable + (m_pawnHash & (PawnTableSize - 1));
+
+		// Vor der Bauernbewertung setzen: evaluatePawns() schreibt seine Befunde
+		// ueber m_pawnData. Bis 26.12.09-b3 stand die Zuweisung erst danach,
+		// Freibauern, offene Linien und Bauernbelegung landeten im vorigen
+		// Eintrag und fehlten der Bewertung.
+		m_pawnData = entry;
 
 		if (entry->key != m_pawnHash)
 		{

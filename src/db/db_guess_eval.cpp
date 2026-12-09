@@ -519,6 +519,12 @@ db::Guess::evaluate(int alpha, int beta)
 		{
 			PawnHashEntry* entry = m_pawnTable + (m_pawnHash & (PawnTableSize - 1));
 
+			// Vor der Bauernbewertung setzen: evaluatePawns() schreibt seine Befunde
+			// ueber m_pawnData. Bis 26.12.09-b3 stand die Zuweisung erst danach,
+			// Freibauern, offene Linien und Bauernbelegung landeten im vorigen
+			// Eintrag und fehlten der Bewertung.
+			m_pawnData = entry;
+
 			if (entry->key != m_pawnHash)
 			{
 				// initialize pawn score structure
@@ -793,7 +799,13 @@ db::Guess::evaluateWinningChances(color::ID side)
 	// square first.
 	uint64_t pawns = this->pawns(side);
 
-#if 0	// XXX something is wrong!!
+	// Abgeschaltet. Was "falsch" ist: der Bedingungsoperator bindet
+	// schwaecher als &&, die ganze Kette bis "m_material[side].bishop" wird
+	// zur Bedingung von "? :" -- ohne Laeufer gilt dann der zweite Zweig
+	// allein, unabhaengig von Bauern und Material. Richtig waere die
+	// Klammerung um den Laeufer-Teil. Einschalten aenderte die Bewertung
+	// und ist nicht gemessen (Stand 26.12.09-b4).
+#if 0
 	if (	m_material[side].pawn
 		&& !(pawns & ::NotRookPawns)
 		&& m_totalPieces[side] <= piece::value::Minor
@@ -1826,7 +1838,11 @@ db::Guess::evaluateKingsFyle(color::ID side, int whichFyle)
 			{
 				++defects;
 
-				if (!(myPawns & ::set1Bit(sq::make(fyle, EpRank[side]))))//XXX ok?
+				// Ein Schritt vorgerueckt (Rang 3 bzw. 6) ist ein Defekt, weiter
+				// vorgerueckt zwei. EpRank[opponent] ist genau dieser Rang;
+				// bis 26.12.09-b3 stand hier EpRank[side] (Rang 6 bzw. 3), und
+				// g3 vor dem Koenig zaehlte wie g4.
+				if (!(myPawns & ::set1Bit(sq::make(fyle, EpRank[opponent]))))
 					++defects;
 			}
 		}
@@ -2072,9 +2088,18 @@ db::Guess::evaluatePassedPawnRaces()
 						// then it's a win immediately. If the king is
 						// on the 6th/3rd rank and closer to the pawn
 						// than the opposing king, it's also a win.
+						//
+						// Alles in der Sicht von "side" (flip): bis 26.12.09-b3
+						// mischte der Block absolute und gespiegelte Raenge --
+						// fuer Weiss genuegte jeder Koenig vor dem Bauern, fuer
+						// Schwarz zaehlte der 6. statt des 3. Rangs, und die
+						// "letzte Chance" fragte nach einem Koenig hinter dem
+						// Bauern, griff also nie.
+						int kingRank = ::rank(flip(kingSq(side)));
+						int pawnRank = ::rank(flipped);
+
 						if (	sq::distance(kingSq(side), square) < sq::distance(kingSq(opponent), square)
-							&& (	::rank(flip(kingSq(side))) > (::rank(flipped) - 1 + ::mul2(side == Black))
-								|| ::rank(kingSq(side)) == (EpRank[opponent])))//XXX ok?
+							&& (kingRank > pawnRank + 1 || kingRank == Rank6))
 						{
 							return Score(0, sign*pawn::CanPromote);
 						}
@@ -2082,7 +2107,7 @@ db::Guess::evaluatePassedPawnRaces()
 						// Last chance: If the king is one square in
 						// front of the pawn and has the opposition,
 						// then it's still a win.
-						if (	::rank(kingSq(side)) == ::rank(square) - 1 + ::mul2(side == Black)
+						if (	kingRank == pawnRank + 1
 							&& ::hasOpposition(sideToMove() == side, kingSq(side), kingSq(opponent)))
 						{
 							return Score(0, sign*pawn::CanPromote);
@@ -2288,6 +2313,12 @@ db::Guess::evaluate3check(int alpha, int beta)
 	{
 		PawnHashEntry* entry = m_pawnTable + (m_pawnHash & (PawnTableSize - 1));
 
+		// Vor der Bauernbewertung setzen: evaluatePawns() schreibt seine Befunde
+		// ueber m_pawnData. Bis 26.12.09-b3 stand die Zuweisung erst danach,
+		// Freibauern, offene Linien und Bauernbelegung landeten im vorigen
+		// Eintrag und fehlten der Bewertung.
+		m_pawnData = entry;
+
 		if (entry->key != m_pawnHash)
 		{
 			// initialize pawn score structure
@@ -2396,6 +2427,12 @@ db::Guess::evaluateZH(int alpha, int beta)
 	if (m_pawnData->key != m_pawnHash)
 	{
 		PawnHashEntry* entry = m_pawnTable + (m_pawnHash & (PawnTableSize - 1));
+
+		// Vor der Bauernbewertung setzen: evaluatePawns() schreibt seine Befunde
+		// ueber m_pawnData. Bis 26.12.09-b3 stand die Zuweisung erst danach,
+		// Freibauern, offene Linien und Bauernbelegung landeten im vorigen
+		// Eintrag und fehlten der Bewertung.
+		m_pawnData = entry;
 
 		if (entry->key != m_pawnHash)
 		{

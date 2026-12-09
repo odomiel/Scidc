@@ -226,9 +226,11 @@ Consumer::setup(unsigned idn)
 void
 Consumer::setup(mstl::string const& fen)
 {
-	// XXX possibly we should allow:
-	// 1. handicap games
-	// 2. illegal positions (king in check)
+	// Vorgabepartien und ein Koenig im Schach sind zulaessig: isValidFen
+	// prueft mit castling::AllowHandicap und move::AllowIllegalMove, wie der
+	// PGN-Leser vor dem Import. Gemessen 26.12.09 (SCI, SI4): Damenvorgabe
+	// und "am Zug im Schach" kommen an, "Gegner im Schach, ich am Zug" weist
+	// schon der PGN-Leser ab.
 	M_ASSERT(Board::isValidFen(fen, m_useVariant));
 
 	m_stack.bottom().board.setup(fen, m_useVariant);

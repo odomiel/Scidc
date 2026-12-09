@@ -72,6 +72,8 @@ geändert oder behoben:</p>
 <h3>Behobene Fehler</h3>
 
 <ul style="padding: 5px;">
+  <li class="space">Die Zugerratung lie&szlig; die Bauernstruktur au&szlig;er Acht: Freibauern, offene Linien und die Bauern vor dem K&ouml;nig gingen nicht in die Bewertung ein, und im Bauernendspiel wurden Wei&szlig; und Schwarz verschieden beurteilt. Behoben; vorgeschlagene Z&uuml;ge k&ouml;nnen sich dadurch &auml;ndern.</li>
+  <li class="space">Eine Scidb-Datenbank (<abbr>.sci</abbr>) mit besch&auml;digtem Index konnte beim &Ouml;ffnen hinter die Namenstabelle greifen. Sie wird jetzt als besch&auml;digt gemeldet.</li>
   <li class="space">In Scidb-Datenbanken (<abbr>.sci</abbr>) konnte das &Auml;ndern von Spielernamen &uuml;ber &bdquo;Kenndaten bearbeiten&ldquo; die Namensdatei ungeschrieben lassen: kam ein Name wieder in Gebrauch, w&auml;hrend ein anderer herausfiel, zeigte eine Partie nach dem n&auml;chsten &Ouml;ffnen einen anderen Spieler. Behoben.</li>
   <li class="space">Der Zugbaum blieb f&uuml;r eine Partie aus einer gestellten Stellung leer, auch wenn Partien aus der Grundstellung diese Stellung erreichen. Behoben.</li>
   <li class="space">Im Dialog zum Speichern und Ersetzen einer Partie lie&szlig; sich der ECO-Code einer Partie ohne ECO-Tag nicht aus der Datenbank lesen. Behoben.</li>

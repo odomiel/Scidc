@@ -420,8 +420,7 @@ getPlayer(Namebase& base, unsigned index)
 
 	// "index" ist die Listenposition, nicht die Dateinummer: m_lookup
 	// uebersetzt beim Lesen jede Nummer der Datei in die Position. Nicht
-	// belegte Nummern stehen dort auf 0 und landen still beim ersten Namen
-	// (gesehen 26.12.09 an einer unvollstaendig geschriebenen .scn).
+	// belegte Nummern stehen dort auf 0 (siehe readNamebases).
 	return base.playerAt(index);
 }
 
@@ -1359,8 +1358,10 @@ Codec::decodeIndex(ByteStream& strm, GameInfo& item)
 
 #else
 
+// Die Nummer kommt aus dem Indexsatz und ist ueber lookupAt an die Groesse
+// der Tabelle gebunden (bis 26.12.09-b3 ungeprueft, 24 Bit gegen nextId).
 # define GET(type, accessor) \
-	::get##type(namebase(Namebase::type), m_lookup[Namebase::type][accessor(bits)])
+	::get##type(namebase(Namebase::type), ::lookupAt(m_lookup[Namebase::type], accessor(bits)))
 
 	NamebasePlayer* whitePlayer = GET(Player, GET_WHITE_PLAYER);
 	NamebasePlayer* blackPlayer = GET(Player, GET_BLACK_PLAYER);
@@ -1728,6 +1729,12 @@ Codec::readNamebases(mstl::fstream& stream, util::Progress& progress)
 //if (i == 0) nextId = 1;
 #endif
 
+		// Nicht belegte Nummern bleiben auf 0, ein Verweis darauf landet still
+		// beim ersten Namen. Das ist gewollt: gemessen 26.12.09 an echten
+		// Datenbanken aus Scidb (2018) verweist eine auf ein Turnier, das in
+		// ihrer .scn fehlt -- vermutlich Folge des bis 26.12.09-b2 behobenen
+		// Fehlers in Namebase::update. Eine ungueltige Vorbelegung machte
+		// solche Dateien unlesbar ("corrupted namebase index").
 		m_lookup[i].resize(nextId);
 
 		switch (i)

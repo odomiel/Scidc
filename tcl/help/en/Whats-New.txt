@@ -72,6 +72,8 @@ or fixed since the fork:</p>
 <h3>Bug Fixes</h3>
 
 <ul style="padding: 5px;">
+  <li class="space">Move guessing ignored the pawn structure: passed pawns, open files and the pawns in front of the king did not enter the evaluation, and pawn endings were judged differently for White and Black. Fixed; suggested moves may change as a result.</li>
+  <li class="space">A Scidb database (<abbr>.sci</abbr>) with a damaged index could read past the name table when opened. It is now reported as corrupted.</li>
   <li class="space">In Scidb databases (<abbr>.sci</abbr>) changing player names via &ldquo;Edit Characteristics&rdquo; could leave the name file unwritten: when one name came back into use while another dropped out, a game showed a different player after the next opening. Fixed.</li>
   <li class="space">The tree stayed empty for a game starting from a set-up position, even when games from the initial position reach that position. Fixed.</li>
   <li class="space">In the dialog for saving and replacing a game, the ECO code of a game without ECO tag could not be read from the database. Fixed.</li>

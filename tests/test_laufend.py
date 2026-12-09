@@ -3699,6 +3699,40 @@ class TestBeschaedigteDatenbank(unittest.TestCase):
         self.assertEqual(vergleichbar(INSTANZ.frage("set ::scidc::version")),
                          vergleichbar(version_aus_makefile()))
 
+    def test_ein_zu_grosser_spielerverweis_im_index_wird_abgewiesen(self):
+        """Die Spielernummern eines SCI-Indexsatzes (24 Bit) gingen bis
+        26.12.09-b3 ungeprueft in m_lookup -- ein Griff hinter den Vektor.
+        Jetzt ueber lookupAt (sci_codec.cpp, decodeIndex). Gesetzt wird das
+        Wort u32[2] des ersten Satzes (weisser Spieler und die oberen Bits
+        des schwarzen) auf lauter Einsen; das ist unabhaengig von der
+        Bytefolge.
+        """
+        ziel = os.path.join(INSTANZ.heim, "kaputt_index.sci")
+        self.anlegen(ziel)
+        with open(ziel, "rb") as f:
+            roh = bytearray(f.read())
+        stelle = 128 + 8   # HeaderSize, dann u32[2] des ersten Satzes
+        self.assertGreater(len(roh), stelle + 4, "kein Indexsatz in %s" % ziel)
+        roh[stelle:stelle + 4] = b"\xff\xff\xff\xff"
+        with open(ziel, "wb") as f:
+            f.write(roh)
+
+        vorher = len(INSTANZ.ausgabe())
+        ok, text = INSTANZ.roh(
+            "::scidc::db::load {%s} ::probeProgress {} -readonly 1" % ziel)
+        if ok:
+            INSTANZ.roh("::scidc::db::close {%s}" % ziel)
+
+        self.assertFalse(ok, "die praeparierte Datei wurde geoeffnet: " + text)
+        self.assertIn("Corrupted", text, "nicht die Meldung des Codecs: " + text)
+        neu = INSTANZ.ausgabe()[vorher:]
+        self.assertIn("namebase file is broken", neu,
+                      "die Diagnose von lookupAt fehlt:\n" + neu[-1500:])
+        self.assertNotIn("precondition violation", neu,
+                         "Zusicherungsverletzung statt Fehlerpruefung:\n" + neu[-1500:])
+        self.assertEqual(vergleichbar(INSTANZ.frage("set ::scidc::version")),
+                         vergleichbar(version_aus_makefile()))
+
     def satzkette(self, datei):
         """Sucht den ersten Satz der .scg und prueft die Kette.
 
