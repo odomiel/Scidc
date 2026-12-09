@@ -8,6 +8,16 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.09
 
+- **b5** – Paket 24. **Hauptfenster schrumpfte mit jedem Theme-Wechsel** (`app-twm.tcl`,
+  `geometry`): der Rand zwischen Fenster und Reiterseite wurde aus dem Theme geschätzt und lag
+  für clam und alt 1–2 px zu niedrig (721 → 713 px nach acht Wechseln). Jetzt gemessen; beim
+  Theme-Wechsel bleibt das Fenster unverändert – damit ist auch die alte Frage beantwortet, ob es
+  das soll. Lage 3 `TestThemeWechselFenster`. **Verschmolzene Titelleiste im Layout**
+  (`tk_twm.cpp`, `updateHeader`): kann ein Rahmen nicht mehr verschmolzen werden, blieb
+  `amalgamate 1` in der Attributliste und damit im gespeicherten Layout, nach dem Neustart war
+  die Titelleiste wieder verschmolzen. Lage 3 `TestTwmAndocken`. `T_Macros.cpp:97`: Marke der
+  schon beantworteten Frage umformuliert. Der PGN-`\input`-Punkt war seit Paket 7 erledigt.
+
 - **b4** – Paket 23. **Zugerratung sah die Bauernstruktur nicht** (`db_guess_eval.cpp`,
   `db_guess_antichess.cpp`): `evaluate()` setzte `m_pawnData` erst *nach* `evaluatePawns()`, das
   seine Befunde (Freibauern, offene Linien, Belegung) darüber schreibt – sie landeten im vorigen

@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.09 b4 Beta"
+	set version "26.12.09 b5 Beta"
 }
 
 
@@ -123972,13 +123972,17 @@ proc geometry {{data {}}} {
 	}
 	if {[llength $data] == 0} { return }
 
-
 	lassign $data width height minwidth minheight maxwidth maxheight expand
 
-	set bd [expr {2*[::theme::notebookBorderwidth]}]
-	incr incrH $bd
-	incr incrV $bd
-	incr incrV [::theme::notebookTabPaneSize .application.nb]
+	set page [.application.nb select]
+	if {[string length $page] && [winfo ismapped $page] && [winfo height $page] > 1} {
+		set incrH [expr {[winfo width .application] - [winfo width $page]}]
+		set incrV [expr {[winfo height .application] - [winfo height $page]}]
+	} else {
+		set bd [expr {2*[::theme::notebookBorderwidth]}]
+		set incrH $bd
+		set incrV [expr {$bd + [::theme::notebookTabPaneSize .application.nb]}]
+	}
 	incr width  $incrH
 	incr height $incrV
 

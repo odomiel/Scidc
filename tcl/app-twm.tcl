@@ -282,15 +282,25 @@ proc geometry {{data {}}} {
 	}
 	if {[llength $data] == 0} { return }
 
-	# TODO:
-	# Probably we should not resize the main pane after the theme has changed.
-
 	lassign $data width height minwidth minheight maxwidth maxheight expand
 
-	set bd [expr {2*[::theme::notebookBorderwidth]}]
-	incr incrH $bd
-	incr incrV $bd
-	incr incrV [::theme::notebookTabPaneSize .application.nb]
+	# Rand zwischen Hauptfenster und Reiterseite: gemessen, sobald die Seite
+	# abgebildet ist, sonst aus dem Theme geschaetzt. Die Schaetzung lag fuer
+	# clam und alt 1-2 px unter dem echten Rand; bis 26.12.09-b4 schrumpfte
+	# das Hauptfenster deshalb mit jedem Theme-Wechsel (gemessen: 721 -> 713
+	# px nach acht Wechseln). Beim Theme-Wechsel ist die Seite schon im
+	# alten Fenster neu angeordnet, der gemessene Rand ist also der des neuen
+	# Themes -- und das Fenster bleibt, wie es ist. Damit ist auch die alte
+	# Frage beantwortet, ob ein Theme-Wechsel die Hauptflaeche veraendern soll.
+	set page [.application.nb select]
+	if {[string length $page] && [winfo ismapped $page] && [winfo height $page] > 1} {
+		set incrH [expr {[winfo width .application] - [winfo width $page]}]
+		set incrV [expr {[winfo height .application] - [winfo height $page]}]
+	} else {
+		set bd [expr {2*[::theme::notebookBorderwidth]}]
+		set incrH $bd
+		set incrV [expr {$bd + [::theme::notebookTabPaneSize .application.nb]}]
+	}
 	incr width  $incrH
 	incr height $incrV
 

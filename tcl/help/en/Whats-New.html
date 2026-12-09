@@ -94,6 +94,8 @@ or fixed since the fork:</p>
 <h3>Bug Fixes</h3>
 
 <ul style="padding: 5px;">
+  <li class="space">Every change of the theme made the main window one or two pixels shorter. Fixed; the window now keeps its size.</li>
+  <li class="space">When a title bar was amalgamated with the tabs and that later became impossible (for instance by undocking a neighbouring window), the amalgamation came back at the next start. Fixed.</li>
   <li class="space">Move guessing ignored the pawn structure: passed pawns, open files and the pawns in front of the king did not enter the evaluation, and pawn endings were judged differently for White and Black. Fixed; suggested moves may change as a result.</li>
   <li class="space">A Scidb database (<abbr>.sci</abbr>) with a damaged index could read past the name table when opened. It is now reported as corrupted.</li>
   <li class="space">In Scidb databases (<abbr>.sci</abbr>) changing player names via &ldquo;Edit Characteristics&rdquo; could leave the name file unwritten: when one name came back into use while another dropped out, a game showed a different player after the next opening. Fixed.</li>

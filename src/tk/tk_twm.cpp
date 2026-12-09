@@ -5970,10 +5970,9 @@ Node::inspectAttrs(AttrSet const& exportList, tcl::DString& str) const
 		// stehen auch als Feld im Knoten; setAttr() haelt beide gleich und
 		// nimmt den Eintrag bei 0 heraus. Wer das Feld direkt zuruecksetzt,
 		// muss den Eintrag mit removeAttr() entfernen -- sonst steht hier ein
-		// veralteter Wert (gemessen 26.12.08 an unfloat()). Die uebrigen
-		// Rueckstellungen von m_amalgamate (updateHeader & Co.) lassen den
-		// Eintrag stehen; ob das als Wunsch fuer spaeter gewollt ist, ist
-		// nicht nachgemessen.
+		// veralteter Wert (gemessen 26.12.08 an unfloat(), 26.12.09 an
+		// updateHeader()). Ein "Wunsch fuer spaeter" war der stehengebliebene
+		// Eintrag nicht: die Oberflaeche liest das Feld und zeigte ihn nie.
 
 		if (k != m_attrMap.end())
 		{
@@ -7112,7 +7111,13 @@ Node::updateHeader()
 
 	if (m_amalgamate && !canAmalgamate)
 	{
+		// Den Eintrag mit herausnehmen: "get!" liest das Feld, "inspect" (das
+		// gespeicherte Layout) die Attributliste. Bis 26.12.09-b4 blieb dort
+		// "amalgamate 1" stehen -- gemessen: Rahmen im Reiterfenster
+		// verschmolzen, Nachbar abgedockt, Titelleiste getrennt, Layout sagt
+		// weiter verschmolzen, und nach dem Neustart war sie es wieder.
 		m_amalgamate = false;
+		removeAttr("amalgamate");
 		addFlag(F_Header);
 	}
 
@@ -7272,7 +7277,10 @@ Node::updateAllHeaders()
 
 				// Either all or none have to be amalgamated, in this case none.
 				for (unsigned k = 0; k < node->numChilds(); ++k)
+				{
 					node->child(k)->m_amalgamate = false;
+					node->child(k)->removeAttr("amalgamate");	// siehe updateHeader
+				}
 			}
 		}
 	}

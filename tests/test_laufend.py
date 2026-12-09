@@ -3007,6 +3007,46 @@ class TestTwmAndocken(unittest.TestCase):
         self.assertEqual(INSTANZ.frage(
             "%s get! %s fullscreen 0" % (self.TWM, tl)), "0")
 
+    def test_verschmelzen_geht_nicht_als_eintrag_ins_layout(self):
+        """Node::updateHeader setzt m_amalgamate zurueck, wenn ein Rahmen
+        nicht mehr verschmolzen werden kann; bis 26.12.09-b4 blieb
+        "amalgamate 1" in der Attributliste und damit im Layout stehen.
+        Aufbau: "games" und "tree" uebereinander in einem Reiter des
+        Reiterfensters, "games" verschmolzen, dann "tree" abgedockt."""
+        T = self.TWM
+        INSTANZ.frage(".application.nb select %s; update" % T)
+        vorher = INSTANZ.frage("%s inspect" % T)
+        # Die Maße wechseln mit der Fenstergröße; ersetzt wird der Aufbau.
+        mw = re.search(r"multiwindow \{\} \{(frame editor \{[^{}]*\{[^{}]*\}\}) "
+                       r"(frame games \{[^{}]*\{[^{}]*\}\})\}", vorher)
+        tr = re.search(r" panedwindow \{-orient horizontal\} \{"
+                       r"(frame tree \{[^{}]*\{[^{}]*\}\}) ", vorher)
+        if not mw or not tr:
+            self.skipTest("Brett-Layout weicht vom Vorgabelayout ab")
+        neu = (vorher[:mw.start()]
+               + "multiwindow {} {%s panedwindow {-orient vertical} {%s %s}}"
+               % (mw.group(1), mw.group(2), tr.group(1))
+               + vorher[mw.end():tr.start()]
+               + " panedwindow {-orient horizontal} {"
+               + vorher[tr.end():])
+        try:
+            ok, text = INSTANZ.roh("%s load {%s}; update" % (T, neu))
+            self.assertTrue(ok, text)
+            games = INSTANZ.frage("%s leaf games" % T)
+            self.assertEqual(INSTANZ.frage("%s amalgamatable %s" % (T, games)), "1")
+            INSTANZ.frage("%s amalgamate %s; update" % (T, games))
+            self.assertEqual(INSTANZ.frage("%s get! %s amalgamate 0" % (T, games)), "1")
+
+            INSTANZ.frage("::twm::Undock %s [%s leaf tree]; update" % (T, T))
+            self.assertEqual(INSTANZ.frage("%s amalgamatable %s" % (T, games)), "0")
+            self.assertEqual(INSTANZ.frage("%s get! %s amalgamate 0" % (T, games)), "0")
+            self.assertNotIn("amalgamate 1", INSTANZ.frage("%s inspect" % T),
+                             "das Layout sagt noch verschmolzen")
+        finally:
+            for tl in INSTANZ.frage("%s floats" % T).split():
+                INSTANZ.roh("::twm::Dock %s %s; update" % (T, tl))
+            INSTANZ.roh("%s load {%s}; update" % (T, vorher))
+
 
 class TestOrtUndLand(unittest.TestCase):
     """Verwechselte Ländercodes beim Einlesen (db_reader.cpp, checkCountry).
@@ -4382,6 +4422,37 @@ class TestSchluesselSprung(unittest.TestCase):
         finally:
             INSTANZ.roh("::scidc::game::go [::scidc::game::current] start")
             INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+
+
+class TestThemeWechselFenster(unittest.TestCase):
+    """Ein Theme-Wechsel veraendert das Hauptfenster nicht.
+
+    application::twm::geometry schaetzte den Rand zwischen Hauptfenster und
+    Reiterseite aus dem Theme; fuer clam und alt lag die Schaetzung 1-2 px
+    unter dem echten Rand. Bis 26.12.09-b4 schrumpfte das Fenster deshalb
+    mit jedem Wechsel (721 -> 713 px nach acht Wechseln). Jetzt wird der
+    Rand gemessen.
+    """
+
+    def setUp(self):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        self.theme = INSTANZ.frage("::theme::currentTheme")
+        self.reiter = INSTANZ.frage(".application.nb select")
+        INSTANZ.frage(".application.nb select .application.nb.board; update")
+
+    def tearDown(self):
+        INSTANZ.roh("::theme::setTheme %s; update" % self.theme)
+        INSTANZ.roh(".application.nb select %s; update" % self.reiter)
+
+    def test_fenster_bleibt_ueber_mehrere_wechsel(self):
+        hoehe = INSTANZ.frage("winfo height .application")
+        breite = INSTANZ.frage("winfo width .application")
+        for theme in ("alt", "clam", "alt", "clam", "default", "darkmode", "clam"):
+            INSTANZ.frage("::theme::setTheme %s; update; update" % theme)
+            with self.subTest(theme=theme):
+                self.assertEqual(INSTANZ.frage("winfo height .application"), hoehe)
+                self.assertEqual(INSTANZ.frage("winfo width .application"), breite)
 
 
 class TestListenMindestbreite(unittest.TestCase):

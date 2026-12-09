@@ -440,6 +440,11 @@ wechselt), TestZugbaumGestellt (Zugbaum einer gestellten Stellung zeigt
 Partien aus der Grundstellung), TestEcoAbfrage (::scidc::db::get eco mit
 Variante) und TestListenAusrichtung (keine halbe Zeile frei unter der
 Partienliste, in default/darkmode/clam/alt).
+Seit 26.12.09-b5: TestThemeWechselFenster (sieben Theme-Wechsel, Hoehe und
+Breite des Hauptfensters bleiben gleich; am alten Stand schrumpfte es je
+Wechsel um 1-3 px) und TestTwmAndocken.test_verschmelzen_geht_nicht_als_eintrag_ins_layout
+(Rahmen im Reiterfenster verschmolzen, Nachbar abgedockt: "amalgamate 1"
+darf nicht im Layout stehen bleiben).
 
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine
