@@ -398,6 +398,13 @@ proc SetupTheme {twm} {
 		}
 		if {[info exists Vars(theme)] && $Vars(theme) ne $::ttk::currentTheme} {
 			after idle [list $twm refresh]
+			# Die Koepfe neu vermessen, wie beim Aendern der Schriftgroesse: die
+			# Hoehe haengt am Label, und das hat je Theme ein anderes Mass. Bis
+			# 26.12.09-b6 blieben sie stehen (gemessen: 28 statt 26 px nach
+			# clam -> default), FrameHeaderSize rechnete aber schon mit 26.
+			foreach frame [$twm headerframes] {
+				after idle [list [namespace current]::ConfigureLabelBar frame $twm $frame -1]
+			}
 		}
 	}
 
@@ -566,18 +573,31 @@ proc FrameHeaderSize {twm frame} {
 
 	if {[$twm get! $frame flat 0]} {
 		set size $Options(flathandle:size)
+	} elseif {[llength [set labels [$twm get $frame labels {}]]] && [winfo exists [lindex $labels 0]]} {
+		# Wie ConfigureLabelBar: Hoehe des ersten Labels, gerade aufgerundet.
+		# Die steht ab dem Anlegen fest, auch fuer einen verborgenen Reiter.
+		# Hoehere Knoepfe im Kopf (grid, etwa im Theme classic) bestimmen ihn
+		# dann selbst.
+		set size [winfo reqheight [lindex $labels 0]]
+		incr size [expr {$size % 2}]
+		if {[winfo exists $frame.__header__]} {
+			foreach w [grid slaves $frame.__header__] {
+				set size [expr {max($size, [winfo reqheight $w])}]
+			}
+		}
 	} else {
+		# Schaetzung, solange es noch kein Label gibt. Bis 26.12.09-b6 galt sie
+		# immer und lag mit "+2" 2 px unter dem Kopf (26 statt 28, alle
+		# Themes): das ttk-Label gibt je Seite 2 px dazu, nicht 1. Jedes
+		# Layout speicherte die Inhaltshoehe deshalb 2 px zu gross.
 		lassign $Options(mtab:padding:selected) l t r b
-		set size  [expr {$t + $b + 2}] ;# 2 additional pixels (TODO: what's the reason?)
+		set size  [expr {$t + $b + 4}]
 		set font [ttk::style lookup twm.TLabel -font]
 		if {[string length $font] == 0} { set font TkDefaultFont }
 		incr size [font metrics $font -linespace]
 		incr size [expr {$size % 2}] ;# we have even sized headers
 	}
 	incr size [expr {2*$Vars(header:borderwidth)}]
-#	if {[set ht [winfo height $frame.__header__]] > 1 && $ht != $size} {
-#		puts stderr "FrameHeaderSize: computed=$size, but measured=$ht"
-#	}
 	return $size
 }
 

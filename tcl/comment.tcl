@@ -297,7 +297,8 @@ proc MakeEditor {lang} {
 		$t tag configure $attr -font $ft
 		if {$attr eq "bold"} { $t tag configure codeb -font $ft }
 	}
-	# XXX possibly we can use only {Scidb Symbol Traveller}
+	# Figurinen- und Symbolschrift bleiben getrennt: es sind zwei Einstellungen
+	# (::font::figurine, ::font::symbol), die auch Zugbaum und Analyse nutzen.
 	$t tag configure figurine -font $::font::figurine(text:normal)
 	$t tag configure figurineb -font $::font::figurine(text:bold)
 	$t tag configure symbol -font $::font::symbol(text:normal)

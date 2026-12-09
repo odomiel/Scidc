@@ -836,11 +836,13 @@ proc IncrUL {pos} {
 proc CheckFullscreen {app} {
 	variable Fullscreen
 
+	# Den Zustand des Fensters lesen, nicht die Groesse mit dem Bildschirm
+	# vergleichen: "winfo screenwidth" ist unter X11 die ganze Arbeitsflaeche
+	# ueber alle Monitore. Bis 26.12.09-b6 galt das Vollbild auf einem von
+	# zwei Monitoren (1920 von 3840) sofort wieder als aus -- der erste Klick
+	# zum Verlassen setzte nur den Merker zurueck, das Fenster blieb.
 	if {$app eq ".application"} {
-		set Fullscreen 0
-		if {[scan [wm geometry $app] "%dx%d" wd ht] == 2} {
-			if {$wd == [winfo screenwidth $app] && $ht == [winfo screenheight $app]} { set Fullscreen 1 }
-		}
+		set Fullscreen [wm attributes $app -fullscreen]
 	}
 }
 

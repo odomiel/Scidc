@@ -8,6 +8,18 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.09
 
+- **b7** – Paket 26. **Höhe der Rahmenköpfe** (`twm.tcl`, `FrameHeaderSize`): geschätzt 26 px,
+  tatsächlich 28 (das ttk-Label gibt je Seite 2 px dazu, im Theme classic bestimmen die Knöpfe
+  den Kopf) – jedes Layout speicherte die Inhaltshöhe 2 px zu groß. Jetzt wie `ConfigureLabelBar`
+  aus dem ersten Label und den Knöpfen; beim Theme-Wechsel werden die Köpfe neu vermessen (blieben
+  vorher auf der alten Höhe). Lage 3 `TestFensterkopf`. **Vollbild auf zwei Monitoren**
+  (`menu.tcl`, `CheckFullscreen`): verglich die Fenstergröße mit `winfo screenwidth` (alle
+  Monitore, 3840) – das Vollbild galt sofort als aus, der erste Klick zum Verlassen tat nichts.
+  Jetzt aus `wm attributes -fullscreen`; Lage 3 `TestVollbild` nur mit
+  `SCIDC_PRUEFE_VOLLBILD=1`. Vier nicht gelistete `XXX`-Marken beantwortet (`u_html.cpp` CDATA,
+  `T_Macros.cpp` errmessage, `db_namebase.ipp` Konsistenz, `comment.tcl` Schriften). Der
+  Fehllauf der Prüfreihe aus b6 war in sieben Läufen nicht nachzustellen.
+
 - **b6** – Paket 25. **Fensterrahmen waren geraten** (`tk_window_manager.cpp`): `wm extents`
   lieferte stets die Vorgabe 3 3 16 6 – die Anfrage ging an das nie abgebildete „.“, der Handler
   verglich mit dem Atom der Anfrage, und `isEmpty()` hält jeden Rand 0 für leer. Unter GNOME ist

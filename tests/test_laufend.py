@@ -4527,6 +4527,92 @@ class TestUciRegistrierung(unittest.TestCase):
                 self.assertEqual(self.probe(art, "error"), art)
 
 
+class TestFensterkopf(unittest.TestCase):
+    """Hoehe der Rahmenkoepfe im Fenstermanager (twm.tcl, FrameHeaderSize).
+
+    Die Hoehe geht in jede Umrechnung Rahmen <-> Inhalt ein, also auch ins
+    gespeicherte Layout. Bis 26.12.09-b6 schaetzte FrameHeaderSize 26 px,
+    der Kopf war 28 hoch -- das Layout speicherte jeden Inhalt 2 px zu gross.
+    Dazu blieben die Koepfe nach einem Theme-Wechsel auf der alten Hoehe.
+    """
+
+    T = ".application.nb.board"
+
+    def setUp(self):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        self.theme = INSTANZ.frage("::theme::currentTheme")
+        self.reiter = INSTANZ.frage(".application.nb select")
+        INSTANZ.frage(".application.nb select %s; update" % self.T)
+
+    def tearDown(self):
+        INSTANZ.roh("::theme::setTheme %s; update" % self.theme)
+        INSTANZ.roh(".application.nb select %s; update" % self.reiter)
+
+    def koepfe(self):
+        return INSTANZ.frage("""set r {}
+foreach n [%s leaves] {
+  set w [%s leaf $n]
+  if {[winfo exists $w.__header__] && [winfo ismapped $w.__header__]} {
+    lappend r $n [::twm::FrameHeaderSize %s $w] [winfo height $w.__header__] [winfo height $w]
+  }
+}
+set r""" % (self.T, self.T, self.T)).split()
+
+    def test_berechnet_gleich_gemessen(self):
+        for theme in ("clam", "default", "classic", "alt", "darkmode"):
+            INSTANZ.frage("::theme::setTheme %s; update; update" % theme)
+            werte = self.koepfe()
+            self.assertTrue(werte, "kein sichtbarer Rahmenkopf")
+            for k in range(0, len(werte), 4):
+                name, rechnung, kopf = werte[k:k + 3]
+                with self.subTest(theme=theme, rahmen=name):
+                    self.assertEqual(rechnung, kopf)
+
+    def test_layout_speichert_die_inhaltshoehe(self):
+        werte = self.koepfe()
+        layout = INSTANZ.frage("%s inspect" % self.T)
+        for k in range(0, len(werte), 4):
+            name, _, kopf, rahmen = werte[k:k + 4]
+            treffer = re.search(r"frame %s \{-width \d+ -height (\d+)" % re.escape(name), layout)
+            self.assertIsNotNone(treffer, name)
+            with self.subTest(rahmen=name):
+                self.assertEqual(int(treffer.group(1)), int(rahmen) - int(kopf))
+
+
+class TestVollbild(unittest.TestCase):
+    """Vollbild ein und aus ueber das Menue (menu.tcl, CheckFullscreen).
+
+    Bis 26.12.09-b6 verglich CheckFullscreen die Fenstergroesse mit
+    "winfo screenwidth" -- unter X11 die ganze Flaeche ueber alle Monitore.
+    Auf einem von zwei Monitoren galt das Vollbild sofort als aus, und der
+    erste Klick zum Verlassen setzte nur den Merker zurueck.
+
+    Nur mit SCIDC_PRUEFE_VOLLBILD=1: das Fenster der Pruefinstanz geht
+    dabei kurz ins Vollbild und verdeckt einen Monitor.
+    """
+
+    def setUp(self):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        if os.environ.get("SCIDC_PRUEFE_VOLLBILD") != "1":
+            raise unittest.SkipTest("nur mit SCIDC_PRUEFE_VOLLBILD=1")
+
+    def zustand(self):
+        time.sleep(1.5)
+        INSTANZ.frage("update")
+        return INSTANZ.frage("list [::menu::fullscreen?] [wm attributes .application -fullscreen]")
+
+    def test_ein_und_aus(self):
+        try:
+            INSTANZ.frage("::menu::viewFullscreen 1")
+            self.assertEqual(self.zustand(), "1 1")
+            INSTANZ.frage("::menu::viewFullscreen 1")
+            self.assertEqual(self.zustand(), "0 0", "ein Klick verlaesst das Vollbild nicht")
+        finally:
+            INSTANZ.roh("wm attributes .application -fullscreen 0; update")
+
+
 class TestThemeWechselFenster(unittest.TestCase):
     """Ein Theme-Wechsel veraendert das Hauptfenster nicht.
 

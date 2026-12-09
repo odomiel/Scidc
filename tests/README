@@ -451,6 +451,12 @@ Titelleiste des Elternfensters -- am alten Stand 3 3 16 6 statt 0 0 37 0 und
 205 > 168) und TestUciRegistrierung (Stub-Engine, vom Fall selbst ins
 Heimverzeichnis geschrieben: "checking" mit folgendem "ok" wird angenommen,
 mit "error" abgewiesen; am alten Stand scheitern beide "ok").
+Seit 26.12.09-b7: TestFensterkopf (in clam/default/classic/alt/darkmode ist
+FrameHeaderSize gleich der Hoehe des Kopfes, und das Layout speichert Rahmen
+minus Kopf; am alten Stand 16 Fehlschlaege) und TestVollbild (ein Klick
+hinein, ein Klick hinaus; laeuft **nur mit SCIDC_PRUEFE_VOLLBILD=1**, weil die
+Instanz dabei einen Monitor verdeckt -- am alten Stand "0 1": Fenster im
+Vollbild, Merker aus).
 
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine

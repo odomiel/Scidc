@@ -72,6 +72,8 @@ geändert oder behoben:</p>
 <h3>Behobene Fehler</h3>
 
 <ul style="padding: 5px;">
+  <li class="space">Das Vollbild lie&szlig; sich bei zwei Monitoren erst mit dem zweiten Klick verlassen, und das Men&uuml; zeigte es als ausgeschaltet. Behoben.</li>
+  <li class="space">Die Fensterk&ouml;pfe im Hauptfenster wurden 2 Pixel zu niedrig berechnet; gespeicherte Layouts trugen dadurch zu gro&szlig;e Ma&szlig;e, und nach einem Wechsel des Erscheinungsbilds behielten die K&ouml;pfe ihre alte H&ouml;he. Behoben.</li>
   <li class="space">Die Fensterrahmen wurden unter X11 gesch&auml;tzt statt vom Fenstermanager gelesen (unter GNOME eine 16 statt 37 Pixel hohe Titelleiste). Dadurch konnte das Hauptfenster bei voller H&ouml;he unten &uuml;ber den Bildschirm ragen, und Dialoge &uuml;ber einem Fenster verdeckten dessen Titelleiste. Behoben.</li>
   <li class="space">UCI-Engines, die eine Registrierung oder einen Kopierschutz pr&uuml;fen, wurden schon bei Beginn der Pr&uuml;fung abgelehnt &ndash; auch wenn sie danach &bdquo;in Ordnung&ldquo; meldeten. Behoben.</li>
   <li class="space">Jeder Wechsel des Erscheinungsbilds (Theme) machte das Hauptfenster um ein bis zwei Pixel niedriger. Behoben; das Fenster beh&auml;lt jetzt seine Gr&ouml;&szlig;e.</li>

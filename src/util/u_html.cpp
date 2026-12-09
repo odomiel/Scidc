@@ -219,9 +219,9 @@ parse(char const* document, unsigned length, mstl::string& result, Action& actio
 
 	result.clear();
 
-	// XXX: Currently the parser is not recognizing "<![CDATA[ ... ]]>" elements.
-	//      Inside these elements the characters "<>&" do not have a special meaning.
-	//      (This means, do not parse inside this element)
+	// Der Parser kennt "<![CDATA[ ... ]]>" nicht (darin haben "<>&" keine
+	// besondere Bedeutung). Gefragt 26.12.09: kein Handlungsbedarf -- weder
+	// die Hilfeseiten (tcl/help, AppDir) noch die .eXt-Skripte erzeugen CDATA.
 
 	while (first < last)
 	{

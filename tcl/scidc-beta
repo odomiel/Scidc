@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.09 b6 Beta"
+	set version "26.12.09 b7 Beta"
 }
 
 
@@ -70976,6 +70976,9 @@ proc SetupTheme {twm} {
 		}
 		if {[info exists Vars(theme)] && $Vars(theme) ne $::ttk::currentTheme} {
 			after idle [list $twm refresh]
+			foreach frame [$twm headerframes] {
+				after idle [list [namespace current]::ConfigureLabelBar frame $twm $frame -1]
+			}
 		}
 	}
 
@@ -71142,9 +71145,17 @@ proc FrameHeaderSize {twm frame} {
 
 	if {[$twm get! $frame flat 0]} {
 		set size $Options(flathandle:size)
+	} elseif {[llength [set labels [$twm get $frame labels {}]]] && [winfo exists [lindex $labels 0]]} {
+		set size [winfo reqheight [lindex $labels 0]]
+		incr size [expr {$size % 2}]
+		if {[winfo exists $frame.__header__]} {
+			foreach w [grid slaves $frame.__header__] {
+				set size [expr {max($size, [winfo reqheight $w])}]
+			}
+		}
 	} else {
 		lassign $Options(mtab:padding:selected) l t r b
-		set size  [expr {$t + $b + 2}] ;# 2 additional pixels (TODO: what's the reason?)
+		set size  [expr {$t + $b + 4}]
 		set font [ttk::style lookup twm.TLabel -font]
 		if {[string length $font] == 0} { set font TkDefaultFont }
 		incr size [font metrics $font -linespace]
@@ -146135,10 +146146,7 @@ proc CheckFullscreen {app} {
 	variable Fullscreen
 
 	if {$app eq ".application"} {
-		set Fullscreen 0
-		if {[scan [wm geometry $app] "%dx%d" wd ht] == 2} {
-			if {$wd == [winfo screenwidth $app] && $ht == [winfo screenheight $app]} { set Fullscreen 1 }
-		}
+		set Fullscreen [wm attributes $app -fullscreen]
 	}
 }
 

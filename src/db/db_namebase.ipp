@@ -361,7 +361,10 @@ inline
 void
 Namebase::incrRef(Entry* entry)
 {
-	m_isConsistent = false;	// XXX possibly superfluous, force update after changes
+	// Nicht ueberfluessig: Haeufigkeit und Menge der benutzten Namen aendern
+	// sich, und die Zugriffe, die davon abhaengen, verlangen isConsistent()
+	// -- also erst wieder nach update().
+	m_isConsistent = false;
 
 	if (m_type == Player)
 		mstl::safe_cast_ptr<PlayerEntry>(entry)->incrRef();

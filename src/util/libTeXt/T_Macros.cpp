@@ -259,7 +259,9 @@ define(Environment& env, PopToken const& popToken)
 	else
 	{
 		Verify::controlSequenceToken(env, cs);
-		popParameterTokens(env, paramList);	// XXX may return with errmessage!
+		// errmessage kehrt nicht zurueck: im AbortMode wirft es
+		// EmergencyStop, mit Incorrigible BreakExecution (T_Messages.cpp).
+		popParameterTokens(env, paramList);
 		M_ASSERT(dynamic_cast<GenericAssignmentToken const*>(env.currentToken().get()));
 	}
 
@@ -384,7 +386,7 @@ performXdef(Environment& env)
 	else
 	{
 		Verify::controlSequenceToken(env, cs);
-		popParameterTokens(env, paramList);	// XXX may return with errmessage!
+		popParameterTokens(env, paramList);	// errmessage kehrt nicht zurueck, s.o.
 		M_ASSERT(dynamic_cast<GenericAssignmentToken const*>(env.currentToken().get()));
 	}
 
