@@ -39,24 +39,94 @@ variable mainWindow	.
 
 variable PlaceList	{	"at" "center" "top-center" "left" "right"
 								"above" "below" "above-or-below" "left-or-right" }
-variable ShiftLeft	8
 
 
-# Notes:
-#  For Windows systems with more than one monitor the available screen area may
-#  have negative positions. Geometry settings with negative numbers are used
-#  under X to place wrt the right or bottom of the screen. On windows, Tk
-#  continues to do this. However, a geometry such as 100x100+-200-100 can be
-#  used to place a window onto a secondary monitor. Passing the + gets Tk
-#  to pass the remainder unchanged so the Windows manager then handles -200
-#  which is a position on the left hand monitor.
-#  I've tested this for left, right, above and below the primary monitor.
-#  Currently there is no way to ask Tk the extent of the Windows desktop in 
-#  a multi monitor system. Nor what the legal co-ordinate range might be.
+# Platziert wird auf dem Monitor, nicht auf dem Bildschirm. "winfo
+# screenwidth" ist unter X11 die ganze Flaeche ueber alle Monitore (gemessen
+# 26.12.09 mit zwei Monitoren nebeneinander: 3840x1080), und "winfo workarea"
+# ist dort deren Vereinigung ohne Leisten (47 32 3793 1048). Bis 26.12.09-b7
+# wurde ein Dialog ohne Elternfenster deshalb ueber die Naht der beiden
+# Monitore zentriert, und Rand und Ausweichen rechneten mit 3840 Pixeln.
 #
+# Ebenfalls bis b7: ein auf das Elternfenster zentrierter Dialog lag um den
+# Ursprung der Arbeitsflaeche versetzt (47 px rechts, 32 px tiefer) -- zu
+# "winfo rootx" des Elternfensters, das schon absolut ist, wurde er noch
+# einmal addiert.
+#
+# Alle Koordinaten hier sind absolut; die Flaeche (sx sy sw sh) ist der
+# Monitor, geschnitten mit der Arbeitsflaeche (bei Popups der ganze Monitor).
+
+proc monitors {path} {
+	if {[catch { ::scidc::tk::wm monitors $path } list] || [llength $list] == 0} {
+		set list [list [list 0 0 \
+			[__place_winfo_orig screenwidth $path] [__place_winfo_orig screenheight $path] 1]]
+	}
+	return $list
+}
+
+
+# Der Monitor, der den Punkt enthaelt, sonst der naechstgelegene.
+proc monitorAt {path x y} {
+	set best {}
+	set bestDist {}
+	foreach m [monitors $path] {
+		lassign $m mx my mw mh
+		set dx [expr {$x < $mx ? $mx - $x : ($x >= $mx + $mw ? $x - $mx - $mw + 1 : 0)}]
+		set dy [expr {$y < $my ? $my - $y : ($y >= $my + $mh ? $y - $my - $mh + 1 : 0)}]
+		set dist [expr {$dx*$dx + $dy*$dy}]
+		if {[llength $bestDist] == 0 || $dist < $bestDist} {
+			set best [lrange $m 0 3]
+			set bestDist $dist
+		}
+	}
+	return $best
+}
+
+
+# Der Monitor eines Fensters: der seiner Mitte, solange es abgebildet ist;
+# sonst der des Hauptfensters, sonst der des Mauszeigers.
+proc monitorOf {path} {
+	variable mainWindow
+
+	foreach w [list $path $mainWindow .application] {
+		if {[winfo exists $w] && [winfo ismapped $w]} {
+			set x [expr {[winfo rootx $w] + [winfo width $w]/2}]
+			set y [expr {[winfo rooty $w] + [winfo height $w]/2}]
+			return [monitorAt $path $x $y]
+		}
+	}
+	lassign [winfo pointerxy $path] x y
+	if {$x < 0} { set x 0; set y 0 }
+	return [monitorAt $path $x $y]
+}
+
+
+# Die nutzbare Flaeche des Monitors am Punkt: Monitor geschnitten mit der
+# Arbeitsflaeche. Ohne Schnitt (Arbeitsflaeche unbekannt oder auf einem
+# anderen Monitor) der ganze Monitor.
+proc area {path x y {popup 0}} {
+	lassign [monitorAt $path $x $y] mx my mw mh
+	if {$popup} { return [list $mx $my $mw $mh] }
+	lassign [winfo workarea $path] wx wy ww wh
+	set x0 [expr {max($mx, $wx)}]
+	set y0 [expr {max($my, $wy)}]
+	set x1 [expr {min($mx + $mw, $wx + $ww)}]
+	set y1 [expr {min($my + $mh, $wy + $wh)}]
+	if {$x1 - $x0 < 1 || $y1 - $y0 < 1} { return [list $mx $my $mw $mh] }
+	return [list $x0 $y0 [expr {$x1 - $x0}] [expr {$y1 - $y0}]]
+}
+
+
+proc Clamp {v size lo hi} {
+	if {$v + $size > $hi} { set v [expr {$hi - $size}] }
+	if {$v < $lo} { set v $lo }
+	return $v
+}
+
+
 proc geometry {path args} {
 	variable PlaceList
-	variable ShiftLeft
+	variable mainWindow
 
 	array set opts {
 		-parent ""
@@ -69,18 +139,14 @@ proc geometry {path args} {
 	array set opts $args
 
 	update idletasks
-	set windowingsystem [tk windowingsystem]
 	set w $opts(-width)
 	set h $opts(-height)
 	# This is not correct in every case, sometimes 'reqheight' is too large.
 	# But sometimes 'height' is too small, and then we need 'reqheight'.
 	# No way to find an optimal solution.
-	# Currently only one window (in Scidc) is known where the placement is
-	# (mathematically) incorrect: the Tip-of-the-Day window.
 	if {$w <= 0} { set w [expr {max([winfo reqwidth  $path], [winfo width  $path])}] }
 	if {$h <= 0} { set h [expr {max([winfo reqheight $path], [winfo height $path])}] }
 	set isPopup 0
-	set frameless 0
 	set cls [winfo class $path]
 	if {	$cls eq "Menu"
 		|| $cls eq "OptionMenu"
@@ -88,15 +154,7 @@ proc geometry {path args} {
 		|| [wm overrideredirect $path]} {
 		set isPopup 1
 	}
-	if {$isPopup || $opts(-type) eq "frameless"} { set frameless 1 }
-	if {$isPopup} {
-		set sx 0
-		set sy 0
-		set sw [winfo screenwidth  $path]
-		set sh [winfo screenheight $path]
-	} else {
-		lassign [winfo workarea $path] sx sy sw sh
-	}
+	set frameless [expr {$isPopup || $opts(-type) eq "frameless"}]
 
 	set where $opts(-position)
 	if {$where ni $PlaceList} {
@@ -104,71 +162,63 @@ proc geometry {path args} {
 		set list [lreplace $PlaceList end end]
 		return -code error "bad position \"$where\": must be [join $list ", "], or $last"
 	}
+
 	if {$where eq "at"} {
 		set err [catch { set x [expr {int($opts(-x))}]; set y [expr {int($opts(-y))}] }]
 		if {$err} {
 			return -code error "[namespace current]::geometry: incorrect position"
 		}
 		if {$isPopup} {
+			lassign [area $path $x $y 1] sx sy sw sh
 			set x [expr {max($x, $sx)}]
 			set y [expr {max($y, $sy)}]
 		}
-		if {$windowingsystem eq "win32"} {
-			# handle windows multi-screen. -100 != +-100
-			if {[string index $opts(-x) 0] ne "-"} { set x "+$x" }
-			if {[string index $opts(-y) 0] ne "-"} { set y "+$y" }                    
-		} else {
-			if {$x >= 0} { set x "+$x" }
-			if {$y >= 0} { set y "+$y" }
-		}
+		if {$x >= 0} { set x "+$x" }
+		if {$y >= 0} { set y "+$y" }
+		return [list $x $y $w $h]
+	}
+
+	set parent $opts(-parent)
+	if {[string length $parent] && ![winfo exists $parent]} {
+		return -code error "[namespace current]::geometry: \"$parent\" does not exist"
+	}
+	if {$frameless} {
+		lassign {0 0 0 0} el er et eb
 	} else {
-		set parent $opts(-parent)
-		if {[string length $parent] && ![winfo exists $parent]} {
-			return -code error "[namespace current]::geometry: \"$parent\" does not exist"
-		}
-		if {$frameless} {
-			lassign {0 0 0 0} el er et eb
-		} else {
-			lassign [winfo extents $path] el er et eb
-		}
-		if {$where eq "top-center"} {
+		lassign [winfo extents $path] el er et eb
+	}
+	# Aussenmasse samt Rahmen: "wm geometry +x+y" setzt unter X11 die
+	# aeussere Ecke.
+	set W [expr {$w + $el + $er}]
+	set H [expr {$h + $et + $eb}]
+
+	if {[string length $parent]} {
+		set px [expr {[winfo rootx $parent] + [winfo width  $parent]/2}]
+		set py [expr {[winfo rooty $parent] + [winfo height $parent]/2}]
+		lassign [area $path $px $py $isPopup] sx sy sw sh
+	} else {
+		lassign [monitorOf $mainWindow] mx my mw mh
+		lassign [area $path [expr {$mx + $mw/2}] [expr {$my + $mh/2}] $isPopup] sx sy sw sh
+	}
+	set sx1 [expr {$sx + $sw}]
+	set sy1 [expr {$sy + $sh}]
+
+	switch $where {
+		top-center - center {
 			if {[string length $parent]} {
-				# center to parent
-				set x0 [expr {[winfo rootx $parent] + $sx + ([winfo width $parent] - ($w + $el + $er))/2}]
+				set x0 [expr {[winfo rootx $parent] + ([winfo width  $parent] - $W)/2}]
+				set y0 [expr {[winfo rooty $parent] + ([winfo height $parent] - $H)/2}]
 			} else {
-				# center to screen/desktop
-				set x0 [expr {($sw - ($w + $el + $er))/2 - [winfo vrootx $path] - $sx}]
+				set x0 [expr {$sx + ($sw - $W)/2}]
+				set y0 [expr {$sy + ($sh - $H)/2}]
 			}
-			set x "+$x0"
-			set y "+$opts(-shift)"
-			if {$windowingsystem ne "win32"} {
-				if {$x0 + $w > $sw}	{ set x "-0"; set x0 [expr {$sw - $w}] }
-				if {$x0 < 0}			{ set x "+0" }
-			}
-		} elseif {$where eq "center"} {
-			if {[string length $parent]} {
-				# center to parent
-				set x0 [expr {[winfo rootx $parent] + $sx + ([winfo width  $parent] - ($w + $el + $er))/2}]
-				set y0 [expr {[winfo rooty $parent] + $sy + ([winfo height $parent] - ($h + $et + $eb))/2}]
-			} else {
-				# center to screen/desktop
-				set x0 [expr {($sw - ($w + $el + $er))/2 - [winfo vrootx $path] - $sx}]
-				set y0 [expr {($sh - ($h + $et + $eb))/2 - [winfo vrooty $path] - $sy}]
-			}
-			set x "+$x0"
-			set y "+$y0"
-			if {$windowingsystem ne "win32"} {
-				if {$x0 + $w > $sw}	{ set x "-0"; set x0 [expr {$sw - $w}] }
-				if {$x0 < 0}			{ set x "+0" }
-				if {$y0 + $h > $sh}	{ set y "-0"; set y0 [expr {$sh - $h}] }
-				if {$y0 < 0}			{ set y "+0" }
-			}
-		} else {
+			if {$where eq "top-center"} { set y0 [expr {$sy + $opts(-shift)}] }
+			set x0 [Clamp $x0 $W $sx $sx1]
+			set y0 [Clamp $y0 $H $sy $sy1]
+		}
+		default {
 			if {[string length $parent] == 0} {
-				set x0 [expr {[winfo vrootx $path] + $sx}]
-				set y0 [expr {[winfo vrooty $path] + $sy}]
-				set x1 [expr {$x0 + $sw}]
-				set y1 [expr {$y0 + $sh}]
+				set x0 $sx; set y0 $sy; set x1 $sx1; set y1 $sy1
 			} else {
 				set x0 [winfo rootx $parent]
 				set y0 [winfo rooty $parent]
@@ -186,78 +236,78 @@ proc geometry {path args} {
 			}
 			set offs $opts(-shift)
 			if {$where eq "above-or-below"} {
-				if {[string length $parent] == 0 || $y0 - $sy >= $sy + $sh - $h} {
-					set where "above"
+				# die Seite mit mehr Platz
+				if {[string length $parent] == 0 || $y0 - $sy >= $sy1 - $y1} {
+					set where above
 				} else {
-					set where "below"
+					set where below
 				}
 			} elseif {$where eq "left-or-right"} {
-				if {[string length $parent] == 0 || $x0 - $sx >= $sx + $sw - $w} {
-					set where "left"
+				if {[string length $parent] == 0 || $x0 - $sx >= $sx1 - $x1} {
+					set where left
 				} else {
-					set where "right"
+					set where right
 				}
 			}
-			if {$where eq "left" || $where eq "right"} {
-				set y "+$y0"
-				if {$windowingsystem ne "win32"} {
-					if {$y0 + $h > $sh}	{ set y "-0"; set y0 [expr {$sh - $h}] }
-					if {$y0 < 0}			{ set y "+0" }
-				}
-				if {$where eq "left"} {
-					# try left, then right if out, then 0 if out
-					if {$x0 >= $w + $el + $er + $offs} {
-						set x +[expr {$x0 - $w - $el - $er - $offs}]
-					} elseif {$x1 + $w + $el + $er + $offs <= $sw} {
-						set x +[expr {$x1 + $offs}]
+			set fitsLeft  [expr {$x0 - $sx >= $W + $offs}]
+			set fitsRight [expr {$x1 + $W + $offs <= $sx1}]
+			set fitsAbove [expr {$y0 - $sy >= $H + $offs}]
+			set fitsBelow [expr {$y1 + $H + $offs <= $sy1}]
+			switch $where {
+				left - right {
+					set y0 [Clamp $y0 $H $sy $sy1]
+					if {$where eq "left"} {
+						# links, sonst rechts, sonst an den linken Rand
+						if {$fitsLeft} {
+							set x0 [expr {$x0 - $W - $offs}]
+						} elseif {$fitsRight} {
+							set x0 [expr {$x1 + $offs}]
+						} else {
+							set x0 $sx
+						}
 					} else {
-						set x "+0"
+						# rechts, sonst links, sonst an den rechten Rand
+						if {$fitsRight} {
+							set x0 [expr {$x1 + $offs}]
+						} elseif {$fitsLeft} {
+							set x0 [expr {$x0 - $W - $offs}]
+						} else {
+							set x0 [expr {max($sx, $sx1 - $W)}]
+						}
 					}
-				} else {
-					# try right, then left if out, then 0 if out
-					if {$x1 + $w + $el + $er + $offs <= $sw} {
-						set x +[expr {$x1 + $offs}]
-					} elseif {$x0 >= $w + $el + $er + $offs} {
-						set x +[expr {$x0 - $w - $el - $er - $offs}]
-					} else {
-						set x "-0"
-					}
 				}
-			} else { ;# if {$where eq "below" || $where eq "above"}
-				set x "+$x0"
-				if {$windowingsystem ne "win32"} {
-					if {$x0 + $w > $sw}	{ set x "-0"; set x0 [expr {$sw - $w}] }
-					if {$x0 < 0}	      { set x "+0" }
-				}
-				if {$where eq "above"} {
-					# try top, then bottom, then 0
-					if {$h + $et + $eb + $offs <= $y0} {
-						set y +[expr {$y0 - $h - $et - $eb - $offs}]
-					} elseif {$y1 + $h + $et + $eb + $offs <= $sh} {
-						set y +[expr {$y1 + $offs}]
+				default {
+					set x0 [Clamp $x0 $W $sx $sx1]
+					if {$where eq "above"} {
+						# oben, sonst unten, sonst an den oberen Rand
+						if {$fitsAbove} {
+							set y0 [expr {$y0 - $H - $offs}]
+						} elseif {$fitsBelow} {
+							set y0 [expr {$y1 + $offs}]
+						} else {
+							set y0 $sy
+						}
 					} else {
-						set y "+0"
-					}
-				} else {
-					# try bottom, then top, then 0
-					if {$y1 + $h + $et + $eb + $offs <= $sh} {
-						set y +[expr {$y1 + $offs}]
-					} elseif {$y0 >= $h + $et + $eb + $offs} {
-						set y +[expr {$y0 - $h - $et - $eb - $offs}]
-					} else {
-						set y "-0"
+						# unten, sonst oben, sonst an den unteren Rand
+						if {$fitsBelow} {
+							set y0 [expr {$y1 + $offs}]
+						} elseif {$fitsAbove} {
+							set y0 [expr {$y0 - $H - $offs}]
+						} else {
+							set y0 [expr {max($sy, $sy1 - $H)}]
+						}
 					}
 				}
 			}
 		}
 	}
-	if {$windowingsystem eq "aqua"} {
+
+	if {[tk windowingsystem] eq "aqua"} {
 		# Avoid the native menu bar which sits on top of everything.
-		scan $y "%d" y0
-		if {0 <= $y0 && $y0 < 22} { set y "+22" }
+		if {0 <= $y0 && $y0 < 22} { set y0 22 }
 	}
 
-	return [list $x $y $w $h]
+	return [list "+$x0" "+$y0" $w $h]
 }
 
 

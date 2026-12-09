@@ -4580,6 +4580,80 @@ set r""" % (self.T, self.T, self.T)).split()
                 self.assertEqual(int(treffer.group(1)), int(rahmen) - int(kopf))
 
 
+class TestMonitore(unittest.TestCase):
+    """Platzierung je Monitor (::scidc::tk::wm monitors, utils/place.tcl).
+
+    Tk kennt nur "winfo screenwidth" -- unter X11 die ganze Flaeche ueber
+    alle Monitore. Bis 26.12.09-b7 wurde darauf zentriert und begrenzt, und
+    die Hauptflaeche fuer Layouts war so breit wie beide Monitore zusammen.
+    Ausserdem lag ein auf das Elternfenster zentrierter Dialog um den
+    Ursprung der Arbeitsflaeche versetzt.
+
+    Die Faelle mit zwei Monitoren werden auf einem Monitor uebersprungen.
+    """
+
+    def setUp(self):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        ok, text = INSTANZ.roh("::scidc::tk::wm monitors")
+        self.assertTrue(ok, "kein Unterbefehl monitors: " + text)
+        self.monitore = [[int(v) for v in m.split()] for m in
+                         re.findall(r"\{([^{}]*)\}", text)] or [[int(v) for v in text.split()]]
+        INSTANZ.roh("destroy .probeMon")
+        INSTANZ.frage("toplevel .probeMon; pack [frame .probeMon.f -width 400 -height 200]; "
+                      "wm withdraw .probeMon; update")
+
+    def tearDown(self):
+        if INSTANZ is not None:
+            INSTANZ.roh("destroy .probeMon")
+
+    def platz(self, *args):
+        x, y, w, h = INSTANZ.frage("::util::place::geometry .probeMon " + " ".join(args)).split()
+        el, er, et, eb = (int(v) for v in INSTANZ.frage("winfo extents .probeMon").split())
+        return int(x), int(y), int(w) + el + er, int(h) + et + eb
+
+    def monitor_von(self, x):
+        for m in self.monitore:
+            if m[0] <= x < m[0] + m[2]:
+                return m
+        self.fail("kein Monitor bei x=%d: %s" % (x, self.monitore))
+
+    def zwei_monitore(self):
+        if len(self.monitore) < 2:
+            self.skipTest("nur ein Monitor")
+
+    def test_monitore_werden_gelesen(self):
+        breite, hoehe = (int(v) for v in INSTANZ.frage(
+            "list [winfo screenwidth .] [winfo screenheight .]").split())
+        self.assertTrue(self.monitore)
+        for x, y, w, h, primaer in self.monitore:
+            self.assertTrue(0 <= x and x + w <= breite and 0 <= y and y + h <= hoehe,
+                            (self.monitore, breite, hoehe))
+            self.assertIn(primaer, (0, 1))
+
+    def test_dialog_mittig_ueber_dem_elternfenster(self):
+        x, y, w, h = self.platz("-position center -parent .application")
+        px, py, pw, ph = (int(v) for v in INSTANZ.frage(
+            "list [winfo rootx .application] [winfo rooty .application] "
+            "[winfo width .application] [winfo height .application]").split())
+        self.assertLessEqual(abs((x + w / 2) - (px + pw / 2)), 1, (x, w, px, pw))
+        self.assertLessEqual(abs((y + h / 2) - (py + ph / 2)), 1, (y, h, py, ph))
+
+    def test_dialog_ohne_eltern_liegt_auf_einem_monitor(self):
+        self.zwei_monitore()
+        for pos in ("center", "top-center"):
+            x, y, w, h = self.platz("-position " + pos)
+            m = self.monitor_von(x)
+            self.assertLessEqual(x + w, m[0] + m[2], "%s ueber der Naht: x=%d w=%d %s" % (pos, x, w, m))
+
+    def test_hauptflaeche_ist_ein_monitor(self):
+        self.zwei_monitore()
+        INSTANZ.frage(".application.nb select .application.nb.board; update")
+        breite = int(INSTANZ.frage("::application::twm::workArea .application.nb.board").split()[0])
+        cx = int(INSTANZ.frage("expr {[winfo rootx .application] + [winfo width .application]/2}"))
+        self.assertLessEqual(breite, self.monitor_von(cx)[2])
+
+
 class TestVollbild(unittest.TestCase):
     """Vollbild ein und aus ueber das Menue (menu.tcl, CheckFullscreen).
 

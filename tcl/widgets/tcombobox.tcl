@@ -744,14 +744,17 @@ proc PlacePopdown {cb popdown} {
 		incr $var $delta
 	}
 
+	# Rand des Monitors unter dem Feld, nicht der ganzen Flaeche ueber alle
+	# Monitore (bis 26.12.09-b7)
+	lassign [::util::place::monitorAt $popdown $x $y] mx my mw mh
 	set H [winfo reqheight $popdown]
-	if {$y + $h + $H > [winfo screenheight $popdown]} {
+	if {$y + $h + $H > $my + $mh} {
 		set Y [expr {$y - $H}]
 	} else {
 		set Y [expr {$y + $h}]
 	}
-	if {$x + $w > [winfo screenwidth $popdown]} {
-		set x [expr {[winfo screenwidth $popdown] - $w}]
+	if {$x + $w > $mx + $mw} {
+		set x [expr {max($mx, $mx + $mw - $w)}]
 	}
 	wm geometry $popdown ${w}x${H}+${x}+${Y}
 }

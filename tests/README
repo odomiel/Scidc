@@ -457,6 +457,11 @@ minus Kopf; am alten Stand 16 Fehlschlaege) und TestVollbild (ein Klick
 hinein, ein Klick hinaus; laeuft **nur mit SCIDC_PRUEFE_VOLLBILD=1**, weil die
 Instanz dabei einen Monitor verdeckt -- am alten Stand "0 1": Fenster im
 Vollbild, Merker aus).
+Seit 26.12.09-b8: TestMonitore (::scidc::tk::wm monitors; ein Dialog
+"center" mit Elternfenster liegt mittig darueber; ohne Elternfenster und die
+Hauptflaeche fuer Layouts liegen auf einem Monitor -- die letzten beiden nur
+mit zwei Monitoren, sonst uebersprungen; am alten Stand drei Fehlschlaege:
+46,5 px Versatz, x=1646 ueber der Naht, Hauptflaeche 3789 px).
 
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine

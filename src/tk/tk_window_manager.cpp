@@ -43,6 +43,7 @@ static Tcl_Command tk_cmd = 0;
 # include <X11/Xlib.h>
 # include <X11/Xutil.h>
 # include <X11/Xatom.h>
+# include <dlfcn.h>
 
 
 // MWM decorations values
@@ -670,6 +671,110 @@ readFrameExtents(Tk_Window tkwin, Rect& result)
 }
 
 
+// Die Monitore des Bildschirms (RandR 1.5, XRRGetMonitors). Tk kennt nur
+// "winfo screenwidth" -- unter X11 die ganze Flaeche ueber alle Monitore,
+// gemessen 26.12.09 mit zwei Monitoren nebeneinander: 3840. Zentriert wurde
+// darauf, also ueber die Naht der beiden Monitore.
+//
+// libXrandr wird zur Laufzeit geladen: kein Header zum Bauen, keine weitere
+// Bibliothek im AppImage, und wo sie fehlt, gilt wie bisher die ganze Flaeche.
+// Die Struktur entspricht XRRMonitorInfo aus <X11/extensions/Xrandr.h>.
+namespace {
+
+struct RRMonitor
+{
+	Atom	name;
+	Bool	primary;
+	Bool	automatic;
+	int	noutput;
+	int	x;
+	int	y;
+	int	width;
+	int	height;
+	int	mwidth;
+	int	mheight;
+	XID*	outputs;
+};
+
+typedef RRMonitor* (*GetMonitorsProc)(Display*, Window, Bool, int*);
+typedef void (*FreeMonitorsProc)(RRMonitor*);
+
+} // namespace
+
+
+static Tcl_Obj*
+makeMonitor(int x, int y, int width, int height, bool primary)
+{
+	Tcl_Obj* objv[5] =
+	{
+		Tcl_NewIntObj(x),
+		Tcl_NewIntObj(y),
+		Tcl_NewIntObj(width),
+		Tcl_NewIntObj(height),
+		Tcl_NewBooleanObj(primary),
+	};
+
+	return Tcl_NewListObj(5, objv);
+}
+
+
+static Tcl_Obj*
+readMonitors(Tk_Window tkwin)
+{
+	static bool					loaded			= false;
+	static GetMonitorsProc	getMonitors		= nullptr;
+	static FreeMonitorsProc	freeMonitors	= nullptr;
+
+	if (!loaded)
+	{
+		loaded = true;
+
+		if (void* lib = dlopen("libXrandr.so.2", RTLD_LAZY | RTLD_LOCAL))
+		{
+			getMonitors = reinterpret_cast<GetMonitorsProc>(dlsym(lib, "XRRGetMonitors"));
+			freeMonitors = reinterpret_cast<FreeMonitorsProc>(dlsym(lib, "XRRFreeMonitors"));
+		}
+	}
+
+	Tcl_Obj* result = Tcl_NewListObj(0, nullptr);
+
+	if (getMonitors && freeMonitors)
+	{
+		Screen*		screen	= Tk_Screen(tkwin);
+		int			count		= 0;
+		RRMonitor*	monitors	= getMonitors(Tk_Display(tkwin), RootWindowOfScreen(screen), True, &count);
+
+		if (monitors)
+		{
+			for (int i = 0; i < count; ++i)
+			{
+				RRMonitor const& m = monitors[i];
+
+				if (m.width > 0 && m.height > 0)
+				{
+					Tcl_ListObjAppendElement(
+						nullptr, result, makeMonitor(m.x, m.y, m.width, m.height, m.primary));
+				}
+			}
+
+			freeMonitors(monitors);
+		}
+	}
+
+	Tcl_Size length = 0;
+	Tcl_ListObjLength(nullptr, result, &length);
+
+	if (length == 0)
+	{
+		Tcl_ListObjAppendElement(
+			nullptr, result, makeMonitor(0, 0, WidthOfScreen(Tk_Screen(tkwin)),
+															HeightOfScreen(Tk_Screen(tkwin)), true));
+	}
+
+	return result;
+}
+
+
 static void
 requestDesktopProperties(Tcl_Interp* ti, Tk_Window tkwin)
 {
@@ -753,7 +858,7 @@ static int
 cmdWM(ClientData, Tcl_Interp *ti, int objc, Tcl_Obj* const objv[])
 {
 	char const* Usage =	"Usage: ::scidc::tk::wm (frameless | splash | toolbar | menu | grid "
-								"| setLeader | map | raise | sync | desktop | ondesktop) <window> ...";
+								"| setLeader | map | raise | sync | desktop | ondesktop | monitors) <window> ...";
 
 	if (objc < 2)
 		return tcl_error(ti, Usage);
@@ -836,6 +941,13 @@ cmdWM(ClientData, Tcl_Interp *ti, int objc, Tcl_Obj* const objv[])
 		if (result.hasSize())
 			setResult(ti, result);
 
+		return TCL_OK;
+	}
+	else if (strcasecmp(subcmd, "monitors") == 0)
+	{
+#if !defined(__WIN32__) && !defined(__MacOSX__)
+		Tcl_SetObjResult(ti, readMonitors(tkwin));
+#endif
 		return TCL_OK;
 	}
 	else if (strcasecmp(subcmd, "extents") == 0)

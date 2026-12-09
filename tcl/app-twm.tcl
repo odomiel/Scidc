@@ -239,11 +239,16 @@ proc minWidth {} { ;# but not including "board"
 proc workArea {twm} {
 	variable [namespace parent]::Vars
 
+	# Flaeche des Monitors, auf dem das Hauptfenster liegt -- bis 26.12.09-b7
+	# die ganze Flaeche ueber alle Monitore (gemessen: 3836 statt 1916 im
+	# Vollbild, 3793 statt 1873 sonst). Ein Layout konnte damit breiter
+	# werden als ein Monitor.
+	lassign [::util::place::monitorOf .application] mx my mw mh
 	if {[::menu::fullscreen?]} {
-		set width [winfo screenwidth .application]
-		set height [winfo screenheight .application]
+		set width $mw
+		set height $mh
 	} else {
-		lassign [winfo workarea .application] _ _ ww wh
+		lassign [::util::place::area .application [expr {$mx + $mw/2}] [expr {$my + $mh/2}]] _ _ ww wh
 		lassign [winfo extents .application] ew1 ew2 eh1 eh2
 		set width [expr {$ww - $ew1 - $ew2}]
 		set height [expr {$wh - $eh1 - $eh2}]
@@ -334,15 +339,11 @@ proc geometry {{data {}}} {
 		set Vars(need:maxsize) 1
 	}
 
-	set geometry ${width}x${height}
-	if {$Vars(fullscreen) && ![::menu::fullscreen?]} {
-		incr incrH +4 ;# TODO why?
-		incr incrV -2 ;# TODO why?
-		set x [expr {([winfo screenwidth .application] - ($width + $incrH))/2}]
-		set y [expr {([winfo screenheight .application] - ($height + $incrV))/2}]
-		append geometry "+${x}+${y}"
-	}
-	wm geometry .application $geometry
+	# Hier stand ein Zentrieren nach dem Vollbild ("+4/-2, TODO why?"). Es lief
+	# nie: der Zweig oben setzt Vars(fullscreen) schon auf 0, bevor diese
+	# Stelle erreicht ist. Nach dem Vollbild stellt der Fenstermanager Lage
+	# und Groesse selbst wieder her (gemessen 26.12.09).
+	wm geometry .application ${width}x${height}
 
 	set resizeW [expr {$minwidth == 0 || $minwidth != $maxwidth}]
 	set resizeH [expr {$minheight == 0 || $minheight != $maxheight}]

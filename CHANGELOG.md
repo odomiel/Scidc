@@ -8,6 +8,18 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.09
 
+- **b8** – Paket 27, **Monitore**. Neuer Unterbefehl `::scidc::tk::wm monitors` (RandR 1.5,
+  `XRRGetMonitors`; `libXrandr.so.2` wird zur Laufzeit geladen, ohne sie gilt wie bisher die
+  ganze Fläche). `utils/place.tcl` platziert auf dem Monitor geschnitten mit der Arbeitsfläche
+  statt auf `winfo screenwidth` (zwei Monitore: 3840): Dialoge ohne Elternfenster und das
+  Hauptfenster beim Start lagen über der Naht bzw. wurden vom Fenstermanager an den Rand
+  geschoben, Begrenzen und Ausweichen rechneten mit beiden Monitoren. Dabei behoben: ein auf
+  das Elternfenster zentrierter Dialog lag um den Ursprung der Arbeitsfläche versetzt
+  (47/32 px). Die Hauptfläche für Layouts (`workArea`) ist der Monitor des Hauptfensters
+  (vorher 3789 px breit), Tooltips und Aufklapplisten bleiben auf ihrem Monitor. Das
+  Zentrieren nach dem Vollbild (`+4/-2`, „TODO why?“) war toter Code und ist entfernt.
+  Lage 3 `TestMonitore`.
+
 - **b7** – Paket 26. **Höhe der Rahmenköpfe** (`twm.tcl`, `FrameHeaderSize`): geschätzt 26 px,
   tatsächlich 28 (das ttk-Label gibt je Seite 2 px dazu, im Theme classic bestimmen die Knöpfe
   den Kopf) – jedes Layout speicherte die Inhaltshöhe 2 px zu groß. Jetzt wie `ConfigureLabelBar`

@@ -387,9 +387,17 @@ proc showvar {w var {i cursor} {font {}}} {
 }
 
 
+# Rechter und unterer Rand des Monitors, auf dem der Bezugspunkt liegt (bis
+# 26.12.09-b7 der ganzen Flaeche ueber alle Monitore: ein Tooltip am rechten
+# Rand des linken Monitors lag zur Haelfte auf dem anderen).
+proc MonitorBounds {w x y} {
+	lassign [::util::place::monitorAt $w $x $y] mx my mw mh
+	return [list $mx $my [expr {$mx + $mw}] [expr {$my + $mh}]]
+}
+
+
 proc updatePosition {w b} {
-	set screenw [winfo screenwidth $w]
-	set screenh [winfo screenheight $w]
+	lassign [MonitorBounds $w [winfo pointerx $w] [winfo pointery $w]] left top screenw screenh
 	set reqw [winfo reqwidth $b]
 	set reqh [winfo reqheight $b]
 
@@ -402,10 +410,10 @@ proc updatePosition {w b} {
 
 	set x [winfo pointerx $w]
 	# only readjust when we would appear right on the screen edge
-	if {$x < 0 && ($x + $reqw) > 0} {
-		set x 0
+	if {$x < $left && ($x + $reqw) > $left} {
+		set x $left
 	} elseif {($x < $screenw) && ($x + $reqw) > $screenw} {
-		set x [expr {$screenw - $reqw}]
+		set x [expr {max($left, $screenw - $reqw)}]
 	}
 
 	wm geometry $b +${x}+${y}
@@ -419,8 +427,13 @@ proc popup {w b {at {}}} {
 
 	if {$b ne $G(toplevel)} { tooltip off }
 
-	set screenw [winfo screenwidth $w]
-	set screenh [winfo screenheight $w]
+	if {$at eq "cursor"} {
+		lassign [winfo pointerxy $w] rx ry
+	} else {
+		set rx [expr {[winfo rootx $w] + [winfo width $w]/2}]
+		set ry [expr {[winfo rooty $w] + [winfo height $w]/2}]
+	}
+	lassign [MonitorBounds $w $rx $ry] left top screenw screenh
 	set reqw [winfo reqwidth $b]
 	set reqh [winfo reqheight $b]
 
@@ -431,21 +444,21 @@ proc popup {w b {at {}}} {
 		set y [expr {$py + 20}]
 		if {$py < $screenh && $y + $reqh > $screenh} {
 			# show above if we would be offscreen
-			set y [expr {max(0, [winfo pointery $w] - $reqh - 5)}]
+			set y [expr {max($top, [winfo pointery $w] - $reqh - 5)}]
 		}
 	} elseif {$at ne ""} {
 		set rooty [winfo rooty $w]
 		set y [expr {$rooty + [winfo vrooty $w] + [$w yposition $at] + 25}]
 		if {$rooty < $screenh && $y + $reqh > $screenh} {
 			# show above if we would be offscreen
-			set y [expr {max(0, [winfo rooty $w] + [$w yposition $at] - $reqh - 5)}]
+			set y [expr {max($top, [winfo rooty $w] + [$w yposition $at] - $reqh - 5)}]
 		}
 	} else {
 		set rooty [winfo rooty $w]
 		set y [expr {$rooty + [winfo vrooty $w] + [winfo height $w] + 5}]
 		if {$rooty < $screenh && $y + $reqh > $screenh} {
 			# show above if we would be offscreen
-			set y [expr {max(0, [winfo rooty $w] - $reqh - 5)}]
+			set y [expr {max($top, [winfo rooty $w] - $reqh - 5)}]
 		}
 	}
 
@@ -456,10 +469,10 @@ proc popup {w b {at {}}} {
 	}
 
 	# only readjust when we would appear right on the screen edge
-	if {$x < 0 && ($x + $reqw) > 0} {
-		set x 0
+	if {$x < $left && ($x + $reqw) > $left} {
+		set x $left
 	} elseif {($x < $screenw) && ($x + $reqw) > $screenw} {
-		set x [expr {$screenw - $reqw}]
+		set x [expr {max($left, $screenw - $reqw)}]
 	}
 
 	if {[tk windowingsystem] eq "aqua"} {

@@ -1862,8 +1862,9 @@ proc ComputeBoardSize {position board mode ext} {
 proc UseFullscreen? {} {
 	variable Priv
 
-	set sw [winfo screenwidth .application]
-	set sh [winfo screenheight .application]
+	# Masse des Monitors, nicht der ganzen Flaeche (bis 26.12.09-b7: mit zwei
+	# Monitoren nebeneinander war die Antwort immer ja)
+	lassign [::util::place::monitorOf .application] _ _ sw sh
 	return [expr {$sh + $Priv(minHeight) - $Priv(controls:height) <= $sw}]
 }
 
