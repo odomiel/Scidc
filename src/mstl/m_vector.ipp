@@ -478,7 +478,10 @@ void
 vector<T>::release()
 {
 	mstl::bits::destroy(pointer(begin()), pointer(end()));
-	delete this->m_start;
+	// Belegt wird mit operator new(n*sizeof(T)) (memblock). Bis 26.12.12
+	// stand hier "delete m_start": das rief bei Klassentypen den Destruktor
+	// des ersten, schon abgebauten Elements ein zweites Mal auf.
+	operator delete(this->m_start);
 	this->m_start = this->m_finish = this->m_end_of_storage = 0;
 }
 
@@ -619,11 +622,16 @@ vector<T>::insert(iterator position, Iterator first, Iterator last)
 	if (n == 0)
 		return;
 
-	if (size_type(this->m_end_of_storage - this->m_finish) >= n)
+	// Bis 26.12.12 verschob der Zweig mit ausreichender Kapazitaet die n
+	// Elemente *ab* position statt des Rests [position, end()) -- beim
+	// Anhaengen (position == end()) also unbelegten Speicher, der danach
+	// "abgebaut" wurde (free() auf Zufallswerte, im Programm ueber
+	// makeLangList beim Export mit Sprachauswahl), und in der Mitte gingen
+	// Elemente verloren. Angehaengt wird jetzt direkt; eingefuegt wird in
+	// der Mitte immer ueber einen neuen Block wie im Zweig darunter.
+	if (pointer(position) == this->m_finish && size_type(this->m_end_of_storage - this->m_finish) >= n)
 	{
-		mstl::uninitialized_move(const_pointer(position), const_pointer(position) + n, this->m_finish);
-		bits::destroy(pointer(position), pointer(position) + n);
-		this->m_finish = mstl::uninitialized_copy(first, last, pointer(position));
+		this->m_finish = mstl::uninitialized_copy(first, last, this->m_finish);
 	}
 	else
 	{
@@ -780,8 +788,17 @@ vector<T>::operator+=(vector const& v)
 
 #if HAVE_C11_MOVE_CONSTRCUTOR_AND_ASSIGMENT_OPERATOR
 
+// Bis 26.12.12 verschoben beide *this statt v: der Konstruktor lieferte
+// stets einen leeren Vektor (die Quelle behielt ihren Inhalt), die
+// Zuweisung blieb wirkungslos ("v = f()" liess v unveraendert). Jetzt wird
+// mit einem leeren Block getauscht; die Quelle ist danach leer, der alte
+// Inhalt des Ziels wird mit dem Zwischenwert abgebaut.
 template <typename T>
-inline vector<T>::vector(vector&& v) : memblock<T>(mstl::move(*this)) {}
+inline
+vector<T>::vector(vector&& v)
+{
+	((memblock<T>&)*this).swap((memblock<T>&)v);
+}
 
 
 template <typename T>
@@ -789,7 +806,12 @@ inline
 vector<T>&
 vector<T>::operator=(vector&& v)
 {
-	((memblock<T>&)*this) = mstl::move(*this);
+	if (this != &v)
+	{
+		vector tmp(mstl::move(v));
+		swap(tmp);
+	}
+
 	return *this;
 }
 

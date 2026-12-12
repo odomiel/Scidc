@@ -149,12 +149,17 @@ Consumer::setUsedLanguages(LanguageSet languages)
 		}
 	}
 
+	// Rueckfall: die erste gewuenschte, tatsaechlich benutzte Sprache jenseits
+	// der bevorzugten. Bis 26.12.12 stand hier zweimal "< empty()" statt
+	// "< size()" -- der Rueckfall griff nie. Erreichbar wurde das erst mit
+	// 26.12.12-b6: bis dahin kam die Sprachmenge aus dem SCI-Decoder leer an
+	// (Verschiebe-Konstruktor von mstl::vector).
 	if (m_relevantLangs.empty())
 	{
-		while (i < m_wantedLanguages.empty() && m_usedLanguages.find(m_wantedLanguages[i]) == e)
+		while (i < m_wantedLanguages.size() && m_usedLanguages.find(m_wantedLanguages[i]) == e)
 			++i;
 
-		if (i < m_wantedLanguages.empty())
+		if (i < m_wantedLanguages.size())
 		{
 			mstl::string const& lang = m_wantedLanguages[i];
 			m_relevantLangs[lang] = 0;

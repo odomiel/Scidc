@@ -129,14 +129,21 @@ inline
 memblock<T>&
 memblock<T>::operator=(memblock&& mb)
 {
+	// Bis 26.12.12 baute sich der Block ab und rief danach sich selbst wieder
+	// auf ("*this = mstl::move(mb)") -- eine endlose Rekursion, die nur
+	// verborgen blieb, weil vector und stack sich selbst als Argument
+	// uebergaben (siehe dort).
 	if (this != &mb)
 	{
-#if 0 // NOTE: since compiler version 8.1 this is not compiling anymore
-		memblock::~memblock();
-#else
-		this->memblock::~memblock();
-#endif
-		*this = mstl::move(mb);
+		operator delete(m_start);
+
+		m_start = mb.m_start;
+		m_finish = mb.m_finish;
+		m_end_of_storage = mb.m_end_of_storage;
+
+		mb.m_start = nullptr;
+		mb.m_finish = nullptr;
+		mb.m_end_of_storage = nullptr;
 	}
 	return *this;
 }

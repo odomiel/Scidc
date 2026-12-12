@@ -196,6 +196,12 @@ den Laeufer. Gebunden wird gegen dieselben .a wie cdb2sci.
   t_ring.cpp          mstl::ring (seit 26.12.12-b5): reserve() nach dem
                       Fuellen und schrittweise wie in CQL :sequence. Am
                       alten Stand Speicherzugriffsfehler
+  t_move.cpp          mstl-Container (seit 26.12.12-b6): Verschieben von
+                      vector, stack, set, map, hash und mstl::swap einer
+                      Struktur wie im Fenster-Manager; vector::insert eines
+                      Bereichs bei freier Kapazitaet (Anhaengen und Mitte).
+                      Am alten Stand Speicherzugriffsfehler bzw. free():
+                      invalid pointer
   t_transform.cpp     cql::transform (seit 26.12.12-b5): die Beispiele der
                       Hilfe zu Spiegelung, Verschiebung (Randregel) und
                       Farbwechsel, die Groesse der Transformationsmengen je
@@ -505,6 +511,19 @@ Seit 26.12.12-b5: die Transformationen (:flip..., :shift..., :flipcolor) und
 :inside -- 15 Faelle in TestCql, Untergrenze von TestCqlHilfe 196 (am Stand
 b4: 13 Fehlschlaege). Als Beispiel fuer "nicht umgesetzt" dient seither
 :following statt :flipcolor.
+
+Seit 26.12.12-b6 (mstl-Verschieben): TestSprachauswahl exportiert eine
+Partie mit "<de> ... <en> ..."-Kommentaren je nach SCI und SI4 mit
+{* 1}, {de 1}, {en 1} und dem Rueckfall {fr 1} {en 0} und liest das Ziel
+ohne Auswahl als PGN zurueck (der PGN-Export reicht die Auswahl nicht
+weiter). Am alten Stand fehlten mit jeder Auswahl alle Kommentare, und der
+vierte Export der Folge stuerzte ab. TestSvgVerlauf zeichnet ein SVG mit
+zwei Verlaeufen ueber ::scidc::tk::image create; am alten Stand ist das
+blau gefuellte Rechteck rot. Gefunden wurde der Absturz mit vorgeladenem
+ASan (LD_PRELOAD=.../libasan.so, ASAN_OPTIONS=detect_leaks=0:
+verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
+Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
+danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine

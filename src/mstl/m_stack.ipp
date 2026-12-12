@@ -30,11 +30,16 @@ inline typename stack<T>::iterator stack<T>::begin()					{ return this->m_start;
 template <typename T>
 inline typename stack<T>::const_iterator stack<T>::begin() const	{ return this->m_start; }
 
+// Ein leerer Stapel ohne Speicher fuehrt m_finish = (T*)0 - 1; daraus mit
+// "+ 1" wieder auf den Nullzeiger zu rechnen ist undefiniert (UBSan, seit
+// 26.12.12-b6 baut t_move.cpp einen solchen Stapel ab).
 template <typename T>
-inline typename stack<T>::iterator stack<T>::end()						{ return this->m_finish + 1; }
+inline typename stack<T>::iterator stack<T>::end()
+{ return this->m_start ? this->m_finish + 1 : this->m_start; }
 
 template <typename T>
-inline typename stack<T>::const_iterator stack<T>::end() const		{ return this->m_finish + 1; }
+inline typename stack<T>::const_iterator stack<T>::end() const
+{ return this->m_start ? this->m_finish + 1 : this->m_start; }
 
 
 template <typename T> inline stack<T>::stack() : memblock<T>((T*)(0) - 1) {}
@@ -268,8 +273,16 @@ stack<T>::swap(stack& v)
 
 #if HAVE_C11_MOVE_CONSTRCUTOR_AND_ASSIGMENT_OPERATOR
 
+// Wie bei vector verschoben beide bis 26.12.12 *this statt v. Ein leerer
+// Stapel hat m_finish == m_start - 1 (end() ist m_finish + 1); getauscht
+// wird deshalb mit einem echten leeren Stapel, nicht mit Nullzeigern.
 template <typename T>
-inline stack<T>::stack(stack&& v) : memblock<T>(mstl::move(*this)) {}
+inline
+stack<T>::stack(stack&& v)
+	:memblock<T>((T*)(0) - 1)
+{
+	swap(v);
+}
 
 
 template <typename T>
@@ -277,7 +290,12 @@ inline
 stack<T>&
 stack<T>::operator=(stack&& v)
 {
-	((memblock<T>&)*this) = mstl::move(*this);
+	if (this != &v)
+	{
+		stack tmp(mstl::move(v));
+		swap(tmp);
+	}
+
 	return *this;
 }
 

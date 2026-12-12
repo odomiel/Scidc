@@ -8,6 +8,29 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.12
 
+- **b6** – Paket 34. **mstl: Verschieben, `vector::insert`, `release`; Export mit Sprachauswahl.**
+  `mstl::vector` und `mstl::stack` verschoben bis b5 `*this` statt des Arguments: der
+  Verschiebe-Konstruktor lieferte einen leeren Container, die Verschiebe-Zuweisung tat nichts,
+  `memblock::operator=(&&)` rief sich selbst auf. `set`, `pvector`, `chunk_vector` und `hash` erbten
+  das; `hash` (`m_hash.ipp`) verschob dazu Größe und Verkettung, aber nicht die Buckets, und geht
+  jetzt über `swap`. Die Bestandsaufnahme zur Laufzeit (Lage 2 und ganze Lage 3) fand drei
+  erreichte Stellen: der Rücksetzer `m_gradient = gradient()` in `svg_parser.cpp` (jeder weitere
+  Verlauf erbte die Farbstopps der vorigen), `Node::makeSnapshot` in `tk_twm.cpp` (`mstl::swap`
+  leerte die Größenliste eines Snapshots – nach Quelltext, am Programm nicht nachgemessen) und
+  `setUsedLanguages(mstl::move(langs))` im SCI-Decoder (die Sprachmenge kam leer an, mit
+  Sprachauswahl fielen beim Export nach SCI/SI3/SI4 **alle** Kommentare weg). Im Consumer stand der
+  Rückfall auf eine nicht bevorzugte Sprache zweimal als `< empty()` statt `< size()` und griff nie.
+  Beim Messen gefunden, mit vorgeladenem `libasan.so`: `vector::insert` eines Bereichs verschob bei
+  ausreichender Kapazität die n Elemente *ab* der Einfügestelle statt des Rests – beim Anhängen
+  unbelegte Bytes, die danach abgebaut wurden (`makeLangList`: `langs += languages`; der zweite
+  Export mit Sprachauswahl nach SI4 stürzte ab). `vector::release` gab mit `delete m_start` statt
+  `operator delete` frei (bei Klassentypen zweiter Destruktoraufruf des ersten Elements), und die
+  Symbolzeilen von `mstl::backtrace` standen ohne Nullabschluss, `strstr` las beim Aufbereiten jeder
+  Ausnahme dahinter. `stack::end()` rechnet bei leerem Stapel ohne Speicher nicht mehr auf den
+  Nullzeiger zurück (UBSan). Neu `src/tests/t_move.cpp` (11 Fälle), Lage 3 `TestSprachauswahl`
+  und `TestSvgVerlauf`. Am alten Stand: Lage 2 Speicherzugriffsfehler bzw. `free(): invalid
+  pointer`, SVG rot statt blau, Export ohne Kommentare. Der PGN-Export reicht die Sprachauswahl
+  weiterhin nicht weiter (unverändert).
 - **b5** – Paket 33. **CQL-Transformationen; Absturz bei `:sequence`.**
   `:flipcolor`, `:flip`/`:flipdihedral`, `:fliphorizontal`, `:flipvertical`, `:flipdiagonal`,
   `:flipoffdiagonal`, `:shift`, `:shifthorizontal`, `:shiftvertical`, `:shiftdiagonal`,

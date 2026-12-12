@@ -96,6 +96,7 @@ TEST_SRC = \
 	tests/t_pawn_count.cpp \
 	tests/t_transform.cpp \
 	tests/t_ring.cpp \
+	tests/t_move.cpp \
 
 # tkRangeList.c gehoert zum Text-Widget (libTkText.a); fuer t_range_list
 # wird nur diese eine Datei uebersetzt, das Widget selbst braucht Tk.

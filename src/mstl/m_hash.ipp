@@ -644,13 +644,12 @@ hash<K,V>::operator[](key_type const& i)
 template <typename K, typename V>
 inline
 hash<K,V>::hash(hash&& h)
-	:m_size(h.m_size)
-	,m_modulo(h.m_modulo)
-	,m_used(h.m_used)
-	,m_first(h.m_first)
-	,m_last(h.m_last)
-	,m_buckets(mstl::move(h.m_buckets))
+	:hash()
 {
+	// Die Quelle bleibt als leere, gueltige Tabelle zurueck. Bis 26.12.12
+	// behielt sie Groesse und Verkettung, waehrend die Buckets wanderten --
+	// verborgen nur, weil das Verschieben eines mstl::vector wirkungslos war.
+	swap(h);
 }
 
 
@@ -661,12 +660,8 @@ hash<K,V>::operator=(hash&& h)
 {
 	if (this != &h)
 	{
-		m_size = h.m_size;
-		m_modulo = h.m_modulo;
-		m_used = h.m_used;
-		m_first = h.m_first;
-		m_last = h.m_last;
-		m_buckets = mstl::move(h.m_buckets);
+		hash tmp(mstl::move(h));
+		swap(tmp);
 	}
 
 	return *this;

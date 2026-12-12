@@ -2694,6 +2694,113 @@ class TestNagUmlauf(unittest.TestCase):
         self.assertEqual(self.umlauf(TestDatenbank.datei(self, "nag1", "pgn"), 2), erwartet)
 
 
+class TestSprachauswahl(unittest.TestCase):
+    """Export nach SCI und SI4 mit Sprachauswahl (seit 26.12.12-b6).
+
+    Bis b5 kam die Menge der benutzten Sprachen aus dem SCI-Decoder leer
+    beim Consumer an -- mstl::vector verschob *this statt des Arguments.
+    Mit einer Sprachauswahl fielen dadurch *alle* Kommentare weg. Der
+    Rueckfall auf eine nicht bevorzugte Sprache ({fr 1} {en 0}) griff
+    ausserdem nie: dort stand "< empty()" statt "< size()".
+    Der PGN-Export reicht die Auswahl nicht weiter; gemessen wird deshalb
+    ueber das Ziel und dessen Rueckexport ohne Auswahl.
+    """
+
+    PGN = """[Event "L"]
+[Site "?"]
+[Date "2026.12.12"]
+[Round "1"]
+[White "W"]
+[Black "S"]
+[Result "*"]
+
+1. e4 { <de> Hallo <en> Hello} e5 { <de> Gut} *
+"""
+
+    ERWARTET = {
+        "{* 1}": "1.e4 {<de> Hallo <en> Hello} 1...e5 {<de> Gut} *",
+        "{de 1}": "1.e4 {Hallo} 1...e5 {Gut} *",
+        "{en 1}": "1.e4 {Hello} 1...e5 *",
+        "{fr 1} {en 0}": "1.e4 {Hello} 1...e5 *",
+    }
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+        with open(self.pgn, "w", encoding="utf-8") as f:
+            f.write(self.PGN)
+
+    def test_auswahl_je_zielformat(self):
+        quelle = TestDatenbank.datei(self, "sprachen", "sci")
+        TestDatenbank.anlegen(self, quelle)
+        try:
+            INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                          % (quelle, self.pgn))
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % quelle)
+
+        INSTANZ.frage("::application::database::openBase .application {%s} no" % quelle)
+        try:
+            n = 0
+            for endung in ("sci", "si4"):
+                for auswahl, erwartet in self.ERWARTET.items():
+                    n += 1
+                    with self.subTest(endung=endung, auswahl=auswahl):
+                        ziel = TestDatenbank.datei(self, "sprache%d" % n, endung)
+                        aus = TestDatenbank.datei(self, "sprache%d" % n, "pgn")
+                        self.assertEqual(INSTANZ.frage(
+                            "::scidc::view::export {%s} Normal 0 {%s} 3 0 utf-8 0 {} {%s} "
+                            "::probeProgress {} ::probeLog {}" % (quelle, ziel, auswahl)), "1 0")
+                        INSTANZ.frage("::application::database::openBase .application {%s} no"
+                                      % ziel)
+                        try:
+                            INSTANZ.frage(
+                                "::scidc::view::export {%s} Normal 0 {%s} 3 0 utf-8 0 {} {} "
+                                "::probeProgress {} ::probeLog {}" % (ziel, aus))
+                        finally:
+                            INSTANZ.roh("::application::database::closeBase .application {%s}"
+                                        % ziel)
+                        with open(aus, encoding="utf-8") as f:
+                            zeilen = [z for z in f.read().splitlines() if z.startswith("1.")]
+                        self.assertEqual(zeilen, [erwartet])
+        finally:
+            INSTANZ.roh("::application::database::closeBase .application {%s}" % quelle)
+
+
+class TestSvgVerlauf(unittest.TestCase):
+    """Zwei Verlaeufe in einer SVG-Datei (seit 26.12.12-b6).
+
+    svg_parser.cpp setzt den Verlauf nach jedem </linearGradient> mit
+    "m_gradient = gradient()" zurueck. Das war bis b5 wirkungslos (die
+    Verschiebe-Zuweisung von mstl::vector tat nichts): jeder weitere
+    Verlauf erbte die Farbstopps der vorigen, das blaue Rechteck wurde rot.
+    """
+
+    SVG = ('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" '
+           'viewBox="0 0 20 20"><defs>'
+           '<linearGradient id="r" x1="0" y1="0" x2="1" y2="0">'
+           '<stop offset="0" stop-color="#ff0000"/><stop offset="1" stop-color="#ff0000"/>'
+           '</linearGradient>'
+           '<linearGradient id="b" x1="0" y1="0" x2="1" y2="0">'
+           '<stop offset="0" stop-color="#0000ff"/><stop offset="1" stop-color="#0000ff"/>'
+           '</linearGradient>'
+           '</defs><rect x="0" y="0" width="20" height="20" fill="url(#b)"/></svg>')
+
+    def setUp(self):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+
+    def test_zweiter_verlauf_hat_eigene_farben(self):
+        try:
+            self.assertEqual(INSTANZ.frage(
+                "set ::svgProbe {%s}; "
+                "image create photo ::svgProbeImg -width 20 -height 20; "
+                "::scidc::tk::image create ::svgProbe ::svgProbeImg; "
+                "list [::svgProbeImg get 3 10] [::svgProbeImg get 16 10]" % self.SVG),
+                "{0 0 255} {0 0 255}")
+        finally:
+            INSTANZ.roh("catch {image delete ::svgProbeImg}; unset -nocomplain ::svgProbe")
+
+
 class TestEngineKommentare(unittest.TestCase):
     """Kommentare aus Engine-Turnieren (Arena, CCRL) werden zu Zuginfos.
 

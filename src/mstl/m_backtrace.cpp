@@ -590,7 +590,7 @@ mstl::backtrace::symbols_gdb()
 			unsigned in_len = ::strlen(in_pos);
 
 			m_addresses[m_nframes] = 0;
-			m_symbols[m_nframes] = m_allocator->alloc(at_len + in_len + 4);
+			m_symbols[m_nframes] = m_allocator->alloc(at_len + in_len + 5);
 
 			char* s = m_symbols[m_nframes];
 			::memcpy(s, in_pos, in_len);
@@ -601,6 +601,7 @@ mstl::backtrace::symbols_gdb()
 			s += at_len;
 			*s++ = ']';
 			*s++ = '\n';
+			*s = '\0';	// text_write sucht mit strstr (bis 26.12.12 ohne Abschluss)
 
 			if (++m_nframes == sizeof(m_symbols)/sizeof(m_symbols[0]))
 				return true;
@@ -729,7 +730,7 @@ mstl::backtrace::symbols_linux()
 		}
 		else
 		{
-			m_symbols[m_nframes] = m_allocator->alloc(func.size() + file.size() + 4);
+			m_symbols[m_nframes] = m_allocator->alloc(func.size() + file.size() + 5);
 
 			char* s = m_symbols[m_nframes];
 			::memcpy(s, func, func.size());
@@ -740,6 +741,7 @@ mstl::backtrace::symbols_linux()
 			s += file.size();
 			*s++ = ']';
 			*s++ = '\n';
+			*s = '\0';
 		}
 
 		++m_nframes;
@@ -801,9 +803,10 @@ mstl::backtrace::symbols()
 
 		if (sz)
 		{
-			m_symbols[i] = m_allocator->alloc(sz);
+			m_symbols[i] = m_allocator->alloc(sz + 1);
 			::memcpy(m_symbols[i], nmbuf, sz - 1);
 			m_symbols[i][sz - 1] = '\n';
+			m_symbols[i][sz] = '\0';
 		}
 		else
 		{
