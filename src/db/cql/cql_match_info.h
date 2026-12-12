@@ -32,7 +32,7 @@
 #include "m_match.h"
 #include "m_bitset.h"
 
-namespace db   { class GameInfo; }
+namespace db   { class GameInfo; class TagSet; }
 namespace mstl { class bitset; }
 
 namespace cql {
@@ -464,6 +464,31 @@ private:
 	db::rating::Type	m_ratingType;
 	unsigned				m_min;
 	unsigned				m_max;
+};
+
+// :tag -- ein Tag der Partiedaten, dessen Name passt (leer = jeder) und
+// dessen Wert das Muster trifft (ohne Muster: jeder Wert). Die Tags setzt
+// der Treiber je Partie ueber Match::setTags (Section_Tags).
+class Tag : public Match
+{
+public:
+
+	Tag(mstl::string const& name, mstl::string const& value, bool hasValue, bool ignoreCase);
+
+	bool match(GameInfo const& info, Variant variant, unsigned gameNumber) override;
+
+	static void setCurrent(db::TagSet const* tags);
+
+private:
+
+	bool matchValue(mstl::string const& value) const;
+
+	mstl::string	m_name;
+	mstl::pattern	m_value;
+	bool				m_hasValue;
+	bool				m_ignoreCase;
+
+	static db::TagSet const* m_current;
 };
 
 // :annotator "" -- Partien ohne Kommentator

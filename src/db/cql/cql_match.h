@@ -39,6 +39,7 @@ namespace db
 	class GameInfo;
 	class Board;
 	class Move;
+	class TagSet;
 }
 
 namespace cql {
@@ -59,6 +60,7 @@ public:
 		Section_Positions	= 1 << 2,
 		Section_Comments	= 1 << 3,
 		Section_Flags		= 1 << 4,
+		Section_Tags		= 1 << 5,	///< PGN-Tags der Partiedaten (:tag), seit 26.12.12
 	};
 
 	typedef mstl::pair<char const*, char const*> Range;
@@ -85,6 +87,10 @@ public:
 	/// Use this method only if any comment should be matched.
 	/// Use only if comment section is involved.
 	bool matchComments(char const* data, unsigned length);
+
+	/// PGN-Tags der aktuellen Partie fuer ":tag" (Section_Tags); gilt bis
+	/// zum naechsten Aufruf. Ohne Tags trifft ":tag" nie.
+	static void setTags(db::TagSet const* tags);
 
 	/// Use this method at start of game. Returns false if never matching.
 	/// Use only if game information section is involved.
@@ -138,7 +144,15 @@ private:
 
 	char const* parseAnd(char const* s, Error& error);
 	char const* parseBody(char const* s, Error& error);
-	char const* parseMatchList(char const* s, Error& error, bool isOr);
+	enum ListMode { List_And, List_Or, List_Xor };
+
+	char const* parseMatchList(char const* s, Error& error, ListMode mode);
+	char const* parseXor(char const* s, Error& error);
+	char const* parseCond(char const* s, Error& error);
+	char const* parseEitherColor(char const* s, Error& error);
+	char const* parseTag(char const* s, Error& error);
+	char const* applyEitherColor(char const* start, Error& error,
+											unsigned nInfo, unsigned nLogical, unsigned nPositions);
 	char const* parseSubMatch(char const* s, Error& error, Match& sub);
 	void negateLast(Match& sub);
 	char const* parseAnnotator(char const* s, Error& error);
@@ -216,6 +230,8 @@ private:
 	bool						m_finalOnly;
 	bool						m_isStandard;
 	bool						m_proceed;
+	bool						m_eitherColor;			// :eithercolor in der laufenden Liste
+	bool						m_ignoreEitherColor;	// Liste ist schon eine der beiden Farben
 	unsigned					m_sections;
 	unsigned					m_idn;
 	MatchLogicalList		m_matchLogicalList;

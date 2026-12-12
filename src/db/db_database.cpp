@@ -780,6 +780,32 @@ Database::getTags(unsigned index, TagSet& tags, bool invert) const
 
 
 void
+Database::removeInfoTags(unsigned index, TagSet& tags) const
+{
+	M_REQUIRE(isOpen());
+	M_REQUIRE(index < countGames());
+
+	GameInfo const& info = gameInfo(index);
+
+	// wie getTags(.., false), nur ohne die Tags erst aus dem Index aufzubauen
+	tag::TagSet infoTags = m_codec->tagFilter(DatabaseCodec::GameTags, tags);
+
+	rating::Type whiteRatingType = info.ratingType(color::White);
+	rating::Type blackRatingType = info.ratingType(color::Black);
+
+	if (whiteRatingType != rating::Any)
+		infoTags.set(rating::toWhiteTag(whiteRatingType));
+	if (blackRatingType != rating::Any)
+		infoTags.set(rating::toBlackTag(blackRatingType));
+
+	// die Positionsnummer steht im Index; der Tag wird beim Laden ergaenzt
+	infoTags.set(tag::Idn);
+
+	tags.remove(infoTags);
+}
+
+
+void
 Database::getInfoTags(unsigned index, TagSet& tags) const
 {
 	M_REQUIRE(isOpen());

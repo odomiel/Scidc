@@ -5301,6 +5301,148 @@ class TestCqlSpielinfo(unittest.TestCase):
                 self.assertIn("CQL %s at" % art, text)
 
 
+class TestCqlLogik(unittest.TestCase):
+    """Logik der Match-Liste und :tag, seit 26.12.12-b9.
+
+    Bis b8 meldeten :xor, :cond, :eithercolor und :tag Invalid_Keyword, die
+    Gruppe "( :schluessel ... )" Keyword_Position_Expected, und
+    ":result 1-0, 0-1" scheiterte am Leerzeichen nach dem Komma. :tag wird an
+    einer Scidb- und einer Scid-4-Datenbank geprueft: welche Tags der Index
+    fuehrt und welche die Partiedaten, legt der Codec fest. Beim Laden
+    ergaenzte Tags (Opening aus der ECO-Einordnung, StartPosition aus der
+    Positionsnummer) zaehlen nicht.
+    """
+
+    PGN = """[Event "A"]
+[Site "?"]
+[Date "2010.10.05"]
+[Round "3"]
+[White "W1"]
+[Black "B1"]
+[Result "1-0"]
+[WhiteElo "2600"]
+[BlackElo "2400"]
+[WhiteCountry "GER"]
+[Source "Archiv"]
+[WhiteTeamCountry "USA"]
+
+1. e4 e5 1-0
+
+[Event "B"]
+[Site "?"]
+[Date "2010.11.01"]
+[Round "?"]
+[White "W2"]
+[Black "B2"]
+[Result "0-1"]
+[WhiteElo "2000"]
+[BlackTeamCountry "USA"]
+
+1. d4 d5 0-1
+
+[Event "C"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "W3"]
+[Black "B3"]
+[Result "*"]
+
+1. c4 *
+"""
+
+    # A: 1-0, W1 2600 gegen B1 2400, GER, Runde 3, Tags Source und
+    # WhiteTeamCountry; B: 0-1, W2 2000 gegen B2, Tag BlackTeamCountry;
+    # C: offen, Runde 1, keine zusaetzlichen Tags
+    FAELLE = [
+        ("(match :xor ((match :result 1-0) (match :country GER)))", "0"),
+        ("(match :xor ((match :result 1-0) (match :result 0-1)))", "2"),
+        ("(match :xor ((match :result 1-0) (match :date *)))", "1"),
+        ("(match :cond ((match :result 1-0) (match :whiteplayer W1)"
+         " (match :result 0-1) (match :blackplayer B2)))", "2"),
+        ("(match :cond ((match :result 1-0) (match :whiteplayer W9)"
+         " (match :result 0-1) (match :blackplayer B2)))", "1"),
+        ("(match :cond (match :result 1-0) (match :whiteplayer W1)"
+         " (match) (match :round 1))", "2"),
+        ("(match :cond (match :result 1-0) (match :whiteplayer W1)"
+         " (match :round 1))", "2"),
+        ("(match :cond (match :result 1-0))", "1"),
+        ("(match :eithercolor :result 1-0 :whiteplayer W1)", "1"),
+        ("(match :eithercolor :result 1-0 :whiteplayer B2)", "1"),
+        ("(match :eithercolor :result 0-1 :whiteplayer W1)", "0"),
+        ("(match :result 1-0 :whiteplayer B2)", "0"),
+        ("(match :result 0-1 :blackelo >=2500 :whiteelo <=2400)", "0"),
+        ("(match :result 0-1 :blackelo >=2500 :whiteelo <=2400"
+         " :eithercolor)", "1"),
+        ("(match ( :result 0-1 :blackelo >=2500 :whiteelo <=2400"
+         " :eithercolor))", "1"),
+        ("(match :round 3 ( :result 0-1 :eithercolor))", "1"),
+        ("(match :round 1 ( :result 0-1 :eithercolor))", "0"),
+        ("(match ( :round 3 ) ( :country GER ))", "1"),
+        ("(match :result 1-0, 0-1)", "2"),
+        ("(match :tag Source)", "1"),
+        ("(match :tag WhiteTeamCountry USA)", "1"),
+        ("(match :tag WhiteTeamCountry usa)", "1"),
+        ("(match :tag WhiteTeamCountry \"usa\")", "0"),
+        ("(match :tag * USA)", "2"),
+        ("(match :tag *)", "2"),
+        ("(match :tag * :not)", "1"),
+        ("(match !:tag *)", "1"),
+        ("(match :tag Event)", "0"),
+        ("(match :tag Opening)", "0"),
+        ("(match :tag StartPosition)", "0"),
+        ("(match :tag Source :tag BlackTeamCountry)", "0"),
+        ("(match :or ((match :tag Source) (match :tag BlackTeamCountry)))", "2"),
+    ]
+
+    ABSAGEN = [
+        ("(match :xor ((match :result 1-0) (position :check)))", "Keyword_Match_Expected"),
+        ("(match :eithercolor (position :check))", "Keyword_Not_Implemented"),
+        ("(match :cond)", "Left_Parenthesis_Expected"),
+        ("(match :tag 1x)", "Invalid_Tag_Name"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        cls.pgn = os.path.join(INSTANZ.heim, "cqllogik.pgn")
+        with open(cls.pgn, "w", encoding="utf-8") as f:
+            f.write(cls.PGN)
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        cls.ziele = []
+        for endung in ("sci", "si4"):
+            ziel = os.path.join(INSTANZ.heim, "cqllogik." + endung)
+            INSTANZ.frage("::scidc::db::new {%s} Normal 0" % ziel)
+            INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (ziel, ziel))
+            INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                          % (ziel, cls.pgn))
+            cls.ziele.append(ziel)
+
+    @classmethod
+    def tearDownClass(cls):
+        for ziel in cls.ziele:
+            INSTANZ.roh("::scidc::db::close {%s}" % ziel)
+
+    def cql(self, ziel, abfrage):
+        return INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}" % (ziel, abfrage))
+
+    def test_abfragen(self):
+        for ziel in self.ziele:
+            for abfrage, erwartet in self.FAELLE:
+                with self.subTest(ziel=os.path.basename(ziel), abfrage=abfrage):
+                    self.assertEqual(self.cql(ziel, abfrage), (True, erwartet))
+
+    def test_absagen(self):
+        ziel = self.ziele[0]
+        for abfrage, fehler in self.ABSAGEN:
+            with self.subTest(abfrage=abfrage):
+                ok, text = self.cql(ziel, abfrage)
+                self.assertFalse(ok, text)
+                self.assertIn("CQL " + fehler, text)
+
+
 class TestCqlHilfe(unittest.TestCase):
     """Jedes Beispiel der CQL-Hilfe endet geordnet, seit 26.12.12-b3.
 
@@ -5320,9 +5462,9 @@ class TestCqlHilfe(unittest.TestCase):
     # Untergrenzen: weniger Beispiele hiesse, der Sammler greift nicht mehr;
     # weniger Treffer, dass ein Leserzweig wieder bricht.
     MINDESTENS_BEISPIELE = 320
-    MINDESTENS_ZAHLEN = 220     # b3: 143, b4 (:pawncount & Co.): 171,
+    MINDESTENS_ZAHLEN = 228     # b3: 143, b4 (:pawncount & Co.): 171,
                                 # b5 (Transformationen): 196,
-                                # b8 (Match-Liste): 220
+                                # b8 (Match-Liste): 220, b9 (Logik): 228
 
     @classmethod
     def setUpClass(cls):

@@ -8,6 +8,21 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.12
 
+- **b9** – Paket 37. **CQL-Match-Liste: Logik und `:tag`.** Hilfebeispiele 229 statt 221 von 329.
+  Neu: `:xor` (genau eine Unterliste trifft; über Stellungslisten `Keyword_Not_Implemented`),
+  `:cond` (Paare aus Bedingung und Ausdruck, direkt oder in einer umschließenden Klammer; bei
+  ungerader Zahl ist die letzte Liste die Vorgabe), Gruppen `( :schlüssel … )` in derselben Liste
+  (bis b8 `Keyword_Position_Expected`), `:eithercolor` (die Liste bzw. Gruppe wird ein zweites Mal
+  mit Farbwechsel gelesen und beide Lesarten mit „oder“ verbunden; die einfarbigen Schlüssel
+  `:white*`/`:black*` folgen dazu über `colorBit` dem Farbwechsel des Kontexts, wie `:result` seit b5)
+  und `:tag Name|* [Muster]` für die Tags der Partiedaten. Der Treiber (`matchGameCql`) lädt dafür
+  die Partie (`Section_Tags`) und übergibt nur, was der Index nicht führt
+  (`Database::removeInfoTags`, dazu die beim Laden ergänzte `StartPosition`); ebenso zählen
+  berechnete Tags (`Opening` aus der ECO-Einordnung) nicht. Gemessen an SCI und SI4.
+  `:result 1-0, 0-1` scheiterte am Leerzeichen nach dem Komma. Nebenbei: `Match(bool)` ließ
+  `m_proceed` uninitialisiert, und `~Match` gab die Logik-Unterlisten nicht frei.
+  Lage 3: `TestCqlLogik` (32 Fälle an zwei Formaten, vier Absagen), am alten Stand 64 rot;
+  `TestCqlHilfe.MINDESTENS_ZAHLEN` 228.
 - **b8** – Paket 36. **CQL-Match-Liste (Spielinfos).** Hilfebeispiele 221 statt 196 von 329.
   Leser: Datumsbereiche nach der Hilfe zu `:date` (`a .. b`, zwei Daten in beliebiger Reihenfolge,
   `>=`/`>`/`<`/`<=`, `*`, `-`/Gedankenstrich, bloßes Jahr) – vorher musste `..` direkt am Datum

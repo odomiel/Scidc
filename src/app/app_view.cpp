@@ -449,19 +449,36 @@ static bool
 matchGameCql(cql::Match& match, Database& db, unsigned index, variant::Type variant)
 {
 	GameInfo const& info = db.gameInfo(index);
+	unsigned sections = match.sections();
+	Game game;
+	bool loaded = false;
+	TagSet tags;
+
+	// ":tag" (seit 26.12.12) braucht die Tags der Partiedaten; uebergeben
+	// werden nur die, die der Index nicht fuehrt
+	if (sections & cql::Match::Section_Tags)
+	{
+		if (db.loadGame(index, game) != load::Ok)
+			return false;
+
+		loaded = true;
+		tags = game.tags();
+		db.removeInfoTags(index, tags);
+	}
+
+	cql::Match::setTags(loaded ? &tags : 0);
 
 	// setzt auch den Zustand der Stellungslisten zurueck
-	if (!match.match(info, variant, index))
-		return false;
+	bool matches = match.match(info, variant, index);
+	cql::Match::setTags(0);
 
-	unsigned sections = match.sections();
+	if (!matches)
+		return false;
 
 	if (!(sections & (cql::Match::Section_Positions | cql::Match::Section_Moves)))
 		return true;
 
-	Game game;
-
-	if (db.loadGame(index, game) != load::Ok)
+	if (!loaded && db.loadGame(index, game) != load::Ok)
 		return false;
 
 	game.moveToMainlineStart();

@@ -28,6 +28,7 @@
 
 #include "db_game_info.h"
 #include "db_player.h"
+#include "db_tag_set.h"
 
 #include "m_utility.h"
 
@@ -359,6 +360,61 @@ RatingDifference::match(GameInfo const& info, Variant variant, unsigned gameNumb
 
 	unsigned diff = w > b ? w - b : b - w;
 	return m_min <= diff && diff <= m_max;
+}
+
+
+db::TagSet const* info::Tag::m_current = 0;
+
+
+info::Tag::Tag(mstl::string const& name, mstl::string const& value, bool hasValue, bool ignoreCase)
+	:m_name(name)
+	,m_value(value)
+	,m_hasValue(hasValue)
+	,m_ignoreCase(ignoreCase)
+{
+}
+
+
+void
+info::Tag::setCurrent(db::TagSet const* tags)
+{
+	m_current = tags;
+}
+
+
+bool
+info::Tag::matchValue(mstl::string const& value) const
+{
+	return !m_hasValue || ::matchName(m_value, m_ignoreCase, value);
+}
+
+
+bool
+info::Tag::match(GameInfo const& info, Variant variant, unsigned gameNumber)
+{
+	if (!m_current)
+		return false;
+
+	for (tag::ID id = m_current->findFirst(); id < tag::ExtraTag; id = m_current->findNext(id))
+	{
+		// beim Laden berechnete Tags (Opening aus der ECO-Einordnung) stehen
+		// nicht in der Partie
+		if (!m_current->isUserSupplied(id))
+			continue;
+
+		if ((m_name.empty() || m_name == tag::toName(id)) && matchValue(m_current->value(id)))
+			return true;
+	}
+
+	for (unsigned i = 0, n = m_current->countExtra(); i < n; ++i)
+	{
+		TagSet::Tag const& t = m_current->extra(i);
+
+		if ((m_name.empty() || m_name == t.name) && matchValue(t.value))
+			return true;
+	}
+
+	return false;
 }
 
 

@@ -524,6 +524,15 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.12-b9: TestCqlLogik fragt :xor, :cond, :eithercolor, Gruppen
+"( :schluessel ... )" und :tag an drei Partien ab, je an einer Scidb- und
+einer Scid-4-Datenbank (welche Tags der Index fuehrt, legt der Codec fest).
+Beim Laden ergaenzte Tags (Opening, StartPosition) duerfen nicht zaehlen.
+Am alten Stand 64 Faelle rot. Faellt ein Lauf mit "Programm beendet sich beim
+Start" aus, obwohl das Programm laeuft: ein abgeschossenes tkscidc-beta kann
+seinen Namen "Scidc" in der X-Eigenschaft InterpRegistry hinterlassen, die neue
+Instanz heisst dann "Scidc #2". Pruefen mit "xprop -root InterpRegistry".
+
 Seit 26.12.12-b8: TestCqlSpielinfo fragt die Match-Liste an drei Partien mit
 bekannten Spielinfos ab (Datum, Runde, Wertungen, Titel, Verbaende, Turnier,
 Zeit- und Ereignismodus, Partieende, Kommentator, Kommentar), dazu Spielmarken

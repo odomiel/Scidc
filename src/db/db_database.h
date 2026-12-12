@@ -206,6 +206,9 @@ public:
 	void getInfoTags(unsigned index, TagSet& tags) const;
 	/// Collect tags specific for current database format.
 	void getGameTags(unsigned index, TagSet& tags) const;
+	/// Aus den Tags einer geladenen Partie die entfernen, die der Index
+	/// fuehrt -- uebrig bleiben die "zusaetzlichen" (CQL ":tag").
+	void removeInfoTags(unsigned index, TagSet& tags) const;
 
 	/// Returns the codec.
 	DatabaseCodec& codec();

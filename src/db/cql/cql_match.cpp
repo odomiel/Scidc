@@ -176,8 +176,67 @@ struct Or : public Match::Logical
 	}
 };
 
+// Genau eine Unterliste trifft (seit 26.12.12; vorher unbekannt)
+struct Xor : public Match::Logical
+{
+	bool matchComments(char const* data, unsigned length)
+	{
+		return true;	// Kommentare werden in Unterlisten nicht gesucht
+	}
+
+	bool match(GameInfo const& info, variant::Type variant, unsigned gameNo)
+	{
+		unsigned count = 0;
+
+		for (MatchList::iterator i = m_list.begin(), e = m_list.end(); i != e; ++i)
+		{
+			if ((*i)->match(info, variant, gameNo) && ++count > 1)
+				return false;
+		}
+
+		return count == 1;
+	}
+};
+
+
+// Paare aus Bedingung und Ausdruck; die erste zutreffende Bedingung
+// entscheidet. Bei ungerader Zahl ist die letzte Liste der Ausdruck fuer den
+// Fall, dass keine Bedingung trifft (Hilfe zu :cond). Seit 26.12.12.
+struct Cond : public Match::Logical
+{
+	bool matchComments(char const* data, unsigned length)
+	{
+		return true;
+	}
+
+	bool match(GameInfo const& info, variant::Type variant, unsigned gameNo)
+	{
+		unsigned n = m_list.size();
+
+		for (unsigned i = 0; i + 1 < n; i += 2)
+		{
+			if (m_list[i]->match(info, variant, gameNo))
+				return m_list[i + 1]->match(info, variant, gameNo);
+		}
+
+		if (n % 2)
+			return m_list[n - 1]->match(info, variant, gameNo);
+
+		return false;
+	}
+};
+
 } // namespace logical
 } // namespace
+
+
+// Farbbit fuer die einfarbigen Schluessel (":whiteelo" usw.); ein
+// Farbwechsel im Kontext (":eithercolor", ":flipcolor") tauscht es
+static unsigned
+colorBit(color::ID color)
+{
+	return 1u << (transform::swapsColors() ? color ^ 1 : color);
+}
 
 
 namespace mstl {
@@ -722,6 +781,8 @@ Match::Match()
 	,m_finalOnly(false)
 	,m_isStandard(true)
 	,m_proceed(true)
+	,m_eitherColor(false)
+	,m_ignoreEitherColor(false)
 	,m_sections(0)
 	,m_idn(0)
 {
@@ -734,6 +795,9 @@ Match::Match(bool isTopLevel)
 	,m_initialOnly(false)
 	,m_finalOnly(false)
 	,m_isStandard(true)
+	,m_proceed(true)	// bis 26.12.12 uninitialisiert
+	,m_eitherColor(false)
+	,m_ignoreEitherColor(false)
 	,m_sections(0)
 	,m_idn(0)
 {
@@ -744,6 +808,14 @@ Match::~Match()
 {
 	::deleteAll(m_matchGameInfoList.begin(), m_matchGameInfoList.end());
 	::deleteAll(m_matchPositionList.begin(), m_matchPositionList.end());
+	::deleteAll(m_matchLogicalList.begin(), m_matchLogicalList.end());	// bis 26.12.12 nicht freigegeben
+}
+
+
+void
+Match::setTags(db::TagSet const* tags)
+{
+	info::Tag::setCurrent(tags);
 }
 
 
@@ -757,7 +829,7 @@ Match::addPosition(Position* position)
 char const*
 Match::parseAnd(char const* s, Error& error)
 {
-	return parseMatchList(s, error, false);
+	return parseMatchList(s, error, List_And);
 }
 
 
@@ -816,7 +888,7 @@ Match::parseBlackBirthYear(char const* s, Error& error)
 	s = Position::parseUnsignedRange(s, error, min, max);
 
 	if (error == No_Error)
-		m_matchGameInfoList.push_back(new info::BirthYear(1 << Black, min, max));
+		m_matchGameInfoList.push_back(new info::BirthYear(colorBit(Black), min, max));
 
 	m_sections |= Section_GameInfo;
 	return s;
@@ -831,7 +903,7 @@ Match::parseBlackCountry(char const* s, Error& error)
 	s = parseCountryCodes(s, error, countries);
 
 	if (error == No_Error)
-		m_matchGameInfoList.push_back(new info::Country(1 << Black, countries));
+		m_matchGameInfoList.push_back(new info::Country(colorBit(Black), countries));
 
 	m_isStandard = false;
 	m_sections |= Section_GameInfo; // XXX depends on database format
@@ -847,7 +919,7 @@ Match::parseBlackDeathYear(char const* s, Error& error)
 	s = Position::parseUnsignedRange(s, error, min, max);
 
 	if (error == No_Error)
-		m_matchGameInfoList.push_back(new info::DeathYear(1 << Black, min, max));
+		m_matchGameInfoList.push_back(new info::DeathYear(colorBit(Black), min, max));
 
 	m_sections |= Section_GameInfo;
 	return s;
@@ -862,7 +934,7 @@ Match::parseBlackElo(char const* s, Error& error)
 	s = Position::parseUnsignedRange(s, error, min, max);
 
 	if (error == No_Error)
-		m_matchGameInfoList.push_back(new info::Rating(rating::Elo, min, max, 1 << Black));
+		m_matchGameInfoList.push_back(new info::Rating(rating::Elo, min, max, colorBit(Black)));
 
 	m_isStandard = false;
 	m_sections |= Section_GameInfo; // XXX depends on database format
@@ -878,7 +950,7 @@ Match::parseBlackGender(char const* s, Error& error)
 	s = ::parseGender(s, error, sex);
 
 	if (error == No_Error)
-		m_matchGameInfoList.push_back(new info::Gender(1 << Black, sex));
+		m_matchGameInfoList.push_back(new info::Gender(colorBit(Black), sex));
 
 	m_isStandard = false;
 	m_sections |= Section_GameInfo;
@@ -889,7 +961,7 @@ Match::parseBlackGender(char const* s, Error& error)
 char const*
 Match::parseBlackIsComputer(char const* s, Error& error)
 {
-	m_matchGameInfoList.push_back(new info::IsComputer(1 << Black));
+	m_matchGameInfoList.push_back(new info::IsComputer(colorBit(Black)));
 	m_isStandard = false;
 	m_sections |= Section_GameInfo;
 	return s;
@@ -899,7 +971,7 @@ Match::parseBlackIsComputer(char const* s, Error& error)
 char const*
 Match::parseBlackIsHuman(char const* s, Error& error)
 {
-	m_matchGameInfoList.push_back(new info::IsHuman(1 << Black));
+	m_matchGameInfoList.push_back(new info::IsHuman(colorBit(Black)));
 	m_isStandard = false;
 	m_sections |= Section_GameInfo;
 	return s;
@@ -918,7 +990,7 @@ Match::parseBlackPlayer(char const* s, Error& error)
 		return s;
 	}
 
-	m_matchGameInfoList.push_back(new info::Player(pattern.begin(), pattern.end(), 1 << Black, ignoreCase));
+	m_matchGameInfoList.push_back(new info::Player(pattern.begin(), pattern.end(), colorBit(Black), ignoreCase));
 	m_isStandard = false;
 	m_sections |= Section_GameInfo;
 	return t;
@@ -938,7 +1010,7 @@ Match::parseBlackRating(char const* s, Error& error)
 		s = Position::parseUnsignedRange(s, error, min, max);
 
 		if (error == No_Error)
-			m_matchGameInfoList.push_back(new info::Rating(ratingType, min, max, 1 << Black));
+			m_matchGameInfoList.push_back(new info::Rating(ratingType, min, max, colorBit(Black)));
 	}
 
 	m_isStandard = false;
@@ -955,7 +1027,7 @@ Match::parseBlackTitle(char const* s, Error& error)
 	s = ::parseTitles(s, error, titles);
 
 	if (error == No_Error)
-		m_matchGameInfoList.push_back(new info::Title(titles, 1 << Black));
+		m_matchGameInfoList.push_back(new info::Title(titles, colorBit(Black)));
 
 	m_isStandard = false;
 	m_sections |= Section_GameInfo; // XXX depends on database format
@@ -1642,8 +1714,10 @@ Match::parseSubMatch(char const* s, Error& error, Match& sub)
 // Keyword_Match_Or_Position_Expected), und ":or" auf oberster Ebene las alle
 // Unterlisten in die eigene Liste -- ein "und".
 char const*
-Match::parseMatchList(char const* s, Error& error, bool isOr)
+Match::parseMatchList(char const* s, Error& error, ListMode mode)
 {
+	bool isOr = (mode == List_Or);
+
 	if (*s != '(')
 	{
 		error = Left_Parenthesis_Expected;
@@ -1663,6 +1737,12 @@ Match::parseMatchList(char const* s, Error& error, bool isOr)
 
 	if (::strncmp(w, "position", 8) == 0 && !::isalnum(w[8]))
 	{
+		if (mode == List_Xor)
+		{
+			error = Keyword_Not_Implemented;	// :xor ueber Stellungslisten
+			return w;
+		}
+
 		char const* r = s;
 		Position* pos = isOr ? Position::makeLogicalOr(*this, r, error)
 									: Position::makeLogicalAnd(*this, r, error);
@@ -1681,10 +1761,12 @@ Match::parseMatchList(char const* s, Error& error, bool isOr)
 
 	mstl::auto_ptr<Logical> list;
 
-	if (isOr)
-		list.reset(new logical::Or);
-	else
-		list.reset(new logical::And);
+	switch (mode)
+	{
+		case List_And:	list.reset(new logical::And); break;
+		case List_Or:	list.reset(new logical::Or); break;
+		case List_Xor:	list.reset(new logical::Xor); break;
+	}
 
 	s = t;
 
@@ -1720,7 +1802,187 @@ Match::negateLast(Match& sub)
 char const*
 Match::parseOr(char const* s, Error& error)
 {
-	return parseMatchList(s, error, true);
+	return parseMatchList(s, error, List_Or);
+}
+
+
+char const*
+Match::parseXor(char const* s, Error& error)
+{
+	return parseMatchList(s, error, List_Xor);
+}
+
+
+// ":cond (match <B1>) (match <A1>) ..." oder mit umschliessender Klammer
+// ":cond ((match <B1>) (match <A1>) ...)" (so im Beispiel der Hilfe)
+char const*
+Match::parseCond(char const* s, Error& error)
+{
+	s = ::skipSpaces(s);
+
+	if (*s != '(')
+	{
+		error = Left_Parenthesis_Expected;
+		return s;
+	}
+
+	bool wrapped = (*::skipSpaces(s + 1) == '(');
+
+	if (wrapped)
+		s = ::skipSpaces(s + 1);
+
+	mstl::auto_ptr<Logical> list(new logical::Cond);
+
+	while (*s == '(')
+	{
+		char const* w = ::skipSpaces(s + 1);
+
+		// ohne Klammer: die Argumente enden vor der naechsten Stellungsliste
+		if (!wrapped && (::strncmp(w, "match", 5) != 0 || ::isalnum(w[5])))
+			break;
+
+		s = ::skipSpaces(parseSubMatch(s, error, list->pushBack()));
+
+		if (error != No_Error)
+			return s;
+	}
+
+	if (list->m_list.empty())
+	{
+		error = Keyword_Match_Expected;
+		return s;
+	}
+
+	if (wrapped)
+	{
+		if (*s != ')')
+		{
+			error = Right_Parenthesis_Expected;
+			return s;
+		}
+
+		++s;
+	}
+
+	m_matchLogicalList.push_back(list.release());
+	m_isStandard = false;
+	return s;
+}
+
+
+char const*
+Match::parseEitherColor(char const* s, Error& error)
+{
+	if (!m_ignoreEitherColor)
+		m_eitherColor = true;
+
+	m_isStandard = false;
+	return s;
+}
+
+
+// Die Liste ab start ein zweites Mal lesen, diesmal mit Farbwechsel, und
+// beide Lesarten mit "oder" verbinden. Was die Liste bis dahin selbst
+// angelegt hat, wird verworfen und in der ersten Lesart neu angelegt.
+char const*
+Match::applyEitherColor(char const* start, Error& error, unsigned nInfo, unsigned nLogical, unsigned nPositions)
+{
+	m_eitherColor = false;
+
+	if (m_matchPositionList.size() != nPositions)
+	{
+		error = Keyword_Not_Implemented;	// Stellungslisten mit :eithercolor
+		return start;
+	}
+
+	::deleteAll(m_matchGameInfoList.begin() + nInfo, m_matchGameInfoList.end());
+	m_matchGameInfoList.resize(nInfo);
+	::deleteAll(m_matchLogicalList.begin() + nLogical, m_matchLogicalList.end());
+	m_matchLogicalList.resize(nLogical);
+
+	mstl::auto_ptr<Logical> list(new logical::Or);
+	char const* end;
+
+	{
+		Match& sub = list->pushBack();
+		sub.m_ignoreEitherColor = true;
+		end = sub.parseBody(start, error);
+
+		if (error != No_Error)
+			return end;
+
+		m_sections |= sub.m_sections;
+	}
+	{
+		transform::Transform flip;
+		flip.color = true;
+		transform::Scope scope(flip);
+
+		Match& sub = list->pushBack();
+		sub.m_ignoreEitherColor = true;
+		sub.parseBody(start, error);
+
+		if (error != No_Error)
+			return end;
+
+		m_sections |= sub.m_sections;
+	}
+
+	m_matchLogicalList.push_back(list.release());
+	return end;
+}
+
+
+// ":tag <name>|* ?<wert>?" -- Tags aus den Partiedaten (Section_Tags)
+char const*
+Match::parseTag(char const* s, Error& error)
+{
+	s = ::skipSpaces(s);
+
+	char const* t = s;
+	mstl::string name;
+
+	if (*t == '*' && ::isDelim(t[1]))
+	{
+		++t;
+	}
+	else
+	{
+		while (::isalnum(*t) || *t == '_')
+			++t;
+
+		if (t == s || !::isalpha(*s) || !::isDelim(*t))
+		{
+			error = Invalid_Tag_Name;
+			return s;
+		}
+
+		name.assign(s, t - s);
+	}
+
+	char const* v = ::skipSpaces(t);
+	mstl::string pattern;
+	bool ignoreCase = false;
+	bool hasValue = false;
+
+	if (*v && *v != ':' && *v != ')' && *v != '(' && !(*v == '!' && v[1] == ':'))
+	{
+		char const* e = ::readPattern(v, pattern, ignoreCase);
+
+		if (e == 0)
+		{
+			error = Pattern_Expected;
+			return v;
+		}
+
+		hasValue = true;
+		t = e;
+	}
+
+	m_matchGameInfoList.push_back(new info::Tag(name, pattern, hasValue, ignoreCase));
+	m_isStandard = false;
+	m_sections |= Section_GameInfo | Section_Tags;
+	return t;
 }
 
 
@@ -1890,7 +2152,9 @@ Match::parseResult(char const* s, Error& error)
 
 	do
 	{
-		char const* t = ::skipToDelim(::skipSpaces(s));
+		s = ::skipSpaces(s);	// bis 26.12.12 standen Leerzeichen nach dem Komma im Wert
+
+		char const* t = ::skipToDelim(s);
 		mstl::string result(s, t);
 
 		if (	result == "*"
@@ -2253,7 +2517,7 @@ Match::parseWhiteBirthYear(char const* s, Error& error)
 	s = Position::parseUnsignedRange(s, error, min, max);
 
 	if (error == No_Error)
-		m_matchGameInfoList.push_back(new info::BirthYear(1 << White, min, max));
+		m_matchGameInfoList.push_back(new info::BirthYear(colorBit(White), min, max));
 
 	m_sections |= Section_GameInfo;
 	return s;
@@ -2268,7 +2532,7 @@ Match::parseWhiteCountry(char const* s, Error& error)
 	s = parseCountryCodes(s, error, countries);
 
 	if (error == No_Error)
-		m_matchGameInfoList.push_back(new info::Country(1 << White, countries));
+		m_matchGameInfoList.push_back(new info::Country(colorBit(White), countries));
 
 	m_isStandard = false;
 	m_sections |= Section_GameInfo;
@@ -2284,7 +2548,7 @@ Match::parseWhiteDeathYear(char const* s, Error& error)
 	s = Position::parseUnsignedRange(s, error, min, max);
 
 	if (error == No_Error)
-		m_matchGameInfoList.push_back(new info::DeathYear(1 << White, min, max));
+		m_matchGameInfoList.push_back(new info::DeathYear(colorBit(White), min, max));
 
 	m_sections |= Section_GameInfo;
 	return s;
@@ -2299,7 +2563,7 @@ Match::parseWhiteElo(char const* s, Error& error)
 	s = Position::parseUnsignedRange(s, error, min, max);
 
 	if (error == No_Error)
-		m_matchGameInfoList.push_back(new info::Rating(rating::Elo, min, max, 1 << White));
+		m_matchGameInfoList.push_back(new info::Rating(rating::Elo, min, max, colorBit(White)));
 
 	m_isStandard = false;
 	m_sections |= Section_GameInfo;
@@ -2315,7 +2579,7 @@ Match::parseWhiteGender(char const* s, Error& error)
 	s = ::parseGender(s, error, sex);
 
 	if (error == No_Error)
-		m_matchGameInfoList.push_back(new info::Gender(1 << White, sex));
+		m_matchGameInfoList.push_back(new info::Gender(colorBit(White), sex));
 
 	m_isStandard = false;
 	m_sections |= Section_GameInfo;
@@ -2326,7 +2590,7 @@ Match::parseWhiteGender(char const* s, Error& error)
 char const*
 Match::parseWhiteIsComputer(char const* s, Error& error)
 {
-	m_matchGameInfoList.push_back(new info::IsComputer(1 << White));
+	m_matchGameInfoList.push_back(new info::IsComputer(colorBit(White)));
 	m_isStandard = false;
 	m_sections |= Section_GameInfo;
 	return s;
@@ -2336,7 +2600,7 @@ Match::parseWhiteIsComputer(char const* s, Error& error)
 char const*
 Match::parseWhiteIsHuman(char const* s, Error& error)
 {
-	m_matchGameInfoList.push_back(new info::IsHuman(1 << White));
+	m_matchGameInfoList.push_back(new info::IsHuman(colorBit(White)));
 	m_isStandard = false;
 	m_sections |= Section_GameInfo;
 	return s;
@@ -2356,7 +2620,7 @@ Match::parseWhitePlayer(char const* s, Error& error)
 		return s;
 	}
 
-	m_matchGameInfoList.push_back(new info::Player(pattern.begin(), pattern.end(), 1 << White, ignoreCase));
+	m_matchGameInfoList.push_back(new info::Player(pattern.begin(), pattern.end(), colorBit(White), ignoreCase));
 	m_isStandard = false;
 	m_sections |= Section_GameInfo;
 	return t;
@@ -2376,7 +2640,7 @@ Match::parseWhiteRating(char const* s, Error& error)
 		s = Position::parseUnsignedRange(s, error, min, max);
 
 		if (error == No_Error)
-			m_matchGameInfoList.push_back(new info::Rating(ratingType, min, max, 1 << White));
+			m_matchGameInfoList.push_back(new info::Rating(ratingType, min, max, colorBit(White)));
 	}
 
 	m_isStandard = false;
@@ -2393,7 +2657,7 @@ Match::parseWhiteTitle(char const* s, Error& error)
 	s = ::parseTitles(s, error, titles);
 
 	if (error == No_Error)
-		m_matchGameInfoList.push_back(new info::Title(titles, 1 << White));
+		m_matchGameInfoList.push_back(new info::Title(titles, colorBit(White)));
 
 	m_isStandard = false;
 	m_sections |= Section_GameInfo;
@@ -2479,10 +2743,12 @@ Match::parseBody(char const* s, Error& error)
 		Pair("blackrating",			&Match::parseBlackRating),
 		Pair("blacktitle",			&Match::parseBlackTitle),
 		Pair("comment",				&Match::parseComment),
+		Pair("cond",					&Match::parseCond),
 		Pair("country",				&Match::parseCountry),
 		Pair("date",					&Match::parseDate),
 		Pair("deathyear",				&Match::parseDeathYear),
 		Pair("eco",						&Match::parseEco),
+		Pair("eithercolor",			&Match::parseEitherColor),
 		Pair("elo",						&Match::parseElo),
 		Pair("event",					&Match::parseEvent),
 		Pair("eventcountry",			&Match::parseEventCountry),
@@ -2521,6 +2787,7 @@ Match::parseBody(char const* s, Error& error)
 		// so heisst der Schluessel in der Hilfe; bis 26.12.12 nur "positionnumber"
 		Pair("startposition",		&Match::parseStartPosition),
 		Pair("subround",				&Match::parseSubround),
+		Pair("tag",						&Match::parseTag),
 		Pair("termination",			&Match::parseTermination),
 		Pair("timemode",				&Match::parseTimeMode),
 		Pair("title",					&Match::parseTitle),
@@ -2535,21 +2802,44 @@ Match::parseBody(char const* s, Error& error)
 		Pair("whiteplayer",			&Match::parseWhitePlayer),
 		Pair("whiterating",			&Match::parseWhiteRating),
 		Pair("whitetitle",			&Match::parseWhiteTitle),
+		Pair("xor",						&Match::parseXor),
 		Pair("year",					&Match::parseYear),
 	};
 
 	error = No_Error;
+
+	char const*	start			= s;
+	unsigned		nInfo			= m_matchGameInfoList.size();
+	unsigned		nLogical		= m_matchLogicalList.size();
+	unsigned		nPositions	= m_matchPositionList.size();
 
 	for (;;)
 	{
 		s = ::skipSpaces(s);
 
 		if (*s == ')')
+		{
+			if (m_eitherColor)
+				return applyEitherColor(start, error, nInfo, nLogical, nPositions);
+
 			return s + 1;
+		}
 
 		if (*s == '(')
 		{
 			char const* t = ::skipSpaces(s + 1);
+
+			// "( :schluessel ... )": eine Gruppe in derselben Liste (Hilfe zu
+			// :eithercolor); bis 26.12.12 Keyword_Position_Expected
+			if (*t == ':' || (*t == '!' && t[1] == ':') || *t == ')')
+			{
+				s = parseBody(t, error);
+
+				if (error != No_Error)
+					return s;
+
+				continue;
+			}
 
 			if (::strncmp(t, "position", 8) != 0 || ::isalnum(t[8]))
 			{
