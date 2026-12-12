@@ -5460,8 +5460,9 @@ class TestCqlStellung(unittest.TestCase):
     :initial schraenkte nichts ein, und :repetition zaehlte nicht, sobald
     eine fruehere Bedingung der Liste scheiterte.
 
-    Zugbedingungen gelten hier wie :ischeck dem Zug, der zur Stellung
-    fuehrt. Schlagschach wird an einer eigenen Datenbank geprueft.
+    Seit b11 gelten Zugbedingungen dem naechsten Zug, wie in der Hilfe; bis
+    b10 dem Zug, der zur Stellung fuehrte. Schlagschach wird an einer
+    eigenen Datenbank geprueft.
     """
 
     PGN = """[Event "Matt"]
@@ -5667,10 +5668,52 @@ class TestCqlStellung(unittest.TestCase):
         ("(match (position :movenumber 1000))", "0"),
         ("(match (position :movenumber 8 10))", "2"),
         ("(match (position :movenumber end :ismate))", "3"),
-        ("(match (position :halfmovenumber end :ismate))", "3"),
-        ("(match (position :halfmovenumber end-1 :ischeck))", "1"),
+        # seit b11 gilt eine Zugbedingung dem naechsten Zug: das Matt steht
+        # an der vorletzten Stellung, die Endstellung hat keinen Zug mehr
+        ("(match (position :halfmovenumber end-1 :ismate))", "3"),
+        ("(match (position :halfmovenumber end :ismate))", "0"),
+        ("(match (position :terminal :ismate))", "0"),
+        ("(match (position :terminal !:ischeck))", "11"),
+        ("(match (position :halfmovenumber end-2 :ischeck))", "1"),
         ("(match (position :movenumber end-3))", "5"),
         ("(match (position :movenumber end-4 end-3 :check))", "1"),
+        # seit b11: Brett und Zug an derselben Stellung (Hilfe: "Re8 :movefrom
+        # Qf3 :moveto .g2"), bis b10 0 bzw. Abbruch
+        ("(match (position Qh5 :moveto pf7))", "1"),
+        ("(match (position Qd1 :movefrom Qd1))", "3"),
+        ("(match (position :initial :movefrom Pe2))", "5"),
+        ("(match (position :halfmovenumber 0 :movefrom Pe2))", "5"),
+        ("(match (position :halfmovenumber 1 :movefrom Pe2))", "0"),
+        ("(match (position Re1 :movefrom Be4 :isdoublecheck))", "1"),
+        ("(match (position :isnull :halfmovenumber 1))", "1"),
+        ("(match (position :moveto .a1))", "0"),     # Nullzug hat kein Zielfeld
+        # Zugbedingungen unter :or/:and wurden bis b10 nicht geprueft
+        ("(match (position :or ((position :ismate) (position :isstalemate))))", "4"),
+        ("(match (position :and ((position :ismate) (position Qh5))))", "1"),
+        # :cut beendet die Suche in der Partie: Matt und Legal ziehen vorher
+        # Lc4, nur Doppel bleibt. Bis b10 wirkte :cut nur in der
+        # Ausgangsstellung und galt danach fuer alle folgenden Partien.
+        ("(match (position :cut (position Bc4) :ismate))", "1"),
+        # die Teilliste von :cut ist keine Bedingung (bis b10: musste treffen),
+        # und :cut gilt je Partie: Patt schneidet bei Halbzug 15, Legal und
+        # Doppel matten vorher (bis b10 wurden sie danach gar nicht gesucht)
+        ("(match (position :cut (position :halfmovenumber 30)))", "11"),
+        ("(match (position :cut (position :halfmovenumber 15) :ismate))", "3"),
+        # :sequence verlangt aufeinanderfolgende Stellungen; bis b10 wirkte
+        # es wie :gappedsequence (9 statt 0), und Teillisten meldeten
+        # "getroffen", sobald sie irgendwann vorher trafen
+        ("(match (position :sequence ((position :halfmovenumber 0) (position :halfmovenumber 2))))", "0"),
+        ("(match (position :gappedsequence ((position :halfmovenumber 0) (position :halfmovenumber 2))))", "9"),
+        ("(match (position :sequence ((position :movefrom Pe2) (position :movefrom pe7))))", "2"),
+        ("(match (position :sequence ((position :movefrom Qh5) (position :check))))", "1"),
+        # Hilfe: gleichwertig zu ":halfmovenumber end-1 :moveto U"
+        ("(match (position :sequence ((position :moveto U) (position :terminal))))", "1"),
+        ("(match (position :halfmovenumber end-1 :moveto U))", "1"),
+        # :initial/:terminal sind Bedingungen der eigenen Liste; bis b10
+        # schraenkten sie die ganze Abfrage ein, "!:terminal" verneinte nichts
+        ("(match (position :sequence ((position :initial) (position :movefrom pe7))))", "2"),
+        ("(match (position :halfmoveclock >=4 !:terminal))", "2"),
+        ("(match (position !:terminal))", "11"),
         ("(match (position :insidevariation))", "0"),
         ("(match (position !:insidevariation))", "11"),
         ("(match (position :mustcapture))", "0"),

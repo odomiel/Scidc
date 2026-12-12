@@ -64,7 +64,10 @@ public:
 	void reset();
 
 	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags);
-	bool match(Board const& board, Move const& move, Variant variant);
+
+	/// Naechster Zug fuer die Zugbedingungen (Match::setNextMove).
+	static void setNextMove(Move const* move);
+	static Move const* nextMove();
 
 	char const* parse(Match& match, char const* s, Error& error);
 	void finish(Match& match);
@@ -85,9 +88,7 @@ private:
 	typedef mstl::function<void ()> CutFunc;
 
 	bool doMatch(GameInfo const& info, Board const& board, Variant variant, unsigned flags);
-	bool doMatch(Board const& board, Move const& move, Variant variant);
 	bool doMatchSelf(GameInfo const& info, Board const& board, Variant variant, unsigned flags);
-	bool doMatchSelf(Board const& board, Move const& move, Variant variant);
 
 	void expand(Match& match, char const* s, Error& error);
 	char const* setTransformation(char const* s, unsigned keywords);
@@ -180,15 +181,9 @@ private:
 
 public:
 
-	/// Nur Zugbedingungen (die Stellungsphase ist ohne Inhalt): eine solche
-	/// Teilliste darf in der Stellungsphase nicht mitreden, sonst trifft sie
-	/// verneint nie (bis 26.12.12: "!:ischeck").
-	bool isMoveOnly() const;
 	/// Jede Stellung an Schluessel mit Gedaechtnis weiterreichen
 	/// (board::Match::observe), bevor ausgewertet wird.
 	void observe(db::GameInfo const& info, db::Board const& board, unsigned flags);
-	/// Enthaelt Zugbedingungen (auch in Teillisten).
-	bool hasMoves() const;
 
 private:
 
@@ -245,6 +240,7 @@ private:
 	unsigned					m_matchCount;
 	unsigned					m_minMatchCount;
 	unsigned					m_maxMatchCount;
+	bool						m_hasMatchCount;	// ":matchcount" ausdruecklich angegeben
 	unsigned					m_minMoveNumber;
 	unsigned					m_maxMoveNumber;
 	unsigned					m_transformations;

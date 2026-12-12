@@ -487,39 +487,36 @@ matchGameCql(cql::Match& match, Database& db, unsigned index, variant::Type vari
 	if (sections & cql::Match::Section_GameEnd)
 		cql::Match::setEndPly(game.currentBoard().plyNumber() + game.countHalfMoves());
 
-	unsigned flags = game.atLineEnd() ? cql::flags::IsFinalPosition : 0;
+	// Jede Stellung der Hauptlinie wird einmal ausgewertet, Brett- und
+	// Zugbedingungen zusammen; Zugbedingungen gelten dem naechsten Zug (wie in
+	// der Hilfe). Bis 26.12.12-b10 galten sie dem Zug, der zur Stellung
+	// fuehrte, und wurden in einer eigenen Phase geprueft.
+	unsigned flags = cql::flags::IsInitialPosition;
 
-	// Zugbedingungen gelten dem Zug, der zur Stellung fuehrte; die
-	// Ausgangsstellung hat keinen. Bis 26.12.12 wurde sie trotzdem geprueft,
-	// und eine Abfrage nur aus Zugbedingungen (":iscastling") traf dort jede
-	// Partie.
-	if (!(sections & cql::Match::Section_Moves))
+	for (;;)
 	{
-		if (match.match(info, game.currentBoard(), variant, flags | cql::flags::IsInitialPosition))
+		bool atEnd = game.atLineEnd();
+		Move next;
+
+		if (atEnd)
+			flags |= cql::flags::IsFinalPosition;
+		else
+			next = game.nextMove();
+
+		cql::Match::setNextMove(atEnd ? 0 : &next);
+		bool hit = match.match(info, game.currentBoard(), variant, flags);
+		cql::Match::setNextMove(0);
+
+		if (hit)
 			return true;
 
-		if (!match.proceed())
+		// ":cut": die Suche in dieser Partie endet (bis 26.12.12 nur nach der
+		// Ausgangsstellung abgefragt)
+		if (atEnd || !match.proceed())
 			return false;
-	}
-	else
-	{
-		// Wiederholungen zaehlen ab der Ausgangsstellung, auch wenn sie mangels
-		// Zug nicht ausgewertet wird
-		match.observe(info, game.currentBoard(), flags | cql::flags::IsInitialPosition);
-	}
-
-	while (!game.atLineEnd())
-	{
-		bool moveMatches = true;
-
-		if (sections & cql::Match::Section_Moves)
-			moveMatches = match.match(game.currentBoard(), game.nextMove(), variant);
 
 		game.forward();
-		flags = game.atLineEnd() ? cql::flags::IsFinalPosition : 0;
-
-		if (moveMatches && match.match(info, game.currentBoard(), variant, flags))
-			return true;
+		flags = 0;
 	}
 
 	return false;

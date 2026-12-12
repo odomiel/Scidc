@@ -417,7 +417,18 @@ public:
 
 private:
 
-	typedef mstl::ring<Board> Stack;
+	// Mit der Stellung wird ihr naechster Zug gemerkt: beim Zurueckfallen
+	// werden die Teillisten erneut an den gemerkten Stellungen ausgewertet,
+	// und ihre Zugbedingungen muessen dann deren Zug sehen (seit b11).
+	struct Entry
+	{
+		Board			board;
+		db::Move		move;
+		bool			hasMove;
+		unsigned		flags;
+	};
+
+	typedef mstl::vector<Entry> Stack;
 
 	Stack m_stack;
 };
@@ -478,6 +489,24 @@ private:
 	Designator	m_designator;
 	int			m_min;
 	int			m_max;
+};
+
+
+/// ":initial"/":terminal" als Bedingung der eigenen Liste (seit 26.12.12-b11).
+/// Vorher setzten sie Match::setInitial/setFinal und schraenkten damit die
+/// ganze Abfrage ein -- "(position :sequence (... (position :terminal)))"
+/// konnte so nie treffen, und "!:terminal" verneinte nichts.
+class PositionFlag : public Match
+{
+public:
+
+	PositionFlag(unsigned flag);
+
+	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
+
+private:
+
+	unsigned m_flag;
 };
 
 

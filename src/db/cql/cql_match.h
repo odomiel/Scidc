@@ -95,25 +95,23 @@ public:
 	/// Halbzugnummer der Endstellung der Hauptlinie (Section_GameEnd).
 	static void setEndPly(unsigned ply);
 
-	/// Eine Stellung nur ansehen, nicht auswerten (board::Match::observe) --
-	/// fuer die Ausgangsstellung, wenn Zugbedingungen ihre Auswertung
-	/// verhindern.
-	void observe(db::GameInfo const& info, db::Board const& board, unsigned flags);
+	/// Der naechste Zug der Stellung, die als naechstes ausgewertet wird
+	/// (0 in der Endstellung). Zugbedingungen beziehen sich auf ihn, wie es
+	/// die Hilfe beschreibt -- bis 26.12.12-b10 galten sie dem Zug, der zur
+	/// Stellung fuehrte.
+	static void setNextMove(db::Move const* move);
 
 	/// Use this method at start of game. Returns false if never matching.
 	/// Use only if game information section is involved.
 	bool match(db::GameInfo const& info, db::variant::Type variant, unsigned gameNo);
 
 	/// Use this method for intial board and each board position after making
-	/// a move. Use only if board (position) section is involved.
+	/// a move. Use only if board (position) section is involved. Set the
+	/// next move with setNextMove() before.
 	bool match(	db::GameInfo const& info,
 					db::Board const& board,
 					db::variant::Type variant,
 					unsigned flags);
-
-	/// Use this method before matching board position after move.
-	/// Use only if move section is involved.
-	bool match(db::Board const& board, db::Move const& move, db::variant::Type variant);
 
 	/// Use this method after starting a variation. Returns false if
 	/// variation cannot match.
@@ -145,8 +143,6 @@ private:
 	bool doMatch(db::GameInfo const& info, db::variant::Type variant, unsigned gameNo);
 
 	void reset();
-	void setInitial();
-	void setFinal();
 	void addPosition(Position* position);
 	void cut();
 
@@ -234,8 +230,6 @@ private:
 
 	bool						m_isTopLevel;
 	bool						m_not;
-	bool						m_initialOnly;
-	bool						m_finalOnly;
 	bool						m_isStandard;
 	bool						m_proceed;
 	bool						m_eitherColor;			// :eithercolor in der laufenden Liste

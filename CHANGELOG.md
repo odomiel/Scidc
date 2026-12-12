@@ -8,6 +8,22 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.12
 
+- **b11** – Paket 39. **CQL: Zugbedingungen gelten dem nächsten Zug**, wie die Hilfe es beschreibt
+  („the next move is the move about to be played“). Bisher galten sie dem Zug, der zur Stellung führte,
+  in einer eigenen Phase – Brett- und Zugbedingungen sahen verschiedene Stellungen, `(position Qh5
+  :moveto pf7)` traf nie. Jetzt wertet `matchGameCql` jede Stellung einmal aus, samt Ausgangsstellung,
+  und reicht den nächsten Zug über `Match::setNextMove` durch; die Endstellung hat keinen. Die
+  Zwei-Phasen-Hilfen aus b10 (`isMoveOnly`, `hasMoves`, `Match::match(board, move)`) sind entfallen.
+  Dabei behoben: `:movefrom`/`:moveto` liefen bei einem Nullzug in eine Zusicherung (Abfrage scheiterte
+  stumm); Zugbedingungen unter `:and`/`:or` wurden nie geprüft; `:cut (…)` hängte seine Teilliste als
+  Bedingung an (sie musste selbst treffen, `m_cutExpression` blieb leer), und `:cut` wurde nur in der
+  Ausgangsstellung abgefragt und nie je Partie zurückgesetzt; `:initial`/`:terminal` schränkten die ganze
+  Abfrage ein statt ihrer Liste (`board::PositionFlag`), `!:terminal` verneinte nichts; Teillisten meldeten
+  „getroffen“, sobald sie in der Partie irgendwann trafen (jetzt zählt die Stellung, außer bei
+  ausdrücklichem `:matchcount`); `:sequence` fiel nach einem Abriss auf die älteste Stellung zurück und
+  wirkte wie `:gappedsequence`, beim Rückfall sahen die Zugbedingungen den falschen Zug.
+  `logical::And`/`Or` reichen `observe` weiter. Lage 3: `TestCqlStellung` um 27 Fälle erweitert, zwei auf
+  den neuen Bezug umgestellt; am alten Stand 24 rot.
 - **b10** – Paket 38. **CQL-Stellungsliste.** Hilfebeispiele 261 statt 234 von 329.
   Neue Zugbedingungen (wie `:ischeck` für den Zug, der zur Stellung führt, alle verneinbar):
   `:ismate`, `:isstalemate`, `:isdoublecheck` (über `Board::isDoubleCheck` – `checkState` meldet bei

@@ -46,6 +46,8 @@ inline MatingMaterial::MatingMaterial(bool negate) :m_negate(negate) {}
 inline State::State() :m_and(0), m_not(0) {}
 inline ToMove::ToMove(db::color::ID color) :m_color(color) {}
 inline GappedSequence::GappedSequence() :m_info(0), m_index(0) {}
+inline PositionFlag::PositionFlag(unsigned flag) :m_flag(flag) {}
+
 inline Repetition::Repetition(unsigned count) :m_info(0), m_count(count), m_hit(false) {}
 
 inline

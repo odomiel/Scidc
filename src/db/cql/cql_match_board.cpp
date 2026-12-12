@@ -793,7 +793,6 @@ NoEndGame::match(GameInfo const& info, Board const& board, Variant variant, unsi
 cql::Position&
 Sequence::pushBack()
 {
-	m_stack.reserve(m_list.size() + 1);
 	return GappedSequence::pushBack();
 }
 
@@ -808,6 +807,14 @@ Sequence::match(GameInfo const& info, Board const& board, Variant variant, unsig
 		m_stack.clear();
 	}
 
+	Entry entry;
+	entry.board = board;
+	entry.hasMove = cql::Position::nextMove() != 0;
+	entry.flags = flags;
+
+	if (entry.hasMove)
+		entry.move = *cql::Position::nextMove();
+
 	if (m_list[m_index]->match(info, board, variant, flags))
 	{
 		if (++m_index == m_list.size())
@@ -817,25 +824,52 @@ Sequence::match(GameInfo const& info, Board const& board, Variant variant, unsig
 			return true;
 		}
 
-		m_stack.push_back(board);
+		m_stack.push_back(entry);
+		return false;
 	}
-	else
+
+	// Die Folge reisst ab. Sie kann an einer spaeteren der gemerkten
+	// Stellungen neu beginnen: die aelteste verwerfen und pruefen, ob die
+	// uebrigen samt der aktuellen einen Anfang der Folge bilden. Bis
+	// 26.12.12-b10 begann die Pruefung wieder bei der aeltesten Stellung, die
+	// Folge blieb so "angefangen", und :sequence wirkte wie :gappedsequence.
+	// Die Zugbedingungen sehen dabei den Zug der jeweiligen Stellung.
+	db::Move const* current = cql::Position::nextMove();
+
+	m_stack.push_back(entry);
+	m_index = 0;
+
+	while (!m_stack.empty())
 	{
-		Stack::const_iterator i = m_stack.begin();
-		Stack::const_iterator e = m_stack.end();
+		m_stack.erase(m_stack.begin());
 
-		m_index = 0;
+		unsigned k = 0;
 
-		while (i != e && m_list[m_index]->match(info, *i, variant, flags))
+		for ( ; k < m_stack.size(); ++k)
 		{
-			++m_index;
-			++i;
+			Entry const& e = m_stack[k];
+			cql::Position::setNextMove(e.hasMove ? &e.move : 0);
+
+			if (!m_list[k]->match(info, e.board, variant, e.flags))
+				break;
 		}
 
-		m_stack.resize(i);
+		if (k == m_stack.size())
+		{
+			m_index = k;
+			break;
+		}
 	}
 
+	cql::Position::setNextMove(current);
 	return false;
+}
+
+
+bool
+PositionFlag::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
+{
+	return (flags & m_flag) != 0;
 }
 
 

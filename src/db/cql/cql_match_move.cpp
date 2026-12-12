@@ -205,6 +205,11 @@ MoveEvaluation::match(Board const& board, Move const& move, Variant variant)
 bool
 MoveFrom::match(Board const& board, Move const& move, Variant variant)
 {
+	// ein Nullzug ("--") zieht keine Figur; bis 26.12.12 endete das in der
+	// Zusicherung unten, die Abfrage scheiterte ohne Meldung
+	if (move.isNull())
+		return false;
+
 	if (!move.isPieceDrop())
 	{
 		color::ID	color		= board.sideToMove();
@@ -218,7 +223,7 @@ MoveFrom::match(Board const& board, Move const& move, Variant variant)
 			case db::piece::Bishop:	return bool(position & m_designator.bishops(color));
 			case db::piece::Knight:	return bool(position & m_designator.knights(color));
 			case db::piece::Pawn:	return bool(position & m_designator.pawns(color));
-			case db::piece::None:	M_ASSERT(!"unexpected");
+			case db::piece::None:	break;	// nicht erreichbar; frueher Zusicherung
 		}
 	}
 
@@ -229,6 +234,9 @@ MoveFrom::match(Board const& board, Move const& move, Variant variant)
 bool
 MoveTo::match(Board const& board, Move const& move, Variant variant)
 {
+	if (move.isNull())
+		return false;	// kein Zielfeld (sonst traf ".a1")
+
 	if (!move.isPieceDrop())
 	{
 		uint64_t pos = set1Bit(move.to());
@@ -269,7 +277,7 @@ PieceDrop::match(Board const& board, Move const& move, Variant variant)
 			case db::piece::Bishop:	return bool(position & m_designator.bishops(color));
 			case db::piece::Knight:	return bool(position & m_designator.knights(color));
 			case db::piece::Pawn:	return bool(position & m_designator.pawns(color));
-			case db::piece::None:	M_ASSERT(!"unexpected");
+			case db::piece::None:	break;	// nicht erreichbar; frueher Zusicherung
 		}
 	}
 
@@ -298,7 +306,7 @@ Promote::match(Board const& board, Move const& move, Variant variant)
 			case db::piece::Bishop:	return bool(position & m_designator.bishops(color));
 			case db::piece::Knight:	return bool(position & m_designator.knights(color));
 			case db::piece::Pawn:	return bool(position & m_designator.pawns(color));
-			case db::piece::None:	M_ASSERT(!"unexpected");
+			case db::piece::None:	break;	// nicht erreichbar; frueher Zusicherung
 		}
 	}
 

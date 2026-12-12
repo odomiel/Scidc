@@ -778,8 +778,6 @@ parseRatingType(char const* s, error::Type& error, rating::Type& ratingType)
 Match::Match()
 	:m_isTopLevel(true)
 	,m_not(false)
-	,m_initialOnly(false)
-	,m_finalOnly(false)
 	,m_isStandard(true)
 	,m_proceed(true)
 	,m_eitherColor(false)
@@ -793,8 +791,6 @@ Match::Match()
 Match::Match(bool isTopLevel)
 	:m_isTopLevel(isTopLevel)
 	,m_not(false)
-	,m_initialOnly(false)
-	,m_finalOnly(false)
 	,m_isStandard(true)
 	,m_proceed(true)	// bis 26.12.12 uninitialisiert
 	,m_eitherColor(false)
@@ -2919,6 +2915,10 @@ Match::parseBody(char const* s, Error& error)
 void
 Match::reset()
 {
+	// ":cut" gilt je Partie; bis 26.12.12 blieb es nach dem ersten Treffer
+	// fuer alle folgenden Partien gesetzt
+	m_proceed = true;
+
 	MatchPositionList::iterator i = m_matchPositionList.begin();
 	MatchPositionList::iterator e = m_matchPositionList.end();
 
@@ -2973,13 +2973,6 @@ Match::match(GameInfo const& info, variant::Type variant, unsigned gameNo)
 bool
 Match::match(GameInfo const& info, db::Board const& board, variant::Type variant, unsigned flags)
 {
-	if (m_finalOnly && !(flags & flags::IsFinalPosition))
-		return false;
-
-	// bis 26.12.12 gemerkt, aber nie ausgewertet: ":initial" schraenkte nichts ein
-	if (m_initialOnly && !(flags & flags::IsInitialPosition))
-		return false;
-
 	MatchPositionList::iterator i = m_matchPositionList.begin();
 	MatchPositionList::iterator e = m_matchPositionList.end();
 
@@ -2988,11 +2981,6 @@ Match::match(GameInfo const& info, db::Board const& board, variant::Type variant
 
 	for ( ; i != e; ++i)
 	{
-		// eine Liste nur aus Zugbedingungen redet hier nicht mit (verneint
-		// traf sie sonst nie)
-		if ((*i)->isMoveOnly())
-			continue;
-
 		if (!(*i)->match(info, board, variant, flags))
 			return false;
 	}
@@ -3002,31 +2990,9 @@ Match::match(GameInfo const& info, db::Board const& board, variant::Type variant
 
 
 void
-Match::observe(GameInfo const& info, db::Board const& board, unsigned flags)
+Match::setNextMove(db::Move const* move)
 {
-	for (MatchPositionList::iterator i = m_matchPositionList.begin(); i != m_matchPositionList.end(); ++i)
-		(*i)->observe(info, board, flags);
-}
-
-
-bool
-Match::match(db::Board const& board, Move const& move, variant::Type variant)
-{
-	M_ASSERT(board.sideToMove() == move.color());
-
-	MatchPositionList::iterator i = m_matchPositionList.begin();
-	MatchPositionList::iterator e = m_matchPositionList.end();
-
-	for ( ; i != e; ++i)
-	{
-		if (!(*i)->hasMoves())
-			continue;	// ohne Zugbedingung: in der Zugphase neutral
-
-		if (!(*i)->match(board, move, variant))
-			return false;
-	}
-
-	return true;
+	Position::setNextMove(move);
 }
 
 

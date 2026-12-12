@@ -111,9 +111,10 @@ operator<(mstl::string const& lhs, PosPair const& rhs)
 namespace {
 namespace logical {
 
-struct Match : virtual public cql::move::Match, virtual public cql::board::Match
+struct Match : public cql::board::Match
 {
 	typedef mstl::vector<Position*> PositionList;
+	typedef db::GameInfo GameInfo;
 	typedef db::Board Board;
 	typedef variant::Type Variant;
 
@@ -130,6 +131,13 @@ struct Match : virtual public cql::move::Match, virtual public cql::board::Match
 	{
 		for (PositionList::iterator i = m_list.begin(); i != m_list.end(); ++i)
 			(*i)->reset();
+	}
+
+	// bis 26.12.12 nicht weitergereicht: ":repetition" unter :and/:or zaehlte nicht
+	void observe(GameInfo const& info, Board const& board, unsigned flags) override
+	{
+		for (PositionList::iterator i = m_list.begin(); i != m_list.end(); ++i)
+			(*i)->observe(info, board, flags);
 	}
 
 	PositionList m_list;
@@ -155,19 +163,6 @@ struct And : public Match
 		return true;
 	}
 
-	bool match(Board const& board, Move const& move, Variant variant) override
-	{
-		PositionList::iterator i = m_list.begin();
-		PositionList::iterator e = m_list.end();
-
-		for ( ; i != e; ++i)
-		{
-			if (!(*i)->match(board, move, variant))
-				return false;
-		}
-
-		return true;
-	}
 };
 
 
@@ -190,19 +185,6 @@ struct Or : public Match
 		return false;
 	}
 
-	bool match(Board const& board, Move const& move, Variant variant) override
-	{
-		PositionList::iterator i = m_list.begin();
-		PositionList::iterator e = m_list.end();
-
-		for ( ; i != e; ++i)
-		{
-			if ((*i)->match(board, move, variant))
-				return true;
-		}
-
-		return false;
-	}
 };
 
 } // namespace logical
@@ -366,6 +348,7 @@ Position::Position()
 	,m_matchCount(0)
 	,m_minMatchCount(1)
 	,m_maxMatchCount(1)
+	,m_hasMatchCount(false)
 	,m_minMoveNumber(0)
 	,m_maxMoveNumber(unsigned(-1))
 	,m_transformations(0)
@@ -379,6 +362,7 @@ Position::~Position()
 {
 	delete m_designators;
 	delete m_relation;
+	delete m_cutExpression;
 	::deleteAll(m_boardMatchList.begin(), m_boardMatchList.end());
 	::deleteAll(m_moveMatchList.begin(), m_moveMatchList.end());
 	::deleteAll(m_transformed.begin(), m_transformed.end());
@@ -406,21 +390,22 @@ Position::doMatch(GameInfo const& info, Board const& board, Variant variant, uns
 }
 
 
-bool
-Position::doMatch(Board const& board, Move const& move, Variant variant)
+// Naechster Zug der gerade ausgewerteten Stellung; 0 in der Endstellung.
+// Eine Suche laeuft nicht nebenlaeufig (wie g_endPly in cql_match_board.cpp).
+static db::Move const* g_nextMove = 0;
+
+
+void
+Position::setNextMove(Move const* move)
 {
-	bool result = doMatchSelf(board, move, variant);
+	g_nextMove = move;
+}
 
-	if (m_transformed.empty() || result != m_not)
-		return result;
 
-	for (unsigned i = 0; i < m_transformed.size(); ++i)
-	{
-		if (m_transformed[i]->doMatchSelf(board, move, variant))
-			return !m_not;
-	}
-
-	return m_not;
+db::Move const*
+Position::nextMove()
+{
+	return g_nextMove;
 }
 
 
@@ -464,46 +449,33 @@ Position::doMatchSelf(GameInfo const& info, Board const& board, Variant variant,
 		}
 	}
 
+	// Zugbedingungen gelten dem naechsten Zug und werden an derselben
+	// Stellung ausgewertet wie die Brettbedingungen. Bis 26.12.12-b10 liefen
+	// sie in einer eigenen Phase am Zug, der zur Stellung fuehrte; Brett und
+	// Zug sahen dadurch verschiedene Stellungen, und unter :and/:or wurden
+	// sie gar nicht geprueft.
+	if (!m_moveMatchList.empty())
 	{
-		PositionList::iterator i = m_positionList.begin();
-		PositionList::iterator e = m_positionList.end();
+		if (!g_nextMove)
+			return m_not;	// Endstellung: kein naechster Zug
+
+		MoveMatchList::iterator i = m_moveMatchList.begin();
+		MoveMatchList::iterator e = m_moveMatchList.end();
 
 		for ( ; i != e; ++i)
 		{
-			if ((*i)->isMoveOnly())
-				continue;	// redet erst in der Zugphase mit
-
-			if (!(*i)->match(info, board, variant, flags))
+			if (!(*i)->match(board, *g_nextMove, variant))
 				return m_not;
 		}
 	}
 
-	return !m_not;
-}
-
-
-bool
-Position::doMatchSelf(Board const& board, Move const& move, Variant variant)
-{
-	MoveMatchList::iterator i = m_moveMatchList.begin();
-	MoveMatchList::iterator e = m_moveMatchList.end();
-
-	for ( ; i != e; ++i)
-	{
-		if (!(*i)->match(board, move, variant))
-			return m_not;
-	}
-
 	{
 		PositionList::iterator i = m_positionList.begin();
 		PositionList::iterator e = m_positionList.end();
 
 		for ( ; i != e; ++i)
 		{
-			if (!(*i)->hasMoves())
-				continue;	// ohne Zugbedingung: in der Zugphase neutral
-
-			if (!(*i)->match(board, move, variant))
+			if (!(*i)->match(info, board, variant, flags))
 				return m_not;
 		}
 	}
@@ -530,53 +502,6 @@ Position::observe(GameInfo const& info, Board const& board, unsigned flags)
 
 
 bool
-Position::hasMoves() const
-{
-	if (!m_moveMatchList.empty())
-		return true;
-
-	for (PositionList::const_iterator i = m_positionList.begin(); i != m_positionList.end(); ++i)
-	{
-		if ((*i)->hasMoves())
-			return true;
-	}
-
-	for (unsigned i = 0; i < m_transformed.size(); ++i)
-	{
-		if (m_transformed[i]->hasMoves())
-			return true;
-	}
-
-	return false;
-}
-
-
-bool
-Position::isMoveOnly() const
-{
-	if (!hasMoves())
-		return false;
-
-	if (	!m_boardMatchList.empty()
-		|| !m_designators->empty()
-		|| m_finalState
-		|| m_relation
-		|| m_cutExpression)
-	{
-		return false;
-	}
-
-	for (PositionList::const_iterator i = m_positionList.begin(); i != m_positionList.end(); ++i)
-	{
-		if (!(*i)->isMoveOnly())
-			return false;
-	}
-
-	return true;
-}
-
-
-bool
 Position::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
 {
 	bool match = doMatch(info, board, variant, flags);
@@ -587,17 +512,17 @@ Position::match(GameInfo const& info, Board const& board, Variant variant, unsig
 	if (m_relation && !m_relation->match(board, false)) // XXX set parameter insideVariation
 		return m_not;
 
+	// Ohne ":matchcount" zaehlt die Stellung selbst. Bis 26.12.12-b10 meldete
+	// eine Liste "getroffen", sobald sie in der Partie irgendwann traf: fuer
+	// die oberste Liste gleichwertig (die Suche endet beim ersten Treffer),
+	// in :sequence, :and und :or aber "irgendwann vorher" statt "jetzt".
+	if (!m_hasMatchCount)
+		return match;
+
 	if (flags & flags::IsFinalPosition)
 		return m_minMatchCount <= m_matchCount && m_matchCount <= m_maxMatchCount;
 
 	return m_matchCount >= m_maxMatchCount;
-}
-
-
-bool
-Position::match(Board const& board, Move const& move, Variant variant)
-{
-	return doMatch(board, move, variant);
 }
 
 
@@ -784,11 +709,17 @@ Position::parseCut(Match& match, char const* s, Error& error)
 			return t;
 
 		s = pos->parse(match, t, error);
-		pos->m_cutFunc = CutFunc(&Match::cut, &match);
 
+		// Die Teilliste entscheidet nur, wann die Suche endet; sie ist keine
+		// Bedingung ("never failing", Hilfe). Bis 26.12.12 hing sie als
+		// gewoehnliche Teilliste an und musste selbst treffen, waehrend
+		// m_cutExpression nie belegt war.
 		if (error == No_Error)
-			m_positionList.push_back(pos.release());
-
+		{
+			delete m_cutExpression;
+			m_cutExpression = pos.release();
+			m_cutFunc = CutFunc(&Match::cut, &match);
+		}
 	}
 	else
 	{
@@ -1261,7 +1192,8 @@ Position::parseHalfmoveClockLimit(Match& match, char const* s, Error& error)
 char const*
 Position::parseInitial(Match& match, char const* s, Error& error)
 {
-	match.setInitial();
+	m_boardMatchList.push_back(new cql::board::PositionFlag(flags::IsInitialPosition));
+	match.m_sections |= Match::Section_Positions;
 	return s;
 }
 
@@ -1330,6 +1262,7 @@ Position::parseMarkAll(Match& match, char const* s, Error& error)
 char const*
 Position::parseMatchCount(Match& match, char const* s, Error& error)
 {
+	m_hasMatchCount = true;
 	return parseUnsignedRange(s, error, m_minMatchCount, m_maxMatchCount);
 }
 
@@ -2475,8 +2408,9 @@ Position::parseTagMatch(Match& match, char const* s, Error& error)
 char const*
 Position::parseTerminal(Match& match, char const* s, Error& error)
 {
-	match.setFinal();
+	m_boardMatchList.push_back(new cql::board::PositionFlag(flags::IsFinalPosition));
 	match.m_isStandard = false;
+	match.m_sections |= Match::Section_Positions;
 	return s;
 }
 
@@ -2829,6 +2763,9 @@ Position::reset()
 
 	for (unsigned k = 0; k < m_transformed.size(); ++k)
 		m_transformed[k]->reset();
+
+	if (m_cutExpression)
+		m_cutExpression->reset();
 }
 
 

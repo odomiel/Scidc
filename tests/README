@@ -524,6 +524,11 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.12-b11 gelten Zugbedingungen dem naechsten Zug (wie in der
+Hilfe), nicht mehr dem Zug, der zur Stellung fuehrte. TestCqlStellung
+haelt das fest, dazu :cut, :sequence, :initial/:terminal und Teillisten
+unter :and/:or; am b10-Stand 24 Faelle rot.
+
 Seit 26.12.12-b10: TestCqlStellung prueft die neuen Schluessel der
 Stellungsliste an elf Partien (Matt, Patt, Doppelschach, Nullzug,
 Wiederholungen, Umwandlungen, Laeufer auf hellen/dunklen Feldern,
