@@ -440,9 +440,9 @@ Normalerweise ist dies äquivalent zu folgender Abfrage:
 <verbatim>
 <cql>position:or</cql> (
   <comment>; nur schwarzer König</comment>
-  (<cql>position:piececount</cql> &a; 1)
+  (position <cql>position:piececount</cql> &a; 1)
   <comment>; nur schwarzer König und schwarze Leichtfigur</comment>
-  (<cql>position:piececount</cql> &a; 2 <cql>position:piececount</cql> &i; 1))
+  (position <cql>position:piececount</cql> &a; 2 <cql>position:piececount</cql> &i; 1))
 </verbatim>
 
 <p>
@@ -2659,10 +2659,10 @@ Dies filtert Positionen, in denen eine der Partien mindestens eine Qualität Vort
     <cql>position:sequence</cql> (
       (position
         <keyword>position:powerdifference</keyword> &U; -2 +2
-        <keyword>position:powerdifference</keyword> &Q; &q; 0)
+        <keyword>position:powerdifference</keyword> [&Q;&q;] 0)
       (position
         <cql>position:repetitioncount</cql> &gt;=12
-        <keyword>position:powerdifference</keyword> &Q; &q; &lt;=&#x2212;9))))
+        <keyword>position:powerdifference</keyword> [&Q;&q;] &lt;=-9))))
 </verbatim>
 </div>
 

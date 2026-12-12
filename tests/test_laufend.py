@@ -5462,9 +5462,10 @@ class TestCqlHilfe(unittest.TestCase):
     # Untergrenzen: weniger Beispiele hiesse, der Sammler greift nicht mehr;
     # weniger Treffer, dass ein Leserzweig wieder bricht.
     MINDESTENS_BEISPIELE = 320
-    MINDESTENS_ZAHLEN = 228     # b3: 143, b4 (:pawncount & Co.): 171,
+    MINDESTENS_ZAHLEN = 234     # b3: 143, b4 (:pawncount & Co.): 171,
                                 # b5 (Transformationen): 196,
-                                # b8 (Match-Liste): 220, b9 (Logik): 228
+                                # b8 (Match-Liste): 220, b9 (Logik): 228,
+                                # Hilfe nach b9 (Klammern, Wertungsarten): 234
 
     @classmethod
     def setUpClass(cls):

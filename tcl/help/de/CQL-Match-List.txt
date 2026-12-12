@@ -108,7 +108,7 @@ Beispiel:
 (match
   <keyword>match:and</keyword> (
     (match <cql>match:isshufflechess</cql>)
-    (match <cql>!match:ischess960</cql>))))
+    (match <cql>!match:ischess960</cql>)))
 </verbatim>
 
 <p>
@@ -267,8 +267,8 @@ Beispiel:
 <verbatim>
 (match
   <keyword>:or</keyword> (
-    (match <cql>match:event</cql> "FIDE-Wch*"
-    (match <cql>match:event</cql> "PCA-World Championship*"))))
+    (match <cql>match:event</cql> "FIDE-Wch*")
+    (match <cql>match:event</cql> "PCA-World Championship*")))
 </verbatim>
 
 <p>
@@ -1531,10 +1531,6 @@ Das Wertungssystem ist einer der folgenden Systeme:
       <td class="r">Englischer Schachverband</td>
     </tr>
     <tr valign="top">
-      <td class="l"><expr>ACF</expr></td>
-      <td class="r">Australischer Schachverband</td>
-    </tr>
-    <tr valign="top">
       <td class="l"><expr>USCF</expr></td>
       <td class="r">Schachverband der USA</td>
     </tr>
@@ -1543,16 +1539,16 @@ Das Wertungssystem ist einer der folgenden Systeme:
       <td class="r">Schnellturnierwertung der FIDE</td>
     </tr>
     <tr valign="top">
-      <td class="l"><expr>Blitz</expr></td>
-      <td class="r">Blitzturnierwertung der FIDE</td>
-    </tr>
-    <tr valign="top">
       <td class="l"><expr>ICCF</expr></td>
       <td class="r">Internationaler Fernschachverband</td>
     </tr>
     <tr valign="top">
-      <td class="l"><expr>Edo</expr></td>
-      <td class="r">Historische Schachwertung</td>
+      <td class="l"><expr>IPS</expr></td>
+      <td class="r">Individual Player Strength (Chess960-Wertung)</td>
+    </tr>
+    <tr valign="top">
+      <td class="l"><expr>Rating</expr></td>
+      <td class="r">CCRL-Wertung (Computerschach)</td>
     </tr>
   </table>
 </div>
@@ -2670,7 +2666,6 @@ ist äquivalent zu:
     (match <cql>match:title</cql> IM,GM,WIM,WGM,CIM,CGM)
     (match <cql>match:rating</cql> ELO &gt;=2350)
     (match <cql>match:rating</cql> DWZ &gt;=2350)
-    (match <cql>match:rating</cql> ACF &gt;=2350)
     (match <cql>match:rating</cql> ECF &gt;=220)
     (match <cql>match:rating</cql> ICCF &gt;=2350)
     (match <cql>match:rating</cql> USCF &gt;=2375)))

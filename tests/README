@@ -524,6 +524,10 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Nach 26.12.12-b9 wurde die CQL-Hilfe nachgezogen (Klammerfehler, Wertungsarten,
+die das Programm nicht kennt); TestCqlHilfe verlangt seitdem 234 Beispiele mit
+Trefferzahl.
+
 Seit 26.12.12-b9: TestCqlLogik fragt :xor, :cond, :eithercolor, Gruppen
 "( :schluessel ... )" und :tag an drei Partien ab, je an einer Scidb- und
 einer Scid-4-Datenbank (welche Tags der Index fuehrt, legt der Codec fest).

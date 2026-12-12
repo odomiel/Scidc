@@ -452,9 +452,9 @@ Normally this is equivalent to following query:
 <verbatim>
 <cql>position:or</cql> (
   <comment>; black king only</comment>
-  (<cql>position:piececount</cql> &a; 1)
+  (position <cql>position:piececount</cql> &a; 1)
   <comment>; black king and black minor piece only</comment>
-  (<cql>position:piececount</cql> &a; 2 <cql>position:piececount</cql> &i; 1))
+  (position <cql>position:piececount</cql> &a; 2 <cql>position:piececount</cql> &i; 1))
 </verbatim>
 
 <p>
@@ -1412,7 +1412,7 @@ Will match a position in which exactly one white piece attacks an empty h3 squar
 </p>
 
 <verb>
-(position <keyword>position:attackcount</keyword> [&R;&B;][a-c8] ??1 5 9
+(position <keyword>position:attackcount</keyword> [&R;&B;][a-c8] ??1 5 9)
 </verb>
 
 <p>
@@ -2459,10 +2459,10 @@ This matches positions in which one side is up at least an exchange.
     <cql>position:sequence</cql> (
       (position
         <keyword>position:powerdifference</keyword> &U; -2 +2
-        <keyword>position:powerdifference</keyword> &Q; &q; 0)
+        <keyword>position:powerdifference</keyword> [&Q;&q;] 0)
       (position
         <cql>position:repetitioncount</cql> &gt;=12
-        <keyword>position:powerdifference</keyword> &Q; &q; &lt;=&#x2212;9))))
+        <keyword>position:powerdifference</keyword> [&Q;&q;] &lt;=-9))))
 </verbatim>
 </div>
 

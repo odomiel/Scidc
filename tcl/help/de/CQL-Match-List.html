@@ -204,7 +204,7 @@ Beispiel:
 -->(match
   <span style='white-space:nowrap;'><span class='keyword'>:and</span></span> (
     (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:isshufflechess">:isshufflechess</a></span>)
-    (match <span style='white-space:nowrap;'>!<a href="CQL-Match-List.html#match:ischess960">:ischess960</a></span>))))<!--
+    (match <span style='white-space:nowrap;'>!<a href="CQL-Match-List.html#match:ischess960">:ischess960</a></span>)))<!--
 --></code></pre></div>
 
 <p>
@@ -363,8 +363,8 @@ Beispiel:
 <div class='box'><pre><code><!--
 -->(match
   <span style='white-space:nowrap;'><span class='keyword'>:or</span></span> (
-    (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:event">:event</a></span> "FIDE-Wch*"
-    (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:event">:event</a></span> "PCA-World Championship*"))))<!--
+    (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:event">:event</a></span> "FIDE-Wch*")
+    (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:event">:event</a></span> "PCA-World Championship*")))<!--
 --></code></pre></div>
 
 <p>
@@ -1627,10 +1627,6 @@ Das Wertungssystem ist einer der folgenden Systeme:
       <td class="r">Englischer Schachverband</td>
     </tr>
     <tr valign="top">
-      <td class="l"><span style='white-space:nowrap;'><code>ACF</code></span></td>
-      <td class="r">Australischer Schachverband</td>
-    </tr>
-    <tr valign="top">
       <td class="l"><span style='white-space:nowrap;'><code>USCF</code></span></td>
       <td class="r">Schachverband der USA</td>
     </tr>
@@ -1639,16 +1635,16 @@ Das Wertungssystem ist einer der folgenden Systeme:
       <td class="r">Schnellturnierwertung der FIDE</td>
     </tr>
     <tr valign="top">
-      <td class="l"><span style='white-space:nowrap;'><code>Blitz</code></span></td>
-      <td class="r">Blitzturnierwertung der FIDE</td>
-    </tr>
-    <tr valign="top">
       <td class="l"><span style='white-space:nowrap;'><code>ICCF</code></span></td>
       <td class="r">Internationaler Fernschachverband</td>
     </tr>
     <tr valign="top">
-      <td class="l"><span style='white-space:nowrap;'><code>Edo</code></span></td>
-      <td class="r">Historische Schachwertung</td>
+      <td class="l"><span style='white-space:nowrap;'><code>IPS</code></span></td>
+      <td class="r">Individual Player Strength (Chess960-Wertung)</td>
+    </tr>
+    <tr valign="top">
+      <td class="l"><span style='white-space:nowrap;'><code>Rating</code></span></td>
+      <td class="r">CCRL-Wertung (Computerschach)</td>
     </tr>
   </table>
 </div>
@@ -2959,7 +2955,6 @@ ist äquivalent zu:
     (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:title">:title</a></span> IM,GM,WIM,WGM,CIM,CGM)
     (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:rating">:rating</a></span> ELO &gt;=2350)
     (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:rating">:rating</a></span> DWZ &gt;=2350)
-    (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:rating">:rating</a></span> ACF &gt;=2350)
     (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:rating">:rating</a></span> ECF &gt;=220)
     (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:rating">:rating</a></span> ICCF &gt;=2350)
     (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:rating">:rating</a></span> USCF &gt;=2375)))<!--

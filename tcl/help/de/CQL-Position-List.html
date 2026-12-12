@@ -628,9 +628,9 @@ Normalerweise ist dies äquivalent zu folgender Abfrage:
 <div class='box'><pre><code><!--
 --><span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:or">:or</a></span> (
   <span class='comment'>; nur schwarzer König</span>
-  (<span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:piececount">:piececount</a></span> <span class='cql' title='Beliebige schwarze Figur'>&#x25cf;</span> 1)
+  (position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:piececount">:piececount</a></span> <span class='cql' title='Beliebige schwarze Figur'>&#x25cf;</span> 1)
   <span class='comment'>; nur schwarzer König und schwarze Leichtfigur</span>
-  (<span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:piececount">:piececount</a></span> <span class='cql' title='Beliebige schwarze Figur'>&#x25cf;</span> 2 <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:piececount">:piececount</a></span> <span class='cql' title='Schwarze Leichtfigur'>&#x25bc;</span> 1))<!--
+  (position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:piececount">:piececount</a></span> <span class='cql' title='Beliebige schwarze Figur'>&#x25cf;</span> 2 <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:piececount">:piececount</a></span> <span class='cql' title='Schwarze Leichtfigur'>&#x25bc;</span> 1))<!--
 --></code></pre></div>
 
 <p>
@@ -2895,10 +2895,10 @@ Dies filtert Positionen, in denen eine der Partien mindestens eine Qualität Vor
     <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:sequence">:sequence</a></span> (
       (position
         <span style='white-space:nowrap;'><span class='keyword'>:powerdifference</span></span> <span class='cql' title='Irgendeine Figur'>&#x25d1;</span> -2 +2
-        <span style='white-space:nowrap;'><span class='keyword'>:powerdifference</span></span> <span class='piece'>&#x2655;</span> <span class='piece'>&#x265b;</span> 0)
+        <span style='white-space:nowrap;'><span class='keyword'>:powerdifference</span></span> [<span class='piece'>&#x2655;</span><span class='piece'>&#x265b;</span>] 0)
       (position
         <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:repetitioncount">:repetitioncount</a></span> &gt;=12
-        <span style='white-space:nowrap;'><span class='keyword'>:powerdifference</span></span> <span class='piece'>&#x2655;</span> <span class='piece'>&#x265b;</span> &lt;=&#x2212;9))))<!--
+        <span style='white-space:nowrap;'><span class='keyword'>:powerdifference</span></span> [<span class='piece'>&#x2655;</span><span class='piece'>&#x265b;</span>] &lt;=-9))))<!--
 --></code></pre></div>
 </div>
 

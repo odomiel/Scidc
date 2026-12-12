@@ -640,9 +640,9 @@ Normally this is equivalent to following query:
 <div class='box'><pre><code><!--
 --><span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:or">:or</a></span> (
   <span class='comment'>; black king only</span>
-  (<span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:piececount">:piececount</a></span> <span class='cql' title='Any black piece'>&#x25cf;</span> 1)
+  (position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:piececount">:piececount</a></span> <span class='cql' title='Any black piece'>&#x25cf;</span> 1)
   <span class='comment'>; black king and black minor piece only</span>
-  (<span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:piececount">:piececount</a></span> <span class='cql' title='Any black piece'>&#x25cf;</span> 2 <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:piececount">:piececount</a></span> <span class='cql' title='Black minor piece'>&#x25bc;</span> 1))<!--
+  (position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:piececount">:piececount</a></span> <span class='cql' title='Any black piece'>&#x25cf;</span> 2 <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:piececount">:piececount</a></span> <span class='cql' title='Black minor piece'>&#x25bc;</span> 1))<!--
 --></code></pre></div>
 
 <p>
@@ -1600,7 +1600,7 @@ Will match a position in which exactly one white piece attacks an empty h3 squar
 </p>
 
 <div class='verb'><code>
-(position <span style='white-space:nowrap;'><span class='keyword'>:attackcount</span></span> [<span class='piece'>&#x2656;</span><span class='piece'>&#x2657;</span>][a-c8] ??1 5 9
+(position <span style='white-space:nowrap;'><span class='keyword'>:attackcount</span></span> [<span class='piece'>&#x2656;</span><span class='piece'>&#x2657;</span>][a-c8] ??1 5 9)
 </code></div>
 
 <p>
@@ -2695,10 +2695,10 @@ This matches positions in which one side is up at least an exchange.
     <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:sequence">:sequence</a></span> (
       (position
         <span style='white-space:nowrap;'><span class='keyword'>:powerdifference</span></span> <span class='cql' title='Any piece at all'>&#x25d1;</span> -2 +2
-        <span style='white-space:nowrap;'><span class='keyword'>:powerdifference</span></span> <span class='piece'>&#x2655;</span> <span class='piece'>&#x265b;</span> 0)
+        <span style='white-space:nowrap;'><span class='keyword'>:powerdifference</span></span> [<span class='piece'>&#x2655;</span><span class='piece'>&#x265b;</span>] 0)
       (position
         <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:repetitioncount">:repetitioncount</a></span> &gt;=12
-        <span style='white-space:nowrap;'><span class='keyword'>:powerdifference</span></span> <span class='piece'>&#x2655;</span> <span class='piece'>&#x265b;</span> &lt;=&#x2212;9))))<!--
+        <span style='white-space:nowrap;'><span class='keyword'>:powerdifference</span></span> [<span class='piece'>&#x2655;</span><span class='piece'>&#x265b;</span>] &lt;=-9))))<!--
 --></code></pre></div>
 </div>
 

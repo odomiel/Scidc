@@ -202,7 +202,7 @@ Example:
 -->(match
   <span style='white-space:nowrap;'><span class='keyword'>:and</span></span> (
     (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:isshufflechess">:isshufflechess</a></span>)
-    (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:ischess960">:ischess960</a></span> <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:not">:not</a></span>))))<!--
+    (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:ischess960">:ischess960</a></span> <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:not">:not</a></span>)))<!--
 --></code></pre></div>
 
 <p>
@@ -358,8 +358,8 @@ Example:
 <div class='box'><pre><code><!--
 -->(match
   <span style='white-space:nowrap;'><span class='keyword'>:or</span></span> (
-    (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:event">:event</a></span> "FIDE-Wch*"
-    (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:event">:event</a></span> "PCA-World Championship*"))))<!--
+    (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:event">:event</a></span> "FIDE-Wch*")
+    (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:event">:event</a></span> "PCA-World Championship*")))<!--
 --></code></pre></div>
 
 <p>
@@ -1374,10 +1374,6 @@ Rating system is one of:
       <td class="r">English Chess Federation</td>
     </tr>
     <tr valign="top">
-      <td class="l"><span style='white-space:nowrap;'><code>ACF</code></span></td>
-      <td class="r">Australian Chess Federation</td>
-    </tr>
-    <tr valign="top">
       <td class="l"><span style='white-space:nowrap;'><code>USCF</code></span></td>
       <td class="r">United States Chess Federation</td>
     </tr>
@@ -1386,16 +1382,16 @@ Rating system is one of:
       <td class="r">FIDEÂ Rapid Rating</td>
     </tr>
     <tr valign="top">
-      <td class="l"><span style='white-space:nowrap;'><code>Blitz</code></span></td>
-      <td class="r">FIDEÂ Blitz Rating</td>
-    </tr>
-    <tr valign="top">
       <td class="l"><span style='white-space:nowrap;'><code>ICCF</code></span></td>
       <td class="r">International Correspondence Chess Federation</td>
     </tr>
     <tr valign="top">
-      <td class="l"><span style='white-space:nowrap;'><code>Edo</code></span></td>
-      <td class="r">Historical Chess Rating</td>
+      <td class="l"><span style='white-space:nowrap;'><code>IPS</code></span></td>
+      <td class="r">Individual Player Strength (Chess960 rating)</td>
+    </tr>
+    <tr valign="top">
+      <td class="l"><span style='white-space:nowrap;'><code>Rating</code></span></td>
+      <td class="r">CCRL rating (computer chess)</td>
     </tr>
   </table>
 </div>
@@ -2614,7 +2610,6 @@ and is equivalent to:
     (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:title">:title</a></span> IM,GM,WIM,WGM,CIM,CGM)
     (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:rating">:rating</a></span> ELO &gt;=2350)
     (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:rating">:rating</a></span> DWZ &gt;=2350)
-    (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:rating">:rating</a></span> ACF &gt;=2350)
     (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:rating">:rating</a></span> ECF &gt;=220)
     (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:rating">:rating</a></span> ICCF &gt;=2350)
     (match <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:rating">:rating</a></span> USCF &gt;=2375)))<!--
