@@ -397,6 +397,8 @@ Position::Position()
 	,m_minMatchCount(1)
 	,m_maxMatchCount(1)
 	,m_hasMatchCount(false)
+	,m_accumulator(-1)
+	,m_colorSwapped(false)
 	,m_countRepetition(false)
 	,m_pretransform(false)
 	,m_run(0)
@@ -439,6 +441,118 @@ Position::doMatch(GameInfo const& info, Board const& board, Variant variant, uns
 	}
 
 	return m_not;
+}
+
+
+// Akkumulatoren: benannte Zaehler, je Stellung geleert (Hilfe zu
+// :accumulate). Mit :accumulate* zaehlt jede Farbe fuer sich (Kopien mit
+// Farbwechsel in value[1]). Eine Suche laeuft nicht nebenlaeufig.
+namespace {
+
+struct Accumulator
+{
+	Accumulator() :star(false) { value[0] = value[1] = 0; }
+
+	mstl::string	name;
+	unsigned			value[2];
+	bool				star;
+};
+
+} // namespace
+
+static mstl::vector<Accumulator> g_accumulators;
+
+
+static unsigned
+accumulatorIndex(mstl::string const& name)
+{
+	for (unsigned i = 0; i < g_accumulators.size(); ++i)
+	{
+		if (g_accumulators[i].name == name)
+			return i;
+	}
+
+	g_accumulators.push_back(Accumulator());
+	g_accumulators.back().name = name;
+	return g_accumulators.size() - 1;
+}
+
+
+static char const*
+parseAccumulatorName(char const* s, error::Type& error, mstl::string& name)
+{
+	char const* t = s;
+
+	while (::isalnum(*t) || *t == '_')
+		++t;
+
+	if (t == s)
+	{
+		error = Invalid_Keyword;	// Name fehlt
+		return s;
+	}
+
+	name.assign(s, t - s);
+	return t;
+}
+
+
+void
+Position::clearAccumulators()
+{
+	for (unsigned i = 0; i < g_accumulators.size(); ++i)
+		g_accumulators[i].value[0] = g_accumulators[i].value[1] = 0;
+}
+
+
+// Jede Anwendung der Transformationsmenge, die trifft, zaehlt (Hilfe); alle
+// Kopien werden ausgewertet, nicht nur bis zum ersten Treffer.
+bool
+Position::accumulate(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
+{
+	Accumulator& acc = g_accumulators[m_accumulator];
+	bool any = false;
+
+	if (doMatchSelf(info, board, variant, flags) != m_not)
+	{
+		++acc.value[m_colorSwapped && acc.star];
+		any = true;
+	}
+
+	for (unsigned i = 0; i < m_transformed.size(); ++i)
+	{
+		Position const* copy = m_transformed[i];
+
+		if (m_transformed[i]->doMatchSelf(info, board, variant, flags) != m_not)
+		{
+			++acc.value[copy->m_colorSwapped && acc.star];
+			any = true;
+		}
+	}
+
+	return any != m_not;
+}
+
+
+bool
+Position::checkSumRanges() const
+{
+	for (unsigned i = 0; i < m_sumRanges.size(); ++i)
+	{
+		SumRange const& r = m_sumRanges[i];
+		Accumulator const& acc = g_accumulators[r.index];
+
+		bool ok = mstl::is_between(acc.value[0], r.min, r.max);
+
+		// :accumulate*: jede Farbe fuer sich (Hilfe zu :sumrange)
+		if (!ok && acc.star)
+			ok = mstl::is_between(acc.value[1], r.min, r.max);
+
+		if (!ok)
+			return false;
+	}
+
+	return true;
 }
 
 
@@ -613,7 +727,14 @@ Position::match(GameInfo const& info, Board const& board, Variant variant, unsig
 	}
 	else
 	{
-		bool match = doMatch(info, board, variant, flags);
+		bool match = m_accumulator >= 0
+							? accumulate(info, board, variant, flags)
+							: doMatch(info, board, variant, flags);
+
+		// :sumrange nach der Auswertung (auch der Teillisten), sonst saehe es
+		// die Zaehler dieser Stellung noch leer
+		if (!m_sumRanges.empty() && !checkSumRanges())
+			match = m_not;
 
 		// Relation: an P2 zaehlt nur, ob eine fruehere Stellung P1 passt, an
 		// der die Liste selbst traf; die Stellung wird danach P1-Kandidat.
@@ -665,8 +786,25 @@ Position::toggleNot()
 char const*
 Position::parseAccumulate(Match& match, char const* s, Error& error)
 {
-	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
-	error = Keyword_Not_Implemented;
+	bool star = false;
+
+	if (*s == '*')
+	{
+		star = true;
+		s = ::skipSpaces(s + 1);
+	}
+
+	mstl::string name;
+	s = ::parseAccumulatorName(s, error, name);
+
+	if (error != No_Error)
+		return s;
+
+	m_accumulator = ::accumulatorIndex(name);
+	g_accumulators[m_accumulator].star |= star;
+	m_colorSwapped = transform::swapsColors();
+	match.m_isStandard = false;
+	match.m_sections |= Match::Section_Positions;
 	return s;
 }
 
@@ -3474,8 +3612,22 @@ Position::parseStalemate(Match& match, char const* s, Error& error)
 char const*
 Position::parseSumRange(Match& match, char const* s, Error& error)
 {
-	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
-	error = Keyword_Not_Implemented;
+	mstl::string name;
+	s = ::parseAccumulatorName(s, error, name);
+
+	if (error != No_Error)
+		return s;
+
+	SumRange range;
+	range.index = ::accumulatorIndex(name);
+	s = parseUnsignedRange(::skipSpaces(s), error, range.min, range.max);
+
+	if (error != No_Error)
+		return s;
+
+	m_sumRanges.push_back(range);
+	match.m_isStandard = false;
+	match.m_sections |= Match::Section_Positions;
 	return s;
 }
 

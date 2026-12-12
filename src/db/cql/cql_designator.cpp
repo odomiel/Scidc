@@ -31,6 +31,7 @@
 #include "db_board_base.h"
 
 #include <cctype>
+#include <cstring>
 
 using namespace cql;
 using namespace cql::error;
@@ -1467,6 +1468,9 @@ Designator::Designator()
 	,m_count(::count),
 	m_find(::find)
 {
+	m_promoted[0] = m_promoted[1] = m_unpromoted[0] = m_unpromoted[1] = 0;
+	m_holding[0] = m_holding[1] = 0;
+
 	static_assert(variant::Index_Normal     == 0, "initialization not working");
 	static_assert(variant::Index_Bughouse   == 1, "initialization not working");
 	static_assert(variant::Index_Crazyhouse == 2, "initialization not working");
@@ -1659,6 +1663,9 @@ Designator::flipcolor(Designator& dest) const
 	mstl::swap(dest.m_board.pieces[White].bishops,	dest.m_board.pieces[Black].bishops);
 	mstl::swap(dest.m_board.pieces[White].knights,	dest.m_board.pieces[Black].knights);
 	mstl::swap(dest.m_board.pieces[White].pawns,		dest.m_board.pieces[Black].pawns);
+	mstl::swap(dest.m_promoted[White],					dest.m_promoted[Black]);
+	mstl::swap(dest.m_unpromoted[White],				dest.m_unpromoted[Black]);
+	mstl::swap(dest.m_holding[White],					dest.m_holding[Black]);
 
 //	dest.fliphorizontal(position); XXX
 }
@@ -1719,9 +1726,14 @@ Designator::parse(char const* s, Error& error)
 	{
 		p = s;
 		q = t = s + 1;
+
+		// "U~", "Q~~": die Marke gehoert zum Figurenteil
+		while (*q == '~')
+			t = ++q;
 	}
 
 	uint64_t squares = 0;
+	bool holding = false;
 
 	if (*t == '[')
 	{
@@ -1731,7 +1743,7 @@ Designator::parse(char const* s, Error& error)
 			return t;
 		}
 
-		t = parseSequence(t + 1, error, squares);
+		t = parseSequence(t + 1, error, squares, holding);
 
 		if (error != No_Error)
 			return t;
@@ -1767,6 +1779,38 @@ Designator::parse(char const* s, Error& error)
 
 	for ( ; p < q; ++p)
 	{
+		if (p[1] == '~')
+		{
+			// Marke fuer (nicht) umgewandelte Figuren; "." und "?" haben keine
+			bool un = p[2] == '~';
+			char const* r = ::strchr("KQRBNPkqrbnpAaMmIiU", *p);
+
+			if (!r || (un && p[3] == '~'))
+			{
+				error = Invalid_Designator;
+				return p;
+			}
+
+			static char const* Types[] =
+			{
+				"K", "Q", "R", "B", "N", "P", "k", "q", "r", "b", "n", "p",
+				"KQRBNP", "kqrbnp", "QR", "qr", "BN", "bn", "KQRBNPkqrbnp",
+			};
+
+			for (char const* x = Types[r - "KQRBNPkqrbnpAaMmIiU"]; *x; ++x)
+			{
+				char const* L = "KQRBNPkqrbnp";
+				unsigned idx = ::strchr(L, *x) - L;
+				static db::piece::Type const T[6] =
+				{
+					db::piece::King, db::piece::Queen, db::piece::Rook,
+					db::piece::Bishop, db::piece::Knight, db::piece::Pawn,
+				};
+				uint8_t bit = uint8_t(1u << T[idx % 6]);
+				(un ? m_unpromoted : m_promoted)[idx / 6] |= bit;
+			}
+		}
+
 		switch (*p)
 		{
 			case 'K': m_board.pieces[White].kings		|= squares; break;
@@ -1838,17 +1882,202 @@ Designator::parse(char const* s, Error& error)
 				error = Invalid_Designator;
 				return p;
 		}
+
+		// "[+]": dieselben Figurenarten in der Reserve ("." und "?" haben keine)
+		if (holding)
+		{
+			char const* r = ::strchr("KQRBNPkqrbnpAaMmIiU", *p);
+
+			if (r)
+			{
+				static char const* Types[] =
+				{
+					"K", "Q", "R", "B", "N", "P", "k", "q", "r", "b", "n", "p",
+					"KQRBNP", "kqrbnp", "QR", "qr", "BN", "bn", "KQRBNPkqrbnp",
+				};
+				static db::piece::Type const T[6] =
+				{
+					db::piece::King, db::piece::Queen, db::piece::Rook,
+					db::piece::Bishop, db::piece::Knight, db::piece::Pawn,
+				};
+				char const* L = "KQRBNPkqrbnp";
+
+				for (char const* x = Types[r - "KQRBNPkqrbnpAaMmIiU"]; *x; ++x)
+				{
+					unsigned idx = ::strchr(L, *x) - L;
+					m_holding[idx / 6] |= uint8_t(1u << T[idx % 6]);
+				}
+			}
+		}
+
+		while (p[1] == '~')
+			++p;
 	}
 
 	// Steht eine Transformation im Kontext (eine transformierte Kopie einer
 	// Positionsliste wird gerade eingelesen), wird die Angabe umgerechnet.
 	transform::apply(m_board);
 
+	if (transform::swapsColors())
+	{
+		mstl::swap(m_promoted[White], m_promoted[Black]);
+		mstl::swap(m_unpromoted[White], m_unpromoted[Black]);
+		mstl::swap(m_holding[White], m_holding[Black]);
+	}
+
 	// Vergleichsfunktionen waehlen und "any" fuellen. Bis 26.12.12 rief das
 	// niemand auf: jede Figurenangabe verglich mit leeren Brettmasken und
 	// traf nie -- "(position K)" fand keine einzige Partie.
 	finish();
 	return s;
+}
+
+
+// Umgewandelte Figuren einer Farbe. db::Board loescht das Kennzeichen beim
+// Schlagen nur in Crazyhouse/Bughouse; ohne den Abgleich mit den Figuren
+// galt ein geschlagener Umwandlungsstein auf seinem Feld weiter.
+static uint64_t
+promotedPieces(db::Board const& board, db::color::ID color)
+{
+	return board.promoted(color) & board.pieces(color);
+}
+
+
+cql::Board const&
+Designator::restricted(db::Board const& board, cql::Board& tmp) const
+{
+	if (!hasPromotionRestriction())
+		return m_board;
+
+	tmp = m_board;
+
+	for (unsigned c = 0; c < 2; ++c)
+	{
+		uint64_t promoted = ::promotedPieces(board, db::color::ID(c));
+		cql::Board::Pieces& p = tmp.pieces[c];
+
+		struct { uint64_t* set; db::piece::Type type; } const Sets[6] =
+		{
+			{ &p.kings, db::piece::King }, { &p.queens, db::piece::Queen },
+			{ &p.rooks, db::piece::Rook }, { &p.bishops, db::piece::Bishop },
+			{ &p.knights, db::piece::Knight }, { &p.pawns, db::piece::Pawn },
+		};
+
+		for (unsigned i = 0; i < 6; ++i)
+		{
+			uint8_t bit = uint8_t(1u << Sets[i].type);
+
+			if (m_promoted[c] & bit)
+				*Sets[i].set &= promoted;
+			else if (m_unpromoted[c] & bit)
+				*Sets[i].set &= ~promoted;
+		}
+	}
+
+	tmp.complete();
+	return tmp;
+}
+
+
+// Mit "~"/"~~" immer der vollstaendige Vergleich: die Kurzformen, die
+// getFuncs fuer "U" & Co. waehlt, vergleichen nur die Vereinigung beider
+// Farben, und ein weisses Kennzeichen auf a8 passte dann zu einem schwarzen
+// Turm dort.
+static unsigned
+holdingCount(db::Board::Material m, db::piece::Type type)
+{
+	switch (type)
+	{
+		case db::piece::Queen:	return m.queen;
+		case db::piece::Rook:	return m.rook;
+		case db::piece::Bishop:	return m.bishop;
+		case db::piece::Knight:	return m.knight;
+		case db::piece::Pawn:	return m.pawn;
+		default:						return 0;
+	}
+}
+
+
+static unsigned
+countHolding(db::Board const& board, uint8_t const (&holding)[2])
+{
+	unsigned n = 0;
+
+	for (unsigned c = 0; c < 2; ++c)
+	{
+		if (!holding[c])
+			continue;
+
+		db::Board::Material m = board.holding(db::color::ID(c));
+
+		for (unsigned t = db::piece::Queen; t <= db::piece::Pawn; ++t)
+		{
+			if (holding[c] & (1u << t))
+				n += ::holdingCount(m, db::piece::Type(t));
+		}
+	}
+
+	return n;
+}
+
+
+bool
+Designator::matchesHolding(db::color::ID color, db::piece::Type type) const
+{
+	return m_holding[color] & (1u << type);
+}
+
+
+bool
+Designator::match(db::Board const& board) const
+{
+	if ((m_holding[0] | m_holding[1]) && ::countHolding(board, m_holding) > 0)
+		return true;
+
+	if (!hasPromotionRestriction())
+		return m_match(m_board, board);
+
+	cql::Board tmp;
+	return ::match(restricted(board, tmp), board);
+}
+
+
+unsigned
+Designator::count(db::Board const& board) const
+{
+	unsigned n = (m_holding[0] | m_holding[1]) ? ::countHolding(board, m_holding) : 0;
+
+	if (!hasPromotionRestriction())
+		return n + m_count(m_board, board);
+
+	cql::Board tmp;
+	return n + ::count(restricted(board, tmp), board);
+}
+
+
+uint64_t
+Designator::find(db::Board const& board) const
+{
+	if (!hasPromotionRestriction())
+		return m_find(m_board, board);
+
+	cql::Board tmp;
+	return ::find(restricted(board, tmp), board);
+}
+
+
+bool
+Designator::promotionOk(db::Board const& board, db::color::ID color, db::piece::Type type, db::Square sq) const
+{
+	uint8_t bit = uint8_t(1u << type);
+	bool promoted = ::promotedPieces(board, color) & (uint64_t(1) << sq);
+
+	if (m_promoted[color] & bit)
+		return promoted;
+	if (m_unpromoted[color] & bit)
+		return !promoted;
+
+	return true;
 }
 
 
@@ -1883,17 +2112,36 @@ lightSquares()
 }
 
 
+// Ein Glied ist ein Bereich, "+" (Reserve) oder "*" (alle Felder und die
+// Reserve) -- Hilfe "Square designators"; bis 26.12.12-b13 abgewiesen
 char const*
-Designator::parseSequence(char const* s, Error& error, uint64_t& squares)
+Designator::parseSequence(char const* s, Error& error, uint64_t& squares, bool& holding)
 {
 	M_ASSERT(*s != ']');
 
-	s = parseRange(s, error, squares);
+	while (true)
+	{
+		if (*s == '+')
+		{
+			holding = true;
+			++s;
+		}
+		else if (*s == '*')
+		{
+			holding = true;
+			squares = ~uint64_t(0);
+			++s;
+		}
+		else
+		{
+			s = parseRange(s, error, squares);
+		}
 
-	while (error == No_Error && *s == ',')
-		s = parseRange(s + 1, error, squares);
+		if (error != No_Error || *s != ',')
+			return s;
 
-	return s;
+		++s;
+	}
 }
 
 

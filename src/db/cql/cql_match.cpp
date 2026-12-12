@@ -2979,6 +2979,8 @@ Match::match(GameInfo const& info, db::Board const& board, variant::Type variant
 	for (MatchPositionList::iterator k = i; k != e; ++k)
 		(*k)->observe(info, board, flags);
 
+	Position::clearAccumulators();
+
 	for ( ; i != e; ++i)
 	{
 		if (!(*i)->match(info, board, variant, flags))

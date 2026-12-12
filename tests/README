@@ -524,6 +524,11 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.13-b1: TestCqlStellung prueft "~"/"~~", "[+]"/"[*]",
+:accumulate[*] und :sumrange an zwei weiteren Datenbanken ("figuren":
+Umwandlung, Freibauern, en passant; "reserve": Crazyhouse mit Einsetzen);
+am Vorstand 26 von 27 Faellen rot (der gruene ist ein Negativfall).
+
 Seit 26.12.12-b13: TestCqlStellung prueft :relation an einer vierten
 Datenbank ("relation": Wiederholung, Nullzug, Turmverlust, verschobene und
 gespiegelte Koenige); am b12-Stand alle 12 Faelle rot. Die beiden Absagen

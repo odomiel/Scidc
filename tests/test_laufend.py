@@ -5010,7 +5010,9 @@ class TestCql(unittest.TestCase):
         # (bis b4 die Transformationen, seither :following) bzw. Zusicherung,
         # die das Programm beendete (:forany)
         ("(match (position :following Ka1))", "Keyword_Not_Implemented"),
-        ("(match (position :accumulate x))", "Keyword_Not_Implemented"),
+        # :accumulate ist seit b14 umgesetzt; :reset (in der Hilfe
+        # ausgeblendet) nicht
+        ("(match (position :reset x))", "Keyword_Not_Implemented"),
         ("(match :forany x [Qq] (position $x[h4]))", "Keyword_Not_Implemented"),
         # seit 26.12.12-b3
         ("(match (position :castling R))", "Invalid_Designator"),
@@ -5754,6 +5756,76 @@ class TestCqlStellung(unittest.TestCase):
 1. Ke1 Kd8 *
 """
 
+    FIGUREN = """[Event "Umwandlung"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "1r5k/P7/8/8/8/8/8/K7 w - - 0 1"]
+
+1. a8=Q Rxa8 *
+
+[Event "Springer"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "8/P6k/8/8/8/8/8/K7 w - - 0 1"]
+
+1. a8=N *
+
+[Event "Freibauern"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "4k3/6pp/8/PP1P4/8/8/8/4K3 w - - 0 1"]
+
+1. Kd2 Kd8 *
+
+[Event "EnPassant"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+
+1. e4 a6 2. e5 d5 3. exd6 *
+"""
+
+    RESERVE = """[Event "Einsetzen"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[Variant "crazyhouse"]
+
+1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. P@d4 Nf6 *
+
+[Event "Dame"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[Variant "crazyhouse"]
+
+1. e4 e5 2. Qh5 Qg5 3. Qxg5 Nf6 4. Q@d5 *
+"""
+
     # Matt (4.Dxf7#), Patt (Loyd, 10.De6), Legal (6...Ke7 erzwungen, 7.Sd5#),
     # Doppel (6.Sd6#, kein Doppelschach: e7 ist gefesselt), Wiederholung
     # (Ausgangsstellung bei Halbzug 0, 4, 8, 12, 16), Null (1...--),
@@ -5934,6 +6006,54 @@ class TestCqlStellung(unittest.TestCase):
         ("(match (position Ke1 Ra1 :relation (:pattern :originalsamecount 3)))", "0"),
     ]
 
+    # Umwandlung (a8=D, Txa8 schlaegt die neue Dame), Springer (a8=S),
+    # Freibauern (Weiss a5 b5 d5, Schwarz g7 h7), EnPassant (3.exd6).
+    # Bis b13 wies der Leser "~" ab, :accumulate und :sumrange waren nicht
+    # umgesetzt. Ein geschlagener Umwandlungsstein behielt in db::Board sein
+    # Kennzeichen ("Q~" galt danach fuer den schwarzen Turm auf a8 weiter).
+    FAELLE_FIGUREN = [
+        ("(match (position N~))", "1"),
+        ("(match (position Q~))", "1"),
+        ("(match (position U~))", "2"),
+        ("(match (position [Q~q~][a1,h1,a8,h8]))", "1"),
+        ("(match (position Q~~))", "1"),
+        ("(match (position :terminal U~))", "1"),
+        ("(match (position :moveto U~))", "1"),
+        ("(match (position :moveto U~~))", "1"),
+        ("(match (position n~ :flipcolor))", "1"),
+        # Hilfe "Using accumulators to count passed pawns"
+        ("(match (position Pd2 :piececount [pP][d3-7] 0 :piececount p[c3-7,e3-7] 0 :shift :accumulate wpc :sumrange wpc 3 8))", "1"),
+        ("(match (position pd7 :piececount [pP][d2-6] 0 :piececount P[c2-6,e2-6] 0 :shift :accumulate bpc :sumrange bpc 2 8))", "1"),
+        ("(match (position :sumrange w 3 8 :sumrange b 2 8 :and ((position Pd2 :piececount [pP][d3-7] 0 :piececount p[c3-7,e3-7] 0 :shift :accumulate w) (position pd7 :piececount [pP][d2-6] 0 :piececount P[c2-6,e2-6] 0 :shift :accumulate b))))", "1"),
+        # :accumulate* zaehlt die Farben getrennt, :accumulate mit
+        # :flipcolor zusammen (3 + 2)
+        ("(match (position :sumrange c 2 2 Pd2 :piececount [pP][d3-7] 0 :piececount p[c3-7,e3-7] 0 :shift :flipcolor :accumulate* c))", "1"),
+        ("(match (position :sumrange c 5 5 Pd2 :piececount [pP][d3-7] 0 :piececount p[c3-7,e3-7] 0 :shift :flipcolor :accumulate* c))", "0"),
+        ("(match (position :sumrange d 5 5 Pd2 :piececount [pP][d3-7] 0 :piececount p[c3-7,e3-7] 0 :shift :flipcolor :accumulate d))", "1"),
+        ("(match (position :sumrange leer 0))", "4"),
+        ("(match (position :sumrange leer 1))", "0"),
+    ]
+
+    # Einsetzen (2.exd5: Weiss haelt einen Bauern, 4.B@d4), Dame (3.Dxg5,
+    # 4.D@d5). Bis b13 wurde "[+]" abgewiesen, und :moveto traf beim
+    # Einsetzen nie.
+    FAELLE_RESERVE = [
+        ("(match (position P[+]))", "1"),
+        ("(match (position Q[+]))", "1"),
+        ("(match (position q[+]))", "0"),
+        ("(match (position :piececount [Pp][+] 1))", "1"),
+        ("(match (position :movefrom P[+]))", "1"),
+        ("(match (position :movefrom Q[+] :moveto .d5))", "1"),
+        ("(match (position :movefrom Q :moveto .d5))", "0"),     # ohne Reserve
+        ("(match (position :movefrom Q[*] :moveto .d5))", "1"),
+        ("(match (position P[+,a1]))", "1"),
+    ]
+
+    ABSAGEN_FIGUREN = [
+        ("(match (position .~))", "Invalid_Designator"),
+        ("(match (position Q~~~))", "Invalid_Designator"),
+    ]
+
     ABSAGEN_RELATION = [
         ("(match (position :relation (:foo)))", "Invalid_Relation_Keyword"),
         ("(match (position :relation (:missingpiececount A 1 :missingpiececount A 2)))",
@@ -5980,7 +6100,9 @@ class TestCqlStellung(unittest.TestCase):
         for name, text, art in (("stellung", cls.PGN, "Normal"),
                                 ("schlag", cls.SCHLAG, "Antichess"),
                                 ("zugfolge", cls.ZUGFOLGE, "Normal"),
-                                ("relation", cls.RELATION, "Normal")):
+                                ("relation", cls.RELATION, "Normal"),
+                                ("figuren", cls.FIGUREN, "Normal"),
+                                ("reserve", cls.RESERVE, "Crazyhouse")):
             pgn = os.path.join(INSTANZ.heim, name + ".pgn")
             with open(pgn, "w", encoding="utf-8") as f:
                 f.write(text)
@@ -6035,6 +6157,25 @@ class TestCqlStellung(unittest.TestCase):
             with self.subTest(abfrage=abfrage):
                 self.assertEqual(self.cql("relation", abfrage), (True, erwartet))
 
+    def test_figuren(self):
+        for abfrage, erwartet in self.FAELLE_FIGUREN:
+            with self.subTest(abfrage=abfrage):
+                self.assertEqual(self.cql("figuren", abfrage), (True, erwartet))
+
+    def test_figuren_absagen(self):
+        for abfrage, fehler in self.ABSAGEN_FIGUREN:
+            with self.subTest(abfrage=abfrage):
+                ok, text = self.cql("figuren", abfrage)
+                self.assertFalse(ok, text)
+                self.assertIn("CQL " + fehler, text)
+
+    def test_reserve(self):
+        self.assertEqual(INSTANZ.roh("::scidc::db::count games {%s} Crazyhouse"
+                                     % self.ziele["reserve"][0]), (True, "2"))
+        for abfrage, erwartet in self.FAELLE_RESERVE:
+            with self.subTest(abfrage=abfrage):
+                self.assertEqual(self.cql("reserve", abfrage), (True, erwartet))
+
     def test_relation_absagen(self):
         for abfrage, fehler in self.ABSAGEN_RELATION:
             with self.subTest(abfrage=abfrage):
@@ -6069,13 +6210,14 @@ class TestCqlHilfe(unittest.TestCase):
     # Untergrenzen: weniger Beispiele hiesse, der Sammler greift nicht mehr;
     # weniger Treffer, dass ein Leserzweig wieder bricht.
     MINDESTENS_BEISPIELE = 320
-    MINDESTENS_ZAHLEN = 283     # b3: 143, b4 (:pawncount & Co.): 171,
+    MINDESTENS_ZAHLEN = 285     # b3: 143, b4 (:pawncount & Co.): 171,
                                 # b5 (Transformationen): 196,
                                 # b8 (Match-Liste): 220, b9 (Logik): 228,
                                 # Hilfe nach b9 (Klammern, Wertungsarten): 234,
                                 # b10 (Stellungsliste): 261
                                 # b12 (:line, :xor, :cond & Co.): 280,
-                                # b13 (:relation): 283
+                                # b13 (:relation): 283,
+                                # b14 (~, [+], :accumulate): 285
 
     @classmethod
     def setUpClass(cls):

@@ -6,6 +6,19 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 > mit der neuen Versionsnummer ergänzen – analog zum Versions-Bump in den drei Versionsdateien.
 > Reine Housekeeping-Commits ohne `bN` müssen nicht eingetragen werden.
 
+## 26.12.13
+
+- **b1** – Paket 41, zweiter Teil. **CQL: Designatoren und Akkumulatoren.** Neu: `~`/`~~` für (nicht)
+  umgewandelte Figuren (in `match`/`count`/`find`, `:movefrom`, `:moveto`), `[+]`/`[*]` für die Reserve in
+  Crazyhouse/Bughouse (`match`, `count`, Einsetzen bei `:movefrom`), `:accumulate`, `:accumulate*` und
+  `:sumrange` (je Stellung geleert; `*` zählt die Farben getrennt). `:reset` bleibt „nicht umgesetzt“ – es steht
+  in der Hilfe in einem ausgeblendeten Block. Beim Messen gefunden: `db::Board` löscht das Umwandlungs-
+  kennzeichen beim Schlagen nur in Crazyhouse/Bughouse – die CQL zählt deshalb nur Kennzeichen, auf deren Feld
+  eine Figur dieser Farbe steht; die Kurzformen des Designators für `U` & Co. vergleichen nur die Vereinigung
+  beider Farben und laufen unter `~` nicht; `:moveto` traf beim Einsetzen nie. Lage 3: zwei Datenbanken
+  („figuren“, „reserve“, Crazyhouse), 27 neue Fälle, am Vorstand 26 rot; Hilfebeispiele mit Trefferzahl
+  283 → 285.
+
 ## 26.12.12
 
 - **b13** – Paket 41, erster Teil. **CQL: `:relation` neu.** Der Leser fand kein einziges Schlüsselwort (er

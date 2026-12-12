@@ -84,6 +84,16 @@ public:
 
 	Designator();
 
+	// "~"/"~~" (seit 26.12.12-b14): nur (nicht) umgewandelte Figuren. Die
+	// Einschraenkung wirkt in match/count/find und ueber promotionOk in
+	// :movefrom/:moveto; andere Schluessel sehen nur die Felder.
+	bool promotionOk(db::Board const& board, db::color::ID color, db::piece::Type type, db::Square sq) const;
+	bool hasPromotionRestriction() const;
+
+	// "[+]"/"[*]" (seit 26.12.12-b14): Figuren in der Reserve (Crazyhouse,
+	// Bughouse). Wirkt in match/count und bei :movefrom (Einsetzen).
+	bool matchesHolding(db::color::ID color, db::piece::Type type) const;
+
 	bool match(db::Board const& board) const;
 	bool isVoid() const;	// bezeichnet kein einziges Feld
 	unsigned count(db::Board const& board) const;
@@ -135,10 +145,15 @@ private:
 	void transform(Position& position, Transform func) const;
 	void shift(Position& position, Shift func) const;
 
-	char const* parseSequence(char const* s, Error& error, uint64_t& squares);
+	char const* parseSequence(char const* s, Error& error, uint64_t& squares, bool& holding);
 	char const* parseRange(char const* s, Error& error, uint64_t& squares);
 
+	cql::Board const& restricted(db::Board const& board, cql::Board& tmp) const;
+
 	cql::Board	m_board;
+	uint8_t		m_promoted[2];		// Bit je Figurenart (piece::Type): nur umgewandelte
+	uint8_t		m_unpromoted[2];	// nur nicht umgewandelte
+	uint8_t		m_holding[2];		// Bit je Figurenart: in der Reserve
 	MatchFunc	m_match;
 	CountFunc	m_count;
 	FindFunc		m_find;

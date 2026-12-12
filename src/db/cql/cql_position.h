@@ -67,6 +67,8 @@ public:
 
 	/// Naechster Zug fuer die Zugbedingungen (Match::setNextMove).
 	static void setNextMove(Move const* move);
+	// Akkumulatoren (:accumulate) gelten je Stellung; vor jeder Stellung leeren
+	static void clearAccumulators();
 	static Move const* nextMove();
 
 	char const* parse(Match& match, char const* s, Error& error);
@@ -90,6 +92,8 @@ private:
 	bool doMatch(GameInfo const& info, Board const& board, Variant variant, unsigned flags);
 	bool doMatchSelf(GameInfo const& info, Board const& board, Variant variant, unsigned flags);
 	bool countResult(bool hit, unsigned flags);
+	bool accumulate(GameInfo const& info, Board const& board, Variant variant, unsigned flags);
+	bool checkSumRanges() const;
 
 	void expand(Match& match, char const* s, Error& error);
 	char const* setTransformation(char const* s, unsigned keywords);
@@ -251,6 +255,12 @@ private:
 	unsigned					m_minMatchCount;
 	unsigned					m_maxMatchCount;
 	bool						m_hasMatchCount;	// ":matchcount" ausdruecklich angegeben
+	// seit 26.12.12-b14: ":accumulate[*] name" und ":sumrange name bereich"
+	struct SumRange { unsigned index; unsigned min; unsigned max; };
+	typedef mstl::vector<SumRange> SumRanges;
+	int						m_accumulator;		// Index, -1 ohne
+	bool						m_colorSwapped;	// Kopie mit Farbwechsel (fuer :accumulate*)
+	SumRanges				m_sumRanges;
 	// seit 26.12.12-b12: ":repetitioncount" zaehlt die laufende Folge
 	// getroffener Stellungen statt aller; ":pretransform..." zaehlt je
 	// transformierter Kopie getrennt

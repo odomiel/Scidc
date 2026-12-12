@@ -35,9 +35,15 @@ inline uint64_t Designator::pawns(db::color::ID color) const	{ return m_board.pi
 inline uint64_t Designator::pieces(db::color::ID color) const	{ return m_board.pieces[color].any; }
 inline uint64_t Designator::empty() const								{ return m_board.empty; }
 
-inline bool Designator::match(db::Board const& board) const			{ return m_match(m_board, board); }
-inline unsigned Designator::count(db::Board const& board) const	{ return m_count(m_board, board); }
-inline uint64_t Designator::find(db::Board const& board) const		{ return m_find(m_board, board); }
+inline
+bool
+Designator::hasPromotionRestriction() const
+{
+	return m_promoted[0] | m_promoted[1] | m_unpromoted[0] | m_unpromoted[1];
+}
+
+
+
 
 
 inline
