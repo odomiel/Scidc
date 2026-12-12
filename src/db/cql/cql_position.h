@@ -86,6 +86,11 @@ private:
 
 	bool doMatch(GameInfo const& info, Board const& board, Variant variant, unsigned flags);
 	bool doMatch(Board const& board, Move const& move, Variant variant);
+	bool doMatchSelf(GameInfo const& info, Board const& board, Variant variant, unsigned flags);
+	bool doMatchSelf(Board const& board, Move const& move, Variant variant);
+
+	void expand(Match& match, char const* s, Error& error);
+	char const* setTransformation(char const* s, unsigned keywords);
 
 	char const* adopt(Match& match, char const* s, Error& error);
 	char const* parseKeyword(Match& match, char const* s, Error& error);
@@ -210,6 +215,13 @@ private:
 	unsigned					m_minMoveNumber;
 	unsigned					m_maxMoveNumber;
 	unsigned					m_transformations;
+	// seit 26.12.12-b5: transformierte Fassungen dieser Liste (je eine neu
+	// eingelesene Kopie, ODER-verknuepft); m_isCopy verhindert, dass eine
+	// Kopie ihre eigenen Transformationsschluessel noch einmal ausfaltet,
+	// m_dead markiert eine Kopie, deren Figurenangabe leer geworden ist
+	PositionList			m_transformed;
+	bool						m_isCopy;
+	bool						m_dead;
 };
 
 } // namespace cql

@@ -614,18 +614,33 @@ ring<T>::prepare(size_type k)
 }
 
 
+// Bis 26.12.12 vergroesserte reserve() den Speicher und verkettete nur die
+// neuen Knoten: m_first, m_last und die Zeiger der vorhandenen Knoten zeigten
+// danach in den freigegebenen alten Speicher. Erster Nutzer, der es zu spueren
+// bekam, war CQL :sequence ab vier Positionslisten (Speicherzugriffsfehler).
+// Jetzt wird neu verkettet und der Inhalt -- hoechstens n Elemente, die
+// neuesten -- uebernommen.
 template <typename T>
 inline
 void
 ring<T>::reserve(size_type n)
 {
-	size_type k = m_list.size();
+	vector<T> items;
 
-	if (n < k)
-		clear();
+	if (!m_list.empty())
+	{
+		for (const_iterator i = begin(); i != end(); ++i)
+			items.push_back(*i);
+	}
 
 	m_list.resize(n + 1);
-	prepare(k > 0 ? k - 1 : k);
+	prepare(0);
+	clear();
+
+	size_type first = items.size() > n ? items.size() - n : 0;
+
+	for (size_type i = first; i < items.size(); ++i)
+		push_back(items[i]);
 }
 
 

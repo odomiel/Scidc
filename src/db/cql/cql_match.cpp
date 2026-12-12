@@ -25,6 +25,7 @@
 // ======================================================================
 
 #include "cql_match.h"
+#include "cql_transform.h"
 #include "cql_match_info.h"
 #include "cql_position.h"
 
@@ -1666,6 +1667,17 @@ Match::parseResult(char const* s, Error& error)
 			++s;
 	}
 	while (s[-1] == ',');
+
+	// Farbwechsel einer Positionsliste dreht auch :result (Hilfe,
+	// "Transformationen")
+	if (transform::swapsColors())
+	{
+		unsigned w = results & (1u << result::White);
+		unsigned b = results & (1u << result::Black);
+		results &= ~((1u << result::White) | (1u << result::Black));
+		if (w) results |= 1u << result::Black;
+		if (b) results |= 1u << result::White;
+	}
 
 	if (mstl::bf::count_bits(results) > 1 || (results & (1 << result::Lost)))
 		m_isStandard = false;

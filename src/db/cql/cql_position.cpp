@@ -25,6 +25,7 @@
 // ======================================================================
 
 #include "cql_position.h"
+#include "cql_transform.h"
 #include "cql_relation.h"
 #include "cql_designator.h"
 #include "cql_piece_type_designator.h"
@@ -368,6 +369,8 @@ Position::Position()
 	,m_minMoveNumber(0)
 	,m_maxMoveNumber(unsigned(-1))
 	,m_transformations(0)
+	,m_isCopy(false)
+	,m_dead(false)
 {
 }
 
@@ -378,11 +381,51 @@ Position::~Position()
 	delete m_relation;
 	::deleteAll(m_boardMatchList.begin(), m_boardMatchList.end());
 	::deleteAll(m_moveMatchList.begin(), m_moveMatchList.end());
+	::deleteAll(m_transformed.begin(), m_transformed.end());
+}
+
+
+// Eine Liste mit Transformationen trifft, wenn sie selbst oder eine ihrer
+// transformierten Kopien trifft. Die Kopien tragen kein eigenes "nicht";
+// verneint wird das Ergebnis des Ganzen.
+bool
+Position::doMatch(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
+{
+	bool result = doMatchSelf(info, board, variant, flags);
+
+	if (m_transformed.empty() || result != m_not)
+		return result;
+
+	for (unsigned i = 0; i < m_transformed.size(); ++i)
+	{
+		if (m_transformed[i]->doMatchSelf(info, board, variant, flags))
+			return !m_not;
+	}
+
+	return m_not;
 }
 
 
 bool
-Position::doMatch(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
+Position::doMatch(Board const& board, Move const& move, Variant variant)
+{
+	bool result = doMatchSelf(board, move, variant);
+
+	if (m_transformed.empty() || result != m_not)
+		return result;
+
+	for (unsigned i = 0; i < m_transformed.size(); ++i)
+	{
+		if (m_transformed[i]->doMatchSelf(board, move, variant))
+			return !m_not;
+	}
+
+	return m_not;
+}
+
+
+bool
+Position::doMatchSelf(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
 {
 	if (m_cutExpression && m_cutExpression->match(info, board, variant, flags))
 	{
@@ -437,7 +480,7 @@ Position::doMatch(GameInfo const& info, Board const& board, Variant variant, uns
 
 
 bool
-Position::doMatch(Board const& board, Move const& move, Variant variant)
+Position::doMatchSelf(Board const& board, Move const& move, Variant variant)
 {
 	MoveMatchList::iterator i = m_moveMatchList.begin();
 	MoveMatchList::iterator e = m_moveMatchList.end();
@@ -601,7 +644,7 @@ Position::parseAttackCount(Match& match, char const* s, Error& error)
 char const*
 Position::parseBlackCannotWin(Match& match, char const* s, Error& error)
 {
-	m_boardMatchList.push_back(new cql::board::CannotWin(color::Black));
+	m_boardMatchList.push_back(new cql::board::CannotWin(transform::swapsColors() ? color::White : color::Black));
 	match.m_isStandard = false;
 	match.m_sections |= Match::Section_Positions;
 	return s;
@@ -625,7 +668,7 @@ Position::parseBlackRating(Match& match, char const* s, Error& error)
 char const*
 Position::parseBlackToMove(Match& match, char const* s, Error& error)
 {
-	m_boardMatchList.push_back(new cql::board::ToMove(Black));
+	m_boardMatchList.push_back(new cql::board::ToMove(transform::swapsColors() ? White : Black));
 	return s;
 }
 
@@ -648,6 +691,8 @@ Position::parseCastling(Match& match, char const* s, Error& error)
 		}
 		else
 		{
+			if (transform::swapsColors())
+				designator.swapColors();
 			m_boardMatchList.push_back(new cql::board::Castling(designator));
 			s = t;
 		}
@@ -780,6 +825,8 @@ Position::parseCheckCount(Match& match, char const* s, Error& error)
 				else
 				{
 					s = e;
+					if (transform::swapsColors())
+						mstl::swap(wcount, bcount);
 					m_boardMatchList.push_back(new cql::board::CheckCount(wcount, bcount));
 				}
 			}
@@ -966,6 +1013,13 @@ Position::parseFen(Match& match, char const* s, Error& error)
 	char const* t;
 	mstl::string fen;
 
+	if (transform::active())
+	{
+		// eine FEN laesst sich nicht feldweise umrechnen
+		error = Keyword_Not_Implemented;
+		return s;
+	}
+
 	if (*s == '"')
 	{
 		t = ::strchr(s + 1, '"');
@@ -1031,60 +1085,42 @@ Position::parseFiftyMoveRule(Match& match, char const* s, Error& error)
 char const*
 Position::parseFlipColor(Match& match, char const* s, Error& error)
 {
-	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
-	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
-	error = Keyword_Not_Implemented;
-	return s;
+	return setTransformation(s, transformation::Flip_Color);
 }
 
 
 char const*
 Position::parseFlipDiagonal(Match& match, char const* s, Error& error)
 {
-	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
-	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
-	error = Keyword_Not_Implemented;
-	return s;
+	return setTransformation(s, transformation::Flip_Diagonal);
 }
 
 
 char const*
 Position::parseFlipDihedral(Match& match, char const* s, Error& error)
 {
-	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
-	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
-	error = Keyword_Not_Implemented;
-	return s;
+	return setTransformation(s, transformation::Flip);
 }
 
 
 char const*
 Position::parseFlipHorizontal(Match& match, char const* s, Error& error)
 {
-	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
-	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
-	error = Keyword_Not_Implemented;
-	return s;
+	return setTransformation(s, transformation::Flip_Horizontal);
 }
 
 
 char const*
 Position::parseFlipOffDiagonal(Match& match, char const* s, Error& error)
 {
-	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
-	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
-	error = Keyword_Not_Implemented;
-	return s;
+	return setTransformation(s, transformation::Flip_Off_Diagonal);
 }
 
 
 char const*
 Position::parseFlipVertical(Match& match, char const* s, Error& error)
 {
-	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
-	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
-	error = Keyword_Not_Implemented;
-	return s;
+	return setTransformation(s, transformation::Flip_Vertical);
 }
 
 
@@ -1168,8 +1204,40 @@ Position::parseInitial(Match& match, char const* s, Error& error)
 char const*
 Position::parseInside(Match& match, char const* s, Error& error)
 {
-	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
-	error = Keyword_Not_Implemented;
+	// Die Transformation wirkt nur auf das erste Argument; das zweite ist die
+	// feste Region (Hilfe, ":inside").
+	Designator pieces;
+	s = pieces.parse(s, error);
+
+	if (error != No_Error)
+		return s;
+
+	// Die Region ist eine reine Feldangabe ("[b2,c3]" oder "d4"); gelesen
+	// wird sie als "?..." -- Figur oder leeres Feld.
+	s = ::skipSpaces(s);
+	char const* t = ::skipToDelim(s);
+	mstl::string text("?");
+	text.append(s, t);
+
+	Designator region;
+	{
+		transform::Suspend suspend;
+		char const* e = region.parse(text.c_str(), error);
+
+		if (error != No_Error)
+			return s + (e - text.c_str() - 1);
+		if (*e)
+		{
+			error = Invalid_Designator;
+			return s + (e - text.c_str() - 1);
+		}
+	}
+
+	s = t;
+
+	m_boardMatchList.push_back(new cql::board::Inside(pieces, region));
+	match.m_isStandard = false;
+	match.m_sections |= Match::Section_Positions;
 	return s;
 }
 
@@ -1846,6 +1914,16 @@ Position::parsePowerDifference(Match& match, char const* s, Error& error)
 	{
 		int min(0), max(0); // prevent compiler warnings
 		s = parseSignedRange(s, error, min, max);
+		// Weiss minus Schwarz: nach dem Farbwechsel kehrt sich das Vorzeichen um
+		if (transform::swapsColors())
+		{
+			// offene Grenzen (INT_MIN/INT_MAX) bleiben offen; -INT_MIN liefe ueber
+			int const Lo = -2147483647 - 1;
+			int const Hi = 2147483647;
+			int t = min;
+			min = (max == Hi) ? Lo : -max;
+			max = (t == Lo) ? Hi : -t;
+		}
 		m_boardMatchList.push_back(new cql::board::PowerDifference(designator, min, max));
 	}
 
@@ -2041,60 +2119,42 @@ Position::parseSequence(Match& match, char const* s, Error& error)
 char const*
 Position::parseShift(Match& match, char const* s, Error& error)
 {
-	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
-	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
-	error = Keyword_Not_Implemented;
-	return s;
+	return setTransformation(s, transformation::Shift_Both);
 }
 
 
 char const*
 Position::parseShiftDiagonal(Match& match, char const* s, Error& error)
 {
-	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
-	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
-	error = Keyword_Not_Implemented;
-	return s;
+	return setTransformation(s, transformation::Shift_Diagonal);
 }
 
 
 char const*
 Position::parseShiftHorizontal(Match& match, char const* s, Error& error)
 {
-	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
-	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
-	error = Keyword_Not_Implemented;
-	return s;
+	return setTransformation(s, transformation::Shift_Horizontal);
 }
 
 
 char const*
 Position::parseShiftMainDiagonal(Match& match, char const* s, Error& error)
 {
-	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
-	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
-	error = Keyword_Not_Implemented;
-	return s;
+	return setTransformation(s, transformation::Shift_Main_Diagonal);
 }
 
 
 char const*
 Position::parseShiftOffDiagonal(Match& match, char const* s, Error& error)
 {
-	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
-	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
-	error = Keyword_Not_Implemented;
-	return s;
+	return setTransformation(s, transformation::Shift_Off_Diagonal);
 }
 
 
 char const*
 Position::parseShiftVertical(Match& match, char const* s, Error& error)
 {
-	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
-	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
-	error = Keyword_Not_Implemented;
-	return s;
+	return setTransformation(s, transformation::Shift_Vertical);
 }
 
 
@@ -2163,7 +2223,7 @@ Position::parseVariationsOnly(Match& match, char const* s, Error& error)
 char const*
 Position::parseWhiteCannotWin(Match& match, char const* s, Error& error)
 {
-	m_boardMatchList.push_back(new cql::board::CannotWin(color::White));
+	m_boardMatchList.push_back(new cql::board::CannotWin(transform::swapsColors() ? color::Black : color::White));
 	match.m_isStandard = false;
 	match.m_sections |= Match::Section_Positions;
 	return s;
@@ -2187,7 +2247,7 @@ Position::parseWhiteRating(Match& match, char const* s, Error& error)
 char const*
 Position::parseWhiteToMove(Match& match, char const* s, Error& error)
 {
-	m_boardMatchList.push_back(new cql::board::ToMove(White));
+	m_boardMatchList.push_back(new cql::board::ToMove(transform::swapsColors() ? Black : White));
 	return s;
 }
 
@@ -2340,6 +2400,7 @@ Position::parseKeyword(Match& match, char const* s, Error& error)
 char const*
 Position::parse(Match& match, char const* s, Error& error)
 {
+	char const* start = s;
 	error = No_Error;
 
 	for (;;)
@@ -2391,6 +2452,10 @@ Position::parse(Match& match, char const* s, Error& error)
 			s = designator.parse(s, error);
 			if (error != No_Error)
 				return s;
+			// in einer transformierten Kopie vom Brett geschoben: die Kopie
+			// kann nie treffen
+			if (transform::active() && designator.isVoid())
+				m_dead = true;
 			m_designators->add(designator);
 			match.m_sections |= Match::Section_Positions;
 		}
@@ -2399,7 +2464,50 @@ Position::parse(Match& match, char const* s, Error& error)
 	if (!match.m_ranges.empty())
 		match.m_isStandard = false;
 
+	if (m_transformations && !m_isCopy)
+	{
+		expand(match, start, error);
+
+		if (error != No_Error)
+			return s;
+	}
+
 	return s;
+}
+
+
+char const*
+Position::setTransformation(char const* s, unsigned keywords)
+{
+	m_transformations |= keywords;
+	return s;
+}
+
+
+// Jede Transformation der Schluessel liest die Liste ab "s" noch einmal ein,
+// mit der Transformation im Kontext (cql_transform.h). Enthaltene Listen
+// falten ihre eigenen Transformationen dabei selbst aus und erben die
+// aeussere -- so ergibt sich die Hintereinanderausfuehrung.
+void
+Position::expand(Match& match, char const* s, Error& error)
+{
+	transform::List list;
+	transform::enumerate(m_transformations, list);
+
+	for (unsigned i = 0; i < list.size(); ++i)
+	{
+		transform::Scope scope(list[i]);
+		mstl::auto_ptr<Position> copy(new Position);
+
+		copy->m_isCopy = true;
+		copy->parse(match, s, error);
+
+		if (error != No_Error)
+			return;
+
+		if (!copy->m_dead)
+			m_transformed.push_back(copy.release());
+	}
 }
 
 
@@ -2419,44 +2527,17 @@ Position::reset()
 
 	for (BoardMatchList::iterator k = m_boardMatchList.begin(); k != m_boardMatchList.end(); ++k)
 		(*k)->reset();
+
+	for (unsigned k = 0; k < m_transformed.size(); ++k)
+		m_transformed[k]->reset();
 }
 
 
 void
 Position::finish(Match& match)
 {
-	// m_boardMatchList;
-	// m_moveMatchList;
-	// m_positionList;
-	// m_designators;
-
-	if (m_transformations == 0)
-		return;
-
-	mstl::auto_ptr<Position> flipped;
-
-	if ((m_transformations & (Flip | Shift | Flip_Color)) == (Flip | Shift | Flip_Color))
-	{
-	}
-
-	if (m_transformations & Flip_Color)
-	{
-		flipped.reset(new Position(*this));
-
-//		BoardMatchList::iterator i = flipped->m_boardMatchList.begin();
-//		BoardMatchList::iterator e = flipped->m_boardMatchList.end();
-
-//		for ( ; i != e; ++i)
-//			(*i)->flipcolor();
-	}
-
-	if (m_transformations & Flip_Vertical)
-	{
-	}
-
-	if (m_transformations & Flip_Horizontal)
-	{
-	}
+	// Transformationen werden seit 26.12.12-b5 beim Einlesen ausgefaltet
+	// (expand); hier bleibt nichts zu tun.
 }
 
 

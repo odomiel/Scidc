@@ -8,6 +8,36 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.12
 
+- **b5** – Paket 33. **CQL-Transformationen; Absturz bei `:sequence`.**
+  `:flipcolor`, `:flip`/`:flipdihedral`, `:fliphorizontal`, `:flipvertical`, `:flipdiagonal`,
+  `:flipoffdiagonal`, `:shift`, `:shifthorizontal`, `:shiftvertical`, `:shiftdiagonal`,
+  `:shiftmaindiagonal`, `:shiftoffdiagonal` meldeten bis b4 „nicht umgesetzt“. Neues Modul
+  `src/db/cql/cql_transform.{h,cpp}`: eine Positionsliste mit Transformationsschlüsseln wird je
+  Transformation **neu eingelesen**, die Transformation steht dabei im Kontext, und
+  `Designator::parse` rechnet jede Figurenangabe beim Lesen um – so erreicht sie auch `:ray`,
+  `:attackcount`, `:moveto`, `:pawncount` und enthaltene Listen, die ihre eigenen
+  Transformationen dabei selbst ausfalten (Hintereinanderausführung). Die Kopien sind
+  ODER-verknüpft (`Position::m_transformed`); eine Kopie, deren Figurenangabe vom Brett
+  geschoben wurde, entfällt. Mengen nach der Hilfe: Spiegelungen als erzeugte Gruppe, Verschiebungen
+  mit der Randregel (Feld am gegenüberliegenden Rand bleibt stehen – eine volle Menge bleibt
+  voll), Farbwechsel = Spiegelung an der waagerechten Mittellinie plus Farbtausch, wie im
+  Beispiel `[Rbp][a2,c2]` → `[rBP][a7,c7]` (die Schlüsselwortseite sagt „vertikale“, das
+  Beispiel und die Schachlogik sagen waagerecht). Unter Farbwechsel getauscht: `:wtm`/`:btm`,
+  `:result`, `:whitecannotwin`/`:blackcannotwin`, `:checkcount W+B`, `:castling`; bei
+  `:powerdifference` kehrt sich das Vorzeichen um. `:fen` unter einer Transformation meldet
+  `Keyword_Not_Implemented`. Neu `:inside` (zweites Argument ohne Transformation, auch als nackte
+  Feldangabe `[b2,c3]`). Der alte, nie aufgerufene Ansatz in `Designator`/`Position::finish`
+  bleibt ungenutzt.
+  **Absturz:** `:sequence` aus vier oder mehr Listen endete mit einem Speicherzugriffsfehler,
+  auch ohne Transformation. `mstl::ring::reserve` vergrößerte den Speicher und verkettete nur die
+  neuen Knoten; `m_first`/`m_last` und die alten Knoten zeigten in den freigegebenen Speicher
+  (`:sequence` ruft es je Liste auf). Jetzt wird neu verkettet und der Inhalt übernommen.
+  Hilfebeispiele: 196 statt 171 von 329 mit Trefferzahl. Lage 2: `t_transform.cpp` (Beispiele der
+  Hilfe, Mengengrößen, Kontext), `t_ring.cpp` (am alten Stand Speicherzugriffsfehler). Lage 3:
+  15 Fälle in `TestCql`, Untergrenze 196; Gegenprobe am Stand b4: 13 Fehlschläge.
+  Nebenbefund, **nicht** behoben: die Verschiebe-Zuweisung von `mstl::vector` verschiebt `*this`
+  und bleibt wirkungslos, der Verschiebe-Konstruktor liest uninitialisierten Speicher (TODO-Liste).
+
 - **b4** – Paket 32. **CQL `:pawncount`, `:halfmoveclock`, `:halfmovenumber`, `:ischeck`.**
   `:pawncount` neu in `src/db/cql/cql_pawn_count.{h,cpp}` (nur Bitbretter, a1 = 0): alle
   Attribute der Hilfe – Linie (`single`/`double`/`triple`), Reihe (`uno`/`duo`/`trio`/`quart`,

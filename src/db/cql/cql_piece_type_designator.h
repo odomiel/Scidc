@@ -50,6 +50,7 @@ public:
 	Pieces const& pieces() const;
 
 	char const* parse(char const* s, Error& error);
+	void swapColors();	// Farbwechsel (:flipcolor)
 
 private:
 

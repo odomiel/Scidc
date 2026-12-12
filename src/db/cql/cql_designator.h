@@ -85,6 +85,7 @@ public:
 	Designator();
 
 	bool match(db::Board const& board) const;
+	bool isVoid() const;	// bezeichnet kein einziges Feld
 	unsigned count(db::Board const& board) const;
 	uint64_t find(db::Board const& board) const;
 	unsigned different(db::Board const& p1, db::Board const& p2) const;

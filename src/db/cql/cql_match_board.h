@@ -134,6 +134,23 @@ private:
 };
 
 
+// :inside -- mindestens eine Figur der ersten Angabe steht in der Region
+class Inside : public Match
+{
+public:
+
+	Inside(Designator const& pieces, Designator const& region)
+		:m_pieces(pieces), m_region(region) {}
+
+	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
+
+private:
+
+	Designator m_pieces;
+	Designator m_region;
+};
+
+
 // :halfmoveclock -- in Varianten immer erfuellt
 struct HalfMoveClock : public MatchMinMax
 {

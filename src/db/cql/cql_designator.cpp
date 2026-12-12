@@ -25,6 +25,7 @@
 // ======================================================================
 
 #include "cql_designator.h"
+#include "cql_transform.h"
 
 #include "db_board.h"
 #include "db_board_base.h"
@@ -1837,11 +1838,22 @@ Designator::parse(char const* s, Error& error)
 		}
 	}
 
+	// Steht eine Transformation im Kontext (eine transformierte Kopie einer
+	// Positionsliste wird gerade eingelesen), wird die Angabe umgerechnet.
+	transform::apply(m_board);
+
 	// Vergleichsfunktionen waehlen und "any" fuellen. Bis 26.12.12 rief das
 	// niemand auf: jede Figurenangabe verglich mit leeren Brettmasken und
 	// traf nie -- "(position K)" fand keine einzige Partie.
 	finish();
 	return s;
+}
+
+
+bool
+Designator::isVoid() const
+{
+	return m_board.any == 0 && m_board.empty == 0;
 }
 
 

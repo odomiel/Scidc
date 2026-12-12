@@ -101,4 +101,11 @@ PieceTypeDesignator::parse(char const* s, Error& error)
 	return end;
 }
 
+void
+PieceTypeDesignator::swapColors()
+{
+	// weisse Flaggen liegen in Bit 0..5, schwarze in 6..11
+	m_pieces = (m_pieces & ~0xfffu) | ((m_pieces & 0x3fu) << 6) | ((m_pieces >> 6) & 0x3fu);
+}
+
 // vi:set ts=3 sw=3:

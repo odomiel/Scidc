@@ -514,6 +514,17 @@ PawnCount::match(GameInfo const& info, Board const& board, Variant variant, unsi
 
 
 bool
+Inside::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
+{
+	// Region: die Felder der zweiten Angabe, gleich welche Figur sie nennt
+	uint64_t region =	m_region.pieces(db::color::White) | m_region.pieces(db::color::Black)
+						 | m_region.empty();
+
+	return (m_pieces.find(board) & region) != 0;
+}
+
+
+bool
 HalfMoveClock::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
 {
 	if (flags & flags::IsInsideVariation)

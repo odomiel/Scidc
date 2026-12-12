@@ -4825,6 +4825,24 @@ class TestCql(unittest.TestCase):
         ("(match (position :halfmovenumber end))", 3),
         ("(match (position :ischeck))", 1),                    # 2...Qh4#
         ("(match (position :ischeck 2))", 0),
+        # seit 26.12.12-b5: Transformationen (Modul in Lage 2, t_transform.cpp);
+        # die Narrenpartie endet mit der schwarzen Dame auf h4, Ke1
+        ("(match (position Qh5))", 0),
+        ("(match (position Qh5 :flipcolor))", 1),              # -> qh4
+        ("(match (position qa4 :flipvertical))", 1),           # Linien gespiegelt
+        ("(match (position qh5 :fliphorizontal))", 1),         # Reihen gespiegelt
+        ("(match (position qe4 Kb1))", 0),
+        ("(match (position qe4 Kb1 :shift))", 1),              # gleicher Abstand
+        ("(match (position qe4 Kh1 :shift))", 0),
+        ("(match (position qe4 Kh1 :shift :flip))", 1),
+        ("(match (position :btm Qh5 :flipcolor))", 1),         # :btm wird :wtm
+        ("(match (position :wtm Qh5 :flipcolor))", 0),
+        ("(match (position :result 1-0 Qh5 :flipcolor))", 1),  # 1-0 wird 0-1
+        ("(match (position :inside qd4 [h4] :shifthorizontal))", 1),
+        ("(match (position :inside qd4 [h4]))", 0),
+        # :sequence ab vier Listen stuerzte ab (mstl::ring::reserve)
+        ("(match (position :shift :flip :flipcolor :sequence ( (position :movefrom Qa2)"
+         " (position :check) (position :movefrom Qb2) (position :check))))", 0),
     )
 
     FEHLER = (
@@ -4834,8 +4852,9 @@ class TestCql(unittest.TestCase):
         ('(match :player "")', "Pattern_Expected"),
         ("(match :startposition 5000)", "Invalid_IDN"),
         # nicht ausgefuehrt: geordnete Absage statt stiller Uebergehung
-        # (Transformationen) bzw. Zusicherung, die das Programm beendete (:forany)
-        ("(match (position :flipcolor Ka1))", "Keyword_Not_Implemented"),
+        # (bis b4 die Transformationen, seither :following) bzw. Zusicherung,
+        # die das Programm beendete (:forany)
+        ("(match (position :following Ka1))", "Keyword_Not_Implemented"),
         ("(match (position :accumulate x))", "Keyword_Not_Implemented"),
         ("(match :forany x [Qq] (position $x[h4]))", "Keyword_Not_Implemented"),
         # seit 26.12.12-b3
@@ -4850,6 +4869,9 @@ class TestCql(unittest.TestCase):
         ("(match (position :pawncount N single 1))", "Invalid_Designator"),
         ("(match (position :pawncount P blocked 120%))", "Integer_Out_Of_Range"),
         ("(match (position :halfmovenumber end-3))", "Keyword_Not_Implemented"),
+        # seit 26.12.12-b5: eine FEN laesst sich nicht feldweise umrechnen
+        ('(match (position :fen "4k3/8/8/8/8/8/8/4K3 w - - 0 1" :flip))',
+         "Keyword_Not_Implemented"),
     )
 
     @classmethod
@@ -4964,7 +4986,8 @@ class TestCqlHilfe(unittest.TestCase):
     # Untergrenzen: weniger Beispiele hiesse, der Sammler greift nicht mehr;
     # weniger Treffer, dass ein Leserzweig wieder bricht.
     MINDESTENS_BEISPIELE = 320
-    MINDESTENS_ZAHLEN = 171     # b3: 143, b4 (:pawncount & Co.): 171
+    MINDESTENS_ZAHLEN = 196     # b3: 143, b4 (:pawncount & Co.): 171,
+                                # b5 (Transformationen): 196
 
     @classmethod
     def setUpClass(cls):
@@ -5074,7 +5097,7 @@ class TestCqlDialog(unittest.TestCase):
         self.assertEqual(self.zeilen(), "2")
         self.assertEqual(INSTANZ.frage("%s.top.text tag ranges error" % dlg), "1.7 1.13")  # ":bogus"
 
-        self.assertEqual(self.suche("(match (position :flipcolor Ka1))"),
+        self.assertEqual(self.suche("(match (position :following Ka1))"),
                          "Error at position 29: this keyword is not implemented yet")
         self.assertEqual(self.suche("   "),
                          "Please enter a query, for example: (match :player Carlsen)")
