@@ -797,6 +797,36 @@ Sequence::pushBack()
 }
 
 
+SequenceEntry
+SequenceEntry::current(db::Board const& board, unsigned flags)
+{
+	SequenceEntry entry;
+	entry.board = board;
+	entry.flags = flags;
+	entry.hasMove = cql::Position::nextMove() != 0;
+
+	if (entry.hasMove)
+		entry.move = *cql::Position::nextMove();
+
+	return entry;
+}
+
+
+void
+SequenceEntry::select() const
+{
+	cql::Position::setNextMove(hasMove ? &move : 0);
+}
+
+
+void
+GappedSequence::observe(GameInfo const& info, Board const& board, unsigned flags)
+{
+	for (PositionList::iterator i = m_list.begin(); i != m_list.end(); ++i)
+		(*i)->observe(info, board, flags);
+}
+
+
 bool
 Sequence::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
 {
@@ -807,13 +837,7 @@ Sequence::match(GameInfo const& info, Board const& board, Variant variant, unsig
 		m_stack.clear();
 	}
 
-	Entry entry;
-	entry.board = board;
-	entry.hasMove = cql::Position::nextMove() != 0;
-	entry.flags = flags;
-
-	if (entry.hasMove)
-		entry.move = *cql::Position::nextMove();
+	SequenceEntry entry = SequenceEntry::current(board, flags);
 
 	if (m_list[m_index]->match(info, board, variant, flags))
 	{
@@ -847,8 +871,8 @@ Sequence::match(GameInfo const& info, Board const& board, Variant variant, unsig
 
 		for ( ; k < m_stack.size(); ++k)
 		{
-			Entry const& e = m_stack[k];
-			cql::Position::setNextMove(e.hasMove ? &e.move : 0);
+			SequenceEntry const& e = m_stack[k];
+			e.select();
 
 			if (!m_list[k]->match(info, e.board, variant, e.flags))
 				break;
@@ -871,6 +895,225 @@ PositionFlag::match(GameInfo const& info, Board const& board, Variant variant, u
 {
 	return (flags & m_flag) != 0;
 }
+
+
+// Jede Liste genau einer Stellung des Fensters zuordnen (Backtracking ueber
+// die Bitmasken der passenden Stellungen).
+static bool
+assignAll(mstl::vector<unsigned> const& fits, unsigned list, unsigned used)
+{
+	if (list == fits.size())
+		return true;
+
+	for (unsigned rest = fits[list] & ~used; rest; rest &= rest - 1)
+	{
+		unsigned bit = rest & (~rest + 1);
+
+		if (assignAll(fits, list + 1, used | bit))
+			return true;
+	}
+
+	return false;
+}
+
+
+bool
+MatchConsecutive::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
+{
+	if (m_info != &info)
+	{
+		m_info = &info;
+		m_window.clear();
+	}
+
+	m_window.push_back(SequenceEntry::current(board, flags));
+
+	if (m_window.size() > m_list.size())
+		m_window.erase(m_window.begin());
+
+	if (m_window.size() < m_list.size() || m_list.size() > 32)
+		return false;
+
+	db::Move const* current = cql::Position::nextMove();
+	mstl::vector<unsigned> fits(m_list.size(), 0u);
+
+	for (unsigned k = 0; k < m_window.size(); ++k)
+	{
+		SequenceEntry const& e = m_window[k];
+		e.select();
+
+		for (unsigned j = 0; j < m_list.size(); ++j)
+		{
+			if (m_list[j]->match(info, e.board, variant, e.flags))
+				fits[j] |= 1u << k;
+		}
+	}
+
+	cql::Position::setNextMove(current);
+	return assignAll(fits, 0, 0);
+}
+
+
+void
+MatchConsecutive::reset()
+{
+	GappedSequence::reset();
+	m_window.clear();
+}
+
+
+// Bauern einer Farbe aus der Angabe, gezaehlt nach den Eigenschaften (wie
+// PawnCount::match fuer eine Farbe)
+static unsigned
+countPawns(	cql::Designator const& designator,
+				cql::pawns::Spec const& spec,
+				db::Board const& board,
+				db::color::ID color)
+{
+	uint64_t own = board.pawns(color) & designator.pawns(color);
+
+	if (!designator.pawns(color))
+		return 0;
+
+	db::color::ID other = db::color::opposite(color);
+	uint64_t king = board.kings(other);
+	int oppKing = king ? int(__builtin_ctzll(king)) : -1;
+
+	return spec.count(own, board.pawns(other), color, oppKing, board.sideToMove() == other);
+}
+
+
+bool
+PawnCountDifference::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
+{
+	int a, b;
+
+	if (m_two)
+	{
+		a = int(countPawns(m_first, m_spec, board, color::White)
+				+ countPawns(m_first, m_spec, board, color::Black));
+		b = int(countPawns(m_second, m_spec, board, color::White)
+				+ countPawns(m_second, m_spec, board, color::Black));
+	}
+	else
+	{
+		a = int(countPawns(m_first, m_spec, board, color::White));
+		b = int(countPawns(m_first, m_spec, board, color::Black));
+	}
+
+	int diff = a - b;
+	return m_min <= diff && diff <= m_max;
+}
+
+
+bool
+GoodBishop::Bound::test(unsigned count, unsigned total) const
+{
+	if (!percent)
+		return mstl::is_between(count, min, max);
+
+	// ein Anteil ohne Bauern ist nicht bestimmt (wie bei :pawncount)
+	if (total == 0)
+		return false;
+
+	double p = (100.0*count)/total;
+	return minPercent <= p && p <= maxPercent;
+}
+
+
+bool
+GoodBishop::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
+{
+	uint64_t const Light = 0x55aa55aa55aa55aaull;	// a1 ist dunkel
+
+	for (unsigned c = 0; c < 2; ++c)
+	{
+		color::ID color = color::ID(c);
+		color::ID other = color::opposite(color);
+		uint64_t bishops = board.bishops(color) & m_bishops.bishops(color);
+
+		uint64_t ownPawns = board.pawns(color);
+		uint64_t oppPawns = board.pawns(other);
+
+		for ( ; bishops; bishops &= bishops - 1)
+		{
+			uint64_t sq = bishops & (~bishops + 1);
+			uint64_t same = (sq & Light) ? Light : ~Light;
+
+			unsigned oppSame = __builtin_popcountll(oppPawns & same);
+			unsigned ownFree = __builtin_popcountll(ownPawns & ~same);
+
+			if (	m_opponent.test(oppSame, __builtin_popcountll(oppPawns))
+				&& m_own.test(ownFree, __builtin_popcountll(ownPawns)))
+			{
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+
+void
+LineStar::observe(GameInfo const& info, Board const& board, unsigned flags)
+{
+	if (!(flags & flags::IsInitialPosition))
+		return;
+
+	// Die Zielstellung haengt von der Ausgangsstellung der Partie ab
+	// (Schach-960); ein Zug, der dort nicht geht, laesst die Partie fallen.
+	m_target = board;
+	m_valid = true;
+
+	for (unsigned i = 0; i < m_steps.size() && m_valid; ++i)
+	{
+		Step const& step = m_steps[i];
+
+		// Die Figur gehoert der Seite am Zug, die Buchstaben nennen nur die
+		// Art ("(Pe2-e4 Pd7-d5)" ist laut Hilfe korrekt). makeMove setzt eine
+		// Figur auf dem Ausgangsfeld voraus (sonst Zusicherung: es haelt den
+		// Zug fuer einen Einsatz).
+		db::piece::ID moving = m_target.pieceAt(step.from);
+		db::piece::ID taken = m_target.pieceAt(step.to);
+
+		if (	moving != db::piece::piece(step.piece, m_target.sideToMove())
+			|| (step.captured == db::piece::None
+					? taken != db::piece::Empty
+					: taken != db::piece::piece(step.captured, db::color::opposite(m_target.sideToMove()))))
+		{
+			m_valid = false;
+			break;
+		}
+
+		db::Move move = m_target.makeMove(step.from, step.to, step.promoted);
+
+		if (!move || !m_target.isValidMove(move, db::variant::Normal, db::move::DontAllowIllegalMove))
+			m_valid = false;
+		else
+			m_target.doMove(move, db::variant::Normal);
+	}
+}
+
+
+bool
+LineStar::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
+{
+	// gleiche Figurenstellung und Seite am Zug; Rochaderechte und
+	// en-passant-Recht zaehlen nicht (Hilfe)
+	return	m_valid
+			&& board.sideToMove() == m_target.sideToMove()
+			&& board.isSamePosition(m_target);
+}
+
+
+void
+LineStar::reset()
+{
+	m_valid = false;
+}
+
+
 
 
 GappedSequence::~GappedSequence() { ::deleteAll(m_list.begin(), m_list.end()); }

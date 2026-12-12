@@ -775,6 +775,8 @@
 ::application::database::games::mc::CqlError(Keyword_Not_Implemented)	"this keyword is not implemented yet"
 ::application::database::games::mc::CqlError(Invalid_Pawn_Attribute)	"unknown pawn attribute"
 ::application::database::games::mc::CqlError(Invalid_Language_Code)	"invalid language code"
+::application::database::games::mc::CqlError(Invalid_Line_Move)	"invalid move in :line"
+::application::database::games::mc::CqlError(Ambiguous_Line_Move)	"move or transformation not allowed in :line*"
 
 ### application::database::players #####################################
 ::application::database::player::mc::EditPlayer			"Edit Player"

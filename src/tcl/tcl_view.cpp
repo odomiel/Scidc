@@ -733,6 +733,8 @@ cqlErrorName(cql::error::Type error)
 		"Keyword_Not_Implemented",
 		"Invalid_Pawn_Attribute",
 		"Invalid_Language_Code",
+		"Invalid_Line_Move",
+		"Ambiguous_Line_Move",
 	};
 
 	return unsigned(error) < U_NUMBER_OF(Names) ? Names[error] : "Unknown_Error";

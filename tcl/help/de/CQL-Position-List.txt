@@ -2412,13 +2412,13 @@ Beispiele:
 
 <verbatim>
 (position
-  <keyword>position:pawncountdifference</keyword> &P;[?5-7] &p;[?2-4] passed-lines &gt;0)
+  <keyword>position:pawncountdifference</keyword> &P;[?5-7] &p;[?2-4] passed-files &gt;0)
 </verbatim>
 
 <p>
 Weiß hat mehr Freibauern, die in der gegnerischen Hälfte stehen, als Schwarz. Es
 werden hier jedoch für jede Farbe nur ein Freibauer pro Linie gezählt (in diesem
-speziellen Fall könnte statt <expr>lines</expr> auch <expr>forefront</expr>
+speziellen Fall könnte statt <expr>files</expr> auch <expr>forefront</expr>
 verwendet werden).
 </p>
 

@@ -135,11 +135,13 @@ match<WK>(cql::Board const& pos, db::Board const& board)
 	return matchAny(pos.pieces[White].kings, board.kings(White));
 }
 
+// Alle fuenf BK-Spezialisierungen (match, count, find, different, same)
+// lasen bis 26.12.12-b11 den weissen Koenig: "ke8" traf nie.
 template <>
 inline bool
 match<BK>(cql::Board const& pos, db::Board const& board)
 {
-	return matchAny(pos.pieces[White].kings, board.kings(White));
+	return matchAny(pos.pieces[Black].kings, board.kings(Black));
 }
 
 template <>
@@ -304,7 +306,7 @@ template <>
 inline unsigned
 count<BK>(cql::Board const& pos, db::Board const& board)
 {
-	return countAny(pos.pieces[White].kings, board.kings(White));
+	return countAny(pos.pieces[Black].kings, board.kings(Black));
 }
 
 template <>
@@ -466,7 +468,7 @@ template <>
 inline uint64_t
 find<BK>(cql::Board const& pos, db::Board const& board)
 {
-	return pos.pieces[White].kings & board.kings(White);
+	return pos.pieces[Black].kings & board.kings(Black);
 }
 
 template <>
@@ -628,7 +630,7 @@ template <>
 inline unsigned
 different<BK>(cql::Board const& pos, db::Board const& p1, db::Board const& p2)
 {
-	return db::board::count(pos.pieces[White].kings & (p1.kings(White) ^ p2.kings(White)));
+	return db::board::count(pos.pieces[Black].kings & (p1.kings(Black) ^ p2.kings(Black)));
 }
 
 template <>
@@ -790,7 +792,7 @@ template <>
 inline unsigned
 same<BK>(cql::Board const& pos, db::Board const& p1, db::Board const& p2)
 {
-	return db::board::count(pos.pieces[White].kings & p1.kings(White) & p2.kings(White));
+	return db::board::count(pos.pieces[Black].kings & p1.kings(Black) & p2.kings(Black));
 }
 
 template <>

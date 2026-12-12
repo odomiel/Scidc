@@ -386,6 +386,25 @@ struct NoEndGame : public Match
 };
 
 
+/// Eine gemerkte Stellung samt ihrem naechsten Zug (seit 26.12.12-b11): wer
+/// Teillisten an frueheren Stellungen erneut auswertet, muss ihnen deren Zug
+/// zeigen (Position::setNextMove).
+struct SequenceEntry
+{
+	SequenceEntry() :hasMove(false), flags(0) {}
+
+	db::Board	board;
+	db::Move		move;
+	bool			hasMove;
+	unsigned		flags;
+
+	/// Die aktuelle Stellung mit dem naechsten Zug aus Position::nextMove().
+	static SequenceEntry current(db::Board const& board, unsigned flags);
+	/// Den Zug dieses Eintrags fuer die Zugbedingungen setzen.
+	void select() const;
+};
+
+
 struct GappedSequence : public Match
 {
 	GappedSequence();
@@ -395,6 +414,7 @@ struct GappedSequence : public Match
 
 	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
 	void reset() override;
+	void observe(GameInfo const& info, Board const& board, unsigned flags) override;
 
 protected:
 
@@ -417,20 +437,119 @@ public:
 
 private:
 
-	// Mit der Stellung wird ihr naechster Zug gemerkt: beim Zurueckfallen
-	// werden die Teillisten erneut an den gemerkten Stellungen ausgewertet,
-	// und ihre Zugbedingungen muessen dann deren Zug sehen (seit b11).
-	struct Entry
-	{
-		Board			board;
-		db::Move		move;
-		bool			hasMove;
-		unsigned		flags;
-	};
-
-	typedef mstl::vector<Entry> Stack;
+	// beim Zurueckfallen werden die Teillisten erneut an den gemerkten
+	// Stellungen ausgewertet (seit b11 mit deren Zug)
+	typedef mstl::vector<SequenceEntry> Stack;
 
 	Stack m_stack;
+};
+
+
+/// ":matchconsecutive" (seit 26.12.12-b12): die Listen treffen auf ebenso
+/// viele aufeinanderfolgende Stellungen, in beliebiger Reihenfolge -- jede
+/// Liste auf genau eine Stellung des Fensters.
+class MatchConsecutive : public GappedSequence
+{
+public:
+
+	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
+	void reset() override;
+
+private:
+
+	typedef mstl::vector<SequenceEntry> Window;
+
+	Window m_window;
+};
+
+
+/// ":pawncountdifference" (seit 26.12.12-b12): Bauernzaehlung wie
+/// :pawncount, als Differenz. Mit einer Angabe Weiss minus Schwarz, mit
+/// zweien die erste minus die zweite.
+class PawnCountDifference : public Match
+{
+public:
+
+	PawnCountDifference(	Designator const& first,
+								Designator const& second,
+								bool twoDesignators,
+								pawns::Spec const& spec,
+								int min,
+								int max);
+
+	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
+
+private:
+
+	Designator		m_first;
+	Designator		m_second;
+	bool				m_two;
+	pawns::Spec		m_spec;
+	int				m_min;
+	int				m_max;
+};
+
+
+/// ":goodbishop" (seit 26.12.12-b12): je Laeufer die gegnerischen Bauern
+/// auf seiner Feldfarbe und die eigenen Bauern auf der anderen, als Anzahl
+/// oder Anteil.
+class GoodBishop : public Match
+{
+public:
+
+	struct Bound
+	{
+		Bound() :percent(false), min(0), max(unsigned(-1)), minPercent(0.0), maxPercent(100.0) {}
+
+		bool test(unsigned count, unsigned total) const;
+
+		bool		percent;
+		unsigned	min;
+		unsigned	max;
+		double	minPercent;
+		double	maxPercent;
+	};
+
+	GoodBishop(Designator const& bishops, Bound const& opponent, Bound const& own);
+
+	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
+
+private:
+
+	Designator	m_bishops;
+	Bound			m_opponent;
+	Bound			m_own;
+};
+
+
+/// ":line*" (seit 26.12.12-b12): die Stellung, die die Zuege von der
+/// Ausgangsstellung der Partie aus ergeben, in beliebiger Zugfolge.
+class LineStar : public Match
+{
+public:
+
+	struct Step
+	{
+		db::Square			from;
+		db::Square			to;
+		db::piece::Type	piece;		// Farbe aus der Halbzugstelle (Hilfe)
+		db::piece::Type	captured;	// piece::None bei "-"
+		db::piece::Type	promoted;
+	};
+
+	typedef mstl::vector<Step> Steps;
+
+	LineStar(Steps const& steps);
+
+	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
+	void observe(GameInfo const& info, Board const& board, unsigned flags) override;
+	void reset() override;
+
+private:
+
+	Steps		m_steps;
+	Board		m_target;
+	bool		m_valid;
 };
 
 

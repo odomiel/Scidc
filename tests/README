@@ -524,6 +524,14 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.12-b12: TestCqlStellung prueft :line/:line*, :xor, :cond,
+:matchconsecutive, :repetitioncount, :pretransformmatchcount,
+:pawncountdifference und :goodbishop an einer dritten Datenbank
+("zugfolge": zwei Franzoesisch-Zugfolgen, Damentreppe, Schlagfolge,
+Laeuferpaar, en passant); am b11-Stand 47 Faelle rot. Dabei gefunden: ein
+Designator fuer den schwarzen Koenig las den weissen, :matchcount 0 traf
+jede Partie. TestCqlHilfe verlangt 280 Beispiele mit Trefferzahl.
+
 Seit 26.12.12-b11 gelten Zugbedingungen dem naechsten Zug (wie in der
 Hilfe), nicht mehr dem Zug, der zur Stellung fuehrte. TestCqlStellung
 haelt das fest, dazu :cut, :sequence, :initial/:terminal und Teillisten

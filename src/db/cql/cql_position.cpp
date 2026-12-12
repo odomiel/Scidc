@@ -44,6 +44,7 @@
 
 #include <cctype>
 #include <cstdlib>
+#include <stdio.h>
 
 using namespace cql;
 using namespace cql::error;
@@ -185,6 +186,53 @@ struct Or : public Match
 		return false;
 	}
 
+};
+
+// ":xor" (seit 26.12.12-b12): genau eine der Listen trifft
+struct Xor : public Match
+{
+	bool match(	GameInfo const& info,
+					Board const& board,
+					Variant variant,
+					unsigned flags) override
+	{
+		unsigned hits = 0;
+
+		// alle auswerten: Listen mit Gedaechtnis sollen jede Stellung sehen
+		for (PositionList::iterator i = m_list.begin(); i != m_list.end(); ++i)
+		{
+			if ((*i)->match(info, board, variant, flags))
+				++hits;
+		}
+
+		return hits == 1;
+	}
+};
+
+
+// ":cond" (seit 26.12.12-b12): Paare aus Bedingung und Ausdruck; der erste
+// zutreffenden Bedingung folgt das Ergebnis ihres Ausdrucks. Eine
+// ueberzaehlige letzte Liste ist der Ausdruck fuer "sonst".
+struct Cond : public Match
+{
+	bool match(	GameInfo const& info,
+					Board const& board,
+					Variant variant,
+					unsigned flags) override
+	{
+		unsigned n = m_list.size();
+
+		for (unsigned i = 0; i + 1 < n; i += 2)
+		{
+			if (m_list[i]->match(info, board, variant, flags))
+				return m_list[i + 1]->match(info, board, variant, flags);
+		}
+
+		if (n % 2)
+			return m_list[n - 1]->match(info, board, variant, flags);
+
+		return false;
+	}
 };
 
 } // namespace logical
@@ -349,6 +397,10 @@ Position::Position()
 	,m_minMatchCount(1)
 	,m_maxMatchCount(1)
 	,m_hasMatchCount(false)
+	,m_countRepetition(false)
+	,m_pretransform(false)
+	,m_run(0)
+	,m_maxRun(0)
 	,m_minMoveNumber(0)
 	,m_maxMoveNumber(unsigned(-1))
 	,m_transformations(0)
@@ -501,28 +553,80 @@ Position::observe(GameInfo const& info, Board const& board, unsigned flags)
 }
 
 
+// Zaehlende Listen (":matchcount", ":repetitioncount"). Entschieden wird
+// in der Endstellung; vorher nur, wenn der Bereich nach oben offen ist und
+// die Untergrenze erreicht ist. Bis 26.12.12-b11 lautete die Regel vor der
+// Endstellung "Zaehler >= Obergrenze": ":matchcount 0" traf dadurch jede
+// Partie schon in der Ausgangsstellung, und ":matchcount 2" auch dann, wenn
+// spaeter ein dritter Treffer folgte.
+bool
+Position::countResult(bool hit, unsigned flags)
+{
+	bool open = m_maxMatchCount == unsigned(-1);
+	unsigned value;
+
+	if (m_countRepetition)
+	{
+		m_run = hit ? m_run + 1 : 0;
+
+		if (m_run > m_maxRun)
+			m_maxRun = m_run;
+
+		if (!(flags & flags::IsFinalPosition))
+			return open && hit && m_minMatchCount > 0 && m_run >= m_minMatchCount;
+
+		value = m_maxRun;
+	}
+	else
+	{
+		if (hit)
+			++m_matchCount;
+
+		if (!(flags & flags::IsFinalPosition))
+			return open && hit && m_minMatchCount > 0 && m_matchCount >= m_minMatchCount;
+
+		value = m_matchCount;
+	}
+
+	return mstl::is_between(value, m_minMatchCount, m_maxMatchCount);
+}
+
+
 bool
 Position::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
 {
-	bool match = doMatch(info, board, variant, flags);
+	bool result;
 
-	if (match)
-		++m_matchCount;
+	if (m_pretransform && m_hasMatchCount)
+	{
+		// je Transformationsschritt eigens gezaehlt (Hilfe zu
+		// :pretransformmatchcount); alle Kopien muessen jede Stellung sehen
+		result = countResult(doMatchSelf(info, board, variant, flags), flags);
+
+		for (unsigned i = 0; i < m_transformed.size(); ++i)
+		{
+			Position* copy = m_transformed[i];
+
+			if (copy->countResult(copy->doMatchSelf(info, board, variant, flags), flags))
+				result = true;
+		}
+	}
+	else
+	{
+		bool match = doMatch(info, board, variant, flags);
+
+		// Ohne ":matchcount" zaehlt die Stellung selbst. Bis 26.12.12-b10
+		// meldete eine Liste "getroffen", sobald sie in der Partie irgendwann
+		// traf: fuer die oberste Liste gleichwertig (die Suche endet beim
+		// ersten Treffer), in :sequence, :and und :or aber "irgendwann
+		// vorher" statt "jetzt".
+		result = m_hasMatchCount ? countResult(match, flags) : match;
+	}
 
 	if (m_relation && !m_relation->match(board, false)) // XXX set parameter insideVariation
 		return m_not;
 
-	// Ohne ":matchcount" zaehlt die Stellung selbst. Bis 26.12.12-b10 meldete
-	// eine Liste "getroffen", sobald sie in der Partie irgendwann traf: fuer
-	// die oberste Liste gleichwertig (die Suche endet beim ersten Treffer),
-	// in :sequence, :and und :or aber "irgendwann vorher" statt "jetzt".
-	if (!m_hasMatchCount)
-		return match;
-
-	if (flags & flags::IsFinalPosition)
-		return m_minMatchCount <= m_matchCount && m_matchCount <= m_maxMatchCount;
-
-	return m_matchCount >= m_maxMatchCount;
+	return result;
 }
 
 
@@ -1263,6 +1367,7 @@ char const*
 Position::parseMatchCount(Match& match, char const* s, Error& error)
 {
 	m_hasMatchCount = true;
+	m_countRepetition = false;
 	return parseUnsignedRange(s, error, m_minMatchCount, m_maxMatchCount);
 }
 
@@ -2106,6 +2211,954 @@ Position::parsePower(Match& match, char const* s, Error& error)
 }
 
 
+// Die Liste der Stellungslisten von :or, :xor, :cond ("( (position ...) ... )")
+template <class List>
+static char const*
+parsePositionLists(List& list, Match& match, char const* s, error::Type& error)
+{
+	if (*s != '(')
+	{
+		error = Left_Parenthesis_Expected;
+		return s;
+	}
+
+	s = ::skipSpaces(s + 1);
+
+	if (*s != '(')
+	{
+		error = Keyword_Position_Expected;
+		return s;
+	}
+
+	do
+	{
+		char const* t = ::openPosition(s, error);
+
+		if (error != No_Error)
+			return s;
+
+		s = list.pushBack().parse(match, t, error);
+
+		if (error != No_Error)
+			return s;
+
+		s = ::skipSpaces(s);
+
+		if (*s != '(' && *s != ')')
+		{
+			error = Keyword_Position_Expected;
+			return s;
+		}
+	}
+	while (*s != ')');
+
+	return s + 1;
+}
+
+
+char const*
+Position::parseLogical(Match& match, char const* s, Error& error, int kind)
+{
+	mstl::auto_ptr<logical::Match> list;
+
+	if (kind == 0)
+		list.reset(new logical::Xor);
+	else
+		list.reset(new logical::Cond);
+
+	s = ::parsePositionLists(*list, match, s, error);
+
+	if (error == No_Error)
+		m_boardMatchList.push_back(list.release());
+
+	match.m_sections |= Match::Section_Positions;
+	return s;
+}
+
+
+char const*
+Position::parseXor(Match& match, char const* s, Error& error)
+{
+	return parseLogical(match, s, error, 0);
+}
+
+
+char const*
+Position::parseCond(Match& match, char const* s, Error& error)
+{
+	return parseLogical(match, s, error, 1);
+}
+
+
+char const*
+Position::parseMatchConsecutive(Match& match, char const* s, Error& error)
+{
+	mstl::auto_ptr<cql::board::MatchConsecutive> seq(new cql::board::MatchConsecutive);
+	s = ::parseSequence(*seq, match, s, error);
+	if (error == No_Error)
+		m_boardMatchList.push_back(seq.release());
+	match.m_sections |= Match::Section_Positions;
+	return s;
+}
+
+
+// Die Angabe nennt nur Figuren einer Art (Bauern bei :pawncountdifference,
+// Laeufer bei :goodbishop) und ist nicht leer.
+static bool
+onlyPieceType(Designator const& designator, db::piece::Type type)
+{
+	bool any = false;
+
+	for (int c = 0; c < 2; ++c)
+	{
+		db::color::ID color = db::color::ID(c);
+
+		uint64_t wanted = type == db::piece::Pawn ? designator.pawns(color) : designator.bishops(color);
+		uint64_t all = designator.pieces(color);
+
+		if (all & ~wanted)
+			return false;
+
+		any |= wanted != 0;
+	}
+
+	return any;
+}
+
+
+static bool
+startsDesignator(char const* s)
+{
+	return *s == '[' || ::isupper(*s) || (::islower(*s) && !::islower(s[1]));
+}
+
+
+char const*
+Position::parsePawnCountDifference(Match& match, char const* s, Error& error)
+{
+	Designator first, second;
+	bool two = false;
+
+	s = first.parse(s, error);
+
+	if (error != No_Error)
+		return s;
+
+	s = ::skipSpaces(s);
+
+	if (::startsDesignator(s))
+	{
+		s = second.parse(s, error);
+
+		if (error != No_Error)
+			return s;
+
+		s = ::skipSpaces(s);
+		two = true;
+	}
+
+	if (!::onlyPieceType(first, db::piece::Pawn) || (two && !::onlyPieceType(second, db::piece::Pawn)))
+	{
+		error = Invalid_Designator;
+		return s;
+	}
+
+	cql::pawns::Spec spec;
+
+	if (*s == '!' || ::islower(*s))
+	{
+		char const* t = spec.parse(s, error);
+
+		if (error != No_Error)
+			return t;
+
+		if (!::isDelim(*t))
+		{
+			error = Invalid_Pawn_Attribute;
+			return t;
+		}
+
+		s = ::skipSpaces(t);
+	}
+
+	int min(0), max(0);
+	s = parseSignedRange(s, error, min, max);
+
+	if (error != No_Error)
+		return s;
+
+	// mit einer Angabe Weiss minus Schwarz: nach dem Farbwechsel kehrt sich das
+	// Vorzeichen um (wie :powerdifference); mit zweien ist es "erste minus
+	// zweite", und beide wechseln die Farbe
+	if (!two && transform::swapsColors())
+	{
+		int const Lo = -2147483647 - 1;
+		int const Hi = 2147483647;
+		int t = min;
+		min = (max == Hi) ? Lo : -max;
+		max = (t == Lo) ? Hi : -t;
+	}
+
+	m_boardMatchList.push_back(new cql::board::PawnCountDifference(first, second, two, spec, min, max));
+	match.m_isStandard = false;
+	match.m_sections |= Match::Section_Positions;
+	return s;
+}
+
+
+// Anzahl ("3", ">=2") oder Anteil (">50%") fuer :goodbishop
+static char const*
+parseBishopBound(char const* s, error::Type& error, cql::board::GoodBishop::Bound& bound)
+{
+	s = ::skipSpaces(s);
+
+	char const* t = s;
+
+	while (*t == '<' || *t == '>' || *t == '=')
+		++t;
+	while (::isdigit(*t))
+		++t;
+
+	if (*t == '%')
+	{
+		bound.percent = true;
+		return ::parsePercentRange(s, error, bound.minPercent, bound.maxPercent);
+	}
+
+	bound.percent = false;
+	return Position::parseUnsignedRange(s, error, bound.min, bound.max);
+}
+
+
+char const*
+Position::parseGoodBishop(Match& match, char const* s, Error& error)
+{
+	Designator bishops;
+
+	s = bishops.parse(s, error);
+
+	if (error != No_Error)
+		return s;
+
+	if (!::onlyPieceType(bishops, db::piece::Bishop))
+	{
+		error = Invalid_Designator;
+		return s;
+	}
+
+	cql::board::GoodBishop::Bound opponent, own;
+
+	s = ::parseBishopBound(s, error, opponent);
+
+	if (error != No_Error)
+		return s;
+
+	s = ::skipSpaces(s);
+
+	if (*s != ':')
+	{
+		error = Range_Expected;
+		return s;
+	}
+
+	s = ::parseBishopBound(s + 1, error, own);
+
+	if (error != No_Error)
+		return s;
+
+	m_boardMatchList.push_back(new cql::board::GoodBishop(bishops, opponent, own));
+	match.m_isStandard = false;
+	match.m_sections |= Match::Section_Positions;
+	return s;
+}
+
+
+namespace {
+
+// Ein Zug aus :line in langer Notation, zerlegt
+struct LineMove
+{
+	LineMove() :sep('-'), check(0), ep(false), number(0), side(-1), color(-1) {}
+
+	mstl::string	from;
+	mstl::string	to;
+	mstl::string	promote;
+	char				sep;		// '-' oder 'x'
+	int				check;	// 0, 1 "+", 2 "++", 3 "#"
+	bool				ep;
+	unsigned			number;	// Zugnummer, 0 ohne
+	int				side;		// Seite der Zugnummer: 0 "N.", 1 "N..."
+	int				color;	// Farbe der Figurenangabe, -1 offen
+};
+
+} // namespace
+
+
+// Laenge einer Feldangabe am Anfang von p, 0 wenn dort keine steht: Linie
+// ("a"-"h", "?") oder Linienliste in Klammern ("[ac]", "[a-c]"), gefolgt
+// von Reihe ("1"-"8", "?") oder Reihenliste ("[45]", "[4-5]"); oder eine
+// Feldmenge in Klammern ("[a3,c3]").
+static unsigned
+lineSquareLength(char const* p)
+{
+	char const* q = p;
+
+	if (*q == '[')
+	{
+		char const* e = ::strchr(q, ']');
+
+		if (!e)
+			return 0;
+
+		bool files = e > q + 1, squares = false;
+
+		for (char const* r = q + 1; r < e; ++r)
+		{
+			if (::isdigit(*r) || *r == ',' || *r == '?')
+				squares = true;
+			else if (!(('a' <= *r && *r <= 'h') || *r == '-'))
+				return 0;
+		}
+
+		if (squares)
+			return e[1] ? 0 : e + 1 - p;	// "[a3,c3]"
+
+		if (!files)
+			return 0;
+
+		q = e + 1;
+	}
+	else if (('a' <= *q && *q <= 'h') || *q == '?')
+	{
+		++q;
+	}
+	else
+	{
+		return 0;
+	}
+
+	if (::isdigit(*q) || *q == '?')
+		return q + 1 - p;
+
+	if (*q == '[')
+	{
+		char const* e = ::strchr(q, ']');
+
+		if (!e || e == q + 1)
+			return 0;
+
+		for (char const* r = q + 1; r < e; ++r)
+		{
+			if (!(('1' <= *r && *r <= '8') || *r == '-'))
+				return 0;
+		}
+
+		return e + 1 - p;
+	}
+
+	return 0;
+}
+
+
+// Ohne Figur steht nur ein Feld da ("e2", "?8", "[ac]3")
+static bool
+hasPiecePrefix(mstl::string const& part)
+{
+	return ::lineSquareLength(part.c_str()) != part.size();
+}
+
+
+// Linien- oder Reihenliste ausschreiben: "[a-c]" -> "abc"
+static mstl::string
+expandList(char const* p, char const* e)
+{
+	mstl::string result;
+
+	for ( ; p < e; ++p)
+	{
+		if (p[1] == '-' && p + 2 < e)
+		{
+			for (char c = p[0]; c <= p[2]; ++c)
+				result += c;
+
+			p += 2;
+		}
+		else
+		{
+			result += *p;
+		}
+	}
+
+	return result;
+}
+
+
+// Die Feldangabe der Hilfebeispiele ("Nb1-[ac]3", "B[bg]7") in die
+// Schreibweise der Designatoren bringen ("[a3,c3]"); alles andere bleibt.
+static mstl::string
+squareDesignator(char const* p)
+{
+	unsigned n = ::lineSquareLength(p);
+
+	if (n == 0 || (*p != '[' && p[1] != '['))
+		return mstl::string(p);
+
+	char const* e = p + n;
+
+	if (*p == '[' && ::strchr(p, ']') + 1 == e)
+		return mstl::string(p);	// schon "[a3,c3]"
+
+	mstl::string files, ranks;
+	char const* q;
+
+	if (*p == '[')
+	{
+		q = ::strchr(p, ']');
+		files = ::expandList(p + 1, q);
+		++q;
+	}
+	else
+	{
+		files.assign(p, 1);
+		q = p + 1;
+	}
+
+	if (*q == '[')
+		ranks = ::expandList(q + 1, e - 1);
+	else
+		ranks.assign(q, 1);
+
+	mstl::string result("[");
+
+	for (unsigned i = 0; i < files.size(); ++i)
+	{
+		for (unsigned k = 0; k < ranks.size(); ++k)
+		{
+			if (result.size() > 1)
+				result += ',';
+
+			result += files[i];
+			result += ranks[k];
+		}
+	}
+
+	return result + "]";
+}
+
+
+// Figurenangabe samt Feld umschreiben
+static mstl::string
+pieceDesignator(mstl::string const& part)
+{
+	char const* p = part.c_str();
+	char const* s = p;
+
+	if (*s == '[')
+	{
+		if (::lineSquareLength(s) == part.size())
+			return ::squareDesignator(s);
+
+		s = ::strchr(s, ']') + 1;
+	}
+	else
+	{
+		++s;
+	}
+
+	return mstl::string(p, s - p) + ::squareDesignator(s);
+}
+
+
+// Farbe der Figurenangabe aus dem Text (nicht aus dem Designator: der ist
+// unter :flipcolor schon umgefaerbt, die erzeugten Listen werden es noch
+// einmal)
+static int
+pieceColor(mstl::string const& part)
+{
+	char const* p = part.c_str();
+	char const* e = p + 1;
+
+	if (*p == '[')
+	{
+		e = ::strchr(p, ']');
+
+		if (!e)
+			return -1;
+
+		++p;
+	}
+
+	bool upper = false, lower = false;
+
+	for ( ; p < e; ++p)
+	{
+		if (::strchr("KQRBNPAMI", *p))
+			upper = true;
+		else if (::strchr("kqrbnpami", *p))
+			lower = true;
+		else
+			upper = lower = true;	// "?" oder "U": beide Farben
+	}
+
+	if (upper != lower)
+		return upper ? 0 : 1;
+
+	return -1;
+}
+
+
+static bool
+parseLineMove(mstl::string const& m, LineMove& move)
+{
+	unsigned depth = 0;
+	unsigned i = 0;
+
+	for ( ; i < m.size(); ++i)
+	{
+		char c = m[i];
+
+		if (c == '[')
+			++depth;
+		else if (c == ']')
+			--depth;
+		else if (depth == 0 && i > 0 && (c == '-' || c == 'x'))
+			break;
+	}
+
+	if (i == 0 || i + 1 >= m.size())
+		return false;
+
+	move.from.assign(m.c_str(), i);
+	move.sep = m[i];
+
+	char const* r = m.c_str() + i + 1;
+	char const* e = r;
+
+	for (depth = 0; *e; ++e)
+	{
+		if (*e == '[')
+			++depth;
+		else if (*e == ']')
+			--depth;
+		else if (depth == 0 && (*e == '=' || *e == '+' || *e == '#'))
+			break;
+	}
+
+	if (e == r)
+		return false;
+
+	move.to.assign(r, e - r);
+
+	if (*e == '=')
+	{
+		char const* q = ++e;
+
+		while (*e && *e != '+' && *e != '#')
+			++e;
+
+		if (e == q)
+			return false;
+
+		move.promote.assign(q, e - q);
+	}
+
+	if (::strcmp(e, "#") == 0)
+		move.check = 3;
+	else if (::strcmp(e, "++") == 0)
+		move.check = 2;
+	else if (::strcmp(e, "+") == 0)
+		move.check = 1;
+	else if (*e)
+		return false;
+
+	move.color = ::hasPiecePrefix(move.from) ? ::pieceColor(move.from) : -1;
+	return true;
+}
+
+
+static db::piece::Type
+linePieceType(char c)
+{
+	switch (::toupper(c))
+	{
+		case 'K': return db::piece::King;
+		case 'Q': return db::piece::Queen;
+		case 'R': return db::piece::Rook;
+		case 'B': return db::piece::Bishop;
+		case 'N': return db::piece::Knight;
+	}
+
+	return db::piece::Pawn;
+}
+
+
+// ":line*": jeder Zug eindeutig -- eine Figur, zwei Felder, beim Schlagen die
+// geschlagene Figur; Schachzeichen nur im letzten Zug (Hilfe)
+static bool
+lineStarStep(LineMove const& move, bool last, bool implicitPawns, cql::board::LineStar::Step& step)
+{
+	static char const* Pieces = "KQRBNPkqrbnp";
+
+	// ":line \"... *\"" laesst Bauernzuege ohne Figur zu (Hilfebeispiel
+	// "e2-e4 e7-e6 d2-d4 d7-d5 *"), ":line*" verlangt die Figur ("(e2-e4
+	// d7-d5)" ist dort ein Fehler)
+	if (implicitPawns && move.from.size() == 2)
+	{
+		LineMove pawn(move);
+		pawn.from = "P" + move.from;
+		return lineStarStep(pawn, last, false, step);
+	}
+
+	if (move.from.size() != 3 || !::strchr(Pieces, move.from[0]))
+		return false;
+
+	mstl::string to(move.to);
+
+	if (move.sep == 'x')
+	{
+		if (to.size() != 3 || !::strchr(Pieces, to[0]))
+			return false;
+
+		to.erase(mstl::string::size_type(0), mstl::string::size_type(1));
+	}
+	else if (to.size() != 2)
+	{
+		return false;
+	}
+
+	char const* f = move.from.c_str() + 1;
+
+	if (	f[0] < 'a' || 'h' < f[0] || f[1] < '1' || '8' < f[1]
+		|| to[0] < 'a' || 'h' < to[0] || to[1] < '1' || '8' < to[1])
+	{
+		return false;
+	}
+
+	if (move.check && !last)
+		return false;
+
+	step.from = db::Square((f[0] - 'a') + 8*(f[1] - '1'));
+	step.to = db::Square((to[0] - 'a') + 8*(to[1] - '1'));
+	step.piece = ::linePieceType(move.from[0]);
+	step.captured = move.sep == 'x' ? ::linePieceType(move.to[0]) : db::piece::None;
+	step.promoted = db::piece::Queen;
+
+	if (!move.promote.empty())
+	{
+		switch (::toupper(move.promote[0]))
+		{
+			case 'Q': step.promoted = db::piece::Queen; break;
+			case 'R': step.promoted = db::piece::Rook; break;
+			case 'B': step.promoted = db::piece::Bishop; break;
+			case 'N': step.promoted = db::piece::Knight; break;
+			default: return false;
+		}
+
+		if (move.promote.size() != 1)
+			return false;
+	}
+
+	return true;
+}
+
+
+// ":line" und ":line*" (seit 26.12.12-b12). ":line" wird in eine
+// :sequence uebersetzt, ein Zug je Stellung: ":movefrom", ":moveto", dazu
+// Umwandlung, en passant und Schachzeichen. Folgen zwei Zuege derselben
+// Farbe aufeinander, liegt dazwischen ein beliebiger Gegenzug (Hilfe:
+// Damentreppe "Qa2-b2+ Qb2-b3+ ..."). Bauernzuege ohne Figur bekommen die
+// Farbe aus dem Wechsel. Die erzeugten Listen werden wie eingegebene
+// gelesen und folgen damit auch den Transformationen.
+char const*
+Position::parseLine(Match& match, char const* s, Error& error)
+{
+	char const* start = s;
+	bool star = false;
+	bool keywordStar = false;
+
+	if (*s == '*')
+	{
+		star = keywordStar = true;
+		s = ::skipSpaces(s + 1);
+	}
+
+	char close;
+
+	if (*s == '"')
+		close = '"';
+	else if (*s == '(')
+		close = ')';
+	else
+	{
+		error = Double_Quote_Expected;
+		return s;
+	}
+
+	char const* e = ::strchr(s + 1, close);
+
+	if (!e)
+	{
+		error = close == '"' ? Unterminated_String : Right_Parenthesis_Expected;
+		return s;
+	}
+
+	mstl::string text(s + 1, e - s - 1);
+	char const* end = e + 1;
+
+	mstl::vector<LineMove> moves;
+	unsigned pendingNumber = 0;
+	int pendingSide = -1;
+
+	for (char const* p = text.c_str(); *p; )
+	{
+		while (::isspace(*p))
+			++p;
+
+		if (!*p)
+			break;
+
+		char const* q = p;
+
+		while (*q && !::isspace(*q))
+			++q;
+
+		mstl::string token(p, q - p);
+		p = q;
+
+		if (token == "*")
+		{
+			while (::isspace(*p))
+				++p;
+
+			if (*p)
+			{
+				error = Invalid_Line_Move;
+				return start;
+			}
+
+			star = true;
+			continue;
+		}
+
+		if (token == "e.p.")
+		{
+			if (moves.empty())
+			{
+				error = Invalid_Line_Move;
+				return start;
+			}
+
+			moves.back().ep = true;
+			continue;
+		}
+
+		char const* t = token.c_str();
+
+		if (::isdigit(*t))
+		{
+			char* n;
+			unsigned number = ::strtoul(t, &n, 10);
+
+			if (*n != '.' || number == 0)
+			{
+				error = Invalid_Line_Move;
+				return start;
+			}
+
+			pendingNumber = number;
+			pendingSide = ::strncmp(n, "...", 3) == 0 ? 1 : 0;
+			t = n + (pendingSide ? 3 : 1);
+
+			if (!*t)
+				continue;
+		}
+
+		LineMove move;
+
+		if (!::parseLineMove(mstl::string(t), move))
+		{
+			error = Invalid_Line_Move;
+			return start;
+		}
+
+		move.number = pendingNumber;
+		move.side = pendingSide;
+		pendingNumber = 0;
+		pendingSide = -1;
+		moves.push_back(move);
+	}
+
+	if (moves.empty() || pendingNumber)
+	{
+		error = Invalid_Line_Move;
+		return start;
+	}
+
+	if (star)
+	{
+		// Transformationen sind mit :line* nicht erlaubt (Hilfe); die Kopie
+		// fuer eine Transformation wird unter ihr gelesen
+		if (transform::active())
+		{
+			error = Ambiguous_Line_Move;
+			return start;
+		}
+
+		cql::board::LineStar::Steps steps;
+
+		for (unsigned i = 0; i < moves.size(); ++i)
+		{
+			cql::board::LineStar::Step step;
+
+			if (!::lineStarStep(moves[i], i + 1 == moves.size(), !keywordStar, step))
+			{
+				error = Ambiguous_Line_Move;
+				return start;
+			}
+
+			steps.push_back(step);
+		}
+
+		m_boardMatchList.push_back(new cql::board::LineStar(steps));
+		match.m_isStandard = false;
+		match.m_sections |= Match::Section_Positions;
+		return end;
+	}
+
+	mstl::auto_ptr<cql::board::Sequence> seq(new cql::board::Sequence);
+
+	int expected = moves[0].side >= 0 ? moves[0].side : (moves[0].color >= 0 ? moves[0].color : 0);
+	unsigned lastNumber = 0;
+
+	for (unsigned i = 0; i < moves.size(); ++i)
+	{
+		LineMove const& m = moves[i];
+
+		if (m.side >= 0)
+		{
+			unsigned ply = 2*m.number + m.side;
+
+			// Zugnummern streng aufsteigend (Hilfe); die Farbe muss passen
+			if (ply <= lastNumber || (m.color >= 0 && m.color != m.side))
+			{
+				error = Invalid_Line_Move;
+				return start;
+			}
+
+			lastNumber = ply;
+			expected = m.side;
+		}
+		else if (m.color >= 0 && m.color != expected)
+		{
+			// beliebiger Gegenzug dazwischen
+			char const* t = ::openPosition("(position)", error);
+			seq->pushBack().parse(match, t, error);
+			expected = m.color;
+		}
+
+		int color = m.color >= 0 ? m.color : expected;
+
+		mstl::string from;
+
+		// ohne Figur ein Bauer der erwarteten Farbe
+		if (!::hasPiecePrefix(m.from))
+			from = (color == 0 ? "P" : "p") + ::squareDesignator(m.from.c_str());
+		else
+			from = ::pieceDesignator(m.from);
+
+		mstl::string to;
+
+		if (::hasPiecePrefix(m.to))
+		{
+			if (m.sep == '-' || m.ep)
+			{
+				error = Invalid_Line_Move;	// "e2-Ne4" (Hilfe)
+				return start;
+			}
+
+			to = ::pieceDesignator(m.to);
+		}
+		else if (m.sep == '-')
+		{
+			if (m.ep)
+			{
+				error = Invalid_Line_Move;
+				return start;
+			}
+
+			to = "." + ::squareDesignator(m.to.c_str());
+		}
+		else if (m.ep)
+		{
+			// :moveto sieht bei en passant den geschlagenen Bauern
+			to = (color == 0 ? "p" : "P") + ::squareDesignator(m.to.c_str());
+		}
+		else
+		{
+			to = (m.color < 0 && m.from[0] == '[' ? mstl::string("[Aa]") : mstl::string(color == 0 ? "a" : "A"));
+			to += ::squareDesignator(m.to.c_str());
+		}
+
+		mstl::string list("(position");
+
+		if (m.side >= 0)
+		{
+			char buf[32];
+			::snprintf(buf, sizeof(buf), " :movenumber %u %s", m.number, m.side ? ":btm" : ":wtm");
+			list += buf;
+		}
+
+		list += " :movefrom ";
+		list += from;
+		list += " :moveto ";
+		list += to;
+
+		if (!m.promote.empty())
+		{
+			mstl::string promote(m.promote);
+
+			if (promote.size() == 1)
+				promote[0] = color == 0 ? ::toupper(promote[0]) : ::tolower(promote[0]);
+
+			list += " :promote ";
+			list += promote;
+		}
+
+		if (m.ep)
+			list += " :enpassant";
+		else if (m.sep == 'x')
+			list += " :noenpassant";	// "d5xe6" schliesst en passant aus (Hilfe)
+
+		switch (m.check)
+		{
+			case 1: list += " :ischeck"; break;
+			case 2: list += " :isdoublecheck"; break;
+			case 3: list += " :ismate"; break;
+		}
+
+		list += ")";
+
+		char const* t = ::openPosition(list.c_str(), error);
+
+		if (error == No_Error)
+			seq->pushBack().parse(match, t, error);
+
+		if (error != No_Error)
+		{
+			error = Invalid_Line_Move;
+			return start;
+		}
+
+		expected = color ^ 1;
+	}
+
+	m_boardMatchList.push_back(seq.release());
+	match.m_isStandard = false;
+	match.m_sections |= Match::Section_Positions;
+	return end;
+}
+
+
 char const*
 Position::parsePowerDifference(Match& match, char const* s, Error& error)
 {
@@ -2147,9 +3200,25 @@ Position::parsePreceding(Match& match, char const* s, Error& error)
 char const*
 Position::parsePreTransformMatchCount(Match& match, char const* s, Error& error)
 {
-	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
-	error = Keyword_Not_Implemented;
-	return s;
+	m_pretransform = true;
+	return parseMatchCount(match, s, error);
+}
+
+
+char const*
+Position::parsePreTransformRepetitionCount(Match& match, char const* s, Error& error)
+{
+	m_pretransform = true;
+	return parseRepetitionCount(match, s, error);
+}
+
+
+char const*
+Position::parseRepetitionCount(Match& match, char const* s, Error& error)
+{
+	m_hasMatchCount = true;
+	m_countRepetition = true;
+	return parseUnsignedRange(s, error, m_minMatchCount, m_maxMatchCount);
 }
 
 
@@ -2507,6 +3576,7 @@ Position::parseKeyword(Match& match, char const* s, Error& error)
 		Pair("castling",						&Position::parseCastling),
 		Pair("check",							&Position::parseCheck),
 		Pair("checkcount",					&Position::parseCheckCount),
+		Pair("cond",								&Position::parseCond),
 		Pair("contactcheck",					&Position::parseContactCheck),
 		// bis 26.12.12 vor "check": die Tabelle wird binaer durchsucht
 		Pair("cut",								&Position::parseCut),
@@ -2532,6 +3602,7 @@ Position::parseKeyword(Match& match, char const* s, Error& error)
 		Pair("forced",							&Position::parseForced),
 		Pair("gameisover",					&Position::parseGameIsOver),
 		Pair("gappedsequence",				&Position::parseGappedSequence),
+		Pair("goodbishop",						&Position::parseGoodBishop),
 		Pair("halfmoveclock",				&Position::parseHalfmoveClock),
 		Pair("halfmoveclocklimit",			&Position::parseHalfmoveClockLimit),
 		Pair("halfmovenumber",				&Position::parseHalfmoveNumber),
@@ -2547,8 +3618,10 @@ Position::parseKeyword(Match& match, char const* s, Error& error)
 		Pair("ismate",							&Position::parseIsMate),
 		Pair("isnull",							&Position::parseIsNull),
 		Pair("isstalemate",					&Position::parseIsStalemate),
+		Pair("line",								&Position::parseLine),
 		Pair("losing",							&Position::parseLosing),
 		Pair("markall",						&Position::parseMarkAll),
+		Pair("matchconsecutive",				&Position::parseMatchConsecutive),
 		Pair("matchcount",					&Position::parseMatchCount),
 		Pair("mate",							&Position::parseMate),
 		Pair("matingmaterial",				&Position::parseMatingMaterial),
@@ -2571,12 +3644,14 @@ Position::parseKeyword(Match& match, char const* s, Error& error)
 		Pair("opposition",					&Position::parseOpposition),
 		Pair("or",								&Position::parseOr),
 		Pair("pawncount",						&Position::parsePawnCount),
+		Pair("pawncountdifference",			&Position::parsePawnCountDifference),
 		Pair("piececount",					&Position::parsePieceCount),
 		Pair("piecedrop",						&Position::parsePieceDrop),
 		Pair("power",							&Position::parsePower),
 		Pair("powerdifference",				&Position::parsePowerDifference),
 		Pair("preceding",						&Position::parsePreceding),
 		Pair("pretransformmatchcount",	&Position::parsePreTransformMatchCount),
+		Pair("pretransformrepetitioncount",	&Position::parsePreTransformRepetitionCount),
 		Pair("promote",						&Position::parsePromote),
 		Pair("ray",								&Position::parseRay),
 		Pair("rayattack",						&Position::parseRayAttack),
@@ -2586,6 +3661,7 @@ Position::parseKeyword(Match& match, char const* s, Error& error)
 		Pair("rayvertical",					&Position::parseRayVertical),
 		Pair("relation",						&Position::parseRelation),
 		Pair("repetition",					&Position::parseRepetition),
+		Pair("repetitioncount",				&Position::parseRepetitionCount),
 		Pair("reset",							&Position::parseReset),
  		Pair("result",							&Position::parseResult),
 		Pair("sequence",						&Position::parseSequence),
@@ -2608,6 +3684,7 @@ Position::parseKeyword(Match& match, char const* s, Error& error)
  		Pair("whiteelo",						&Position::parseWhiteElo),
  		Pair("whiterating",					&Position::parseWhiteRating),
 		Pair("wtm",								&Position::parseWhiteToMove),
+		Pair("xor",								&Position::parseXor),
 	};
 
 	M_ASSERT(*s == ':');
@@ -2751,6 +3828,8 @@ Position::reset()
 		m_relation->reset();
 
 	m_matchCount = 0;
+	m_run = 0;
+	m_maxRun = 0;
 
 	PositionList::iterator i = m_positionList.begin();
 	PositionList::iterator e = m_positionList.end();

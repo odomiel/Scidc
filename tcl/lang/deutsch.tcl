@@ -785,6 +785,8 @@
 ::application::database::games::mc::CqlError(Keyword_Not_Implemented)	"dieses Schlüsselwort ist noch nicht umgesetzt"
 ::application::database::games::mc::CqlError(Invalid_Pawn_Attribute)	"unbekannte Bauerneigenschaft"
 ::application::database::games::mc::CqlError(Invalid_Language_Code)	"ungültiger Sprachcode"
+::application::database::games::mc::CqlError(Invalid_Line_Move)	"ungültiger Zug in :line"
+::application::database::games::mc::CqlError(Ambiguous_Line_Move)	"Zug oder Transformation in :line* nicht zulässig"
 
 ### application::database::players #####################################
 ::application::database::player::mc::EditPlayer			"Spieler bearbeiten"

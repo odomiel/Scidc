@@ -89,6 +89,7 @@ private:
 
 	bool doMatch(GameInfo const& info, Board const& board, Variant variant, unsigned flags);
 	bool doMatchSelf(GameInfo const& info, Board const& board, Variant variant, unsigned flags);
+	bool countResult(bool hit, unsigned flags);
 
 	void expand(Match& match, char const* s, Error& error);
 	char const* setTransformation(char const* s, unsigned keywords);
@@ -98,6 +99,15 @@ private:
 
 	char const* parseAccumulate(Match& match, char const* s, Error& error);
 	char const* parseAnd(Match& match, char const* s, Error& error);
+	char const* parseCond(Match& match, char const* s, Error& error);
+	char const* parseGoodBishop(Match& match, char const* s, Error& error);
+	char const* parseLine(Match& match, char const* s, Error& error);
+	char const* parseMatchConsecutive(Match& match, char const* s, Error& error);
+	char const* parsePawnCountDifference(Match& match, char const* s, Error& error);
+	char const* parsePreTransformRepetitionCount(Match& match, char const* s, Error& error);
+	char const* parseRepetitionCount(Match& match, char const* s, Error& error);
+	char const* parseXor(Match& match, char const* s, Error& error);
+	char const* parseLogical(Match& match, char const* s, Error& error, int kind);
 	char const* parseAttackCount(Match& match, char const* s, Error& error);
 	char const* parseBlackCannotWin(Match& match, char const* s, Error& error);
 	char const* parseBlackElo(Match& match, char const* s, Error& error);
@@ -241,6 +251,13 @@ private:
 	unsigned					m_minMatchCount;
 	unsigned					m_maxMatchCount;
 	bool						m_hasMatchCount;	// ":matchcount" ausdruecklich angegeben
+	// seit 26.12.12-b12: ":repetitioncount" zaehlt die laufende Folge
+	// getroffener Stellungen statt aller; ":pretransform..." zaehlt je
+	// transformierter Kopie getrennt
+	bool						m_countRepetition;
+	bool						m_pretransform;
+	unsigned					m_run;
+	unsigned					m_maxRun;
 	unsigned					m_minMoveNumber;
 	unsigned					m_maxMoveNumber;
 	unsigned					m_transformations;

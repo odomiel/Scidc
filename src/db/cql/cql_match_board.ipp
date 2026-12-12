@@ -48,6 +48,32 @@ inline ToMove::ToMove(db::color::ID color) :m_color(color) {}
 inline GappedSequence::GappedSequence() :m_info(0), m_index(0) {}
 inline PositionFlag::PositionFlag(unsigned flag) :m_flag(flag) {}
 
+inline
+PawnCountDifference::PawnCountDifference(	Designator const& first,
+														Designator const& second,
+														bool twoDesignators,
+														pawns::Spec const& spec,
+														int min,
+														int max)
+	:m_first(first)
+	,m_second(second)
+	,m_two(twoDesignators)
+	,m_spec(spec)
+	,m_min(min)
+	,m_max(max)
+{
+}
+
+inline
+GoodBishop::GoodBishop(Designator const& bishops, Bound const& opponent, Bound const& own)
+	:m_bishops(bishops)
+	,m_opponent(opponent)
+	,m_own(own)
+{
+}
+
+inline LineStar::LineStar(Steps const& steps) :m_steps(steps), m_valid(false) {}
+
 inline Repetition::Repetition(unsigned count) :m_info(0), m_count(count), m_hit(false) {}
 
 inline

@@ -5463,6 +5463,12 @@ class TestCqlStellung(unittest.TestCase):
     Seit b11 gelten Zugbedingungen dem naechsten Zug, wie in der Hilfe; bis
     b10 dem Zug, der zur Stellung fuehrte. Schlagschach wird an einer
     eigenen Datenbank geprueft.
+
+    Seit b12 :line/:line*, :xor, :cond, :matchconsecutive,
+    :repetitioncount, :pretransformmatchcount, :pawncountdifference und
+    :goodbishop (dritte Datenbank "zugfolge"). Dabei fiel auf: ein
+    Designator fuer den schwarzen Koenig las den weissen ("ke8" traf nie),
+    und ":matchcount 0" traf jede Partie schon in der Ausgangsstellung.
     """
 
     PGN = """[Event "Matt"]
@@ -5626,6 +5632,71 @@ class TestCqlStellung(unittest.TestCase):
 1. Rxb1 *
 """
 
+    ZUGFOLGE = """[Event "Franz"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+
+1. e4 e6 2. d4 d5 *
+
+[Event "FranzUmgestellt"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+
+1. d4 d5 2. e4 e6 *
+
+[Event "Treppe"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "7k/8/8/8/8/8/Q7/K7 w - - 0 1"]
+
+1. Qb2+ Kg8 2. Qb3+ Kh8 3. Qc3+ Kg8 *
+
+[Event "Schlagfolge"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+
+1. e4 d5 2. exd5 Qxd5 3. Nc3 Qxg2 4. Bxg2 *
+
+[Event "Laeuferpaar"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "5"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "4k3/1p1p1p2/8/8/8/8/P1P1P3/2B1K3 w - - 0 1"]
+
+1. Kd1 Kd8 *
+
+[Event "EnPassant"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "6"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+
+1. e4 a6 2. e5 d5 3. exd6 *
+"""
+
     # Matt (4.Dxf7#), Patt (Loyd, 10.De6), Legal (6...Ke7 erzwungen, 7.Sd5#),
     # Doppel (6.Sd6#, kein Doppelschach: e7 ist gefesselt), Wiederholung
     # (Ausgangsstellung bei Halbzug 0, 4, 8, 12, 16), Null (1...--),
@@ -5719,6 +5790,78 @@ class TestCqlStellung(unittest.TestCase):
         ("(match (position :mustcapture))", "0"),
         ("(match (position :captureforced))", "0"),
         ("(match (position :takeslastpiece))", "0"),
+        # seit b12: alle fuenf BK-Zweige des Designators lasen den weissen
+        # Koenig (bis b11: 0 und 0)
+        ("(match (position ke8))", "9"),
+        ("(match (position kh7))", "2"),
+    ]
+
+    # Franz und FranzUmgestellt (dieselbe Stellung nach vier Halbzuegen),
+    # Treppe (Da2-b2-b3-c3 mit Schach, Schwarz zieht dazwischen),
+    # Schlagfolge (exd5 Dxd5, spaeter Dxg2 Lxg2: zwei Paare aufeinander
+    # folgender Schlagzuege), Laeuferpaar (nur Lc1, eigene Bauern auf
+    # hellen, gegnerische auf hellen Feldern), EnPassant (3.exd6 e.p.)
+    FAELLE_ZUGFOLGE = [
+        ("(match (position :line \"e2-e4 e7-e6 d2-d4 d7-d5\"))", "1"),
+        ("(match (position :line \"d2-d4 d7-d5 e2-e4 e7-e6\"))", "1"),
+        ("(match (position :line \"e2-e4 e7-e6 d2-d4 d7-d5 *\"))", "2"),
+        ("(match (position :line* (Pe2-e4 Pe7-e6 Pd2-d4 Pd7-d5)))", "2"),
+        ("(match (position :line \"1.e2-e4 e7-e6 2.d2-d4 d7-d5\"))", "1"),
+        ("(match (position :line \"2.e2-e4 e7-e6\"))", "1"),
+        # zwei weisse Zuege hintereinander: dazwischen ein beliebiger Gegenzug
+        ("(match (position :line \"Qa2-b2+ Qb2-b3+ Qb3-c3+\"))", "1"),
+        ("(match (position :line \"Qa2-b2 Qb2-c3\"))", "0"),
+        ("(match (position :line \"qa7-b7 qb7-b6\" :flipcolor))", "1"),
+        ("(match (position :line \"e4xd5 qd8xd5\"))", "1"),
+        ("(match (position :line \"e4xd5 Qd8xd5\"))", "0"),
+        ("(match (position :line \"qd5xg2 Bf1xg2\"))", "1"),
+        ("(match (position :line \"Nb1-[ac]3\"))", "1"),
+        ("(match (position :line \"e5xd6 e.p.\"))", "1"),
+        ("(match (position :line \"e5xd6\"))", "0"),
+        # :line*: die Farbe kommt aus der Halbzugstelle, die geschlagene
+        # Figur muss stimmen
+        ("(match (position :line* (Pe2-e4 Pd7-d5 Pe4xPd5)))", "1"),
+        ("(match (position :line* (Pe2-e4 Pd7-d5 Pe4xNd5)))", "0"),
+        ("(match (position :xor ((position BD?) (position BL?))))", "1"),
+        ("(match (position :xor ((position K) (position k))))", "0"),
+        ("(match (position :xor ((position Qa2) (position Qb2))))", "1"),
+        ("(match (position :cond ((position Qa2) (position :ischeck))))", "1"),
+        # die erste zutreffende Bedingung entscheidet, "sonst" nur ohne sie
+        ("(match (position :cond ((position Qa2) (position Pe2) (position Qa2))))", "0"),
+        ("(match (position :cond ((position Qa2) (position :isstalemate) (position Qb2))))", "1"),
+        ("(match (position :matchconsecutive ((position :movefrom pd7) (position :movefrom Pe2))))", "2"),
+        ("(match (position :sequence ((position :movefrom pd7) (position :movefrom Pe2))))", "1"),
+        ("(match (position :moveto [Aa] :repetitioncount >=2))", "1"),
+        ("(match (position :moveto [Aa] :repetitioncount >=3))", "0"),
+        ("(match (position :moveto [Aa] :repetitioncount 0))", "4"),
+        # bis b11 traf ":matchcount 0" jede Partie, ":matchcount 2" auch
+        # Schlagfolge mit vier Schlagzuegen
+        ("(match (position :moveto [Aa] :matchcount 0))", "4"),
+        ("(match (position :moveto [Aa] :matchcount 2))", "0"),
+        ("(match (position :moveto [Aa] :matchcount 4))", "1"),
+        # je Verschiebung gezaehlt hoechstens zwei (d5, g2), zusammen vier
+        ("(match (position :moveto [Aa]d5 :pretransformmatchcount >=2 :shift))", "1"),
+        ("(match (position :moveto [Aa]d5 :pretransformmatchcount >=3 :shift))", "0"),
+        ("(match (position :moveto [Aa]d5 :matchcount >=3 :shift))", "1"),
+        # mit einem Designator: Weiss minus Schwarz *im Designator* (Hilfe),
+        # "P" zaehlt also nur die weissen Bauern
+        ("(match (position :pawncountdifference P >0))", "5"),
+        ("(match (position :pawncountdifference [Pp] >0))", "2"),
+        ("(match (position :pawncountdifference [Pp] <0))", "1"),   # 3...Dxg2
+        ("(match (position :pawncountdifference P p 0))", "6"),
+        ("(match (position :goodbishop B 0 : 3))", "1"),
+        ("(match (position :goodbishop B 0% : 100%))", "1"),
+        ("(match (position :goodbishop b 0 : 3))", "0"),
+    ]
+
+    ABSAGEN_ZUGFOLGE = [
+        ("(match (position :line* (e2-e4 d7-d5)))", "Ambiguous_Line_Move"),
+        ("(match (position :line* (Pe2-e4 Pd7-d5 Pe4xd5)))", "Ambiguous_Line_Move"),
+        ("(match (position :line* (Pe2-e4 Pf7-f6 Qd1-h5+ Pg7-g6)))", "Ambiguous_Line_Move"),
+        ("(match (position :line* (Pe2-e4 Pd7-d5) :flipcolor))", "Ambiguous_Line_Move"),
+        ("(match (position :line \"e2-Ne4\"))", "Invalid_Line_Move"),
+        ("(match (position :pawncountdifference N >0))", "Invalid_Designator"),
+        ("(match (position :goodbishop Q 3 : 0))", "Invalid_Designator"),
     ]
 
     # Schlag (1.e3 b5 2.Lxb5: Schlagpflicht), Letzte (Txb1 schlaegt die
@@ -5749,7 +5892,8 @@ class TestCqlStellung(unittest.TestCase):
         INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
         cls.ziele = {}
         for name, text, art in (("stellung", cls.PGN, "Normal"),
-                                ("schlag", cls.SCHLAG, "Antichess")):
+                                ("schlag", cls.SCHLAG, "Antichess"),
+                                ("zugfolge", cls.ZUGFOLGE, "Normal")):
             pgn = os.path.join(INSTANZ.heim, name + ".pgn")
             with open(pgn, "w", encoding="utf-8") as f:
                 f.write(text)
@@ -5790,6 +5934,22 @@ class TestCqlStellung(unittest.TestCase):
                 self.assertFalse(ok, text)
                 self.assertIn("CQL " + fehler, text)
 
+    def test_zugfolge_partienzahl(self):
+        self.assertEqual(INSTANZ.roh("::scidc::db::count games {%s} Normal"
+                                     % self.ziele["zugfolge"][0]), (True, "6"))
+
+    def test_zugfolge(self):
+        for abfrage, erwartet in self.FAELLE_ZUGFOLGE:
+            with self.subTest(abfrage=abfrage):
+                self.assertEqual(self.cql("zugfolge", abfrage), (True, erwartet))
+
+    def test_zugfolge_absagen(self):
+        for abfrage, fehler in self.ABSAGEN_ZUGFOLGE:
+            with self.subTest(abfrage=abfrage):
+                ok, text = self.cql("zugfolge", abfrage)
+                self.assertFalse(ok, text)
+                self.assertIn("CQL " + fehler, text)
+
 
 class TestCqlHilfe(unittest.TestCase):
     """Jedes Beispiel der CQL-Hilfe endet geordnet, seit 26.12.12-b3.
@@ -5810,11 +5970,12 @@ class TestCqlHilfe(unittest.TestCase):
     # Untergrenzen: weniger Beispiele hiesse, der Sammler greift nicht mehr;
     # weniger Treffer, dass ein Leserzweig wieder bricht.
     MINDESTENS_BEISPIELE = 320
-    MINDESTENS_ZAHLEN = 261     # b3: 143, b4 (:pawncount & Co.): 171,
+    MINDESTENS_ZAHLEN = 280     # b3: 143, b4 (:pawncount & Co.): 171,
                                 # b5 (Transformationen): 196,
                                 # b8 (Match-Liste): 220, b9 (Logik): 228,
                                 # Hilfe nach b9 (Klammern, Wertungsarten): 234,
                                 # b10 (Stellungsliste): 261
+                                # b12 (:line, :xor, :cond & Co.): 280
 
     @classmethod
     def setUpClass(cls):

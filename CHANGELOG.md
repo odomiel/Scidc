@@ -8,6 +8,18 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.12
 
+- **b12** – Paket 40. **CQL: Zugfolgen und Zähler.** Neu in der Stellungsliste: `:line` (Zugfolge in langer
+  Notation, wird in eine `:sequence` übersetzt; Zugnummern, Schachzeichen, Umwandlung, `e.p.`, Feldangaben wie
+  `[ac]3`, beliebiger Gegenzug zwischen zwei Zügen derselben Farbe) und `:line*` bzw. `"… *"`
+  (zugumstellungsfrei: die Zielstellung wird aus der Ausgangsstellung der Partie gespielt), `:xor`, `:cond`,
+  `:matchconsecutive`, `:repetitioncount`, `:pretransformmatchcount`, `:pretransformrepetitioncount`,
+  `:pawncountdifference`, `:goodbishop`. Zwei neue Fehlermeldungen (`Invalid_Line_Move`,
+  `Ambiguous_Line_Move`). Beim Messen gefunden und behoben: **ein Designator für den schwarzen König las den
+  weißen** (alle fünf `BK`-Zweige in `cql_designator.cpp`, `ke8` traf nie), und **`:matchcount`** entschied
+  vor der Endstellung mit „Zähler ≥ Obergrenze“ – `:matchcount 0` traf jede Partie schon in der
+  Ausgangsstellung, `:matchcount 2` auch bei drei Treffern. Hilfe: Beispiel zu `:pawncountdifference` nannte
+  die unbekannte Eigenschaft `lines` statt `files`. Lage 3: 50 neue Fälle an einer dritten Datenbank, am
+  b11-Stand 47 rot; Hilfebeispiele mit Trefferzahl 261 → 280.
 - **b11** – Paket 39. **CQL: Zugbedingungen gelten dem nächsten Zug**, wie die Hilfe es beschreibt
   („the next move is the move about to be played“). Bisher galten sie dem Zug, der zur Stellung führte,
   in einer eigenen Phase – Brett- und Zugbedingungen sahen verschiedene Stellungen, `(position Qh5

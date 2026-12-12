@@ -114,6 +114,9 @@ namespace error
 		Invalid_Pawn_Attribute,
 		// Sprachangabe bei :hascomments (seit 26.12.12)
 		Invalid_Language_Code,
+		// :line (seit 26.12.12-b12): Zug nicht lesbar bzw. bei :line* nicht eindeutig oder transformiert
+		Invalid_Line_Move,
+		Ambiguous_Line_Move,
 	};
 
 } // namespace error
