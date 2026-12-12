@@ -515,8 +515,7 @@ b4: 13 Fehlschlaege). Als Beispiel fuer "nicht umgesetzt" dient seither
 Seit 26.12.12-b6 (mstl-Verschieben): TestSprachauswahl exportiert eine
 Partie mit "<de> ... <en> ..."-Kommentaren je nach SCI und SI4 mit
 {* 1}, {de 1}, {en 1} und dem Rueckfall {fr 1} {en 0} und liest das Ziel
-ohne Auswahl als PGN zurueck (der PGN-Export reicht die Auswahl nicht
-weiter). Am alten Stand fehlten mit jeder Auswahl alle Kommentare, und der
+ohne Auswahl als PGN zurueck. Am alten Stand fehlten mit jeder Auswahl alle Kommentare, und der
 vierte Export der Folge stuerzte ab. TestSvgVerlauf zeichnet ein SVG mit
 zwei Verlaeufen ueber ::scidc::tk::image create; am alten Stand ist das
 blau gefuellte Rechteck rot. Gefunden wurde der Absturz mit vorgeladenem
@@ -524,6 +523,14 @@ ASan (LD_PRELOAD=.../libasan.so, ASAN_OPTIONS=detect_leaks=0:
 verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
+
+Seit 26.12.12-b7: test_pgn_ziel exportiert dieselbe Partie mit denselben
+vier Auswahlen direkt nach PGN (bis b6 kamen dort immer alle Sprachen an).
+Und tearDownModule prueft, ob die gemeinsame Instanz nach allen Faellen mit
+Rueckgabewert 0 endet. Bis b6 endete jedes exit mit SIGABRT (-6): beim Abbau
+fragten die Destroy-Handler des TWM tk::exists/tk::isAlreadyDead, die ueber
+tk::mainWindow() warfen, weil das Hauptfenster schon weg war. Ein Fehler dort
+erscheint als "ERROR: tearDownModule", nicht bei einem einzelnen Fall.
 
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine

@@ -138,8 +138,17 @@ bool
 tk::isAlreadyDead(Tcl_Obj* obj)
 {
 	M_ASSERT(obj);
+
+	// Ohne Hauptfenster (Programmende) ist jedes Fenster im Abbau.
+	if (!Tk_MainWindow(::tcl::interp()))
+		return true;
+
+	// Erst pruefen, dann aufloesen: window() wirft bei unbekanntem Pfad.
+	if (!exists(obj))
+		return false;
+
 	TkWindow* winPtr = reinterpret_cast<TkWindow*>(window(obj));
-	return exists(obj) && tkCompat::isWindowAlreadyDead(winPtr);
+	return tkCompat::isWindowAlreadyDead(winPtr);
 }
 
 

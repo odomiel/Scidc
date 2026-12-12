@@ -90,6 +90,8 @@ class Instanz:
         self.treiberdatei = None
         self.protokoll = os.path.join(self.heim, "lauf.log")
         self.startausgabe = None
+        self.endwert = None
+        self.endausgabe = ""
 
     # --- Aufbau ----------------------------------------------------
 
@@ -188,6 +190,12 @@ class Instanz:
                 self.programm.wait(timeout=10)
             except subprocess.TimeoutExpired:
                 os.killpg(os.getpgid(self.programm.pid), signal.SIGKILL)
+
+        # Rueckgabewert und Protokoll festhalten, bevor das Heim geht:
+        # tearDownModule prueft, ob das Programm sauber endet.
+        if self.programm is not None:
+            self.endwert = self.programm.poll()
+            self.endausgabe = self.ausgabe()
 
         shutil.rmtree(self.heim, ignore_errors=True)
 
@@ -293,8 +301,21 @@ def tearDownModule():
     global INSTANZ
 
     if INSTANZ is not None:
-        INSTANZ.beenden()
-        INSTANZ = None
+        instanz, INSTANZ = INSTANZ, None
+        instanz.beenden()
+
+        # Seit 26.12.12-b7. Bis b6 endete jedes exit mit SIGABRT (-6):
+        # Destroy-Handler des TWM fragten beim Abbau tk::exists und
+        # tk::isAlreadyDead, beide gingen ueber tk::mainWindow(), und das
+        # warf, weil das Hauptfenster in Tcl_Exit schon weg war. Die
+        # Ausnahme lief durch Tk_HandleEvent -- terminate. Geprueft wird
+        # hier, nach allen Faellen, also mit allem, was sie geoeffnet haben.
+        # Nur der Rueckgabewert: einige Faelle provozieren absichtlich
+        # Ausnahmen, deren Diagnose im Protokoll steht.
+        if instanz.endwert != 0:
+            raise AssertionError(
+                "Programm endet nicht sauber (Rueckgabewert %r):\n%s"
+                % (instanz.endwert, instanz.endausgabe[-3000:]))
 
 
 class TestLaufend(unittest.TestCase):
@@ -2702,8 +2723,11 @@ class TestSprachauswahl(unittest.TestCase):
     Mit einer Sprachauswahl fielen dadurch *alle* Kommentare weg. Der
     Rueckfall auf eine nicht bevorzugte Sprache ({fr 1} {en 0}) griff
     ausserdem nie: dort stand "< empty()" statt "< size()".
-    Der PGN-Export reicht die Auswahl nicht weiter; gemessen wird deshalb
-    ueber das Ziel und dessen Rueckexport ohne Auswahl.
+    Gemessen wird ueber das Ziel und dessen Rueckexport ohne Auswahl.
+
+    Bis b6 reichte der PGN-Export die Auswahl nicht weiter
+    (View::exportGames gab sie nur an SCI/SI3/SI4) -- jede Auswahl lieferte
+    dort alle Sprachen. Seit b7 gilt sie auch fuer PGN (test_pgn_ziel).
     """
 
     PGN = """[Event "L"]
@@ -2762,6 +2786,29 @@ class TestSprachauswahl(unittest.TestCase):
                         with open(aus, encoding="utf-8") as f:
                             zeilen = [z for z in f.read().splitlines() if z.startswith("1.")]
                         self.assertEqual(zeilen, [erwartet])
+        finally:
+            INSTANZ.roh("::application::database::closeBase .application {%s}" % quelle)
+
+    def test_pgn_ziel(self):
+        quelle = TestDatenbank.datei(self, "sprachenp", "sci")
+        TestDatenbank.anlegen(self, quelle)
+        try:
+            INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                          % (quelle, self.pgn))
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % quelle)
+
+        INSTANZ.frage("::application::database::openBase .application {%s} no" % quelle)
+        try:
+            for n, (auswahl, erwartet) in enumerate(self.ERWARTET.items()):
+                with self.subTest(auswahl=auswahl):
+                    aus = TestDatenbank.datei(self, "sprachep%d" % n, "pgn")
+                    self.assertEqual(INSTANZ.frage(
+                        "::scidc::view::export {%s} Normal 0 {%s} 3 0 utf-8 0 {} {%s} "
+                        "::probeProgress {} ::probeLog {}" % (quelle, aus, auswahl)), "1 0")
+                    with open(aus, encoding="utf-8") as f:
+                        zeilen = [z for z in f.read().splitlines() if z.startswith("1.")]
+                    self.assertEqual(zeilen, [erwartet])
         finally:
             INSTANZ.roh("::application::database::closeBase .application {%s}" % quelle)
 

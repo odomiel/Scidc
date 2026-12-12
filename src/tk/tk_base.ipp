@@ -115,7 +115,12 @@ bool
 tk::exists(char const* path)
 {
 	M_REQUIRE(path);
-	return Tk_NameToWindow(::tcl::interp(), path, mainWindow());
+
+	// Beim Beenden (Tcl_Exit) ist das Hauptfenster schon weg, waehrend die
+	// Destroy-Handler der Kinder noch laufen. mainWindow() wuerde dann werfen,
+	// und die Ausnahme ginge durch Tk_HandleEvent hindurch (terminate).
+	Tk_Window main = Tk_MainWindow(::tcl::interp());
+	return main && Tk_NameToWindow(::tcl::interp(), path, main);
 }
 
 

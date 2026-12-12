@@ -1028,7 +1028,14 @@ View::exportGames(mstl::string const& filename,
 
 		try
 		{
-			PgnWriter writer(format::Pgn, strm, useEncoding, lineEnding, flags);
+			// Die Sprachauswahl gilt auch hier, nicht nur fuer SCI/SI3/SI4.
+			PgnWriter writer(	format::Pgn,
+									strm,
+									useEncoding,
+									lineEnding,
+									flags,
+									languages,
+									significantLanguages);
 			progress.message("write-game");
 			WriteGuard guard(m_app, filename);
 			count = exportGames(writer, m_cursor.m_db->variant(), illegalRejected, log, progress);

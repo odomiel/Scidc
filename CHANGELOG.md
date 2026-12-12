@@ -8,6 +8,17 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.12
 
+- **b7** – Paket 35. **Sauberes Programmende; PGN-Export mit Sprachauswahl.**
+  Jedes `exit` endete bis b6 mit SIGABRT (Rückgabewert −6): beim Abbau in `Tcl_Exit` liefen die
+  Destroy-Handler des TWM (`Node::destroyed`), die `tk::exists` und `tk::isAlreadyDead` fragten.
+  Beide gingen über `tk::mainWindow()`, das wirft, sobald das Hauptfenster weg ist – die Ausnahme
+  lief durch `Tk_HandleEvent` und endete in `terminate`. Jetzt antwortet `exists` ohne Hauptfenster
+  mit nein, `isAlreadyDead` mit ja; `isAlreadyDead` löste außerdem den Pfad auf, *bevor* es prüfte,
+  ob es ihn gibt. Lage 3 prüft in `tearDownModule` den Rückgabewert der gemeinsamen Instanz nach
+  allen Fällen; am alten Stand rot (−6). – `View::exportGames` reichte die Sprachauswahl nur an
+  SCI/SI3/SI4 weiter, der PGN-Schreiber bekam sie nicht und schrieb immer alle Sprachen; der Dialog
+  und der Export einer einzelnen Partie gaben sie längst mit. Lage 3
+  `TestSprachauswahl.test_pgn_ziel`, am alten Stand rot.
 - **b6** – Paket 34. **mstl: Verschieben, `vector::insert`, `release`; Export mit Sprachauswahl.**
   `mstl::vector` und `mstl::stack` verschoben bis b5 `*this` statt des Arguments: der
   Verschiebe-Konstruktor lieferte einen leeren Container, die Verschiebe-Zuweisung tat nichts,
