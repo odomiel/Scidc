@@ -24,7 +24,7 @@ geändert oder behoben:</p>
 <h3>Neue Funktionen</h3>
 
 <ul style="padding: 5px;">
-  <li class="space">CQL-Suche ist erstmals ausf&uuml;hrbar (vorerst &uuml;ber den Befehl <code>::scidc::view::cql</code>, ein Suchdialog folgt): Spielinfo, Figurenangaben, Matt/Schach, <code>:and</code>/<code>:or</code>/<code>:not</code>/<code>:sequence</code>; nicht umgesetzte Schl&uuml;sselw&ouml;rter wie die Transformationen melden das ausdr&uuml;cklich</li>
+  <li class="space">CQL-Suche ist erstmals ausf&uuml;hrbar, &uuml;ber einen Suchdialog in der Partienliste (Knopf neben der Lupe in der Werkzeugleiste &bdquo;Partiennummer&ldquo;) mit Fehlermeldung samt markierter Stelle: Spielinfo, Figurenangaben, Matt/Schach, <code>:and</code>/<code>:or</code>/<code>:not</code>/<code>:sequence</code>; nicht umgesetzte Schl&uuml;sselw&ouml;rter wie die Transformationen melden das ausdr&uuml;cklich</li>
   <li class="space"><abbr>.si5</abbr>-Format: Lesen, Schreiben, Exportieren und neue Datenbanken erstellen (Unterstützung noch in Entwicklung)</li>
   <li class="space">Nachtmodus (Dunkelmodus): dunkles Farbschema für die gesamte Oberfläche</li>
   <li class="space">Motorenverwaltung mit Bezugsdialog: sechs Motoren (Stockfish, Fairy-Stockfish, RubiChess, Stormphrax, Viridithas, Arasan) lassen sich direkt von den Originalprojekten beziehen &ndash; mit Version, Gr&ouml;&szlig;e, Pr&uuml;fsumme und Suche nach neueren Ausgaben; der bisherige Sjeng-Motor entf&auml;llt</li>

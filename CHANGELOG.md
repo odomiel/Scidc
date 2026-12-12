@@ -8,6 +8,17 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.12
 
+- **b2** – Paket 30. **CQL-Suchdialog** in der Partienliste (`app-db-games.tcl`): Knopf neben der
+  Lupe in der Werkzeugleiste „Partiennummer“ (die wie bisher erst eingeblendet werden muss).
+  Mehrzeiliges Abfragefeld (Strg+Eingabe sucht, Eingabe bricht um), Suchen/Schließen/
+  Zurücksetzen/Hilfe (öffnet `CQL-Syntax`), Trefferzahl als Statuszeile. Die Treffer liegen wie
+  beim Stellungsfilter in einer eigenen Ansicht – Ansicht 0 bleibt unberührt, und die Lupe löst
+  die CQL-Suche ab. Ein Fehler lässt die Liste stehen: die Abfrage wird vor der Suche geprüft, die
+  Meldung nennt die Stelle (in Zeichen, `::scidc::view::cql` zählt UTF-8-Bytes) und markiert sie bis
+  zum nächsten Trenner. Alle 60 CQL-Fehlerarten haben einen englischen und einen deutschen Text
+  (`mc::CqlError(<Name>)`, beide Sprachdateien). Die Abfrage überdauert das Schließen.
+  Lage 3: `TestCqlDialog` (drei Fälle; am alten Stand gibt es `CqlDialog` nicht).
+
 - **b1** – Paket 29. **CQL-Suche erreichbar.** Die CQL-Maschine (`src/db/cql/`, rund 8800 Zeilen
   aus Scidb r1531) war nie aufrufbar: kein Brückenbefehl, keine Oberfläche, und ein Teil wurde nicht
   einmal gebunden. Neu ist **`::scidc::view::cql <db> ?<variante>? <ansicht> <abfrage>`**: setzt den

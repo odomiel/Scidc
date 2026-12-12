@@ -47,6 +47,79 @@ set NoGameWithPosition		"No game in this database contains the current board pos
 set NoSuchGameNumber			"There is no game number %s in this list."
 set NumberExpected			"Please enter a game number."
 
+# CQL-Suche (seit 26.12.12-b2)
+set CqlSearch           "CQL Search"
+set CqlSearchTooltip    "Search games with a CQL query (Chess Query Language)"
+set CqlSearchButton     "&Search"
+set CqlQuery            "Query (Ctrl+Return searches):"
+set CqlFound            "%s games found."
+set CqlFoundOne         "One game found."
+set CqlNoResult         "No game matches the query."
+set CqlEmpty            "Please enter a query, for example: (match :player Carlsen)"
+set CqlNoDatabase       "No database is open in this list."
+set CqlErrorAt          "Error at position %s: %s"
+set CqlReset            "The filter is removed, all games are shown."
+set CqlError(Unexpected_Comma) "unexpected comma"
+set CqlError(Missing_Parameter) "parameter missing"
+set CqlError(Invalid_Keyword) "unknown keyword"
+set CqlError(Invalid_Relation_Keyword) "unknown keyword in a relation"
+set CqlError(Range_Expected) "range expected"
+set CqlError(Pattern_Expected) "pattern or name expected"
+set CqlError(Integer_Expected) "integer expected"
+set CqlError(Invalid_Square_Designator) "invalid square designator"
+set CqlError(Invalid_Evaluation_Mode) "invalid evaluation mode"
+set CqlError(Positive_Integer_Expected) "positive integer expected"
+set CqlError(Double_Quote_Expected) "double quote expected"
+set CqlError(Unterminated_String) "unterminated string"
+set CqlError(Empty_String_Not_Allowed) "empty string not allowed"
+set CqlError(Invalid_Date) "invalid date"
+set CqlError(Syntax_Error_In_Date) "syntax error in date"
+set CqlError(Empty_Date_Range) "empty date range"
+set CqlError(Illegal_Date) "illegal date"
+set CqlError(Illegal_Date_Offset) "illegal date offset"
+set CqlError(Invalid_Eco_Code) "invalid ECO code"
+set CqlError(Invalid_Rating_Type) "invalid rating type"
+set CqlError(Invalid_Country_Code) "invalid country code"
+set CqlError(Illegal_Country_Code) "illegal country code"
+set CqlError(Invalid_Event_Mode) "invalid event mode"
+set CqlError(Invalid_Event_Type) "invalid event type"
+set CqlError(Invalid_Game_Flag) "invalid game flag"
+set CqlError(Invalid_Tag_Name) "invalid tag name"
+set CqlError(Invalid_Gender) "invalid gender"
+set CqlError(Invalid_Result) "invalid result"
+set CqlError(Invalid_Termination) "invalid termination"
+set CqlError(Invalid_Time_Mode) "invalid time mode"
+set CqlError(Invalid_Title) "invalid title"
+set CqlError(Invalid_Variant) "invalid variant"
+set CqlError(Invalid_Fen) "invalid FEN"
+set CqlError(Invalid_Promotion_Ranks) "invalid promotion ranks"
+set CqlError(Invalid_FICS_Position) "invalid FICS position"
+set CqlError(Invalid_IDN) "invalid position number (1 to 3840)"
+set CqlError(Invalid_Range_Argument) "invalid range"
+set CqlError(Invalid_Evaluation_View) "invalid evaluation view"
+set CqlError(Invalid_Special_Marker) "invalid special marker"
+set CqlError(Position_Number_Expected) "position number expected"
+set CqlError(Integer_Out_Of_Range) "number out of range"
+set CqlError(Unexpected_Token) "unexpected token"
+set CqlError(Left_Parenthesis_Expected) "opening parenthesis expected"
+set CqlError(Right_Parenthesis_Expected) "closing parenthesis expected"
+set CqlError(Trailing_Characters) "unexpected characters after the query"
+set CqlError(Keyword_Match_Expected) "the query has to begin with (match"
+set CqlError(Keyword_Position_Expected) "(position expected"
+set CqlError(Position_List_Expected) "position list expected"
+set CqlError(Keyword_Match_Or_Position_Expected) "(match or (position expected"
+set CqlError(Relation_List_Expected) "relation list expected"
+set CqlError(Position_List_Is_Not_Allowed) "position list is not allowed here"
+set CqlError(Unmatched_Bracket) "unmatched bracket"
+set CqlError(Empty_Piece_Designator) "empty piece designator"
+set CqlError(Invalid_Designator) "invalid piece designator"
+set CqlError(Any_Fyle_Not_Allowed_In_Range) "'?' as file is not allowed in a range"
+set CqlError(Any_Rank_Not_Allowed_In_Range) "'?' as rank is not allowed in a range"
+set CqlError(Invalid_Fyle_In_Square_Designator) "invalid file in square designator"
+set CqlError(Invalid_Rank_In_Square_Designator) "invalid rank in square designator"
+set CqlError(Missing_Rank_In_Square_Designator) "rank missing in square designator"
+set CqlError(Keyword_Not_Implemented) "this keyword is not implemented yet"
+
 } ;# namespace mc
 
 array set Options {
@@ -193,9 +266,13 @@ proc BuildPane {twm frame uid width height} {
 	set Vars(basename)	""
 	set Vars(variant)		""
 	set Vars(ready)		0
-	# Stellungsfilter: "<base>:<variant>", auf die er wirkt, sonst leer
+	# Stellungsfilter: "<base>:<variant>", auf die er wirkt, sonst leer.
+	# Die CQL-Suche nutzt dieselbe Ansicht (posview); Vars(cql:status) ist
+	# die Zeile, die ihr Dialog anzeigt.
 	set Vars(posfilter)	""
 	set Vars(posfilter:on) 0
+	set Vars(cql:query)	""
+	set Vars(cql:status)	""
 
 	set menucmd {}
 	if {[string match [::application::twm games].* $frame]} {
@@ -289,6 +366,11 @@ proc BuildPane {twm frame uid width height} {
 		-tooltipvar [namespace current]::mc::SearchBoardPosition \
 		-command [namespace code [list TogglePositionFilter $tb]] \
 		;
+	::toolbar::add $tbGameNo button \
+		-image $::icon::toolbarGameNotation \
+		-tooltipvar [namespace current]::mc::CqlSearchTooltip \
+		-command [namespace code [list CqlDialog $tb]] \
+		;
 
 	::toolbar::add $tbLayout button \
 		-image $::icon::toolbarScrollbarRight \
@@ -356,6 +438,7 @@ proc Update {path id base variant {view -1} {index -1}} {
 		if {$view > 0} { return }
 		# andere Datenbank oder geaenderter Bestand: der Filter gilt nicht mehr
 		set Vars(posfilter) ""
+		set Vars(cql:status) ""
 		set index -1
 	}
 	set Vars(posfilter:on) 0
@@ -382,6 +465,7 @@ proc Close {path base variant} {
 	if {$Vars(posfilter) eq "$base:$variant"} {
 		set Vars(posfilter) ""
 		set Vars(posfilter:on) 0
+		set Vars(cql:status) ""
 	}
 	array unset Vars posview:$base:$variant
 	::gamestable::forget $path $base $variant
@@ -401,6 +485,7 @@ proc TogglePositionFilter {table} {
 	::gamestable::activate $table none
 	::gamestable::select $table none
 	::gamestable::scroll $table home
+	set Vars(cql:status) ""
 
 	if {!$Vars(posfilter:on)} {
 		set Vars(posfilter) ""
@@ -432,6 +517,202 @@ proc TogglePositionFilter {table} {
 	::gamestable::update $table $base $variant $n
 	if {$n == 0} {
 		::dialog::info -parent $table -message $mc::NoGameWithPosition
+	}
+}
+
+
+# CQL-Suche: Ergebnis in derselben Ansicht wie der Stellungsfilter. Liefert
+# {ok <Treffer>} oder {error <Zeichenstelle> <Meldung>}; bei einem Fehler
+# bleibt die Liste, wie sie war (die Abfrage wird vor der Suche geprueft).
+proc CqlSearch {table query} {
+	variable ${table}::Vars
+
+	set base $Vars(basename)
+	set variant $Vars(variant)
+	if {[string length $base] == 0} {
+		return [list error -1 $mc::CqlNoDatabase]
+	}
+	if {[string length [string trim $query]] == 0} {
+		return [list error -1 $mc::CqlEmpty]
+	}
+
+	if {![info exists Vars(posview:$base:$variant)]} {
+		set Vars(posview:$base:$variant) \
+			[::scidc::view::new $base $variant unused unused unused unused unused slave]
+	}
+	set view $Vars(posview:$base:$variant)
+
+	# vor der Suche setzen: sie meldet ihr Ergebnis ueber Update
+	set previous $Vars(posfilter)
+	set Vars(posfilter) "$base:$variant"
+	::widget::busyCursor on
+	set rc [catch {::scidc::view::cql $base $variant $view $query} res]
+	::widget::busyCursor off
+
+	if {$rc} {
+		set Vars(posfilter) $previous
+		return [list error {*}[CqlError $query $res]]
+	}
+
+	set Vars(posfilter:on) 0
+	::gamestable::activate $table none
+	::gamestable::select $table none
+	::gamestable::scroll $table home
+	::gamestable::update $table $base $variant $res
+	return [list ok $res]
+}
+
+
+proc CqlReset {table} {
+	variable ${table}::Vars
+
+	set base $Vars(basename)
+	set variant $Vars(variant)
+	set Vars(posfilter) ""
+	set Vars(posfilter:on) 0
+	if {[string length $base] == 0} { return }
+	::gamestable::activate $table none
+	::gamestable::select $table none
+	::gamestable::scroll $table home
+	::gamestable::update $table $base $variant [::scidc::db::count games $base $variant]
+}
+
+
+# "CQL <Name> at <Stelle>" -> {<Zeichenstelle> <Meldung>}. Die Stelle zaehlt
+# Bytes der UTF-8-Abfrage, das Textfeld zaehlt Zeichen.
+proc CqlError {query msg} {
+	if {![regexp {CQL ([A-Za-z_]+) at ([0-9]+)} $msg -> name offset]} {
+		return [list -1 $msg]
+	}
+	set bytes [encoding convertto utf-8 $query]
+	set chars [string length [encoding convertfrom utf-8 [string range $bytes 0 [expr {$offset - 1}]]]]
+	if {[info exists mc::CqlError($name)]} {
+		set text $mc::CqlError($name)
+	} else {
+		set text [string map {_ " "} $name]
+	}
+	return [list $chars [format $mc::CqlErrorAt [expr {$chars + 1}] $text]]
+}
+
+
+proc CqlDialog {table} {
+	variable ${table}::Vars
+
+	set dlg $table.cql
+	if {[winfo exists $dlg]} {
+		wm deiconify $dlg
+		raise $dlg
+		focus $dlg.top.text
+		return
+	}
+
+	tk::toplevel $dlg -class Scidc
+	wm withdraw $dlg
+	set title $mc::CqlSearch
+	if {[string length $Vars(basename)]} {
+		append title " – " [::util::databaseName $Vars(basename)]
+	}
+	wm title $dlg $title
+	wm transient $dlg [winfo toplevel $table]
+
+	set top [ttk::frame $dlg.top -padding 8]
+	pack $top -fill both -expand yes
+
+	ttk::label $top.label -textvariable [namespace current]::mc::CqlQuery
+	set t [tk::text $top.text \
+		-height 8 \
+		-width 60 \
+		-wrap word \
+		-undo yes \
+		-font TkFixedFont \
+		-background [::colors::lookup tlistbox,background] \
+		-foreground [::colors::lookup tlistbox,foreground] \
+		-insertbackground [::colors::lookup tlistbox,foreground] \
+		-yscrollcommand [list $top.sb set] \
+	]
+	ttk::scrollbar $top.sb -command [list $t yview]
+	$t tag configure error \
+		-foreground [::colors::lookup darkred] \
+		-underline 1 \
+		;
+	ttk::label $top.status \
+		-textvariable [namespace current]::${table}::Vars(cql:status) \
+		-wraplength 440 \
+		-justify left \
+		;
+
+	grid $top.label  -row 0 -column 0 -columnspan 2 -sticky w
+	grid $t          -row 1 -column 0 -sticky nsew -pady {4 4}
+	grid $top.sb     -row 1 -column 1 -sticky ns -pady {4 4}
+	grid $top.status -row 2 -column 0 -columnspan 2 -sticky w
+	grid columnconfigure $top 0 -weight 1
+	grid rowconfigure $top 1 -weight 1
+
+	$t insert end $Vars(cql:query)
+	# Eingabe bleibt im Textfeld: der Dialog bindet <Return> an die Vorgabe
+	bind $t <Return> {%W insert insert \n; %W see insert; break}
+	bind $t <Control-Return> "[namespace code [list CqlRun $table]]; break"
+	bind $t <<Modified>> [list $t tag remove error 1.0 end]
+
+	::widget::dialogButtons $dlg {close reset help} -default close
+	::widget::dialogButtonAdd $dlg search [namespace current]::mc::CqlSearchButton {} -position start
+	$dlg.search configure -command [namespace code [list CqlRun $table]]
+	$dlg.reset configure -command [namespace code [list CqlResetDialog $table]]
+	$dlg.close configure -command [namespace code [list CqlClose $table]]
+	$dlg.help configure -command [list ::help::open .application CQL-Syntax]
+	wm protocol $dlg WM_DELETE_WINDOW [namespace code [list CqlClose $table]]
+
+	::util::place $dlg -parent [winfo toplevel $table] -position center
+	wm deiconify $dlg
+	focus $t
+}
+
+
+proc CqlRun {table} {
+	variable ${table}::Vars
+
+	set t $table.cql.top.text
+	set query [string trimright [$t get 1.0 end]]
+	set Vars(cql:query) $query
+	$t tag remove error 1.0 end
+
+	lassign [CqlSearch $table $query] status value message
+	if {$status eq "ok"} {
+		switch -- $value {
+			0			{ set Vars(cql:status) $mc::CqlNoResult }
+			1			{ set Vars(cql:status) $mc::CqlFoundOne }
+			default	{ set Vars(cql:status) [format $mc::CqlFound [::locale::formatNumber $value]] }
+		}
+	} else {
+		set Vars(cql:status) $message
+		if {$value >= 0} {
+			# markiert bis zum naechsten Trenner (wordend endete an ":")
+			set first "1.0 + $value chars"
+			set last [$t search -regexp {[ \t\n()]} "$first + 1c" end]
+			if {[string length $last] == 0} { set last "end - 1c" }
+			$t tag add error $first $last
+			$t mark set insert "1.0 + $value chars"
+			$t see insert
+		}
+		focus $t
+	}
+}
+
+
+proc CqlResetDialog {table} {
+	variable ${table}::Vars
+
+	CqlReset $table
+	set Vars(cql:status) $mc::CqlReset
+}
+
+
+proc CqlClose {table} {
+	variable ${table}::Vars
+
+	if {[winfo exists $table.cql]} {
+		set Vars(cql:query) [string trimright [$table.cql.top.text get 1.0 end]]
+		destroy $table.cql
 	}
 }
 

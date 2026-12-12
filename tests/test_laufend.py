@@ -4833,6 +4833,108 @@ class TestCql(unittest.TestCase):
         self.assertEqual(INSTANZ.frage("expr {1 + 1}"), "2")
 
 
+class TestCqlDialog(unittest.TestCase):
+    """Der CQL-Suchdialog der Partienliste, seit 26.12.12-b2.
+
+    Geht den Weg der Oberflaeche: Datenbank ueber openBase, Dialog ueber
+    CqlDialog (der Knopf neben der Lupe), Abfrage ins Textfeld, CqlRun. Die
+    Treffer landen wie beim Stellungsfilter in einer eigenen Ansicht --
+    Ansicht 0 bleibt unberuehrt. Ein Fehler laesst die Liste stehen, nennt
+    die Stelle (gezaehlt ab 1) und markiert sie im Textfeld; "Zuruecksetzen"
+    zeigt wieder alle Partien. Am alten Stand gibt es CqlDialog nicht.
+    """
+
+    TABELLE = ".application.nb.database.contents.games.twm.games.table"
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+        with open(self.pgn, "w", encoding="utf-8") as f:
+            f.write(PROBE_PGN + "\n" + NARR_PGN)
+        self.ziel = TestDatenbank.datei(self, "cqldialog", "sci")
+        TestDatenbank.anlegen(self, self.ziel)
+        try:
+            TestDatenbank.importieren(self, self.ziel)
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % self.ziel)
+        INSTANZ.frage("::application::database::openBase .application {%s} no" % self.ziel)
+        self.ns = "::application::database::games"
+        INSTANZ.frage("::mc::setLang en")
+
+    def tearDown(self):
+        INSTANZ.roh("%s::CqlClose %s" % (self.ns, self.TABELLE))
+        INSTANZ.roh("::application::database::closeBase .application {%s}" % self.ziel)
+
+    def ansicht(self):
+        return INSTANZ.frage("%s::View %s {%s} Normal" % (self.ns, self.TABELLE, self.ziel))
+
+    def zeilen(self):
+        return INSTANZ.frage("::scidc::view::count games {%s} Normal %s"
+                             % (self.ziel, self.ansicht()))
+
+    def suche(self, abfrage):
+        t = self.TABELLE + ".cql.top.text"
+        INSTANZ.frage("%s delete 1.0 end; %s insert end {%s}; %s::CqlRun %s"
+                      % (t, t, abfrage, self.ns, self.TABELLE))
+        return INSTANZ.frage("set %s::%s::Vars(cql:status)" % (self.ns, self.TABELLE))
+
+    def test_suchen_fehler_zuruecksetzen(self):
+        INSTANZ.frage("%s::CqlDialog %s" % (self.ns, self.TABELLE))
+        dlg = self.TABELLE + ".cql"
+        self.assertEqual(INSTANZ.frage("winfo exists %s" % dlg), "1")
+        self.assertEqual(INSTANZ.frage("wm state %s" % dlg), "normal")
+        self.assertEqual(self.ansicht(), "0")
+
+        self.assertEqual(self.suche("(match :result 0-1)"), "One game found.")
+        self.assertNotEqual(self.ansicht(), "0", "Ansicht 0 traegt nie einen Filter")
+        self.assertEqual(self.zeilen(), "1")
+        self.assertEqual(INSTANZ.frage("::scidc::view::count games {%s} Normal 0" % self.ziel), "3")
+
+        self.assertEqual(self.suche("(match (position :or ((position Bb5) (position Pd4))))"),
+                         "2 games found.")
+        self.assertEqual(self.zeilen(), "2")
+
+        # Fehler: Liste bleibt, Stelle genannt und markiert
+        status = self.suche("(match :bogus 1)")
+        self.assertEqual(status, "Error at position 8: unknown keyword")
+        self.assertEqual(self.zeilen(), "2")
+        self.assertEqual(INSTANZ.frage("%s.top.text tag ranges error" % dlg), "1.7 1.13")  # ":bogus"
+
+        self.assertEqual(self.suche("(match (position :flipcolor Ka1))"),
+                         "Error at position 29: this keyword is not implemented yet")
+        self.assertEqual(self.suche("   "),
+                         "Please enter a query, for example: (match :player Carlsen)")
+
+        INSTANZ.frage("%s::CqlResetDialog %s" % (self.ns, self.TABELLE))
+        self.assertEqual(self.ansicht(), "0")
+        self.assertEqual(self.zeilen(), "3")
+
+        # die Abfrage ueberdauert das Schliessen, auch ungesucht
+        INSTANZ.frage("%s.top.text delete 1.0 end; %s.top.text insert end {(match :player narr)}"
+                      % (dlg, dlg))
+        INSTANZ.frage("%s::CqlClose %s" % (self.ns, self.TABELLE))
+        self.assertEqual(INSTANZ.frage("winfo exists %s" % dlg), "0")
+        INSTANZ.frage("%s::CqlDialog %s" % (self.ns, self.TABELLE))
+        self.assertEqual(INSTANZ.frage("%s.top.text get 1.0 end-1c" % dlg),
+                         "(match :player narr)")
+
+    def test_lupe_loest_die_cql_suche_ab(self):
+        INSTANZ.frage("%s::CqlDialog %s" % (self.ns, self.TABELLE))
+        self.suche("(match :result 0-1)")
+        INSTANZ.frage("set %s::%s::Vars(posfilter:on) 0; %s::TogglePositionFilter %s"
+                      % (self.ns, self.TABELLE, self.ns, self.TABELLE))
+        self.assertEqual(self.ansicht(), "0")
+        self.assertEqual(INSTANZ.frage("set %s::%s::Vars(cql:status)" % (self.ns, self.TABELLE)), "")
+
+    def test_deutsche_meldung(self):
+        INSTANZ.frage("::mc::setLang de")
+        try:
+            INSTANZ.frage("%s::CqlDialog %s" % (self.ns, self.TABELLE))
+            self.assertEqual(self.suche("(match :bogus 1)"),
+                             "Fehler an Stelle 8: unbekanntes Schl\u00fcsselwort")
+        finally:
+            INSTANZ.frage("::mc::setLang en")
+
+
 class TestVollbild(unittest.TestCase):
     """Vollbild ein und aus ueber das Menue (menu.tcl, CheckFullscreen).
 

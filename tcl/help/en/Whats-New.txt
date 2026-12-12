@@ -24,7 +24,7 @@ or fixed since the fork:</p>
 <h3>New Features</h3>
 
 <ul style="padding: 5px;">
-  <li class="space">CQL search can be executed for the first time (for now through the command <code>::scidc::view::cql</code>, a search dialog will follow): game information, piece designators, mate/check, <code>:and</code>/<code>:or</code>/<code>:not</code>/<code>:sequence</code>; keywords that are not implemented yet, such as the transformations, say so explicitly</li>
+  <li class="space">CQL search can be executed for the first time, through a search dialog in the game list (button next to the magnifier in the &ldquo;Game Number&rdquo; toolbar) that reports errors and marks their position: game information, piece designators, mate/check, <code>:and</code>/<code>:or</code>/<code>:not</code>/<code>:sequence</code>; keywords that are not implemented yet, such as the transformations, say so explicitly</li>
   <li class="space"><abbr>.si5</abbr> format: read, write, export and create new databases (support still under development)</li>
   <li class="space">Night Mode (dark mode): dark colour scheme for the entire user interface</li>
   <li class="space">Engine management with download dialog: six engines (Stockfish, Fairy-Stockfish, RubiChess, Stormphrax, Viridithas, Arasan) can be fetched straight from their original projects &ndash; with version, size, checksum and a check for newer releases; the former Sjeng engine is gone</li>

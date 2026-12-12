@@ -471,6 +471,10 @@ Figurenangaben, verschachtelte Stellungslisten, Fehlernamen samt
 Keyword_Not_Implemented, und dass die Instanz danach noch antwortet -- am
 alten Stand gibt es den Befehl nicht; Gegenprobe ohne Ruecksetzer der
 verschachtelten Listen und ohne den Abgleich-Fix in mstl: sechs Fehlschlaege).
+Seit 26.12.12-b2: TestCqlDialog (der Suchdialog der Partienliste: Treffer in
+eigener Ansicht, Ansicht 0 unberuehrt, Fehler laesst die Liste stehen und
+markiert die Stelle, Zuruecksetzen, Lupe loest ab, deutsche Meldung -- am
+alten Stand gibt es CqlDialog nicht, drei Fehlschlaege).
 
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine
