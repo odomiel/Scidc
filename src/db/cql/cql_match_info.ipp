@@ -43,9 +43,15 @@ inline IsHuman::IsHuman(unsigned colors) :m_colors(colors) {}
 inline PlyCount::PlyCount(unsigned min, unsigned max) :m_min(min), m_max(max) {}
 inline SpecialGameMarkers::SpecialGameMarkers(unsigned flags) :m_flags(flags) {}
 inline Result::Result(unsigned results) :m_results(results) {}
-inline Round::Round(unsigned round) :m_round(round), m_subround(0) {}
+inline Round::Round(unsigned min, unsigned max, unsigned subround)
+	:m_min(min), m_max(max), m_subround(subround) {}
+inline Subround::Subround(unsigned min, unsigned max) :m_min(min), m_max(max) {}
+inline HasComments::HasComments(unsigned langFlags) :m_langFlags(langFlags) {}
+inline AverageRating::AverageRating(db::rating::Type ratingType, unsigned min, unsigned max, bool bothRequired)
+	:m_ratingType(ratingType), m_min(min), m_max(max), m_bothRequired(bothRequired) {}
+inline RatingDifference::RatingDifference(db::rating::Type ratingType, unsigned min, unsigned max)
+	:m_ratingType(ratingType), m_min(min), m_max(max) {}
 inline Termination::Termination(unsigned reasons) :m_reasons(reasons) {}
-inline Round::Round(unsigned round, unsigned subround) :m_round(round), m_subround(subround) {}
 inline TimeMode::TimeMode(unsigned modes) :m_modes(modes) {}
 inline Title::Title(unsigned titles, unsigned colors) :m_titles(titles), m_colors(colors) {}
 inline Variant::Variant(unsigned variants) :m_variants(variants) {}

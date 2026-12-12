@@ -111,6 +111,8 @@ namespace error
 		Keyword_Not_Implemented,
 		// unbekanntes oder falsch geschriebenes Attribut bei :pawncount
 		Invalid_Pawn_Attribute,
+		// Sprachangabe bei :hascomments (seit 26.12.12)
+		Invalid_Language_Code,
 	};
 
 } // namespace error

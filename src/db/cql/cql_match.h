@@ -187,6 +187,11 @@ private:
 	char const* parseRating(char const* s, Error& error);
 	char const* parseResult(char const* s, Error& error);
 	char const* parseRound(char const* s, Error& error);
+	char const* parseSubround(char const* s, Error& error);
+	char const* parseAverageRating(char const* s, Error& error);
+	char const* parseAverageRatingBoth(char const* s, Error& error);
+	char const* parseAverageRating(char const* s, Error& error, bool bothRequired);
+	char const* parseRatingDifference(char const* s, Error& error);
 	char const* parseSite(char const* s, Error& error);
 	char const* parseStartPosition(char const* s, Error& error);
 	char const* parseTermination(char const* s, Error& error);

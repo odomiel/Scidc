@@ -316,7 +316,8 @@ cql::country::lookupIso3166_2(mstl::string const& s)
 										sizeof(Table[0]),
 										compareCountryCodes);
 
-	if (p && ::strncasecmp(s, ((CountryLookup const*)p)->code, 2))
+	// bis 26.12.12 ohne "== 0": jeder gefundene Code galt als unbekannt
+	if (p && ::strncasecmp(s, ((CountryLookup const*)p)->code, 2) == 0)
 		return ((CountryLookup const*)p)->result;
 
 	return Unknown;

@@ -524,6 +524,13 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.12-b8: TestCqlSpielinfo fragt die Match-Liste an drei Partien mit
+bekannten Spielinfos ab (Datum, Runde, Wertungen, Titel, Verbaende, Turnier,
+Zeit- und Ereignismodus, Partieende, Kommentator, Kommentar), dazu Spielmarken
+ueber "::scidc::db::set flag" (verlangt eine Ansicht mit allen Partien, also
+vorher eine Abfrage, die alle trifft) und fuenf benannte Absagen. Am alten
+Stand 56 von 64 Faellen rot.
+
 Seit 26.12.12-b7: test_pgn_ziel exportiert dieselbe Partie mit denselben
 vier Auswahlen direkt nach PGN (bis b6 kamen dort immer alle Sprachen an).
 Und tearDownModule prueft, ob die gemeinsame Instanz nach allen Faellen mit

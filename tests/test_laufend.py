@@ -5121,6 +5121,186 @@ def cql_hilfebeispiele(wurzel=pfad("tcl", "help", "en")):
     return beispiele
 
 
+class TestCqlSpielinfo(unittest.TestCase):
+    """Die Match-Liste (Spielinfos) an drei Partien mit bekannten Angaben,
+    seit 26.12.12-b8.
+
+    Bis b7 lieferten viele dieser Abfragen eine Absage oder eine falsche
+    Zahl: Datumsbereiche ("..", Operatoren, "*", "-", Jahr), Laenderlisten
+    und ISO-Codes (jeder gefundene Code galt als unbekannt), :country (las das
+    Land des Turniers), :timemode/:termination/:variant/:eventmode mit
+    Komma-Listen und den Namen der Hilfe, :eventmode/:eventtype werteten mit
+    "|" (immer wahr), :round nur als Einzelwert, :title (jede Partie ohne
+    Titel passte), :hasmarker (passte nie). Neu sind :subround,
+    :averagerating(*), :ratingdifference, :annotator "", :hascomments mit
+    Sprachliste und "unlimited" als obere Grenze.
+    """
+
+    PGN = """[Event "A"]
+[Site "Oslo NOR"]
+[Date "2010.10.05"]
+[EventDate "1932.??.??"]
+[Round "3.2"]
+[White "W1"]
+[Black "B1"]
+[Result "1-0"]
+[WhiteElo "2600"]
+[WhiteTitle "GM"]
+[BlackElo "2400"]
+[WhiteCountry "GER"]
+[BlackCountry "NOR"]
+[EventCountry "NOR"]
+[TimeMode "blitz"]
+[Mode "EM"]
+[Termination "time forfeit"]
+[Annotator "Anna"]
+
+1. e4 {Hello} e5 1-0
+
+[Event "B"]
+[Site "?"]
+[Date "2010.11.01"]
+[Round "?"]
+[White "W2"]
+[Black "B2"]
+[Result "0-1"]
+[WhiteElo "2000"]
+[TimeMode "normal"]
+[Mode "OTB"]
+[Termination "normal"]
+
+1. d4 d5 0-1
+
+[Event "C"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "W3"]
+[Black "B3"]
+[Result "*"]
+
+1. c4 *
+"""
+
+    # Abfrage -> Trefferzahl (A: 2010-10-05, Runde 3.2, Elo 2600/2400, GM,
+    # GER/NOR, Turnier NOR 1932, Blitz, E-Mail, Zeitueberschreitung,
+    # Kommentator, Kommentar; B: 2010-11-01, ohne Runde, nur Weiss 2000,
+    # normal, OTB, normal beendet; C: ohne Datum, Runde 1, ohne Wertung)
+    FAELLE = [
+        ("(match :date 2010-10-05)", "1"),
+        ("(match :date >=2010-10-01)", "2"),
+        ("(match :date >2010-10-05)", "1"),
+        ("(match :date <2010-11-01)", "1"),
+        ("(match :date <=2010-11-01)", "2"),
+        ("(match :date 2010-10-01 .. 2010-11-01)", "1"),
+        ("(match :date 2010-10-01 .. 2010-10-01+1m)", "1"),
+        ("(match :date 2010-11-01 2010-10-01)", "2"),
+        ("(match :date 2010-10-27 .. 2010-10-27-43d)", "1"),
+        ("(match :date 2010-10-06 .. 2010-10-06+1m)", "1"),
+        ("(match :date *)", "2"),
+        ("(match :date \u2013)", "1"),
+        ("(match :date 2010)", "2"),
+        ("(match :eventdate 1930 1935)", "1"),
+        ("(match :eventdate 1933)", "0"),
+        ("(match :round 0)", "1"),
+        ("(match :round 0 1)", "2"),
+        ("(match :round 3)", "1"),
+        ("(match :round 3.2)", "1"),
+        ("(match :subround 0)", "1"),
+        ("(match :subround 2)", "1"),
+        ("(match :averagerating ELO \u2013)", "1"),
+        ("(match :averagerating ELO >=2400)", "1"),
+        ("(match :averagerating ELO 2000)", "1"),
+        ("(match :averagerating* ELO 2000)", "0"),
+        ("(match :ratingdifference ELO <=500)", "1"),
+        ("(match :ratingdifference ELO <200)", "0"),
+        ("(match :elo \u2013)", "2"),
+        ("(match :country GER)", "1"),
+        ("(match :country de)", "1"),
+        ("(match :whitecountry NOR)", "0"),
+        ("(match :eventcountry dk,fi,no,se)", "1"),
+        ("(match :eventcountry de , nor)", "1"),
+        ("(match :eventcountry xx)", "2"),
+        ("(match :timemode blitz,bullet)", "1"),
+        ("(match :timemode normal, corr)", "1"),
+        ("(match :timemode unknown)", "1"),
+        ("(match :eventmode corr,email)", "1"),
+        ("(match :eventmode otb)", "1"),
+        ("(match :eventmode unknown)", "1"),
+        ("(match :eventtype tourn)", "0"),
+        ("(match :termination unknown,normal)", "2"),
+        ("(match :termination timeforfeit)", "1"),
+        ("(match :variant suicide,giveaway,losers)", "0"),
+        ("(match :variant normal)", "3"),
+        ("(match :annotator \"\")", "2"),
+        ("(match :annotator Anna)", "1"),
+        ("(match :hascomments)", "1"),
+        ("(match :hascomments xx)", "1"),
+        ("(match :hascomments en)", "0"),
+        ("(match :title IM,GM,WIM,WGM,CIM,CGM)", "1"),
+        ("(match :title IM)", "0"),
+        ("(match :blacktitle GM)", "0"),
+        ("(match :plycount 2 unlimited)", "2"),
+        ("(match :country GER :eventcountry NOR)", "1"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        cls.pgn = os.path.join(INSTANZ.heim, "cqlinfo.pgn")
+        with open(cls.pgn, "w", encoding="utf-8") as f:
+            f.write(cls.PGN)
+        cls.ziel = os.path.join(INSTANZ.heim, "cqlinfo.sci")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        INSTANZ.frage("::scidc::db::new {%s} Normal 0" % cls.ziel)
+        INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (cls.ziel, cls.ziel))
+        INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                      % (cls.ziel, cls.pgn))
+
+    @classmethod
+    def tearDownClass(cls):
+        INSTANZ.roh("::scidc::db::close {%s}" % cls.ziel)
+
+    def cql(self, abfrage):
+        return INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}" % (self.ziel, abfrage))
+
+    def test_abfragen(self):
+        for abfrage, erwartet in self.FAELLE:
+            with self.subTest(abfrage=abfrage):
+                self.assertEqual(self.cql(abfrage), (True, erwartet))
+
+    def test_spielmarken(self):
+        # Marken setzt die Partienliste ueber die Ansicht; die muss alle
+        # Partien zeigen
+        self.assertEqual(self.cql("(match :gamenumber *)"), (True, "3"))
+        try:
+            INSTANZ.frage("::scidc::db::set flag 0 0 {%s} Normal w 1" % self.ziel)
+            INSTANZ.frage("::scidc::db::set flag 1 0 {%s} Normal b 1" % self.ziel)
+            for abfrage, erwartet in (("(match :hasmarker)", "2"),
+                                      ("(match :hasmarker w,b)", "2"),
+                                      ("(match :hasmarker b, w)", "2"),
+                                      ("(match :hasmarker w)", "1")):
+                with self.subTest(abfrage=abfrage):
+                    self.assertEqual(self.cql(abfrage), (True, erwartet))
+        finally:
+            self.cql("(match :gamenumber *)")
+            INSTANZ.roh("::scidc::db::set flag 0 0 {%s} Normal w 0" % self.ziel)
+            INSTANZ.roh("::scidc::db::set flag 1 0 {%s} Normal b 0" % self.ziel)
+
+    def test_absagen(self):
+        for abfrage, art in (("(match :hascomments d)", "Invalid_Language_Code"),
+                             ("(match :hasmarker d)", "Invalid_Game_Flag"),
+                             ("(match :date 2010-10-01 .. 2010-10-01)", "Empty_Date_Range"),
+                             ("(match :eventcountry abcd)", "Invalid_Country_Code"),
+                             ("(match :variant chess)", "Invalid_Variant")):
+            with self.subTest(abfrage=abfrage):
+                gut, text = self.cql(abfrage)
+                self.assertFalse(gut)
+                self.assertIn("CQL %s at" % art, text)
+
+
 class TestCqlHilfe(unittest.TestCase):
     """Jedes Beispiel der CQL-Hilfe endet geordnet, seit 26.12.12-b3.
 
@@ -5140,8 +5320,9 @@ class TestCqlHilfe(unittest.TestCase):
     # Untergrenzen: weniger Beispiele hiesse, der Sammler greift nicht mehr;
     # weniger Treffer, dass ein Leserzweig wieder bricht.
     MINDESTENS_BEISPIELE = 320
-    MINDESTENS_ZAHLEN = 196     # b3: 143, b4 (:pawncount & Co.): 171,
-                                # b5 (Transformationen): 196
+    MINDESTENS_ZAHLEN = 220     # b3: 143, b4 (:pawncount & Co.): 171,
+                                # b5 (Transformationen): 196,
+                                # b8 (Match-Liste): 220
 
     @classmethod
     def setUpClass(cls):

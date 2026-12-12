@@ -732,6 +732,7 @@ cqlErrorName(cql::error::Type error)
 		"Missing_Rank_In_Square_Designator",
 		"Keyword_Not_Implemented",
 		"Invalid_Pawn_Attribute",
+		"Invalid_Language_Code",
 	};
 
 	return unsigned(error) < U_NUMBER_OF(Names) ? Names[error] : "Unknown_Error";

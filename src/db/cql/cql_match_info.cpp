@@ -96,8 +96,10 @@ Rating::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 
 	for (unsigned i = 0; i < 2; ++i)
 	{
-		if (	(m_colors & (1 << i))
-			&& mstl::is_between(info.findRating(color::ID(i), m_ratingType), m_minScore, m_maxScore))
+		uint16_t score = info.findRating(color::ID(i), m_ratingType);
+
+		// leerer Bereich ("-"): ohne Wertung; bis 26.12.12 passte nie etwas
+		if ((m_colors & (1 << i)) && (m_minScore > m_maxScore ? score == 0 : mstl::is_between(score, m_minScore, m_maxScore)))
 		{
 			return true;
 		}
@@ -145,14 +147,14 @@ EventDate::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 bool
 EventMode::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 {
-	return bool(m_modes | (1 << info.eventMode()));
+	return bool(m_modes & (1 << info.eventMode()));	// bis 26.12.12 "|": immer wahr
 }
 
 
 bool
 EventType::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 {
-	return bool(m_types | (1 << info.eventType()));
+	return bool(m_types & (1 << info.eventType()));	// bis 26.12.12 "|": immer wahr
 }
 
 
@@ -163,7 +165,8 @@ Country::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 
 	for (unsigned i = 0; i < 2; ++i)
 	{
-		if ((m_colors & (1 << i)) && m_countries.test(info.eventCountry()))
+		// bis 26.12.12 das Land des Turniers statt des Verbands des Spielers
+		if ((m_colors & (1 << i)) && m_countries.test(info.federation(color::ID(i))))
 			return true;
 	}
 
@@ -188,7 +191,10 @@ HasAnnotation::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 bool
 HasComments::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 {
-	return info.countComments() > 0;
+	if (info.countComments() == 0)
+		return false;
+
+	return m_langFlags == 0 || (m_langFlags & AnyLanguage) || (info.langFlags() & m_langFlags);
 }
 
 
@@ -202,7 +208,9 @@ HasVariation::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 bool
 GameMarkers::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 {
-	return (info.flags() & m_flags) == m_flags;
+	// "eine der Marken" (Hilfe zu :hasmarker); bis 26.12.12 alle, und ohne
+	// Angabe (alle Bits gesetzt) passte damit nie eine Partie
+	return info.flags() & m_flags;
 }
 
 
@@ -307,7 +315,58 @@ Round::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 	if (m_subround && m_subround != info.subround())
 		return false;
 
-	return m_round == info.round();
+	return m_min <= info.round() && info.round() <= m_max;
+}
+
+
+bool
+Subround::match(GameInfo const& info, Variant variant, unsigned gameNumber)
+{
+	return info.round() && m_min <= info.subround() && info.subround() <= m_max;
+}
+
+
+bool
+AverageRating::match(GameInfo const& info, Variant variant, unsigned gameNumber)
+{
+	unsigned w = info.findRating(White, m_ratingType);
+	unsigned b = info.findRating(Black, m_ratingType);
+
+	if (m_min > m_max)
+		return w == 0 && b == 0;
+
+	unsigned avg;
+
+	if (w && b)
+		avg = (w + b + 1)/2;
+	else if (m_bothRequired || (w == 0 && b == 0))
+		return false;
+	else
+		avg = w + b;
+
+	return m_min <= avg && avg <= m_max;
+}
+
+
+bool
+RatingDifference::match(GameInfo const& info, Variant variant, unsigned gameNumber)
+{
+	unsigned w = info.findRating(White, m_ratingType);
+	unsigned b = info.findRating(Black, m_ratingType);
+
+	if (w == 0 || b == 0)
+		return false;
+
+	unsigned diff = w > b ? w - b : b - w;
+	return m_min <= diff && diff <= m_max;
+}
+
+
+bool
+NoAnnotator::match(GameInfo const& info, Variant variant, unsigned gameNumber)
+{
+	NamebaseEntry const* annotator = info.annotatorEntry();
+	return annotator == 0 || annotator->name().empty();
 }
 
 
@@ -355,19 +414,21 @@ Variant::match(GameInfo const& info, Match::Variant variant, unsigned gameNumber
 {
 	if (isAntichessExceptLosers(variant))
 	{
-		if ((m_variants & variant::Giveaway) && info.isGiveaway())
+		if (m_variants & variant::Antichess)
 			return true;
 
-		if ((m_variants & variant::Suicide) && info.isSuicide())
+		// bis 26.12.12 mit variant::Giveaway/Suicide, die das Antichess-Bit
+		// enthalten: jede der beiden passte auf beide Spielarten
+		if ((m_variants & Giveaway) && info.isGiveaway())
 			return true;
-	}
-	else
-	{
-		if (m_variants & variant)
+
+		if ((m_variants & Suicide) && info.isSuicide())
 			return true;
+
+		return false;
 	}
 
-	return false;
+	return m_variants & variant;
 }
 
 

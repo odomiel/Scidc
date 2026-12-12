@@ -8,6 +8,26 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.12
 
+- **b8** – Paket 36. **CQL-Match-Liste (Spielinfos).** Hilfebeispiele 221 statt 196 von 329.
+  Leser: Datumsbereiche nach der Hilfe zu `:date` (`a .. b`, zwei Daten in beliebiger Reihenfolge,
+  `>=`/`>`/`<`/`<=`, `*`, `-`/Gedankenstrich, bloßes Jahr) – vorher musste `..` direkt am Datum
+  stehen, die Grenzen wurden bei richtiger Reihenfolge vertauscht, und das Vorzeichen eines
+  Versatzes wurde ein Zeichen zu früh gelesen (`+1m` zog ab). Länderlisten: jeder weitere Code
+  begann am Komma, der letzte wurde als nächster Schlüssel gelesen, und die ISO-3166-Suche
+  (`cql_common.cpp`) wies wegen fehlendem `== 0` jeden gefundenen Code ab. `:timemode` übergab den
+  ganzen Resttext, `:termination` verglich klein gegen groß, `:variant` hatte Leerzeichen im Namen,
+  verglich gegen großgeschriebene Bezeichner und rief für Suicide/Giveaway `toIndex()` mit
+  verletzter Vorbedingung. `:eventmode` kennt die Namen der Hilfe (`email`, `internet`, `tele`).
+  `:title` legte eine verdeckende Variable an: in die Menge kam immer „kein Titel“. `:hasmarker`
+  nimmt Komma-Listen; dazu die Schreibweisen der Hilfe `:hasmarker`/`:hasspecialmarker`. `:round`
+  ist ein Bereich (0 = ohne Runde), `unlimited` gilt als obere Grenze. Auswertung: `:eventmode`/
+  `:eventtype` mit `|` statt `&` (immer wahr), `:country` las das Land des Turniers statt des
+  Verbands, `:hasmarker` verlangte alle Marken (ohne Angabe passte nie etwas), ein leerer
+  Wertungsbereich („ohne Wertung“) passte nie. Neu: `:subround`, `:averagerating`,
+  `:averagerating*`, `:ratingdifference`, `:annotator ""`, `:hascomments` mit Sprachliste (nur
+  Vorfilter: der Index kennt „Englisch“ und „andere Sprache“) samt Fehlerart
+  `Invalid_Language_Code` (de/en). Lage 3 `TestCqlSpielinfo` (64 Fälle), am alten Stand 56 rot;
+  `TestCqlHilfe` verlangt 220.
 - **b7** – Paket 35. **Sauberes Programmende; PGN-Export mit Sprachauswahl.**
   Jedes `exit` endete bis b6 mit SIGABRT (Rückgabewert −6): beim Abbau in `Tcl_Exit` liefen die
   Destroy-Handler des TWM (`Node::destroyed`), die `tk::exists` und `tk::isAlreadyDead` fragten.

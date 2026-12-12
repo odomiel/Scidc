@@ -255,9 +255,25 @@ struct HasAnnotation : public Match
 };
 
 
-struct HasComments : public Match
+// Mit Sprachliste: der Index fuehrt nur zwei Bits je Partie (Englisch,
+// andere Sprache). "en" prueft das erste, jede andere Sprache und "yy" das
+// zweite -- ein Vorfilter, keine genaue Pruefung. langFlags == 0 heisst
+// "irgendein Kommentar".
+class HasComments : public Match
 {
+public:
+
+	// sprachunabhaengige Kommentare ("xx") fuehrt der Index nicht: jede
+	// kommentierte Partie passt
+	enum { AnyLanguage = 1u << 31 };
+
+	HasComments(unsigned langFlags = 0);
+
 	bool match(GameInfo const& info, Variant variant, unsigned gameNumber) override;
+
+private:
+
+	unsigned m_langFlags;
 };
 
 
@@ -382,19 +398,78 @@ private:
 };
 
 
+// Runde im Bereich [min, max]; 0 heisst "ohne Rundenangabe". Mit subround
+// != 0 die alte Schreibweise "3.2" (eine Runde, eine Unterrunde).
 class Round : public Match
 {
 public:
 
-	Round(unsigned round);
-	Round(unsigned round, unsigned subround);
+	Round(unsigned min, unsigned max, unsigned subround = 0);
 
 	bool match(GameInfo const& info, Variant variant, unsigned gameNumber) override;
 
 private:
 
-	unsigned m_round;
+	unsigned m_min;
+	unsigned m_max;
 	unsigned m_subround;
+};
+
+// Unterrunde im Bereich [min, max]; 0 heisst "ohne Unterrunde". Partien ohne
+// Runde passen nie (Hilfe zu :subround).
+class Subround : public Match
+{
+public:
+
+	Subround(unsigned min, unsigned max);
+
+	bool match(GameInfo const& info, Variant variant, unsigned gameNumber) override;
+
+private:
+
+	unsigned m_min;
+	unsigned m_max;
+};
+
+// Durchschnitt der Wertungen beider Spieler (:averagerating). Hat nur einer
+// eine Wertung, gilt diese -- ausser bei bothRequired (:averagerating*).
+// Ein leerer Bereich ("-") verlangt Partien, in denen keiner eine hat.
+class AverageRating : public Match
+{
+public:
+
+	AverageRating(db::rating::Type ratingType, unsigned min, unsigned max, bool bothRequired);
+
+	bool match(GameInfo const& info, Variant variant, unsigned gameNumber) override;
+
+private:
+
+	db::rating::Type	m_ratingType;
+	unsigned				m_min;
+	unsigned				m_max;
+	bool					m_bothRequired;
+};
+
+// Betrag des Wertungsunterschieds; beide Spieler brauchen eine Wertung.
+class RatingDifference : public Match
+{
+public:
+
+	RatingDifference(db::rating::Type ratingType, unsigned min, unsigned max);
+
+	bool match(GameInfo const& info, Variant variant, unsigned gameNumber) override;
+
+private:
+
+	db::rating::Type	m_ratingType;
+	unsigned				m_min;
+	unsigned				m_max;
+};
+
+// :annotator "" -- Partien ohne Kommentator
+struct NoAnnotator : public Match
+{
+	bool match(GameInfo const& info, Variant variant, unsigned gameNumber) override;
 };
 
 
@@ -460,6 +535,14 @@ private:
 class Variant : public Match
 {
 public:
+
+	// Bits: die Hauptvarianten (variant::Normal ... variant::Losers), dazu
+	// eigene fuer die beiden Antichess-Spielarten
+	enum
+	{
+		Suicide	= 1 << db::variant::NumberOfVariants,
+		Giveaway	= 1 << (db::variant::NumberOfVariants + 1),
+	};
 
 	Variant(unsigned variants);
 

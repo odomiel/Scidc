@@ -774,6 +774,7 @@
 ::application::database::games::mc::CqlError(Missing_Rank_In_Square_Designator)	"rank missing in square designator"
 ::application::database::games::mc::CqlError(Keyword_Not_Implemented)	"this keyword is not implemented yet"
 ::application::database::games::mc::CqlError(Invalid_Pawn_Attribute)	"unknown pawn attribute"
+::application::database::games::mc::CqlError(Invalid_Language_Code)	"invalid language code"
 
 ### application::database::players #####################################
 ::application::database::player::mc::EditPlayer			"Edit Player"

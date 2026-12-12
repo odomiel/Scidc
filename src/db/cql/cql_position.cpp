@@ -2650,6 +2650,12 @@ Position::parseUnsignedRange(char const* s, Error& error, unsigned& min, unsigne
 		if (min > max)
 			mstl::swap(min, max);
 	}
+	else if (::strncmp(t, "unlimited", 9) == 0 && ::isDelim(t[9]))
+	{
+		// "16 unlimited" (CQL-Standard, Hilfebeispiele); bis 26.12.12 unbekannt
+		max = unsigned(-1);
+		return t + 9;
+	}
 
 	return e;
 }

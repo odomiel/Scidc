@@ -283,6 +283,9 @@ lengthOfKeyword(char const* s)
 	while (::isalnum(*t))
 		++t;
 
+	if (*t == '*')	// ":averagerating*"
+		++t;
+
 	return t - s;
 }
 
@@ -294,135 +297,240 @@ matchKeyword(char const* s, char const* word, unsigned len)
 }
 
 
+// Ein Datum "JJJJ-MM-TT" mit Versaetzen (+1y, -2m, +3d), oder ein blosses
+// Jahr "JJJJ" (nicht in der Hilfe beschrieben, aber im Beispiel zu
+// :eventdate benutzt). Ein Jahr steht als untere Grenze fuer den ganzen
+// Jahrgang einschliesslich unvollstaendiger Daten (Date(y)), als obere fuer
+// den 31.12. Bis 26.12.12 nahm der Leser nur das volle Datum, und das
+// Vorzeichen eines Versatzes las er ein Zeichen zu frueh (t[-1]): "+1m"
+// zog einen Monat ab.
 static char const*
-parseDate(char const* s, error::Type& error, Date& date)
+parseDate(char const* s, error::Type& error, Date& date, bool upper)
 {
-	if (!date || (*s != '-' && *s != '+'))
+	if (!::isdigit(s[0]) || !::isdigit(s[1]) || !::isdigit(s[2]) || !::isdigit(s[3]))
 	{
-		if (	!::isdigit(s[0])
-			|| !::isdigit(s[1])
-			|| !::isdigit(s[2])
-			|| !::isdigit(s[3])
-			|| s[4] != '-'
-			|| !::isdigit(s[5])
-			|| !::isdigit(s[6])
-			|| s[7] != '-'
-			|| !::isdigit(s[8])
-			|| !::isdigit(s[9]))
+		error = Invalid_Date;
+		return s;
+	}
+
+	unsigned y = ::strtoul(s, 0, 10);
+
+	if (s[4] != '-' || !::isdigit(s[5]))
+	{
+		if (!::isDelim(s[4]))
 		{
 			error = Invalid_Date;
 			return s;
 		}
 
-		unsigned y = ::strtoul(s, 0, 10);
-		unsigned m = ::strtoul(s + 5, 0, 10);
-		unsigned d = ::strtoul(s + 8, 0, 10);
-
-		if (!date.setYMD(y, m, d))
+		if (y < Date::MinYear || Date::MaxYear < y)
 		{
 			error = Illegal_Date;
 			return s;
 		}
 
-		s += 10;
+		if (upper)
+			date.setYMD(y, 12, 31);
+		else
+			date = Date(y);
+
+		return s + 4;
 	}
 
-	char const *t = s;
+	if (	!::isdigit(s[6])
+		|| s[7] != '-'
+		|| !::isdigit(s[8])
+		|| !::isdigit(s[9]))
+	{
+		error = Invalid_Date;
+		return s;
+	}
+
+	unsigned m = ::strtoul(s + 5, 0, 10);
+	unsigned d = ::strtoul(s + 8, 0, 10);
+
+	if (!date.setYMD(y, m, d))
+	{
+		error = Illegal_Date;
+		return s;
+	}
+
+	char const *t = s + 10;
 
 	while (*t == '+' || *t == '-')
 	{
 		if (!::isdigit(t[1]))
 		{
 			error = Illegal_Date_Offset;
-			return s;
+			return t;
 		}
 
 		char* e;
-		int offs = ::strtoul(t + 1, &e, 10)*(t[-1] == '+' ? +1 : -1);
-		t = e;
+		int offs = int(::strtoul(t + 1, &e, 10))*(*t == '+' ? +1 : -1);
+		bool ok = true;
 
-		switch (*t)
+		switch (*e)
 		{
-			case 'y':
-				if (!date.addYears(offs))
-				{
-					error = Illegal_Date;
-					return s;
-				}
-				break;
-
-			case 'm':
-				if (!date.addMonths(offs))
-				{
-					error = Illegal_Date;
-					return s;
-				}
-				break;
-
-			case 'd':
-				if (!date.addDays(offs))
-				{
-					error = Illegal_Date;
-					return s;
-				}
-				break;
+			case 'y': ok = date.addYears(offs); break;
+			case 'm': ok = date.addMonths(offs); break;
+			case 'd': ok = date.addDays(offs); break;
 
 			default:
 				error = Invalid_Date;
-				return s;
+				return t;
 		}
+
+		if (!ok)
+		{
+			error = Illegal_Date;
+			return t;
+		}
+
+		t = e + 1;
+	}
+
+	if (!::isDelim(*t) && *t != '.')
+	{
+		error = Invalid_Date;
+		return t;
 	}
 
 	return t;
 }
 
 
+// Ein Datumsbereich nach der Hilfe zu :date: ein Datum, ein Datum mit
+// Vergleichsoperator, zwei Daten (beide eingeschlossen, in beliebiger
+// Reihenfolge), "a .. b" (a eingeschlossen, b nicht), dazu "*" (jedes
+// vorhandene Datum) und "-"/Gedankenstrich (kein Datum). Bis 26.12.12 war
+// nur die erste Form erreichbar: ".." musste direkt am Datum stehen, die
+// Grenzen wurden bei richtiger Reihenfolge vertauscht ("max > min"), und
+// Operatoren, "*" und "-" kannte der Leser nicht.
 static char const*
 parseDates(char const* s, error::Type& error, Date& min, Date& max)
 {
-	bool exclude = false;
+	s = skipSpaces(s);
 
-	char const* t = s;
-
-	s = parseDate(skipSpaces(s), error, min);
-
-	if (s[0] == '.' && s[1] == '.')
+	if (*s == '*' && ::isDelim(s[1]))
 	{
-		if (isspace(s[2]) || isdigit(s[2]))
+		min = Date(Date::MinYear);
+		max = Date(Date::MaxYear, 12, 31);
+		return s + 1;
+	}
+
+	if (s[0] == '-' && ::isDelim(s[1]))
+	{
+		min = max = Date();
+		return s + 1;
+	}
+
+	if (s[0] == '\xe2' && s[1] == '\x80' && s[2] == '\x93' && ::isDelim(s[3]))
+	{
+		min = max = Date();
+		return s + 3;
+	}
+
+	if (*s == '<' || *s == '>')
+	{
+		bool less = (*s == '<');
+		bool equal = (s[1] == '=');
+		char const* t = s + (equal ? 2 : 1);
+		Date date;
+
+		// "<" und ">=" brauchen die untere Grenze eines Jahres, "<=" und ">"
+		// die obere
+		t = parseDate(t, error, date, less == equal);
+
+		if (error != No_Error)
+			return t;
+
+		if (!equal && !date.addDays(less ? -1 : +1))
 		{
-			exclude = true;
+			error = Illegal_Date;
+			return s;
+		}
+
+		if (less)
+		{
+			min = Date(Date::MinYear);
+			max = date;
 		}
 		else
 		{
-			error = Syntax_Error_In_Date;
-			return s;
+			min = date;
+			max = Date(Date::MaxYear, 12, 31);
 		}
+
+		return t;
 	}
 
-	max = min;
+	char const* start = s;
+	Date first, firstUpper;
 
-	if (isdigit(*s))
+	s = parseDate(start, error, first, false);
+	if (error != No_Error)
+		return s;
+	parseDate(start, error, firstUpper, true);
+
+	char const* t = skipSpaces(s);
+
+	if (t[0] == '.' && t[1] == '.')
 	{
-		s = parseDate(s, error, max);
+		Date second;
+
+		t = parseDate(skipSpaces(t + 2), error, second, false);
 
 		if (error != No_Error)
-			return s;
-	}
+			return t;
 
-	if (exclude)
-	{
-		if (min == max)
+		if (second == first)
 		{
 			error = Empty_Date_Range;
-			return t;
+			return start;
 		}
 
-		max.addDays(-1);
+		if (first < second)
+		{
+			second.addDays(-1);
+			min = first;
+			max = second;
+		}
+		else
+		{
+			second.addDays(+1);
+			min = second;
+			max = firstUpper;
+		}
+
+		return t;
 	}
 
-	if (max > min)
-		mstl::swap(min, max);
+	if (::isdigit(*t))
+	{
+		char const* u = t;
+		Date second, secondUpper;
 
+		t = parseDate(u, error, second, false);
+		if (error != No_Error)
+			return t;
+		parseDate(u, error, secondUpper, true);
+
+		if (second < first)
+		{
+			min = second;
+			max = firstUpper;
+		}
+		else
+		{
+			min = first;
+			max = secondUpper;
+		}
+
+		return t;
+	}
+
+	min = first;
+	max = firstUpper;
 	return s;
 }
 
@@ -468,11 +576,11 @@ static char const*
 parseCountryCodes(char const* s, error::Type& error, mstl::bitset& codes)
 {
 	mstl::string str;
-	char const* t;
+	char const* t = s;
 
 	do
 	{
-		s = t = skipSpaces(s);
+		s = t = skipSpaces(t);	// bis 26.12.12 skipSpaces(s): jeder weitere Code begann am Komma
 		str.clear();
 
 		while (::isalpha(*t))
@@ -507,16 +615,23 @@ parseCountryCodes(char const* s, error::Type& error, mstl::bitset& codes)
 					return s;
 				}
 				break;
+
+			default:
+				// bis 26.12.12 still als "unbekanntes Land" genommen
+				error = Invalid_Country_Code;
+				return s;
 		}
 
 		codes.set(code);
-		t = skipSpaces(t);
+		s = t = skipSpaces(t);
 
 		if (*t == ',')
 			++t;
 	}
 	while (t[-1] == ',');
 
+	// bis 26.12.12 kam hier der Anfang des letzten Codes zurueck, der dann
+	// als naechster Schluessel gelesen wurde (Right_Parenthesis_Expected)
 	return s;
 }
 
@@ -552,7 +667,10 @@ parseTitles(char const* s, error::Type& error, unsigned& titles)
 
 		if (result != "NONE")
 		{
-			title::ID title = title::fromString(s);
+			// bis 26.12.12 eine neue, verdeckende Variable (und fromString
+			// bekam den ganzen Resttext): in die Menge kam immer "kein Titel",
+			// so dass jede Partie ohne Titel passte
+			title = title::fromString(result);
 
 			if (title == title::None || result != title::toString(title))
 			{
@@ -648,6 +766,18 @@ Match::parseAnnotator(char const* s, Error& error)
 {
 	mstl::string pattern;
 	bool ignoreCase;
+
+	s = ::skipSpaces(s);
+
+	if (s[0] == '"' && s[1] == '"')
+	{
+		// Partien ohne Kommentator (Hilfe); bis 26.12.12 Pattern_Expected
+		m_matchGameInfoList.push_back(new info::NoAnnotator);
+		m_isStandard = false;
+		m_sections |= Section_GameInfo;
+		return s + 2;
+	}
+
 	char const* t = ::readPattern(s, pattern, ignoreCase);
 
 	if (t == 0)
@@ -1095,7 +1225,17 @@ Match::parseEventMode(char const* s, Error& error)
 		}
 		else
 		{
+			// Die Namen der Hilfe; event::modeFromString kennt die Kuerzel des
+			// Index ("EM", "ICS", "TC"), so dass bis 26.12.12 nur "otb",
+			// "corr", "analysis" und "composition" durchkamen.
 			event::Mode mode = event::modeFromString(str);
+
+			if (str == "email")
+				mode = event::Email;
+			else if (str == "internet")
+				mode = event::Internet;
+			else if (str == "tele")
+				mode = event::Telecommunication;
 
 			if (mode == event::Undetermined)
 			{
@@ -1216,7 +1356,41 @@ Match::parseHasAnnotation(char const* s, Error& error)
 char const*
 Match::parseHasComments(char const* s, Error& error)
 {
-	m_matchGameInfoList.push_back(new info::HasComments);
+	// optionale Sprachliste (Hilfe zu :hascomments); bis 26.12.12 unbekannt
+	unsigned langFlags = 0;
+
+	s = ::skipSpaces(s);
+
+	if (::isalpha(*s))
+	{
+		do
+		{
+			char const* t = ::skipToDelim(s = ::skipSpaces(s));
+			mstl::string lang(s, t);
+			lang.tolower();
+
+			if (lang.size() != 2 && lang.size() != 3)
+			{
+				error = Invalid_Language_Code;
+				return s;
+			}
+
+			if (lang == "en" || lang == "eng")
+				langFlags |= i18n::English;
+			else if (lang == "xx")
+				langFlags |= info::HasComments::AnyLanguage;	// sprachunabhaengig: nicht im Index
+			else
+				langFlags |= i18n::Other_Lang;
+
+			s = ::skipSpaces(t);
+
+			if (*s == ',')
+				++s;
+		}
+		while (s[-1] == ',');
+	}
+
+	m_matchGameInfoList.push_back(new info::HasComments(langFlags));
 	m_isStandard = false;
 	m_sections |= Section_GameInfo;
 	return s;
@@ -1228,17 +1402,33 @@ Match::parseHasMarkers(char const* s, Error& error)
 {
 	unsigned flags = 0;
 
-	for ( ; !::isDelim(*s); ++s)
+	// Komma-Liste (Hilfe zu :hasmarker, "w,b"); bis 26.12.12 nur Zeichen
+	// ohne Trenner, das Komma war ein Begrenzer und beendete die Angabe
+	s = ::skipSpaces(s);
+
+	if (!::isDelim(*s))
 	{
-		unsigned flag = GameInfo::charToFlag(*s);
-
-		if (flag == 0)
+		do
 		{
-			error = Invalid_Game_Flag;
-			return s;
-		}
+			for (s = ::skipSpaces(s); !::isDelim(*s); ++s)
+			{
+				unsigned flag = GameInfo::charToFlag(*s);
 
-		flags |= flag;
+				if (flag == 0)
+				{
+					error = Invalid_Game_Flag;
+					return s;
+				}
+
+				flags |= flag;
+			}
+
+			s = ::skipSpaces(s);
+
+			if (*s == ',')
+				++s;
+		}
+		while (s[-1] == ',');
 	}
 
 	if (flags == 0)
@@ -1636,6 +1826,64 @@ Match::parseRating(char const* s, Error& error)
 
 
 char const*
+Match::parseAverageRating(char const* s, Error& error, bool bothRequired)
+{
+	rating::Type ratingType;
+	unsigned min, max;
+
+	s = ::parseRatingType(s, error, ratingType);
+
+	if (error == No_Error)
+	{
+		s = Position::parseUnsignedRange(s, error, min, max);
+
+		if (error == No_Error)
+			m_matchGameInfoList.push_back(new info::AverageRating(ratingType, min, max, bothRequired));
+	}
+
+	m_isStandard = false;
+	m_sections |= Section_GameInfo;
+	return s;
+}
+
+
+char const*
+Match::parseAverageRating(char const* s, Error& error)
+{
+	return parseAverageRating(s, error, false);
+}
+
+
+char const*
+Match::parseAverageRatingBoth(char const* s, Error& error)
+{
+	return parseAverageRating(s, error, true);
+}
+
+
+char const*
+Match::parseRatingDifference(char const* s, Error& error)
+{
+	rating::Type ratingType;
+	unsigned min, max;
+
+	s = ::parseRatingType(s, error, ratingType);
+
+	if (error == No_Error)
+	{
+		s = Position::parseUnsignedRange(s, error, min, max);
+
+		if (error == No_Error)
+			m_matchGameInfoList.push_back(new info::RatingDifference(ratingType, min, max));
+	}
+
+	m_isStandard = false;
+	m_sections |= Section_GameInfo;
+	return s;
+}
+
+
+char const*
 Match::parseResult(char const* s, Error& error)
 {
 	unsigned results = 0;
@@ -1688,39 +1936,52 @@ Match::parseResult(char const* s, Error& error)
 }
 
 
+// Ein Rundenbereich (Hilfe zu :round, 0 = ohne Runde), daneben weiter die
+// alte Schreibweise "3.2". Bis 26.12.12 nur eine Zahl: "(match :round 0 1)"
+// endete mit Right_Parenthesis_Expected.
 char const*
 Match::parseRound(char const* s, Error& error)
 {
-	if (!::isdigit(*s))
+	s = ::skipSpaces(s);
+
+	char const* t = s;
+
+	while (::isdigit(*t))
+		++t;
+
+	if (t > s && *t == '.' && ::isdigit(t[1]))
 	{
-		error = Positive_Integer_Expected;
+		char* e;
+		unsigned round = ::strtoul(s, 0, 10);
+		unsigned subround = ::strtoul(t + 1, &e, 10);
+		m_matchGameInfoList.push_back(new info::Round(round, round, subround));
+		s = e;
 	}
 	else
 	{
-		char const* t = s;
-		char* e;
-		unsigned round = ::strtoul(s, &e, 10);
-		s = e;
+		unsigned min, max;
 
-		if (*s == '.')
-		{
-			if (!::isdigit(*(++s)))
-			{
-				error = Positive_Integer_Expected;
-				s = t;
-			}
-			else
-			{
-				unsigned subround = ::strtoul(s, &e, 10);
-				m_matchGameInfoList.push_back(new info::Round(round, subround));
-				s = e;
-			}
-		}
-		else
-		{
-			m_matchGameInfoList.push_back(new info::Round(round));
-		}
+		s = Position::parseUnsignedRange(s, error, min, max);
+
+		if (error == No_Error)
+			m_matchGameInfoList.push_back(new info::Round(min, max));
 	}
+
+	m_isStandard = false;
+	m_sections |= Section_GameInfo;
+	return s;
+}
+
+
+char const*
+Match::parseSubround(char const* s, Error& error)
+{
+	unsigned min, max;
+
+	s = Position::parseUnsignedRange(s, error, min, max);
+
+	if (error == No_Error)
+		m_matchGameInfoList.push_back(new info::Subround(min, max));
 
 	m_isStandard = false;
 	m_sections |= Section_GameInfo;
@@ -1839,7 +2100,9 @@ Match::parseTermination(char const* s, Error& error)
 		{
 			termination::Reason reason = termination::fromString(str);
 
-			if (reason == termination::Unknown || str != termination::toString(reason))
+			// bis 26.12.12 "str != toString(reason)": klein gegen "Normal",
+			// jede Angabe war ungueltig
+			if (reason == termination::Unknown)
 			{
 				error = Invalid_Termination;
 				return s;
@@ -1881,7 +2144,7 @@ Match::parseTimeMode(char const* s, Error& error)
 		}
 		else
 		{
-			time::Mode mode = time::fromString(s);
+			time::Mode mode = time::fromString(str);	// bis 26.12.12 (s): der ganze Resttext
 
 			if (mode == time::Unknown || str != time::toString(mode))
 			{
@@ -1924,23 +2187,46 @@ Match::parseTitle(char const* s, Error& error)
 char const*
 Match::parseVariant(char const* s, Error& error)
 {
-	unsigned variants = variant::Undetermined;
+	unsigned variants = 0;
 
 	do
 	{
-		char const* t = ::skipToDelim(::skipSpaces(s));
+		s = ::skipSpaces(s);	// bis 26.12.12 standen die Leerzeichen im Namen
+
+		char const* t = ::skipToDelim(s);
 		mstl::string str(s, t);
 		str.tolower();
 
-		variant::Type variant = variant::fromString(str);
+		// Bis 26.12.12: variant::identifier ist gross geschrieben ("Suicide")
+		// und fuer Normal leer, jede Angabe war ungueltig; und toIndex()
+		// verlangt eine Hauptvariante, Suicide/Giveaway verletzten das.
+		// Die Bits sind die von info::Variant.
+		unsigned bit = 0;
 
-		if (variant == variant::Undetermined || variant::identifier(variant) != str)
+		if (str == "normal" || str == "standard")
+			bit = variant::Normal;
+		else if (str == "bughouse")
+			bit = variant::Bughouse;
+		else if (str == "crazyhouse")
+			bit = variant::Crazyhouse;
+		else if (str == "threecheck" || str == "three-check" || str == "3check")
+			bit = variant::ThreeCheck;
+		else if (str == "antichess")
+			bit = variant::Antichess;
+		else if (str == "losers")
+			bit = variant::Losers;
+		else if (str == "suicide")
+			bit = info::Variant::Suicide;
+		else if (str == "giveaway")
+			bit = info::Variant::Giveaway;
+
+		if (bit == 0)
 		{
 			error = Invalid_Variant;
 			return s;
 		}
 
-		variants |= toIndex(variant);
+		variants |= bit;
 
 		s = t;
 		if (*s == ',')
@@ -1948,7 +2234,7 @@ Match::parseVariant(char const* s, Error& error)
 	}
 	while (s[-1] == ',');
 
-	if (variants == variant::Undetermined)
+	if (variants == 0)
 		error = Missing_Parameter;
 	else
 		m_matchGameInfoList.push_back(new info::Variant(variants));
@@ -2179,6 +2465,8 @@ Match::parseBody(char const* s, Error& error)
 	{
 		Pair("and",						&Match::parseAnd),
 		Pair("annotator",				&Match::parseAnnotator),
+		Pair("averagerating",		&Match::parseAverageRating),
+		Pair("averagerating*",		&Match::parseAverageRatingBoth),
 		Pair("birthyear",				&Match::parseBirthYear),
 		Pair("blackbirthyear",		&Match::parseBlackBirthYear),
 		Pair("blackcountry",			&Match::parseBlackCountry),
@@ -2206,7 +2494,9 @@ Match::parseBody(char const* s, Error& error)
 		Pair("gender",					&Match::parseGender),
 		Pair("hasannotation",		&Match::parseHasAnnotation),
 		Pair("hascomments",			&Match::parseHasComments),
+		Pair("hasmarker",				&Match::parseHasMarkers),			// so in der Hilfe
 		Pair("hasmarkers",			&Match::parseHasMarkers),
+		Pair("hasspecialmarker",	&Match::parseHasSpecialMarkers),	// so in der Hilfe
 		Pair("hasspecialmarkers",	&Match::parseHasSpecialMarkers),
 		Pair("hasvariations",		&Match::parseHasVariations),
 		Pair("ischess960",			&Match::parseIsChess960),
@@ -2224,11 +2514,13 @@ Match::parseBody(char const* s, Error& error)
 		// bis 26.12.12 hinter "site": die Tabelle wird binaer durchsucht
 		Pair("positionnumber",		&Match::parseStartPosition),
 		Pair("rating",					&Match::parseRating),
+		Pair("ratingdifference",	&Match::parseRatingDifference),
 		Pair("result",					&Match::parseResult),
 		Pair("round",					&Match::parseRound),
 		Pair("site",					&Match::parseSite),
 		// so heisst der Schluessel in der Hilfe; bis 26.12.12 nur "positionnumber"
 		Pair("startposition",		&Match::parseStartPosition),
+		Pair("subround",				&Match::parseSubround),
 		Pair("termination",			&Match::parseTermination),
 		Pair("timemode",				&Match::parseTimeMode),
 		Pair("title",					&Match::parseTitle),

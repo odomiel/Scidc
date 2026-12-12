@@ -120,6 +120,7 @@ set CqlError(Invalid_Rank_In_Square_Designator) "invalid rank in square designat
 set CqlError(Missing_Rank_In_Square_Designator) "rank missing in square designator"
 set CqlError(Keyword_Not_Implemented) "this keyword is not implemented yet"
 set CqlError(Invalid_Pawn_Attribute) "unknown pawn attribute"
+set CqlError(Invalid_Language_Code) "invalid language code"
 
 } ;# namespace mc
 
