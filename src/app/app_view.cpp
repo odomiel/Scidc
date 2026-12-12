@@ -42,6 +42,9 @@
 #include "si3_codec.h"
 #include "si3_consumer.h"
 
+#include "cql_match.h"
+#include "cql_common.h"
+
 #include "u_misc.h"
 #include "u_zstream.h"
 #include "u_progress.h"
@@ -434,6 +437,86 @@ View::searchGames(Query const& query)
 
 	m_filter[table::Games].search(query, m_cursor.m_db->content());
 	m_selector[table::Games].update(m_filter[table::Games]);
+}
+
+
+// CQL ist seit 26.12.12 erreichbar. Bis dahin gab es keinen Treiber, der eine
+// Abfrage auf die Partien einer Datenbank anwendet: cql::Match wurde
+// uebersetzt, aber nirgends aufgerufen. Abgedeckt sind Partieangaben, Zuege
+// und Stellungen der Hauptvariante; eine Partie trifft, sobald eine ihrer
+// Stellungen trifft.
+static bool
+matchGameCql(cql::Match& match, Database& db, unsigned index, variant::Type variant)
+{
+	GameInfo const& info = db.gameInfo(index);
+
+	// setzt auch den Zustand der Stellungslisten zurueck
+	if (!match.match(info, variant, index))
+		return false;
+
+	unsigned sections = match.sections();
+
+	if (!(sections & (cql::Match::Section_Positions | cql::Match::Section_Moves)))
+		return true;
+
+	Game game;
+
+	if (db.loadGame(index, game) != load::Ok)
+		return false;
+
+	game.moveToMainlineStart();
+
+	unsigned flags = game.atLineEnd() ? cql::flags::IsFinalPosition : 0;
+
+	if (match.match(info, game.currentBoard(), variant, flags))
+		return true;
+
+	if (!match.proceed())
+		return false;
+
+	while (!game.atLineEnd())
+	{
+		bool moveMatches = true;
+
+		if (sections & cql::Match::Section_Moves)
+			moveMatches = match.match(game.currentBoard(), game.nextMove(), variant);
+
+		game.forward();
+		flags = game.atLineEnd() ? cql::flags::IsFinalPosition : 0;
+
+		if (moveMatches && match.match(info, game.currentBoard(), variant, flags))
+			return true;
+	}
+
+	return false;
+}
+
+
+unsigned
+View::searchGames(cql::Match& match)
+{
+	M_REQUIRE(isUsed(table::Games));
+	M_REQUIRE(!(match.sections() & cql::Match::Section_Comments));
+
+	Database&		db			= *m_cursor.m_db;
+	Filter&			filter	= m_filter[table::Games];
+	variant::Type	variant	= db.variant();
+
+	// Die Ansicht kann hinter der Datenbank zurueckliegen (Import ohne
+	// Aktualisieren der Ansichten); der Filter wird ohnehin ersetzt.
+	if (filter.size() != db.countGames())
+		filter.resize(db.countGames(), Filter::LeaveEmpty);
+
+	filter.reset();
+
+	for (unsigned i = 0, n = db.countGames(); i < n; ++i)
+	{
+		if (matchGameCql(match, db, i, variant))
+			filter.add(i);
+	}
+
+	m_selector[table::Games].update(filter);
+	return filter.count();
 }
 
 

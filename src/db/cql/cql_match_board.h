@@ -56,6 +56,11 @@ public:
 
 	virtual ~Match() = 0;
 	virtual bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) = 0;
+
+	// Zustand je Partie verwerfen; Position::reset reicht das weiter. Ohne
+	// das behielten verschachtelte Stellungslisten (:and, :or, :sequence)
+	// ihren Trefferzaehler ueber Partiegrenzen -- bis 26.12.12.
+	virtual void reset() {}
 };
 
 
@@ -270,6 +275,7 @@ struct GappedSequence : public Match
 	virtual cql::Position& pushBack();
 
 	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
+	void reset() override;
 
 protected:
 
@@ -288,6 +294,7 @@ public:
 	virtual cql::Position& pushBack() override;
 
 	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
+	void reset() override;
 
 private:
 

@@ -45,6 +45,9 @@
 #include "db_game.h"
 #include "db_line.h"
 
+#include "cql/cql_match.h"
+#include "cql/cql_common.h"
+
 #include "u_match.h"
 
 
@@ -79,6 +82,7 @@ static char const* CmdMap				= "::scidc::view::map";
 static char const* CmdNew				= "::scidc::view::new";
 static char const* CmdOpen				= "::scidc::view::open?";
 static char const* CmdSearch			= "::scidc::view::search";
+static char const* CmdCql				= "::scidc::view::cql";
 static char const* CmdStrip			= "::scidc::view::strip";
 static char const* CmdSubscribe		= "::scidc::view::subscribe";
 static char const* CmdUnsubscribe	= "::scidc::view::unsubscribe";
@@ -660,6 +664,126 @@ cmdSearch(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 }
 
 
+// Name einer Fehlerart des CQL-Parsers; die Reihenfolge folgt cql::error::Type.
+static char const*
+cqlErrorName(cql::error::Type error)
+{
+	static char const* const Names[] =
+	{
+		"No_Error",
+		"Unexpected_Comma",
+		"Missing_Parameter",
+		"Invalid_Keyword",
+		"Invalid_Relation_Keyword",
+		"Range_Expected",
+		"Pattern_Expected",
+		"Integer_Expected",
+		"Invalid_Square_Designator",
+		"Invalid_Evaluation_Mode",
+		"Positive_Integer_Expected",
+		"Double_Quote_Expected",
+		"Unterminated_String",
+		"Empty_String_Not_Allowed",
+		"Invalid_Date",
+		"Syntax_Error_In_Date",
+		"Empty_Date_Range",
+		"Illegal_Date",
+		"Illegal_Date_Offset",
+		"Invalid_Eco_Code",
+		"Invalid_Rating_Type",
+		"Invalid_Country_Code",
+		"Illegal_Country_Code",
+		"Invalid_Event_Mode",
+		"Invalid_Event_Type",
+		"Invalid_Game_Flag",
+		"Invalid_Tag_Name",
+		"Invalid_Gender",
+		"Invalid_Result",
+		"Invalid_Termination",
+		"Invalid_Time_Mode",
+		"Invalid_Title",
+		"Invalid_Variant",
+		"Invalid_Fen",
+		"Invalid_Promotion_Ranks",
+		"Invalid_FICS_Position",
+		"Invalid_IDN",
+		"Invalid_Range_Argument",
+		"Invalid_Evaluation_View",
+		"Invalid_Special_Marker",
+		"Position_Number_Expected",
+		"Integer_Out_Of_Range",
+		"Unexpected_Token",
+		"Left_Parenthesis_Expected",
+		"Right_Parenthesis_Expected",
+		"Trailing_Characters",
+		"Keyword_Match_Expected",
+		"Keyword_Position_Expected",
+		"Position_List_Expected",
+		"Keyword_Match_Or_Position_Expected",
+		"Relation_List_Expected",
+		"Position_List_Is_Not_Allowed",
+		"Unmatched_Bracket",
+		"Empty_Piece_Designator",
+		"Invalid_Designator",
+		"Any_Fyle_Not_Allowed_In_Range",
+		"Any_Rank_Not_Allowed_In_Range",
+		"Invalid_Fyle_In_Square_Designator",
+		"Invalid_Rank_In_Square_Designator",
+		"Missing_Rank_In_Square_Designator",
+		"Keyword_Not_Implemented",
+	};
+
+	return unsigned(error) < U_NUMBER_OF(Names) ? Names[error] : "Unknown_Error";
+}
+
+
+// ::scidc::view::cql <database> ?<variant>? <view> <query>
+//
+// Wendet eine CQL-Abfrage ("(match ...)") auf die Datenbank an, ersetzt den
+// Partienfilter der Ansicht und liefert die Zahl der Treffer. Ein Fehler in
+// der Abfrage endet mit "CQL <Fehlerart> at <Stelle>" (Stelle ab 0). Seit
+// 26.12.12; vorher war die CQL-Maschine von nirgends erreichbar.
+static int
+cmdCql(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
+{
+	if (objc != 4 && objc != 5)
+	{
+		Tcl_WrongNumArgs(ti, 1, objv, "<database> ?<variant>? <view> <query>");
+		return TCL_ERROR;
+	}
+
+	unsigned n = objc == 5 ? 1 : 0;
+
+	char const*		database	= Tcl_GetString(objv[1]);
+	variant::Type	variant	= n ? tcl::game::variantFromObj(objv[2]) : variant::Undetermined;
+	char const*		query		= Tcl_GetString(objv[3 + n]);
+
+	int view;
+
+	if (Tcl_GetIntFromObj(ti, objv[2 + n], &view) != TCL_OK)
+		return error(CmdCql, 0, 0, "unsigned integer expected for view");
+
+	cql::Match			match;
+	cql::error::Type	err;
+	char const*			pos = match.parse(query, err);
+
+	if (err != cql::error::No_Error)
+	{
+		return error(	CmdCql, 0, 0,
+							"CQL %s at %u", cqlErrorName(err), unsigned(pos ? pos - query : 0));
+	}
+
+	if (match.sections() & cql::Match::Section_Comments)
+		return error(CmdCql, 0, 0, "CQL Keyword_Not_Implemented at 0 (comment search)");
+
+	Cursor const& cursor = Scidb->cursor(database, variant);
+	unsigned count = scidb->searchGames(const_cast<Cursor&>(cursor), match, view);
+
+	setResult(count);
+	return TCL_OK;
+}
+
+
 static int
 cmdCopy(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 {
@@ -1001,6 +1125,7 @@ init(Tcl_Interp* ti)
 	createCommand(ti, CmdNew,				cmdNew);
 	createCommand(ti, CmdOpen,				cmdOpen);
 	createCommand(ti, CmdSearch,			cmdSearch);
+	createCommand(ti, CmdCql,				cmdCql);
 	createCommand(ti, CmdStrip,			cmdStrip);
 	createCommand(ti, CmdSubscribe,		cmdSubscribe);
 	createCommand(ti, CmdUnsubscribe,	cmdUnsubscribe);

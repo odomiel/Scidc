@@ -31,6 +31,16 @@
 #include "m_utility.h"
 
 using namespace cql;
+
+
+// Ein Wort ohne Anfuehrungszeichen ist nach der Hilfe eine Teilzeichenkette
+// ohne Unterscheidung von Gross- und Kleinschreibung; cql::Match liefert es
+// als "*wort*" mit ignoreCase (seit 26.12.12).
+static bool
+matchName(mstl::pattern const& pattern, bool ignoreCase, mstl::string const& name)
+{
+	return ignoreCase ? pattern.match_ignore_case(name) : pattern.match(name);
+}
 using namespace cql::info;
 using namespace db;
 using namespace db::color;
@@ -43,7 +53,7 @@ bool
 Annotator::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 {
 	if (NamebaseEntry const* annotator = info.annotatorEntry())
-		return m_pattern.match(annotator->name());
+		return ::matchName(m_pattern, m_ignoreCase, annotator->name());
 
 	return false;
 }
@@ -56,7 +66,7 @@ info::Player::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 
 	for (unsigned i = 0; i < 2; ++i)
 	{
-		if ((m_colors & (1 << i)) && m_pattern.match(info.playerEntry(color::ID(i))->name()))
+		if ((m_colors & (1 << i)) && ::matchName(m_pattern, m_ignoreCase, info.playerEntry(color::ID(i))->name()))
 			return true;
 	}
 
@@ -67,14 +77,14 @@ info::Player::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 bool
 Event::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 {
-	return m_pattern.match(info.eventEntry()->name());
+	return ::matchName(m_pattern, m_ignoreCase, info.eventEntry()->name());
 }
 
 
 bool
 info::Site::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 {
-	return m_pattern.match(info.eventEntry()->site()->name());
+	return ::matchName(m_pattern, m_ignoreCase, info.eventEntry()->site()->name());
 }
 
 

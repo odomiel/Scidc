@@ -641,10 +641,30 @@ Sequence::match(GameInfo const& info, Board const& board, Variant variant, unsig
 GappedSequence::~GappedSequence() { ::deleteAll(m_list.begin(), m_list.end()); }
 
 
+void
+GappedSequence::reset()
+{
+	m_info = 0;
+	m_index = 0;
+
+	for (PositionList::iterator i = m_list.begin(); i != m_list.end(); ++i)
+		(*i)->reset();
+}
+
+
+void
+Sequence::reset()
+{
+	GappedSequence::reset();
+	m_stack.clear();
+}
+
+
 cql::Position&
 GappedSequence::pushBack()
 {
-	m_list.push_back();
+	// bis 26.12.12 "push_back()": ein Nullzeiger, sofort dereferenziert
+	m_list.push_back(new cql::Position);
 	return *m_list.back();
 }
 

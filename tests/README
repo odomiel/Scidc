@@ -466,6 +466,11 @@ Seit 26.12.09-b9: TestAbdockLage (abgedockt bleibt der Inhalt stehen;
 verschoben, im Layout gemerkt, verborgen und wieder angezeigt liegt er wie
 vorher -- am alten Stand (454, 814) statt (454, 777) und (296, 356) statt
 (300, 337)).
+Seit 26.12.12-b1: TestCql (::scidc::view::cql ueber drei Partien: Spielinfo,
+Figurenangaben, verschachtelte Stellungslisten, Fehlernamen samt
+Keyword_Not_Implemented, und dass die Instanz danach noch antwortet -- am
+alten Stand gibt es den Befehl nicht; Gegenprobe ohne Ruecksetzer der
+verschachtelten Listen und ohne den Abgleich-Fix in mstl: sechs Fehlschlaege).
 
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine

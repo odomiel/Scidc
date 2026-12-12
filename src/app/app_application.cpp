@@ -1218,6 +1218,19 @@ Application::switchBase(Cursor& cursor)
 }
 
 
+unsigned
+Application::searchGames(Cursor& cursor, cql::Match& match, unsigned view)
+{
+	unsigned count = cursor.view(view).searchGames(match);
+
+	if (m_subscriber && m_current == &cursor)
+		m_subscriber->updateList(table::Games, m_updateCount, cursor.name(), cursor.variant(), view);
+
+	++m_updateCount;
+	return count;
+}
+
+
 void
 Application::searchGames(Cursor& cursor, Query const& query, unsigned view, unsigned filter)
 {

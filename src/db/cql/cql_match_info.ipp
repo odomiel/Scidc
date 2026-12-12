@@ -27,9 +27,9 @@
 namespace cql {
 namespace info {
 
-inline Annotator::Annotator(char const* s, char const* e) :m_pattern(s, e) {}
-inline Event::Event(char const* s, char const* e) :m_pattern(s, e) {}
-inline Site::Site(char const* s, char const* e) :m_pattern(s, e) {}
+inline Annotator::Annotator(char const* s, char const* e, bool ignoreCase) :m_pattern(s, e), m_ignoreCase(ignoreCase) {}
+inline Event::Event(char const* s, char const* e, bool ignoreCase) :m_pattern(s, e), m_ignoreCase(ignoreCase) {}
+inline Site::Site(char const* s, char const* e, bool ignoreCase) :m_pattern(s, e), m_ignoreCase(ignoreCase) {}
 inline Date::Date(db::Date const& min, db::Date const& max) :m_min(min), m_max(max) {}
 inline Eco::Eco(db::Eco min, db::Eco max) :m_min(min), m_max(max) {}
 inline EventCountry::EventCountry(mstl::bitset const& countries) :m_countries(countries) {}
@@ -71,9 +71,10 @@ DeathYear::DeathYear(unsigned colors, unsigned min, unsigned max)
 
 
 inline
-Player::Player(char const* s, char const* e, unsigned colors)
+Player::Player(char const* s, char const* e, unsigned colors, bool ignoreCase)
 	:m_pattern(s, e)
 	,m_colors(colors)
+	,m_ignoreCase(ignoreCase)
 {
 }
 

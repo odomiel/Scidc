@@ -1220,6 +1220,19 @@ PROBE_PGN = """[Event "Probe"]
 """
 
 
+# Narrenmatt: Matt, Schach und die schwarze Dame auf h4 kommen nur hier vor.
+NARR_PGN = """[Event "Probe"]
+[Site "Nirgendwo"]
+[Date "2026.12.12"]
+[Round "3"]
+[White "Narr, N"]
+[Black "Weiss, W"]
+[Result "0-1"]
+
+1. f3 e5 2. g4 Qh4# 0-1
+"""
+
+
 # Beginnt nicht in der Grundstellung -- faellt aus deren Stellungsfilter.
 ENDSPIEL_PGN = """[Event "Probe"]
 [Site "Nirgendwo"]
@@ -4708,6 +4721,116 @@ class TestAbdockLage(unittest.TestCase):
                       % (self.T, self.schwebend, self.schwebend, self.schwebend, x, y))
         self.warte()
         self.assertEqual(self.lage(self.schwebend), soll)
+
+
+class TestCql(unittest.TestCase):
+    """Die CQL-Suche ueber ::scidc::view::cql, seit 26.12.12-b1.
+
+    Die Maschine in src/db/cql/ (rund 8800 Zeilen aus Scidb r1531) war nie
+    erreichbar: kein Brueckenbefehl, keine Oberflaeche, und zwei ihrer Quellen
+    wurden nicht einmal gebunden. Am alten Stand gibt es den Befehl nicht; mit
+    Befehl, aber ungerichtetem Parser scheiterte *jede* Abfrage mit
+    Keyword_Match_Expected an Stelle 0.
+
+    Gesucht wird in den drei Partien aus PROBE_PGN und NARR_PGN: Spanisch
+    (1-0), Damengambit (remis) und das Narrenmatt (0-1, Weiss "Narr, N").
+    Jeder Fall nennt die erwartete Trefferzahl; eine 3 bei einer
+    Stellungsangabe hiesse, dass der Filter nichts gefiltert hat -- genau so
+    sah der fehlende Ruecksetzer verschachtelter Listen aus.
+    """
+
+    TREFFER = (
+        # Spielinfo
+        ("(match :result 0-1)", 1),
+        ('(match :player "Narr, N")', 1),       # Muster: ganzer Name
+        ('(match :player "Narr")', 0),
+        ("(match :player NARR)", 1),            # Wort: Teilkette, ohne Gross/Klein
+        ("(match :whiteplayer weiss)", 1),
+        ("(match :blackplayer weiss)", 2),
+        ("(match :startposition 518)", 3),      # Grundstellung = Chess 960 Nr. 518
+        ("(match :positionnumber 518)", 3),
+        # Stellungen
+        ("(match (position :mate))", 1),
+        ("(match (position :check))", 1),
+        ("(match (position qh4))", 1),          # klein = schwarz
+        ("(match (position Qh4))", 0),
+        ("(match (position [Qq]h4))", 1),       # eine der beiden Damen genuegt
+        ("(match (position Bb5 pa6))", 1),
+        ("(match (position Nf3 pe5))", 1),
+        ("(match (position K))", 3),
+        ("(match (position .e2))", 1),
+        ("(match (position :btm Pd4))", 1),
+        ("(match (position Ka1) (position K))", 0),
+        # verschachtelte Stellungslisten
+        ("(match (position :and ((position :check) (position qh4))))", 1),
+        ("(match (position :or ((position Bb5) (position Pd4))))", 2),
+        ("(match (position :not (position K)))", 0),
+        ("(match (position :sequence ((position Pe4) (position pe5))))", 1),
+        ("(match (position :gappedsequence ((position Pe4) (position :mate))))", 0),
+    )
+
+    FEHLER = (
+        ("(match :bogus 1)", "Invalid_Keyword"),
+        ("(match", "Right_Parenthesis_Expected"),
+        ("(match (position X))", "Invalid_Designator"),
+        ('(match :player "")', "Pattern_Expected"),
+        ("(match :startposition 5000)", "Invalid_IDN"),
+        # nicht ausgefuehrt: geordnete Absage statt stiller Uebergehung
+        # (Transformationen) bzw. Zusicherung, die das Programm beendete (:forany)
+        ("(match (position :flipcolor Ka1))", "Keyword_Not_Implemented"),
+        ("(match (position :accumulate x))", "Keyword_Not_Implemented"),
+        ("(match :forany x [Qq] (position $x[h4]))", "Keyword_Not_Implemented"),
+    )
+
+    @classmethod
+    def setUpClass(cls):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        cls.pgn = os.path.join(INSTANZ.heim, "cql.pgn")
+        with open(cls.pgn, "w", encoding="utf-8") as f:
+            f.write(PROBE_PGN + "\n" + NARR_PGN)
+        cls.ziel = os.path.join(INSTANZ.heim, "cql.sci")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        INSTANZ.frage("::scidc::db::new {%s} Normal 0" % cls.ziel)
+        INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (cls.ziel, cls.ziel))
+        INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                      % (cls.ziel, cls.pgn))
+
+    @classmethod
+    def tearDownClass(cls):
+        INSTANZ.roh("::scidc::db::close {%s}" % cls.ziel)
+
+    def suche(self, abfrage):
+        return INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}" % (self.ziel, abfrage))
+
+    def test_drei_partien(self):
+        self.assertEqual(INSTANZ.frage(
+            "::scidc::db::count games {%s} Normal" % self.ziel), "3")
+
+    def test_treffer(self):
+        for abfrage, soll in self.TREFFER:
+            with self.subTest(abfrage=abfrage):
+                gut, text = self.suche(abfrage)
+                self.assertTrue(gut, text)
+                self.assertEqual(text, str(soll))
+                # die Zahl ist die des Filters, nicht nur eine Rueckmeldung
+                self.assertEqual(INSTANZ.frage(
+                    "::scidc::view::count games {%s} Normal 0" % self.ziel), str(soll))
+
+    def test_fehler(self):
+        for abfrage, name in self.FEHLER:
+            with self.subTest(abfrage=abfrage):
+                gut, text = self.suche(abfrage)
+                self.assertFalse(gut, text)
+                self.assertIn("CQL %s at " % name, text)
+
+    def test_programm_lebt(self):
+        """Nach allen Abfragen antwortet die Instanz noch -- :and/:or/:sequence
+        dereferenzierten bis 26.12.12 einen Nullzeiger, :forany beendete sie."""
+        self.suche("(match :forany x [Qq] (position $x[h4]))")
+        self.suche("(match (position :and ((position :check) (position qh4))))")
+        self.assertEqual(INSTANZ.frage("expr {1 + 1}"), "2")
 
 
 class TestVollbild(unittest.TestCase):

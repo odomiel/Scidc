@@ -919,12 +919,15 @@ same<E>(cql::Board const& pos, db::Board const& p1, db::Board const& p2)
 }
 
 
+// Eine Figurenangabe trifft, wenn *eine* ihrer Figuren auf einem der Felder
+// steht -- wie count/find hier und die allgemeine Vergleichsfunktion. Bis
+// 26.12.12 stand bei match "&&": "[Qq]h4" verlangte beide Damen auf h4.
 #define DEFUN(P1,P2)                                                                 \
 	template <>                                                                       \
 	inline bool                                                                       \
 	match<P1|P2>(cql::Board const& pos, db::Board const& board)                       \
 	{                                                                                 \
-		return match<P1>(pos, board) && match<P2>(pos, board);                         \
+		return match<P1>(pos, board) || match<P2>(pos, board);                         \
 	}                                                                                 \
 	template <>                                                                       \
 	inline unsigned                                                                   \
@@ -1102,10 +1105,13 @@ getFuncs(cql::Board const& pos,
 	if ((wb+bb) == 2 && (wk|wq|wr|wn|wp|bk|bq|br|bn|bp) == 0) RETURN(WB|BB);
 	if ((wn+bn) == 2 && (wk|wq|wr|wb|wp|bk|bq|br|bb|bp) == 0) RETURN(WN|BN);
 	if ((wp+bp) == 2 && (wk|wq|wr|wb|wn|bk|bq|br|bb|bn) == 0) RETURN(WP|BP);
-	if ((wi+bi) == 2 && (wk|wq|wr|wp   |bk|wq|wr|bp   ) == 0) RETURN(WI|BI);
+	if ((wi+bi) == 2 && (wk|wq|wr|wp   |bk|bq|br|bp   ) == 0) RETURN(WI|BI);
 	if ((wm+bm) == 2 && (wk|wb|wn|wp   |bk|bb|bn|bp   ) == 0) RETURN(WM|BM);
 
-	if (wa & !ba)
+	// nur weisse Figuren (bis 26.12.12 "wa & !ba": mit dem "if (wa)" darunter
+	// waren alle Zweige fuer einzelne Figurenarten unerreichbar); mit leeren
+	// Feldern nimmt die allgemeine Vergleichsfunktion
+	if ((bk|bq|br|bb|bn|bp) == 0 && !pos.empty)
 	{
 		if (wa) RETURN(WA);
 
@@ -1165,7 +1171,8 @@ getFuncs(cql::Board const& pos,
 		if ((wk+wq+wb+wp) == 4 && (wr == 0)) RETURN(WK|WQ|WB|WP);
 	}
 
-	if (ba && !wa)
+	// nur schwarze Figuren
+	if ((wk|wq|wr|wb|wn|wp) == 0 && !pos.empty)
 	{
 		if (ba) RETURN(BA);
 
@@ -1677,11 +1684,17 @@ Designator::flipcolor()
 char const*
 Designator::parse(char const* s, Error& error)
 {
-	char const* p = s;
-	char const* q = s;
+	// Figurenteil [p, q), danach die Feldangabe ab t. Bis 26.12.12 begann die
+	// Feldangabe wieder bei s -- "Qh4" wurde als Feld "Q" gelesen und
+	// abgewiesen --, und in "[...]" fiel das letzte Zeichen weg.
+	char const* p;
+	char const* q;
+	char const* t;
 
-	if (*q == '[')
+	if (*s == '[')
 	{
+		p = q = s + 1;
+
 		for ( ; *q != ']'; ++q)
 		{
 			if (*q == '\0')
@@ -1691,41 +1704,39 @@ Designator::parse(char const* s, Error& error)
 			}
 		}
 
-		++p;
-		--q;
-
 		if (p == q)
 		{
 			error = Empty_Piece_Designator;
 			return s;
 		}
+
+		t = q + 1;
 	}
 	else
 	{
-		++q;
+		p = s;
+		q = t = s + 1;
 	}
 
 	uint64_t squares = 0;
 
-	char const* t = s;
-
 	if (*t == '[')
 	{
+		if (t[1] == ']')
+		{
+			error = Invalid_Square_Designator;	// parseSequence verlangt ein Feld
+			return t;
+		}
+
 		t = parseSequence(t + 1, error, squares);
+
+		if (error != No_Error)
+			return t;
 
 		if (*t != ']')
 		{
-			for ( ; *t != ']'; ++t)
-			{
-				if (*t == '\0')
-				{
-					error = Unmatched_Bracket;
-					return s;
-				}
-			}
-
-			if (t[-1] == '[')
-				squares = 0;
+			error = Invalid_Square_Designator;
+			return t;
 		}
 
 		s = t + 1;
@@ -1740,6 +1751,7 @@ Designator::parse(char const* s, Error& error)
 	else if (::isDelim(*t))
 	{
 		squares = ~uint64_t(0);
+		s = t;	// bis 26.12.12 blieb s am Figurenzeichen stehen
 	}
 	else
 	{
@@ -1818,9 +1830,17 @@ Designator::parse(char const* s, Error& error)
 					m_board.pieces[i].pawns		|= squares;
 				}
 				break;
+
+			default:
+				error = Invalid_Designator;
+				return p;
 		}
 	}
 
+	// Vergleichsfunktionen waehlen und "any" fuellen. Bis 26.12.12 rief das
+	// niemand auf: jede Figurenangabe verglich mit leeren Brettmasken und
+	// traf nie -- "(position K)" fand keine einzige Partie.
+	finish();
 	return s;
 }
 

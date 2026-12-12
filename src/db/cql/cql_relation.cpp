@@ -122,7 +122,8 @@ Relation::parseChangeSideToMove(char const* s, Error& error)
 char const*
 Relation::parseFlip(char const* s, Error& error)
 {
-	// TODO
+	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -138,7 +139,8 @@ Relation::parseIgnoreSideToMove(char const* s, Error& error)
 char const*
 Relation::parseMissingPieceCount(char const* s, Error& error)
 {
-	// TODO
+	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -146,7 +148,8 @@ Relation::parseMissingPieceCount(char const* s, Error& error)
 char const*
 Relation::parseNewPieceCount(char const* s, Error& error)
 {
-	// TODO
+	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -154,7 +157,8 @@ Relation::parseNewPieceCount(char const* s, Error& error)
 char const*
 Relation::parseOriginalDifferentCount(char const* s, Error& error)
 {
-	// TODO
+	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -162,7 +166,8 @@ Relation::parseOriginalDifferentCount(char const* s, Error& error)
 char const*
 Relation::parseOriginalSameCount(char const* s, Error& error)
 {
-	// TODO
+	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -170,7 +175,8 @@ Relation::parseOriginalSameCount(char const* s, Error& error)
 char const*
 Relation::parsePattern(char const* s, Error& error)
 {
-	// TODO
+	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -186,7 +192,8 @@ Relation::parseSameSideToMove(char const* s, Error& error)
 char const*
 Relation::parseShift(char const* s, Error& error)
 {
-	// TODO
+	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
+	error = Keyword_Not_Implemented;
 	return s;
 }
 

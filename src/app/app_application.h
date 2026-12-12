@@ -46,6 +46,7 @@
 
 namespace util { class Progress; }
 namespace util { class PipedProgress; }
+namespace cql { class Match; }
 
 namespace mstl { class ostream; }
 namespace mstl { class string; }
@@ -371,6 +372,7 @@ public:
 	void endTrialMode();
 
 	void searchGames(Cursor& cursor, db::Query const& query, unsigned view = 0, unsigned filter = None);
+	unsigned searchGames(Cursor& cursor, cql::Match& match, unsigned view = 0);
 	void recode(Cursor& cursor, mstl::string const& encoding, util::Progress& progress);
 	void finalize();
 

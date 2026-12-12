@@ -6,6 +6,41 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 > mit der neuen Versionsnummer ergänzen – analog zum Versions-Bump in den drei Versionsdateien.
 > Reine Housekeeping-Commits ohne `bN` müssen nicht eingetragen werden.
 
+## 26.12.12
+
+- **b1** – Paket 29. **CQL-Suche erreichbar.** Die CQL-Maschine (`src/db/cql/`, rund 8800 Zeilen
+  aus Scidb r1531) war nie aufrufbar: kein Brückenbefehl, keine Oberfläche, und ein Teil wurde nicht
+  einmal gebunden. Neu ist **`::scidc::view::cql <db> ?<variante>? <ansicht> <abfrage>`**: setzt den
+  Filter der Ansicht auf die Treffer und liefert ihre Zahl, bei einem Fehler `CQL <Name> at <Stelle>`
+  (`View::searchGames`, `Application::searchGames`; gesucht wird in Spielinfo und Hauptvariante).
+  Beim ersten Ausführen kamen der Reihe nach zutage:
+  **Binden** – `cql_piece_type_designator.cpp` fehlte in `src/db/Makefile`, und `logical::And/Or`
+  stand in `cql_match.cpp` und `cql_position.cpp` verschieden im selben Namensraum (ODR-Verstoß).
+  **Parser** – `match` wurde an der Klammer statt dahinter gesucht, mit einem Leser, der `:` davor
+  verlangt (*jede* Abfrage: `Keyword_Match_Expected at 0`); `(position …)` auf oberster Ebene ließ
+  den Lesezeiger stehen (Endlosschleife) und rief `finish()` nicht; `:position` nahm nur
+  **fehlerhafte** Listen auf; `Position::parse` las über die eigene Klammer hinaus; `:and`/`:or`/
+  `:sequence`/`:not`/`:cut` prüften das Wort `position` mit verwechselten Zeigern – jetzt eine
+  Klammerregel über `openPosition`. Zwei Schlüsseltabellen waren für die Binärsuche falsch sortiert
+  (`positionnumber`, `cut`), `whitedeatchyear` hieß so.
+  **Figurenangaben** – die Feldangabe begann wieder beim Figurenzeichen (`Qh4` war ungültig), in
+  `[…]` fiel das letzte Zeichen weg, `finish()` rief niemand auf (jede Angabe verglich gegen leere
+  Masken und traf nie), `[Qq]` verlangte **beide** Damen (`&&` statt `||`), und in `getFuncs`
+  waren die Zweige für einzelne Figurenarten unerreichbar.
+  **Absturz** – `pushBack()` legte bei `:and`/`:or`/`:sequence` einen Nullzeiger ab und
+  dereferenzierte ihn; `:forany` und `:language` waren Zusicherungen, die das Programm beendeten.
+  **Falsche Treffer** – der Trefferzähler verschachtelter Listen wurde je Partie nie
+  zurückgesetzt: ein Treffer in Partie 1 galt für alle folgenden (neu: `board::Match::reset`).
+  **Spielinfo** – `"Muster"` blieb am Anführungszeichen hängen (`Pattern_Expected`), ein Wort ohne
+  Anführungszeichen ist wie in der Hilfe eine Teilkette ohne Groß/Klein; dafür rechnete
+  `mstl::match_ignore_case` hinter `*` wieder mit Groß/Klein. `:startposition` (so heißt der
+  Schlüssel in der Hilfe) war nicht eingetragen, und jede positive Nummer galt als ungültig.
+  **Nicht ausgeführt** sind 17 Schlüssel und alle Transformationen (`:flip*`, `:shift*`): sie melden
+  jetzt `Keyword_Not_Implemented`, statt still übergangen zu werden – `finish()` hätte eine
+  Stellungsliste flach kopiert und doppelt freigegeben. Ein Suchdialog folgt in einem eigenen Paket.
+  Lage 3: `TestCql` (24 Treffer- und 8 Fehlerfälle; Gegenprobe ohne Rücksetzer und ohne den
+  Abgleich-Fix: sechs Fehlschläge, darunter `:or` 3 statt 2 und `:sequence` 3 statt 1).
+
 ## 26.12.09
 
 - **b9** – Paket 28. **Lage abgedockter Fenster** (`twm.tcl`): gemerkt wird die Lage des

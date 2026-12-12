@@ -104,6 +104,10 @@ operator<(mstl::string const& lhs, PosPair const& rhs)
 } // namespace mstl
 
 
+// Unbenannter Namensraum: cql_match.cpp definiert eigene logical::And/Or mit
+// anderem Aufbau. Bis 26.12.12 lagen beide im selben Namensraum (ODR-Verstoss);
+// es fiel erst auf, als CQL tatsaechlich gebunden wurde.
+namespace {
 namespace logical {
 
 struct Match : virtual public cql::move::Match, virtual public cql::board::Match
@@ -116,8 +120,15 @@ struct Match : virtual public cql::move::Match, virtual public cql::board::Match
 
 	Position& pushBack()
 	{
-		m_list.push_back();
+		// bis 26.12.12 "push_back()": ein Nullzeiger, sofort dereferenziert
+		m_list.push_back(new Position);
 		return *m_list.back();
+	}
+
+	void reset() override
+	{
+		for (PositionList::iterator i = m_list.begin(); i != m_list.end(); ++i)
+			(*i)->reset();
 	}
 
 	PositionList m_list;
@@ -194,12 +205,42 @@ struct Or : public Match
 };
 
 } // namespace logical
+} // namespace
 
 
 static bool
 isDelim(char c)
 {
 	return isspace(c) || c == '\0' || c == '(' || c == ')' || c == ';';
+}
+
+
+// Erwartet "(position" an s und liefert die Stelle nach dem Wort. Klammer-
+// regel seit 26.12.12: Position::parse beginnt nach dem Wort "position" und
+// endet hinter der eigenen schliessenden Klammer. Bis dahin pruefte jede
+// Stelle anders (und falsch: "t - s != 8" mit t hinter der Klammer), und
+// Position::parse las ueber die eigene Klammer hinaus.
+static char const*
+openPosition(char const* s, cql::error::Type& error)
+{
+	if (*s != '(')
+	{
+		error = cql::error::Keyword_Position_Expected;
+		return s;
+	}
+
+	char const* t = s + 1;
+
+	while (isspace(*t))
+		++t;
+
+	if (::strncmp(t, "position", 8) != 0 || !isDelim(t[8]))
+	{
+		error = cql::error::Keyword_Position_Expected;
+		return s;
+	}
+
+	return t + 8;
 }
 
 
@@ -262,19 +303,14 @@ parseSequence(cql::board::GappedSequence& seq, Match& match, char const* s, erro
 		return s;
 	}
 
-	char const* t = ::skipToDelim(::skipSpaces(s + 1));
-
-	if (t - s != 8 || ::strncmp(s, "position", 8) != 0)
-	{
-		error = Keyword_Position_Expected;
-		return s;
-	}
-
-	s = ::skipSpaces(t);
-
 	do
 	{
-		s = seq.pushBack().parse(match, s, error);
+		char const* t = ::openPosition(s, error);
+
+		if (error != No_Error)
+			return s;
+
+		s = seq.pushBack().parse(match, t, error);
 
 		if (error != No_Error)
 			return s;
@@ -289,7 +325,7 @@ parseSequence(cql::board::GappedSequence& seq, Match& match, char const* s, erro
 	}
 	while (*s != ')');
 
-	return s;
+	return s + 1;
 }
 
 
@@ -481,7 +517,8 @@ Position::toggleNot()
 char const*
 Position::parseAccumulate(Match& match, char const* s, Error& error)
 {
-	// TODO
+	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -503,21 +540,16 @@ Position::parseAnd(Match& match, char const* s, Error& error)
 		return s;
 	}
 
-	char const* t = ::skipToDelim(::skipSpaces(s + 1));
-
-	if (t - s != 8 || ::strncmp(s, "position", 8) != 0)
-	{
-		error = Keyword_Position_Expected;
-		return s;
-	}
-
-	s = ::skipSpaces(t);
-
 	mstl::auto_ptr<logical::And> list(new logical::And);
 
 	do
 	{
-		s = list->pushBack().parse(match, s, error);
+		char const* t = ::openPosition(s, error);
+
+		if (error != No_Error)
+			return s;
+
+		s = list->pushBack().parse(match, t, error);
 
 		if (error != No_Error)
 			return s;
@@ -649,6 +681,11 @@ Position::parseCut(Match& match, char const* s, Error& error)
 	if (*t == '(')
 	{
 		mstl::auto_ptr<Position> pos(new Position);
+
+		t = ::openPosition(t, error);
+
+		if (error != No_Error)
+			return t;
 
 		s = pos->parse(match, t, error);
 		pos->m_cutFunc = CutFunc(&Match::cut, &match);
@@ -791,7 +828,8 @@ Position::parseEndGame(Match& match, char const* s, Error& error)
 char const*
 Position::parseEndmost(Match& match, char const* s, Error& error)
 {
-	// TODO
+	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -882,8 +920,8 @@ Position::parseEvaluation(Match& match, char const* s, Error& error)
 char const*
 Position::parseExclude(Match& match, char const* s, Error& error)
 {
-	// TODO
-	match.m_isStandard = false;
+	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -962,7 +1000,9 @@ Position::parseFiftyMoveRule(Match& match, char const* s, Error& error)
 char const*
 Position::parseFlipColor(Match& match, char const* s, Error& error)
 {
-	m_transformations |= Flip_Color;
+	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
+	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -970,7 +1010,9 @@ Position::parseFlipColor(Match& match, char const* s, Error& error)
 char const*
 Position::parseFlipDiagonal(Match& match, char const* s, Error& error)
 {
-	m_transformations |= Flip_Diagonal;
+	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
+	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -978,7 +1020,9 @@ Position::parseFlipDiagonal(Match& match, char const* s, Error& error)
 char const*
 Position::parseFlipDihedral(Match& match, char const* s, Error& error)
 {
-	m_transformations |= Flip;
+	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
+	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -986,7 +1030,9 @@ Position::parseFlipDihedral(Match& match, char const* s, Error& error)
 char const*
 Position::parseFlipHorizontal(Match& match, char const* s, Error& error)
 {
-	m_transformations |= Flip_Horizontal;
+	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
+	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -994,7 +1040,9 @@ Position::parseFlipHorizontal(Match& match, char const* s, Error& error)
 char const*
 Position::parseFlipOffDiagonal(Match& match, char const* s, Error& error)
 {
-	m_transformations |= Flip_Off_Diagonal;
+	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
+	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -1002,7 +1050,9 @@ Position::parseFlipOffDiagonal(Match& match, char const* s, Error& error)
 char const*
 Position::parseFlipVertical(Match& match, char const* s, Error& error)
 {
-	m_transformations |= Flip_Vertical;
+	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
+	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -1010,7 +1060,8 @@ Position::parseFlipVertical(Match& match, char const* s, Error& error)
 char const*
 Position::parseFollowing(Match& match, char const* s, Error& error)
 {
-	// TODO
+	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -1036,7 +1087,7 @@ char const*
 Position::parseGappedSequence(Match& match, char const* s, Error& error)
 {
 	mstl::auto_ptr<cql::board::GappedSequence> seq(new cql::board::GappedSequence);
-	::parseSequence(*seq, match, s, error);
+	s = ::parseSequence(*seq, match, s, error);
 	if (error == No_Error)
 		m_boardMatchList.push_back(seq.release());
 	match.m_sections |= Match::Section_Positions;
@@ -1086,9 +1137,8 @@ Position::parseInitial(Match& match, char const* s, Error& error)
 char const*
 Position::parseInside(Match& match, char const* s, Error& error)
 {
-	// TODO
-	match.m_isStandard = false;
-	match.m_sections |= Match::Section_Positions;
+	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -1395,6 +1445,11 @@ Position::parseNot(Match& match, char const* s, Error& error)
 	{
 		mstl::auto_ptr<Position> pos(new Position);
 
+		t = ::openPosition(t, error);
+
+		if (error != No_Error)
+			return t;
+
 		s = pos->parse(match, t, error);
 		pos->toggleNot();
 
@@ -1429,21 +1484,16 @@ Position::parseOr(Match& match, char const* s, Error& error)
 		return s;
 	}
 
-	char const* t = ::skipToDelim(::skipSpaces(s + 1));
-
-	if (t - s != 8 || ::strncmp(s, "position", 8) != 0)
-	{
-		error = Keyword_Position_Expected;
-		return s;
-	}
-
-	s = ::skipSpaces(t);
-
 	mstl::auto_ptr<logical::Or> list(new logical::Or);
 
 	do
 	{
-		s = list->pushBack().parse(match, s, error);
+		char const* t = ::openPosition(s, error);
+
+		if (error != No_Error)
+			return s;
+
+		s = list->pushBack().parse(match, t, error);
 
 		if (error != No_Error)
 			return s;
@@ -1536,7 +1586,8 @@ Position::parsePowerDifference(Match& match, char const* s, Error& error)
 char const*
 Position::parsePreceding(Match& match, char const* s, Error& error)
 {
-	// TODO
+	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -1544,7 +1595,8 @@ Position::parsePreceding(Match& match, char const* s, Error& error)
 char const*
 Position::parsePreTransformMatchCount(Match& match, char const* s, Error& error)
 {
-	// TODO
+	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -1691,8 +1743,8 @@ Position::parseRepetition(Match& match, char const* s, Error& error)
 char const*
 Position::parseReset(Match& match, char const* s, Error& error)
 {
-	// TODO
-	match.m_isStandard = false;
+	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -1708,17 +1760,19 @@ char const*
 Position::parseSequence(Match& match, char const* s, Error& error)
 {
 	mstl::auto_ptr<cql::board::Sequence> seq(new cql::board::Sequence);
-	::parseSequence(*seq, match, s, error);
+	s = ::parseSequence(*seq, match, s, error);
 	if (error == No_Error)
 		m_boardMatchList.push_back(seq.release());
-	return s + 1;
+	return s;
 }
 
 
 char const*
 Position::parseShift(Match& match, char const* s, Error& error)
 {
-	m_transformations |= Shift;
+	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
+	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -1726,7 +1780,9 @@ Position::parseShift(Match& match, char const* s, Error& error)
 char const*
 Position::parseShiftDiagonal(Match& match, char const* s, Error& error)
 {
-	m_transformations |= Shift_Diagonal;
+	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
+	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -1734,7 +1790,9 @@ Position::parseShiftDiagonal(Match& match, char const* s, Error& error)
 char const*
 Position::parseShiftHorizontal(Match& match, char const* s, Error& error)
 {
-	m_transformations |= Shift_Horizontal;
+	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
+	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -1742,7 +1800,9 @@ Position::parseShiftHorizontal(Match& match, char const* s, Error& error)
 char const*
 Position::parseShiftMainDiagonal(Match& match, char const* s, Error& error)
 {
-	m_transformations |= Shift_Main_Diagonal;
+	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
+	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -1750,7 +1810,9 @@ Position::parseShiftMainDiagonal(Match& match, char const* s, Error& error)
 char const*
 Position::parseShiftOffDiagonal(Match& match, char const* s, Error& error)
 {
-	m_transformations |= Shift_Off_Diagonal;
+	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
+	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -1758,7 +1820,9 @@ Position::parseShiftOffDiagonal(Match& match, char const* s, Error& error)
 char const*
 Position::parseShiftVertical(Match& match, char const* s, Error& error)
 {
-	m_transformations |= Shift_Vertical;
+	// Transformationen sind nicht ausgefuehrt (finish() kopierte nur flach
+	// und haette doppelt freigegeben); bis 26.12.12 still uebergangen
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -1778,7 +1842,8 @@ Position::parseStalemate(Match& match, char const* s, Error& error)
 char const*
 Position::parseSumRange(Match& match, char const* s, Error& error)
 {
-	// TODO
+	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -1786,8 +1851,8 @@ Position::parseSumRange(Match& match, char const* s, Error& error)
 char const*
 Position::parseTagMatch(Match& match, char const* s, Error& error)
 {
-	// TODO
-	match.m_sections |= Match::Section_Positions;
+	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -1889,10 +1954,11 @@ Position::parse(Match& match, char const* s, Error& error)
  		Pair("blackrating",					&Position::parseBlackRating),
 		Pair("btm",								&Position::parseBlackToMove),
 		Pair("castling",						&Position::parseCastling),
-		Pair("cut",								&Position::parseCut),
 		Pair("check",							&Position::parseCheck),
 		Pair("checkcount",					&Position::parseCheckCount),
 		Pair("contactcheck",					&Position::parseContactCheck),
+		// bis 26.12.12 vor "check": die Tabelle wird binaer durchsucht
+		Pair("cut",								&Position::parseCut),
 		Pair("doublecheck",					&Position::parseDoubleCheck),
 	 	Pair("elo",								&Position::parseElo),
 		Pair("endgame",						&Position::parseEndGame),
@@ -1979,17 +2045,25 @@ Position::parse(Match& match, char const* s, Error& error)
 
 	error = No_Error;
 
-	do
+	for (;;)
 	{
 		match.m_isStandard = true;
 		s = ::skipSpaces(s);
 
 		if (*s == ')')
 		{
-			// empty position: match all
-			s = ::skipSpaces(s + 1);
+			// Ende der eigenen Liste; eine leere Liste trifft jede Stellung
+			s += 1;
+			break;
 		}
-		else if (*s == ':')
+
+		if (*s == '\0')
+		{
+			error = Right_Parenthesis_Expected;
+			return s;
+		}
+
+		if (*s == ':')
 		{
 			mstl::string key(s + 1, ::lengthOfKeyword(s + 1));
 			Pair const* p = mstl::binary_search(Trampolin, Trampolin + U_NUMBER_OF(Trampolin), key);
@@ -2010,15 +2084,16 @@ Position::parse(Match& match, char const* s, Error& error)
 
 			s = ::skipSpaces(t);
 		}
-		else if (*s)
+		else
 		{
 			Designator designator;
 			s = designator.parse(s, error);
-			if (error == No_Error)
-				m_designators->add(designator);
+			if (error != No_Error)
+				return s;
+			m_designators->add(designator);
+			match.m_sections |= Match::Section_Positions;
 		}
 	}
-	while (*s && error == No_Error);
 
 	if (!match.m_ranges.empty())
 		match.m_isStandard = false;
@@ -2040,6 +2115,9 @@ Position::reset()
 
 	for ( ; i != e; ++i)
 		(*i)->reset();
+
+	for (BoardMatchList::iterator k = m_boardMatchList.begin(); k != m_boardMatchList.end(); ++k)
+		(*k)->reset();
 }
 
 

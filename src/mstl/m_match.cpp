@@ -151,9 +151,10 @@ match_ignore_case(char const* pattern, char const* s, char const* e)
 				if (pattern[1] == '\0')
 					return true;
 
+				// bis 26.12.12 "match": hinter einem "*" galt Gross/Klein wieder
 				for ( ; s < e; ++s)
 				{
-					if (match(pattern + 1, s, e))
+					if (match_ignore_case(pattern + 1, s, e))
 						return true;
 				}
 				return false;

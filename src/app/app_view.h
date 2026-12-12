@@ -39,6 +39,7 @@
 #include "m_utility.h"
 
 namespace util { class Progress; }
+namespace cql { class Match; }
 namespace util { class Pattern; }
 namespace mstl { template <typename T, typename U> class map; }
 
@@ -183,6 +184,10 @@ public:
 	void updateSelector(db::table::Type type);
 	/// Do a search for games (modifies the filter).
 	void searchGames(db::Query const& query);
+	/// Do a CQL search for games (replaces the filter). Returns the number of
+	/// matching games. The match must be parsed, and must not contain a
+	/// comment section.
+	unsigned searchGames(cql::Match& match);
 	/// Set table filter according to game filter.
 	void filterOnGames(db::table::Type type);
 

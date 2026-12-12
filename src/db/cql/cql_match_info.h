@@ -54,13 +54,14 @@ class Annotator : public Match
 {
 public:
 
-	Annotator(char const* s, char const* e);
+	Annotator(char const* s, char const* e, bool ignoreCase);
 
 	bool match(GameInfo const& info, Variant variant, unsigned gameNumber) override;
 
 private:
 
 	mstl::pattern m_pattern;
+	bool m_ignoreCase;
 };
 
 
@@ -68,7 +69,7 @@ class Player : public Match
 {
 public:
 
-	Player(char const* s, char const* e, unsigned colors);
+	Player(char const* s, char const* e, unsigned colors, bool ignoreCase);
 
 	mstl::pattern const& pattern() const;
 
@@ -78,6 +79,7 @@ private:
 
 	mstl::pattern	m_pattern;
 	unsigned			m_colors;
+	bool				m_ignoreCase;
 };
 
 
@@ -85,13 +87,14 @@ class Event : public Match
 {
 public:
 
-	Event(char const* s, char const* e);
+	Event(char const* s, char const* e, bool ignoreCase);
 
 	bool match(GameInfo const& info, Variant variant, unsigned gameNumber) override;
 
 private:
 
 	mstl::pattern m_pattern;
+	bool m_ignoreCase;
 };
 
 
@@ -99,13 +102,14 @@ class Site : public Match
 {
 public:
 
-	Site(char const* s, char const* e);
+	Site(char const* s, char const* e, bool ignoreCase);
 
 	bool match(GameInfo const& info, Variant variant, unsigned gameNumber) override;
 
 private:
 
 	mstl::pattern m_pattern;
+	bool m_ignoreCase;
 };
 
 

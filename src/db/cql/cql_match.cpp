@@ -97,6 +97,10 @@ public:
 };
 
 
+// Unbenannter Namensraum: cql_position.cpp definiert eigene logical::And/Or mit
+// anderem Aufbau. Bis 26.12.12 lagen beide im selben Namensraum (ODR-Verstoss);
+// es fiel erst auf, als CQL tatsaechlich gebunden wurde.
+namespace {
 namespace logical {
 
 struct And : public Match::Logical
@@ -163,6 +167,7 @@ struct Or : public Match::Logical
 };
 
 } // namespace logical
+} // namespace
 
 
 namespace mstl {
@@ -221,25 +226,42 @@ skipSpaces(char const* s)
 }
 
 
+// Liest das Argument der Namensschluessel (:player, :event, ...). "..." ist
+// ein Muster (Pattern-Matching), ein Wort ohne Anfuehrungszeichen eine
+// Teilzeichenkette ohne Gross/Klein -- so beschreibt es die Hilfe. Liefert 0
+// bei fehlendem Argument. Bis 26.12.12 hiess das skipPattern: es blieb am
+// oeffnenden Anfuehrungszeichen stehen (jedes Muster: Pattern_Expected), das
+// Muster begann vor den Leerzeichen, und ein Wort musste vollstaendig passen.
 static char const*
-skipPattern(char const* s)
+readPattern(char const* s, mstl::string& pattern, bool& ignoreCase)
 {
 	s = skipSpaces(s);
 
 	if (*s == '"')
 	{
-		while (*s && *s != '\n' && *s != '"')
-			++s;
+		char const* t = s + 1;
 
-		if (*s != '"')
+		while (*t && *t != '\n' && *t != '"')
+			++t;
+
+		if (*t != '"' || t == s + 1)
 			return 0;
-	}
-	else
-	{
-		s = skipToDelim(s);
+
+		pattern.assign(s + 1, t - s - 1);
+		ignoreCase = false;
+		return t + 1;
 	}
 
-	return s;
+	char const* t = skipToDelim(s);
+
+	if (t == s)
+		return 0;
+
+	pattern.assign("*", 1);
+	pattern.append(s, t - s);
+	pattern.append("*", 1);
+	ignoreCase = true;
+	return t;
 }
 
 
@@ -652,15 +674,17 @@ Match::parseAnd(char const* s, Error& error)
 char const*
 Match::parseAnnotator(char const* s, Error& error)
 {
-	char const* t = ::skipPattern(s);
+	mstl::string pattern;
+	bool ignoreCase;
+	char const* t = ::readPattern(s, pattern, ignoreCase);
 
-	if (s == 0 || s == t)
+	if (t == 0)
 	{
 		error = Pattern_Expected;
 		return s;
 	}
 
-	m_matchGameInfoList.push_back(new info::Annotator(s, t));
+	m_matchGameInfoList.push_back(new info::Annotator(pattern.begin(), pattern.end(), ignoreCase));
 	m_isStandard = false;
 	m_sections |= Section_GameInfo;
 	return t;
@@ -782,15 +806,17 @@ Match::parseBlackIsHuman(char const* s, Error& error)
 char const*
 Match::parseBlackPlayer(char const* s, Error& error)
 {
-	char const* t = ::skipPattern(s);
+	mstl::string pattern;
+	bool ignoreCase;
+	char const* t = ::readPattern(s, pattern, ignoreCase);
 
-	if (s == 0 || s == t)
+	if (t == 0)
 	{
 		error = Pattern_Expected;
 		return s;
 	}
 
-	m_matchGameInfoList.push_back(new info::Player(s, t, 1 << Black));
+	m_matchGameInfoList.push_back(new info::Player(pattern.begin(), pattern.end(), 1 << Black, ignoreCase));
 	m_isStandard = false;
 	m_sections |= Section_GameInfo;
 	return t;
@@ -982,15 +1008,17 @@ Match::parseElo(char const* s, Error& error)
 char const*
 Match::parseEvent(char const* s, Error& error)
 {
-	char const* t = ::skipPattern(s);
+	mstl::string pattern;
+	bool ignoreCase;
+	char const* t = ::readPattern(s, pattern, ignoreCase);
 
-	if (s == 0 || s == t)
+	if (t == 0)
 	{
 		error = Pattern_Expected;
 		return s;
 	}
 
-	m_matchGameInfoList.push_back(new info::Event(s, t));
+	m_matchGameInfoList.push_back(new info::Event(pattern.begin(), pattern.end(), ignoreCase));
 	m_isStandard = false;
 	m_sections |= Section_GameInfo;
 	return t;
@@ -1121,7 +1149,8 @@ Match::parseEventType(char const* s, Error& error)
 char const*
 Match::parseForAny(char const* s, Error& error)
 {
-	M_ASSERT(!"not yet implemented");
+	// bis 26.12.12 eine Zusicherung, die das Programm beendete
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -1318,8 +1347,8 @@ Match::parseIsShuffleChess(char const* s, Error& error)
 char const*
 Match::parseLanguage(char const* s, Error& error)
 {
-	M_ASSERT(!"not yet implemented");
-	m_isStandard = false;
+	// bis 26.12.12 eine Zusicherung, die das Programm beendete
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -1434,15 +1463,17 @@ Match::parsePgn(char const* s, Error& error)
 char const*
 Match::parsePlayer(char const* s, Error& error)
 {
-	char const* t = ::skipPattern(s);
+	mstl::string pattern;
+	bool ignoreCase;
+	char const* t = ::readPattern(s, pattern, ignoreCase);
 
-	if (s == 0 || s == t)
+	if (t == 0)
 	{
 		error = Pattern_Expected;
 		return s;
 	}
 
-	info::Player* match = new info::Player(s, t, 1 << White | 1 << Black);
+	info::Player* match = new info::Player(pattern.begin(), pattern.end(), 1 << White | 1 << Black, ignoreCase);
 
 	m_matchGameInfoList.push_back(match);
 
@@ -1477,7 +1508,7 @@ Match::parsePosition(char const* s, Error& error)
 	{
 		mstl::auto_ptr<Position> position(new Position);
 		s = position->parse(*this, s, error);
-		if (error != No_Error)
+		if (error == No_Error)	// bis 26.12.12 "!=": nur fehlerhafte Listen kamen hinzu
 		{
 			position->finish(*this);
 			addPosition(position.release());
@@ -1601,15 +1632,17 @@ Match::parseRound(char const* s, Error& error)
 char const*
 Match::parseSite(char const* s, Error& error)
 {
-	char const* t = ::skipPattern(s);
+	mstl::string pattern;
+	bool ignoreCase;
+	char const* t = ::readPattern(s, pattern, ignoreCase);
 
-	if (s == 0 || s == t)
+	if (t == 0)
 	{
 		error = Pattern_Expected;
 		return s;
 	}
 
-	m_matchGameInfoList.push_back(new info::Site(s, t));
+	m_matchGameInfoList.push_back(new info::Site(pattern.begin(), pattern.end(), ignoreCase));
 	m_isStandard = false;
 	m_sections |= Section_GameInfo;
 	return t;
@@ -1638,10 +1671,16 @@ Match::parseStartPosition(char const* s, Error& error)
 			{
 				positions.reset();
 			}
-			else if (-1 < idn || idn > 4*960)
+			else if (idn < 1 || idn > 4*960)
 			{
+				// bis 26.12.12 "-1 < idn": jede positive Nummer war ungueltig,
+				// und eine gueltige wurde nirgends eingetragen
 				error = Invalid_IDN;
 				return s;
+			}
+			else
+			{
+				positions.set(idn);
 			}
 		}
 		else if (::isalpha(*s))
@@ -1922,15 +1961,17 @@ Match::parseWhiteIsHuman(char const* s, Error& error)
 char const*
 Match::parseWhitePlayer(char const* s, Error& error)
 {
-	char const* t = ::skipPattern(s);
+	mstl::string pattern;
+	bool ignoreCase;
+	char const* t = ::readPattern(s, pattern, ignoreCase);
 
-	if (s == 0 || s == t)
+	if (t == 0)
 	{
 		error = Pattern_Expected;
 		return s;
 	}
 
-	m_matchGameInfoList.push_back(new info::Player(s, t, 1 << White));
+	m_matchGameInfoList.push_back(new info::Player(pattern.begin(), pattern.end(), 1 << White, ignoreCase));
 	m_isStandard = false;
 	m_sections |= Section_GameInfo;
 	return t;
@@ -2041,18 +2082,21 @@ Match::parse(char const* s, Error& error)
 		Pair("player",					&Match::parsePlayer),
 		Pair("plycount",				&Match::parsePlyCount),
 		Pair("position",				&Match::parsePosition),
+		// bis 26.12.12 hinter "site": die Tabelle wird binaer durchsucht
+		Pair("positionnumber",		&Match::parseStartPosition),
 		Pair("rating",					&Match::parseRating),
 		Pair("result",					&Match::parseResult),
 		Pair("round",					&Match::parseRound),
 		Pair("site",					&Match::parseSite),
-		Pair("positionnumber",		&Match::parseStartPosition),
+		// so heisst der Schluessel in der Hilfe; bis 26.12.12 nur "positionnumber"
+		Pair("startposition",		&Match::parseStartPosition),
 		Pair("termination",			&Match::parseTermination),
 		Pair("timemode",				&Match::parseTimeMode),
 		Pair("title",					&Match::parseTitle),
 		Pair("variant",				&Match::parseVariant),
 		Pair("whitebirthyear",		&Match::parseWhiteBirthYear),
 		Pair("whitecountry",			&Match::parseWhiteCountry),
-		Pair("whitedeatchyear",		&Match::parseWhiteDeathYear),
+		Pair("whitedeathyear",		&Match::parseWhiteDeathYear),	// bis 26.12.12 "whitedeatchyear"
 		Pair("whiteelo",				&Match::parseWhiteElo),
 		Pair("whitegender",			&Match::parseWhiteGender),
 		Pair("whiteiscomputer",		&Match::parseWhiteIsComputer),
@@ -2067,13 +2111,17 @@ Match::parse(char const* s, Error& error)
 
 	error = No_Error;
 
+	s = ::skipSpaces(s);
+
 	if (*s == '(')
 	{
-		s = ::skipSpaces(s);
+		// bis 26.12.12 wurde "match" an der Klammer gesucht, und das mit
+		// matchKeyword, das ein ":" davor verlangt -- keine Abfrage kam durch
+		s = ::skipSpaces(s + 1);
 
-		if (::matchKeyword(s, "match", 5))
+		if (::strncmp(s, "match", 5) == 0 && !::isalnum(s[5]))
 		{
-			s = ::skipSpaces(s + 6);
+			s = ::skipSpaces(s + 5);
 
 			while (*s == ':' || *s == '(')
 			{
@@ -2081,19 +2129,23 @@ Match::parse(char const* s, Error& error)
 				{
 					char const* t = ::skipSpaces(s + 1);
 
-					if (t - s != 8 || ::strncmp(s, "position", 8) != 0)
+					if (::strncmp(t, "position", 8) != 0 || ::isalnum(t[8]))
 					{
 						error = Keyword_Position_Expected;
 						return s;
 					}
 
 					mstl::auto_ptr<Position> position(new Position);
-					position->parse(*this, t, error);
+					// bis 26.12.12 blieb s stehen (Endlosschleife), und finish()
+					// fehlte -- anders als bei ":position"
+					s = position->parse(*this, t + 8, error);
 
 					if (error != No_Error)
 						return s;
 
+					position->finish(*this);
 					addPosition(position.release());
+					s = ::skipSpaces(s);
 				}
 				else
 				{
