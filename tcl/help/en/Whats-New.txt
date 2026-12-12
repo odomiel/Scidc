@@ -25,6 +25,7 @@ or fixed since the fork:</p>
 
 <ul style="padding: 5px;">
   <li class="space">CQL search can be executed for the first time, through a search dialog in the game list (button next to the magnifier in the &ldquo;Game Number&rdquo; toolbar) that reports errors and marks their position: game information, piece designators, mate/check, <code>:and</code>/<code>:or</code>/<code>:not</code>/<code>:sequence</code>; keywords that are not implemented yet, such as the transformations, say so explicitly</li>
+  <li class="space">CQL search: considerably more of the help examples now run (143 instead of 65 of 329), and none of them crashes or hangs the program any more &ndash; range specifiers such as <code>&gt;=2500</code>, <code>&lt;8</code>, <code>*</code>, <code>!</code> in front of a keyword, comments with <code>;</code>, ECO lists such as <code>B00-99,C00-99</code>, <code>:fen "&hellip;"</code>, castling rights and castling moves with a side, <code>:attackcount</code> and sub-lists of game information</li>
   <li class="space"><abbr>.si5</abbr> format: read, write, export and create new databases (support still under development)</li>
   <li class="space">Night Mode (dark mode): dark colour scheme for the entire user interface</li>
   <li class="space">Engine management with download dialog: six engines (Stockfish, Fairy-Stockfish, RubiChess, Stormphrax, Viridithas, Arasan) can be fetched straight from their original projects &ndash; with version, size, checksum and a check for newer releases; the former Sjeng engine is gone</li>

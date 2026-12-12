@@ -137,6 +137,10 @@ private:
 	void cut();
 
 	char const* parseAnd(char const* s, Error& error);
+	char const* parseBody(char const* s, Error& error);
+	char const* parseMatchList(char const* s, Error& error, bool isOr);
+	char const* parseSubMatch(char const* s, Error& error, Match& sub);
+	void negateLast(Match& sub);
 	char const* parseAnnotator(char const* s, Error& error);
 	char const* parseBirthYear(char const* s, Error& error);
 	char const* parseBlackBirthYear(char const* s, Error& error);

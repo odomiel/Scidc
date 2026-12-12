@@ -27,6 +27,7 @@
 #include "cql_match_info.h"
 
 #include "db_game_info.h"
+#include "db_player.h"
 
 #include "m_utility.h"
 
@@ -117,8 +118,13 @@ info::Date::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 bool
 info::Eco::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 {
-	db::Eco eco(info.eco(variant));
-	return m_min <= eco && eco <= m_max;
+	mstl::string eco(db::Eco(info.eco(variant)).asShortString());
+
+	if (eco.size() < 3)
+		return false;	// ohne ECO-Code
+
+	unsigned code = 100*(eco[0] - 'A') + 10*(eco[1] - '0') + (eco[2] - '0');
+	return m_min <= code && code <= m_max;
 }
 
 
@@ -382,7 +388,13 @@ BirthYear::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 	{
 		if (m_colors & (1 << i))
 		{
-			db::Date const& date = info.player(db::color::ID(i))->dateOfBirth();
+			// ohne Eintrag im Spielerlexikon kein Player (bis 26.12.12: Absturz)
+			db::Player const* player = info.player(db::color::ID(i));
+
+			if (!player)
+				continue;
+
+			db::Date const& date = player->dateOfBirth();
 
 			if (date && mstl::is_between(unsigned(date.year()), m_min, m_max))
 				return true;
@@ -402,14 +414,17 @@ DeathYear::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 	{
 		if (m_colors & (1 << i))
 		{
-			db::Date const& date = info.player(db::color::ID(i))->dateOfDeath();
+			// wie BirthYear: eine der Farben genuegt; bis 26.12.12 entschied die
+			// erste allein, und ohne Lexikoneintrag stuerzte das Programm ab
+			db::Player const* player = info.player(db::color::ID(i));
 
-			if (!date)
-				return false;
+			if (!player)
+				continue;
 
-			unsigned year = date.year();
+			db::Date const& date = player->dateOfDeath();
 
-			return m_min <= year && year <= m_max;
+			if (date && mstl::is_between(unsigned(date.year()), m_min, m_max))
+				return true;
 		}
 	}
 

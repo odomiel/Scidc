@@ -64,7 +64,10 @@ struct NoEnPassant : public Match
 
 struct IsCastling : public Match
 {
+	// castling::Rights der zugelassenen Seiten; 0 = jede Rochade
+	IsCastling(unsigned sides = 0) :m_sides(sides) {}
 	bool match(Board const& board, Move const& move, Variant variant) override;
+	unsigned m_sides;
 };
 
 

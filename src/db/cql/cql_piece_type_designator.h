@@ -37,8 +37,13 @@ class PieceTypeDesignator
 {
 public:
 
-	typedef mstl::bitfield<unsigned> Pieces;
+	// Maske aus den Flaggen in cql::piece (WK = 1 << 0 ... E = 1 << 12). Bis
+	// 26.12.12 ein mstl::bitfield, dessen set()/test() eine Bitnummer
+	// erwarten: jede schwarze Figur lag ausserhalb der 32 Bit.
+	typedef unsigned Pieces;
 	typedef error::Type Error;
+
+	PieceTypeDesignator() :m_pieces(0) {}
 
 	bool test(piece::ID piece) const;
 

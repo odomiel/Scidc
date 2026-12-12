@@ -112,7 +112,8 @@ struct And : public Match::Logical
 
 		for ( ; i != e; ++i)
 		{
-			if (!(*i)->matchComments(data, length))
+			// Listen ohne Kommentarsuche zaehlen hier nicht mit
+			if ((*i)->matchComments() && !(*i)->matchComments(data, length))
 				return false;
 		}
 
@@ -142,13 +143,19 @@ struct Or : public Match::Logical
 		MatchList::iterator i = m_list.begin();
 		MatchList::iterator e = m_list.end();
 
+		bool any = false;
+
 		for ( ; i != e; ++i)
 		{
-			if ((*i)->matchComments(data, length))
-				return true;
+			if ((*i)->matchComments())
+			{
+				if ((*i)->matchComments(data, length))
+					return true;
+				any = true;
+			}
 		}
 
-		return false;
+		return !any;
 	}
 
 	bool match(GameInfo const& info, variant::Type variant, unsigned gameNo)
@@ -156,9 +163,11 @@ struct Or : public Match::Logical
 		MatchList::iterator i = m_list.begin();
 		MatchList::iterator e = m_list.end();
 
+		// bis 26.12.12 "if (!...) return true": wahr, sobald eine Liste
+		// nicht traf
 		for ( ; i != e; ++i)
 		{
-			if (!(*i)->match(info, variant, gameNo))
+			if ((*i)->match(info, variant, gameNo))
 				return true;
 		}
 
@@ -209,20 +218,19 @@ skipToDelim(char const* s)
 static char const*
 skipSpaces(char const* s)
 {
-	while (::isspace(*s))
-		++s;
-
-	if (*s == ';')
+	// Kommentare laufen bis zum Zeilenende; bis 26.12.12 wurde nur der erste
+	// von mehreren aufeinanderfolgenden uebersprungen
+	for (;;)
 	{
-		// skip comment
-		while (*s != '\n' && *s != '\0')
-			++s;
-
 		while (::isspace(*s))
 			++s;
-	}
 
-	return s;
+		if (*s != ';')
+			return s;
+
+		while (*s != '\n' && *s != '\0')
+			++s;
+	}
 }
 
 
@@ -270,7 +278,8 @@ lengthOfKeyword(char const* s)
 {
 	char const* t = s;
 
-	while (::isalpha(*t))
+	// Ziffern gehoeren dazu ("ischess960"); bis 26.12.12 nur Buchstaben
+	while (::isalnum(*t))
 		++t;
 
 	return t - s;
@@ -417,17 +426,40 @@ parseDates(char const* s, error::Type& error, Date& min, Date& max)
 }
 
 
+// Ein ECO-Bereich: "A00" oder "B00-99" (die zweite Zahl gehoert zum selben
+// Buchstaben). Bis 26.12.12 wies eine verkehrte Bedingung jeden Code ab.
 static char const*
-parseEco(char const* s, error::Type& error, Eco& eco)
+parseEco(char const* s, error::Type& error, unsigned& min, unsigned& max)
 {
-	if (s[0] > 'A' || 'E' > s[0] || !isdigit(s[1]) || isdigit(s[2]) || !isDelim(s[3]))
+	if (s[0] < 'A' || 'E' < s[0] || !isdigit(s[1]) || !isdigit(s[2]))
 	{
 		error = Invalid_Eco_Code;
 		return s;
 	}
 
-	eco.setup(s);
-	return s + 3;
+	min = max = 100*(s[0] - 'A') + 10*(s[1] - '0') + (s[2] - '0');
+	s += 3;
+
+	if (*s == '-')
+	{
+		if (!isdigit(s[1]) || !isdigit(s[2]) || isdigit(s[3]))
+		{
+			error = Invalid_Eco_Code;
+			return s;
+		}
+
+		max = 100*(min/100) + 10*(s[1] - '0') + (s[2] - '0');
+
+		if (max < min)
+		{
+			error = Invalid_Eco_Code;
+			return s;
+		}
+
+		s += 3;
+	}
+
+	return s;
 }
 
 
@@ -606,68 +638,7 @@ Match::addPosition(Position* position)
 char const*
 Match::parseAnd(char const* s, Error& error)
 {
-	if (*s != '(')
-	{
-		error = Left_Parenthesis_Expected;
-		return s;
-	}
-
-	s = ::skipSpaces(s + 1);
-
-	if (*s != '(')
-	{
-		error = Position_List_Expected;
-		return s;
-	}
-
-	char const* t = ::skipToDelim(::skipSpaces(s + 1));
-	char c = *s;
-
-	if (!::isEqual(s, t, "position", 8) && !::isEqual(s, t, "match", 5))
-	{
-		error = (m_isTopLevel && *s != 'm') ? Keyword_Match_Expected : Keyword_Match_Or_Position_Expected;
-		return s;
-	}
-
-	s = ::skipSpaces(t);
-
-	if (c == 'p')
-	{
-		m_matchPositionList.push_back(Position::makeLogicalAnd(*this, s, error));
-	}
-	else
-	{
-		mstl::auto_ptr<logical::And> list;
-
-		if (!m_isTopLevel)
-			list.reset(new logical::And);
-
-		do
-		{
-			if (list)
-				s = list->pushBack().parse(s, error);
-			else
-				s = parse(s, error);
-
-			if (error != No_Error)
-				return s;
-
-			s = ::skipSpaces(s);
-
-			if (*s != '(' && *s != ')')
-			{
-				error = Keyword_Match_Expected;
-				return s;
-			}
-		}
-		while (*s != ')');
-
-		if (list)
-			m_matchLogicalList.push_back(list.release());
-	}
-
-	m_isStandard = false;
-	return s + 1;
+	return parseMatchList(s, error, false);
 }
 
 
@@ -884,11 +855,21 @@ Match::parseComment(char const* s, Error& error)
 				case '\\':
 					switch (*(++t))
 					{
+						case '\0':
+							error = Unterminated_String;
+							return s;
+
 						case 'n':	comment.append('\n'); break;
 						case 't':	comment.append('\t'); break;
 						default:		comment.append(*t); break;
 					}
 					++t;
+					break;
+
+				default:
+					// bis 26.12.12 fehlte dieser Zweig: jedes gewoehnliche
+					// Zeichen hielt die Schleife fest
+					comment.append(*t++);
 					break;
 			}
 		}
@@ -957,31 +938,66 @@ Match::parseDeathYear(char const* s, Error& error)
 }
 
 
+// Durch Kommas getrennte Liste von Bereichen, oder "*" (jeder Code) bzw. "-"
+// (keiner); bis 26.12.12 hoechstens zwei Codes und keiner davon gueltig.
 char const*
 Match::parseEco(char const* s, Error& error)
 {
-	Eco min;
+	m_isStandard = false;
+	m_sections |= Section_GameInfo;
 
-	s = ::parseEco(s, error, min);
+	if (*s == '*' && ::isDelim(s[1]))
+		return s + 1;	// trifft jede Partie
 
-	if (error != No_Error)
-		return s;
+	unsigned special = 0;
 
-	s = ::skipSpaces(s);
+	if (s[0] == '-' && ::isDelim(s[1]))
+		special = 1;
+	else if (s[0] == '\xe2' && s[1] == '\x80' && s[2] == '\x93' && ::isDelim(s[3]))
+		special = 3;
 
-	Eco max(min);
-
-	if ('A' <= *s && *s <= 'E')
+	if (special)
 	{
-		s = ::parseEco(s, error, max);
+		m_matchGameInfoList.push_back(new info::Eco(1, 0));	// trifft keine
+		return s + special;
+	}
+
+	mstl::auto_ptr<Logical> list(new logical::Or);
+
+	for (;;)
+	{
+		unsigned min, max;
+
+		s = ::parseEco(s, error, min, max);
 
 		if (error != No_Error)
 			return s;
+
+		list->pushBack().m_matchGameInfoList.push_back(new info::Eco(min, max));
+
+		if (*s != ',')
+			break;
+
+		s = ::skipSpaces(s + 1);
 	}
 
-	m_matchGameInfoList.push_back(new info::Eco(min, max));
-	m_isStandard = false;
-	m_sections |= Section_GameInfo;
+	if (!::isDelim(*s))
+	{
+		error = Invalid_Eco_Code;
+		return s;
+	}
+
+	if (list->m_list.size() == 1)
+	{
+		Match* sub = list->m_list.front();
+		m_matchGameInfoList.push_back(sub->m_matchGameInfoList.back());
+		sub->m_matchGameInfoList.clear();
+	}
+	else
+	{
+		m_matchLogicalList.push_back(list.release());
+	}
+
 	return s;
 }
 
@@ -1358,28 +1374,84 @@ Match::parseNot(char const* s, Error& error)
 {
 	char const* t = ::skipSpaces(s);
 
-	if (*t == '(')
+	m_isStandard = false;
+
+	if (*t != '(')
+	{
+		m_not = true;	// verneint die ganze Suchliste
+		return s;
+	}
+
+	char const* w = ::skipSpaces(t + 1);
+
+	if (::strncmp(w, "position", 8) == 0 && !::isalnum(w[8]))
 	{
 		mstl::auto_ptr<Position> pos(new Position);
 
-		s = pos->parse(*this, t, error);
-		pos->toggleNot();
+		s = pos->parse(*this, w + 8, error);
 
 		if (error == No_Error)
+		{
+			pos->toggleNot();
 			m_matchPositionList.push_back(pos.release());
-	}
-	else
-	{
-		m_not = true;
+		}
+
+		return s;
 	}
 
-	m_isStandard = false;
+	// ":not (match ...)": bis 26.12.12 wurde auch das als Stellungsliste
+	// gelesen (Invalid_Square_Designator)
+	mstl::auto_ptr<Logical> list(new logical::And);
+	Match& sub = list->pushBack();
+
+	s = parseSubMatch(t, error, sub);
+
+	if (error == No_Error)
+	{
+		sub.m_not = true;
+		m_matchLogicalList.push_back(list.release());
+	}
+
 	return s;
 }
 
 
+// "(match ...)" als Unterliste ab der Klammer. Stellungen darin wertet die
+// Unterliste nicht aus (Logical::match prueft nur Spielinfos) -- solche
+// Abfragen werden abgewiesen statt still verfaelscht.
 char const*
-Match::parseOr(char const* s, Error& error)
+Match::parseSubMatch(char const* s, Error& error, Match& sub)
+{
+	char const* w = ::skipSpaces(s + 1);
+
+	if (*s != '(' || ::strncmp(w, "match", 5) != 0 || ::isalnum(w[5]))
+	{
+		error = Keyword_Match_Expected;
+		return s;
+	}
+
+	char const* t = sub.parseBody(w + 5, error);
+
+	if (error != No_Error)
+		return t;
+
+	if (!sub.m_matchPositionList.empty())
+	{
+		error = Keyword_Not_Implemented;
+		return s;
+	}
+
+	m_sections |= sub.m_sections;
+	return t;
+}
+
+
+// ":and"/":or" mit "((match ...) (match ...))" oder "((position ...) ...)".
+// Bis 26.12.12 verglich der Leser die Klammer statt des Wortes (jede Liste:
+// Keyword_Match_Or_Position_Expected), und ":or" auf oberster Ebene las alle
+// Unterlisten in die eigene Liste -- ein "und".
+char const*
+Match::parseMatchList(char const* s, Error& error, bool isOr)
 {
 	if (*s != '(')
 	{
@@ -1387,62 +1459,77 @@ Match::parseOr(char const* s, Error& error)
 		return s;
 	}
 
-	s = ::skipSpaces(s + 1);
+	char const* t = ::skipSpaces(s + 1);
+	char const* w = ::skipSpaces(t + 1);
 
-	if (*s != '(')
+	if (*t != '(')
 	{
 		error = Position_List_Expected;
-		return s;
-	}
-
-	char const* t = ::skipToDelim(::skipSpaces(s + 1));
-	char c = *s;
-
-	if (!::isEqual(s, t, "position", 8) && !::isEqual(s, t, "match", 5))
-	{
-		error = (m_isTopLevel && *s != 'm') ? Keyword_Match_Expected : Keyword_Match_Or_Position_Expected;
-		return s;
-	}
-
-	s = ::skipSpaces(t);
-
-	if (c == 'p')
-	{
-		m_matchPositionList.push_back(Position::makeLogicalOr(*this, s, error));
-	}
-	else
-	{
-		mstl::auto_ptr<logical::Or> list;
-
-		if (!m_isTopLevel)
-			list.reset(new logical::Or);
-
-		do
-		{
-			if (list)
-				s = list->pushBack().parse(s, error);
-			else
-				s = parse(s, error);
-
-			if (error != No_Error)
-				return s;
-
-			s = ::skipSpaces(s);
-
-			if (*s != '(' && *s != ')')
-			{
-				error = Keyword_Match_Expected;
-				return s;
-			}
-		}
-		while (*s != ')');
-
-		if (list)
-			m_matchLogicalList.push_back(list.release());
+		return t;
 	}
 
 	m_isStandard = false;
+
+	if (::strncmp(w, "position", 8) == 0 && !::isalnum(w[8]))
+	{
+		char const* r = s;
+		Position* pos = isOr ? Position::makeLogicalOr(*this, r, error)
+									: Position::makeLogicalAnd(*this, r, error);
+		if (error == No_Error)
+			m_matchPositionList.push_back(pos);
+		else
+			delete pos;
+		return r;
+	}
+
+	if (::strncmp(w, "match", 5) != 0 || ::isalnum(w[5]))
+	{
+		error = Keyword_Match_Or_Position_Expected;
+		return w;
+	}
+
+	mstl::auto_ptr<Logical> list;
+
+	if (isOr)
+		list.reset(new logical::Or);
+	else
+		list.reset(new logical::And);
+
+	s = t;
+
+	while (*s == '(')
+	{
+		s = ::skipSpaces(parseSubMatch(s, error, list->pushBack()));
+
+		if (error != No_Error)
+			return s;
+	}
+
+	if (*s != ')')
+	{
+		error = Right_Parenthesis_Expected;
+		return s;
+	}
+
+	m_matchLogicalList.push_back(list.release());
 	return s + 1;
+}
+
+
+// "!:schluessel": den zuletzt angelegten Spielinfo-Vergleich verneinen
+void
+Match::negateLast(Match& sub)
+{
+	sub.m_matchGameInfoList.push_back(m_matchGameInfoList.back());
+	m_matchGameInfoList.erase(m_matchGameInfoList.end() - 1);
+	sub.m_not = true;
+}
+
+
+char const*
+Match::parseOr(char const* s, Error& error)
+{
+	return parseMatchList(s, error, true);
 }
 
 
@@ -2034,6 +2121,46 @@ Match::parseYear(char const* s, Error& error)
 char const*
 Match::parse(char const* s, Error& error)
 {
+	error = No_Error;
+
+	s = ::skipSpaces(s);
+
+	if (*s != '(')
+	{
+		error = Left_Parenthesis_Expected;
+		return s;
+	}
+
+	// bis 26.12.12 wurde "match" an der Klammer gesucht, und das mit
+	// matchKeyword, das ein ":" davor verlangt -- keine Abfrage kam durch
+	s = ::skipSpaces(s + 1);
+
+	if (::strncmp(s, "match", 5) != 0 || ::isalnum(s[5]))
+	{
+		error = Keyword_Match_Expected;
+		return s;
+	}
+
+	s = parseBody(s + 5, error);
+
+	if (error == No_Error)
+	{
+		s = ::skipSpaces(s);
+
+		if (*s != '\0')
+			error = Trailing_Characters;
+	}
+
+	return s;
+}
+
+
+// Rumpf einer Suchliste nach dem Wort "match" bis hinter die eigene Klammer.
+// Seit 26.12.12 eigene Methode: Unterlisten (":and", ":or", ":not") riefen
+// das oberste parse, das "(match" und das Textende verlangt.
+char const*
+Match::parseBody(char const* s, Error& error)
+{
 	typedef MatchPair Pair;
 
 	static Pair const Trampolin[] =
@@ -2107,89 +2234,83 @@ Match::parse(char const* s, Error& error)
 		Pair("year",					&Match::parseYear),
 	};
 
-	mstl::string key;
-
 	error = No_Error;
 
-	s = ::skipSpaces(s);
-
-	if (*s == '(')
+	for (;;)
 	{
-		// bis 26.12.12 wurde "match" an der Klammer gesucht, und das mit
-		// matchKeyword, das ein ":" davor verlangt -- keine Abfrage kam durch
-		s = ::skipSpaces(s + 1);
+		s = ::skipSpaces(s);
 
-		if (::strncmp(s, "match", 5) == 0 && !::isalnum(s[5]))
+		if (*s == ')')
+			return s + 1;
+
+		if (*s == '(')
 		{
-			s = ::skipSpaces(s + 5);
+			char const* t = ::skipSpaces(s + 1);
 
-			while (*s == ':' || *s == '(')
+			if (::strncmp(t, "position", 8) != 0 || ::isalnum(t[8]))
 			{
-				if (*s == '(')
-				{
-					char const* t = ::skipSpaces(s + 1);
-
-					if (::strncmp(t, "position", 8) != 0 || ::isalnum(t[8]))
-					{
-						error = Keyword_Position_Expected;
-						return s;
-					}
-
-					mstl::auto_ptr<Position> position(new Position);
-					// bis 26.12.12 blieb s stehen (Endlosschleife), und finish()
-					// fehlte -- anders als bei ":position"
-					s = position->parse(*this, t + 8, error);
-
-					if (error != No_Error)
-						return s;
-
-					position->finish(*this);
-					addPosition(position.release());
-					s = ::skipSpaces(s);
-				}
-				else
-				{
-					mstl::string key(s + 1, ::lengthOfKeyword(s + 1));
-					Pair const* p = mstl::binary_search(Trampolin, Trampolin + U_NUMBER_OF(Trampolin), key);
-
-					if (p == Trampolin + U_NUMBER_OF(Trampolin))
-					{
-						error = Invalid_Keyword;
-						return s;
-					}
-
-					s = (this->*p->func)(::skipSpaces(s + key.size() + 1), error);
-
-					if (error != No_Error)
-						return s;
-
-					s = ::skipSpaces(s);
-				}
+				error = Keyword_Position_Expected;
+				return s;
 			}
 
-			if (*s != ')')
-			{
-				error = Right_Parenthesis_Expected;
-			}
-			else
-			{
-				s = ::skipSpaces(s + 1);
+			mstl::auto_ptr<Position> position(new Position);
+			// bis 26.12.12 blieb s stehen (Endlosschleife), und finish()
+			// fehlte -- anders als bei ":position"
+			s = position->parse(*this, t + 8, error);
 
-				if (*s != '\0')
-					error = Trailing_Characters;
-			}
+			if (error != No_Error)
+				return s;
+
+			position->finish(*this);
+			addPosition(position.release());
+			continue;
 		}
-		else
+
+		bool negate = (*s == '!' && s[1] == ':');
+
+		if (negate)
+			++s;
+
+		if (*s != ':')
 		{
-			error = Keyword_Match_Expected;
+			error = Right_Parenthesis_Expected;
+			return s;
 		}
-	}
-	else
-	{
-		error = Left_Parenthesis_Expected;
-	}
 
-	return s;
+		mstl::string key(s + 1, ::lengthOfKeyword(s + 1));
+		Pair const* p = mstl::binary_search(Trampolin, Trampolin + U_NUMBER_OF(Trampolin), key);
+
+		if (p == Trampolin + U_NUMBER_OF(Trampolin))
+		{
+			error = Invalid_Keyword;
+			return s;
+		}
+
+		unsigned before = m_matchGameInfoList.size();
+		char const* t = (this->*p->func)(::skipSpaces(s + key.size() + 1), error);
+
+		if (error != No_Error)
+			return t;
+
+		if (negate)
+		{
+			// "!:schluessel" (CQL-S); bis 26.12.12 unbekannt
+			// (Right_Parenthesis_Expected). Verneint wird ein einzelner
+			// Spielinfo-Vergleich; andere Schluessel melden das.
+			if (m_matchGameInfoList.size() != before + 1)
+			{
+				error = Keyword_Not_Implemented;
+				return s;
+			}
+
+			mstl::auto_ptr<Logical> list(new logical::And);
+			negateLast(list->pushBack());
+			m_matchLogicalList.push_back(list.release());
+			m_isStandard = false;
+		}
+
+		s = t;
+	}
 }
 
 

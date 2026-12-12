@@ -8,6 +8,30 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.12
 
+- **b3** – Paket 31. **CQL-Hilfebeispiele durch den Parser.** Alle 329 Beispiele aus
+  `tcl/help/en/CQL-*.txt` laufen über `::scidc::view::cql`. Am alten Stand: 65 mit Trefferzahl,
+  drei Hänger (`:ray`, `:rayattack`, `:comment`), ein Absturz (`:birthyear`), drei
+  Zusicherungsverletzungen ohne Namen (`:castling`, `:moveto`). Jetzt: 143 mit Trefferzahl,
+  der Rest mit benannter Absage (meist nicht umgesetzte Schlüsselwörter, Schablonen wie
+  `<Expression>`, Tippfehler der Hilfe). Behoben:
+  Bereichsangaben nach `CQL-Range-Specifiers` (eine Zahl, zwei, `<`/`<=`/`>`/`>=`, `*`, `–`; bisher
+  genau zwei Zahlen, und die Stelle vor dem Leerzeichen wurde gelesen);
+  `!:schlüssel` auf beiden Ebenen; mehrere `;`-Kommentarzeilen; Schlüssel mit Ziffern
+  (`:ischess960`); Unterlisten der Match-Ebene (`:not (match …)`, `:and`/`:or` mit `(match …)` –
+  `logical::Or` meldete „wahr“, sobald eine Liste *nicht* traf); `:comment` (Endlosschleife);
+  `:ray`/`:rayattack` (verkehrte Fehlerbedingung, Endlosschleife); `:birthyear`/`:deathyear` ohne
+  Lexikoneintrag (Nullzeiger; `:deathyear` prüfte nur die erste Farbe); Figurentyp-Angaben
+  (`[KQ]` verlor das letzte Zeichen, schwarze Figuren lagen als Bitnummer außerhalb von 32 Bit,
+  unbekannte Zeichen wurden übergangen); `:castling` (Signatur statt `castlingRights()`, traf nie);
+  `:iscastling` mit Seite; Zugbedingungen trafen schon in der Ausgangsstellung jede Partie
+  (`matchGameCql`); `:moveto` auf ein leeres Feld (`captured()`-Zusicherung); `:fen "…"`;
+  `:checkcount N`; `:attackcount` (Angreifer auf, nicht vom Feld; nicht ans Zugrecht gebunden);
+  Leerzeichen zwischen zwei Angaben bei `:attackcount`/`:maxswapevaluation`; `:eco`
+  (verkehrte Bedingung wies jeden Code ab; jetzt Listen `A00`, `B00-99`, `*`, `–`).
+  Lage 3: `TestCqlHilfe` (jedes Beispiel endet mit Zahl oder `CQL <Name> at <Stelle>`,
+  Untergrenze 143) und 40 neue Fälle in `TestCql` (34 Treffer, 6 Absagen); Gegenprobe am alten Stand: Hänger und rund
+  30 Abweichungen.
+
 - **b2** – Paket 30. **CQL-Suchdialog** in der Partienliste (`app-db-games.tcl`): Knopf neben der
   Lupe in der Werkzeugleiste „Partiennummer“ (die wie bisher erst eingeblendet werden muss).
   Mehrzeiliges Abfragefeld (Strg+Eingabe sucht, Eingabe bricht um), Suchen/Schließen/

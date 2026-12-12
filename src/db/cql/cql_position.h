@@ -88,6 +88,7 @@ private:
 	bool doMatch(Board const& board, Move const& move, Variant variant);
 
 	char const* adopt(Match& match, char const* s, Error& error);
+	char const* parseKeyword(Match& match, char const* s, Error& error);
 
 	char const* parseAccumulate(Match& match, char const* s, Error& error);
 	char const* parseAnd(Match& match, char const* s, Error& error);

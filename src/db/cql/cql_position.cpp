@@ -257,20 +257,19 @@ skipToDelim(char const* s)
 static char const*
 skipSpaces(char const* s)
 {
-	while (isspace(*s))
-		++s;
-
-	if (*s == ';')
+	// Kommentare laufen bis zum Zeilenende; bis 26.12.12 wurde nur der erste
+	// von mehreren aufeinanderfolgenden uebersprungen
+	for (;;)
 	{
-		// skip comment
-		while (*s != '\n' && *s != '\0')
-			++s;
-
 		while (isspace(*s))
 			++s;
-	}
 
-	return s;
+		if (*s != ';')
+			return s;
+
+		while (*s != '\n' && *s != '\0')
+			++s;
+	}
 }
 
 
@@ -279,7 +278,8 @@ lengthOfKeyword(char const* s)
 {
 	char const* t = s;
 
-	while (isalpha(*t))
+	// Ziffern gehoeren dazu ("ischess960"); bis 26.12.12 nur Buchstaben
+	while (::isalnum(*t))
 		++t;
 
 	return t - s;
@@ -580,28 +580,17 @@ Position::parseAttackCount(Match& match, char const* s, Error& error)
 	if (error != No_Error)
 		return s;
 
-	s = snd.parse(s, error);
+	// bis 26.12.12 ohne Leerzeichen dazwischen: jede zweite Angabe scheiterte
+	s = snd.parse(::skipSpaces(s), error);
 
 	if (error != No_Error)
 		return s;
 
-	if (!::isdigit(*s))
-	{
-		error = Positive_Integer_Expected;
+	unsigned min, max;
+	s = parseUnsignedRange(s, error, min, max);
+
+	if (error != No_Error)
 		return s;
-	}
-
-	char* e;
-	unsigned min = ::strtoul(s, &e, 10);
-	s = ::skipSpaces(e);
-
-	unsigned max = min;
-
-	if (::isdigit(*s))
-	{
-		max = ::strtoul(s, &e, 10);
-		s = e;
-	}
 
 	m_boardMatchList.push_back(new cql::board::AttackCount(fst, snd, min, max));
 	match.m_sections |= Match::Section_Positions;
@@ -649,14 +638,11 @@ Position::parseCastling(Match& match, char const* s, Error& error)
 
 	if (error == No_Error)
 	{
-		PieceTypeDesignator::Pieces pieces = designator.pieces();
+		// nur Koenig (kurz) und Dame (lang) sind zulaessig
+		PieceTypeDesignator::Pieces rest =
+			designator.pieces() & ~unsigned(cql::piece::WK | cql::piece::BK | cql::piece::WQ | cql::piece::BQ);
 
-		pieces.reset(cql::piece::WK);
-		pieces.reset(cql::piece::BK);
-		pieces.reset(cql::piece::WQ);
-		pieces.reset(cql::piece::BQ);
-
-		if (pieces.count() > 0)
+		if (rest)
 		{
 			error = Invalid_Designator;
 		}
@@ -708,7 +694,33 @@ Position::parseCut(Match& match, char const* s, Error& error)
 char const*
 Position::parseIsCastling(Match& match, char const* s, Error& error)
 {
-	m_moveMatchList.push_back(new cql::move::IsCastling);
+	// optional die Seite wie bei :castling (K Q k q); bis 26.12.12 las der
+	// Leser sie nicht, ":iscastling K" hiess dann "weisser Koenig irgendwo"
+	unsigned sides = 0;
+
+	if (*s == 'K' || *s == 'Q' || *s == 'k' || *s == 'q' || *s == '[')
+	{
+		PieceTypeDesignator designator;
+		char const* t = designator.parse(s, error);
+
+		if (error != No_Error)
+			return t;
+
+		if (designator.pieces() & ~unsigned(cql::piece::WK | cql::piece::BK | cql::piece::WQ | cql::piece::BQ))
+		{
+			error = Invalid_Designator;
+			return s;
+		}
+
+		if (designator.test(cql::piece::WK)) sides |= db::castling::WhiteKingside;
+		if (designator.test(cql::piece::BK)) sides |= db::castling::BlackKingside;
+		if (designator.test(cql::piece::WQ)) sides |= db::castling::WhiteQueenside;
+		if (designator.test(cql::piece::BQ)) sides |= db::castling::BlackQueenside;
+
+		s = t;
+	}
+
+	m_moveMatchList.push_back(new cql::move::IsCastling(sides));
 	match.m_isStandard = false;
 	match.m_sections |= Match::Section_Moves;
 	return s;
@@ -735,9 +747,14 @@ Position::parseCheckCount(Match& match, char const* s, Error& error)
 		unsigned count = ::strtoul(s, &e, 10);
 
 		if (count > 3)
+		{
 			error = Integer_Out_Of_Range;
+		}
 		else
+		{
 			m_boardMatchList.push_back(new cql::board::CheckCount(count));
+			s = e;	// bis 26.12.12 blieb die Zahl stehen (Invalid_Designator)
+		}
 	}
 	else if (*s == '+')
 	{
@@ -942,40 +959,54 @@ Position::parseExchangeEvaluation(Match& match, char const* s, Error& error)
 char const*
 Position::parseFen(Match& match, char const* s, Error& error)
 {
-	char const* t = ::skipToDelim(s);
-	Variant variant = variant::Normal;
+	// Eine vollstaendige FEN enthaelt Leerzeichen und steht deshalb in
+	// Anfuehrungszeichen (so das Beispiel der Hilfe); ohne sie reicht sie bis
+	// zum naechsten Trenner. Bis 26.12.12 wurde nur die zweite Form gelesen,
+	// und die Pruefungen liefen auf dem ganzen Rest der Abfrage.
+	char const* t;
+	mstl::string fen;
 
-	mstl::string fen(s, t);
+	if (*s == '"')
+	{
+		t = ::strchr(s + 1, '"');
+
+		if (!t)
+		{
+			error = Unterminated_String;
+			return s;
+		}
+
+		fen.assign(s + 1, t);
+		++t;
+	}
+	else
+	{
+		t = ::skipToDelim(s);
+		fen.assign(s, t);
+	}
+
+	Variant variant = variant::Normal;
 	Board board;
 
-	if (	board.setup(s, variant::ThreeCheck)
+	if (	board.setup(fen.c_str(), variant::ThreeCheck)
 		&& (board.checksGiven(White) > 0 || board.checksGiven(Black) > 0))
 	{
 		variant = variant::ThreeCheck;
 	}
-	else if (	board.setup(s, variant::Crazyhouse)
+	else if (	board.setup(fen.c_str(), variant::Crazyhouse)
 				&& (board.holding(White).total() + board.holding(Black).total() > 0))
 	{
 		variant = variant::Crazyhouse;
 	}
-	else if (!Board::isValidFen(s, variant::Normal) && Board::isValidFen(s, variant::Suicide))
+	else if (!Board::isValidFen(fen.c_str(), variant::Normal) && Board::isValidFen(fen.c_str(), variant::Suicide))
 	{
 		variant = variant::Suicide;
 	}
 
-	if (Board::isValidFen(s, variant))
+	if (Board::isValidFen(fen.c_str(), variant) && board.setup(fen.c_str(), variant) == fen.c_str() + fen.size())
 	{
-		char const* p = board.setup(fen, variant);
-
-		if (p == fen.end())
-		{
-			m_boardMatchList.push_back(new cql::board::Fen(board));
-			s = t;
-		}
-		else
-		{
-			error = Invalid_Fen;
-		}
+		m_boardMatchList.push_back(new cql::board::Fen(board));
+		s = t;
 	}
 	else
 	{
@@ -1201,7 +1232,7 @@ Position::parseMaxSwapEvaluation(Match& match, char const* s, Error& error)
 	if (error == No_Error)
 	{
 		Designator to;
-		s = to.parse(s, error);
+		s = to.parse(::skipSpaces(s), error);	// bis 26.12.12 ohne skipSpaces
 
 		if (error == No_Error)
 		{
@@ -1639,14 +1670,23 @@ Position::parseRay(Match& match, char const* s, Error& error, cql::board::MatchR
 		return s;
 	}
 
-	s = ::skipSpaces(s);
+	// Bis 26.12.12 blieb der Leser an der Klammer stehen, und die Bedingung
+	// unten war verkehrt: eine gelesene Angabe beendete die Liste, eine
+	// fehlerhafte wurde aufgenommen und die Schleife lief ohne Ende weiter.
+	s = ::skipSpaces(s + 1);
 
 	while (*s != ')')
 	{
+		if (*s == '\0')
+		{
+			error = Right_Parenthesis_Expected;
+			return s;
+		}
+
 		Designator designator;
 		s = designator.parse(s, error);
 
-		if (error == No_Error)
+		if (error != No_Error)
 			return s;
 
 		rayp->add(designator);
@@ -1655,21 +1695,12 @@ Position::parseRay(Match& match, char const* s, Error& error, cql::board::MatchR
 
 	s = ::skipSpaces(s + 1);
 
-	if (::isdigit(*s))
+	if (::isdigit(*s) || *s == '<' || *s == '>')
 	{
-		char* e;
-		rayp->m_min = ::strtoul(s, &e, 10);
-		s = ::skipSpaces(e);
+		s = parseUnsignedRange(s, error, rayp->m_min, rayp->m_max);
 
-		if (::isdigit(*s))
-		{
-			rayp->m_max = ::strtoul(s, &e, 10);
-
-			if (rayp->m_min > rayp->m_max)
-				mstl::swap(rayp->m_min, rayp->m_max);
-
-			s = e;
-		}
+		if (error != No_Error)
+			return s;
 	}
 
 	m_boardMatchList.push_back(rayp.release());
@@ -1939,8 +1970,9 @@ Position::makeLogicalOr(Match& match, char const*& s, Error& error)
 }
 
 
+// Ein Schluesselwort ab ":" samt Argumenten; liefert die Stelle dahinter.
 char const*
-Position::parse(Match& match, char const* s, Error& error)
+Position::parseKeyword(Match& match, char const* s, Error& error)
 {
 	typedef PosPair Pair;
 
@@ -2041,8 +2073,29 @@ Position::parse(Match& match, char const* s, Error& error)
 		Pair("wtm",								&Position::parseWhiteToMove),
 	};
 
-	mstl::string key;
+	M_ASSERT(*s == ':');
 
+	mstl::string key(s + 1, ::lengthOfKeyword(s + 1));
+	Pair const* p = mstl::binary_search(Trampolin, Trampolin + U_NUMBER_OF(Trampolin), key);
+
+	if (p == Trampolin + U_NUMBER_OF(Trampolin))
+	{
+		error = Invalid_Keyword;
+		return s;
+	}
+
+	char const* t = (this->*p->func)(match, ::skipSpaces(s + key.size() + 1), error);
+
+	if (error == No_Error && !match.m_isStandard)
+		match.m_ranges.push_back(mstl::make_pair(s, t));
+
+	return t;
+}
+
+
+char const*
+Position::parse(Match& match, char const* s, Error& error)
+{
 	error = No_Error;
 
 	for (;;)
@@ -2065,24 +2118,28 @@ Position::parse(Match& match, char const* s, Error& error)
 
 		if (*s == ':')
 		{
-			mstl::string key(s + 1, ::lengthOfKeyword(s + 1));
-			Pair const* p = mstl::binary_search(Trampolin, Trampolin + U_NUMBER_OF(Trampolin), key);
-
-			if (p == Trampolin + U_NUMBER_OF(Trampolin))
-			{
-				error = Invalid_Keyword;
-				return s;
-			}
-
-			char const* t = (this->*p->func)(match, ::skipSpaces(s + key.size() + 1), error);
+			char const* t = parseKeyword(match, s, error);
 
 			if (error != No_Error)
 				return t;
 
-			if (!match.m_isStandard)
-				match.m_ranges.push_back(mstl::make_pair(s, t));
+			s = t;
+		}
+		else if (*s == '!' && s[1] == ':')
+		{
+			// "!:schluessel" (CQL-S): das Schluesselwort als eigene, verneinte
+			// Stellungsliste -- bis 26.12.12 hielt der Leser "!" fuer eine
+			// Figurenangabe (Invalid_Square_Designator)
+			mstl::auto_ptr<Position> neg(new Position);
+			char const* t = neg->parseKeyword(match, s + 1, error);
 
-			s = ::skipSpaces(t);
+			if (error != No_Error)
+				return t;
+
+			neg->toggleNot();
+			m_positionList.push_back(neg.release());
+			match.m_sections |= Match::Section_Positions;
+			s = t;
 		}
 		else
 		{
@@ -2159,101 +2216,174 @@ Position::finish(Match& match)
 }
 
 
+// Bereichsangabe nach CQL-Range-Specifiers: eine Zahl, zwei Zahlen, eine Zahl
+// mit vorangestelltem Vergleich (< <= > >=), "*" (beliebig) oder "-" bzw. ein
+// Gedankenstrich (leer, als min > max). Bis 26.12.12 waren genau zwei Zahlen
+// Pflicht -- jede Angabe wie ":elo 2500" oder ":piececount R 2" wurde
+// abgewiesen.
+namespace {
+
+enum { Op_None, Op_Less, Op_LessEqual, Op_Greater, Op_GreaterEqual };
+
+char const*
+rangeOperator(char const* s, int& op)
+{
+	op = Op_None;
+
+	if (s[0] == '<')
+		op = (s[1] == '=') ? Op_LessEqual : Op_Less;
+	else if (s[0] == '>')
+		op = (s[1] == '=') ? Op_GreaterEqual : Op_Greater;
+	else
+		return s;
+
+	return s + ((op == Op_LessEqual || op == Op_GreaterEqual) ? 2 : 1);
+}
+
+
+// Laenge eines alleinstehenden "-" oder Gedankenstrichs (UTF-8), sonst 0
+unsigned
+emptyRange(char const* s)
+{
+	if (s[0] == '-' && ::isDelim(s[1]))
+		return 1;
+	if (s[0] == '\xe2' && s[1] == '\x80' && s[2] == '\x93' && ::isDelim(s[3]))
+		return 3;
+	return 0;
+}
+
+
+// Steht an s eine alleinstehende (vorzeichenbehaftete) Zahl?
+bool
+isNumber(char const* s, bool sign)
+{
+	if (sign && (*s == '-' || *s == '+'))
+		++s;
+
+	if (!::isdigit(*s))
+		return false;
+
+	while (::isdigit(*s))
+		++s;
+
+	return ::isDelim(*s);
+}
+
+} // namespace
+
+
 char const*
 Position::parseUnsignedRange(char const* s, Error& error, unsigned& min, unsigned& max)
 {
-	if (!::isdigit(*s))
+	s = ::skipSpaces(s);	// Aufrufer reichen die Stelle hinter einer Figurenangabe
+
+	if (*s == '*' && ::isDelim(s[1]))
+	{
+		min = 0;
+		max = unsigned(-1);
+		return s + 1;
+	}
+
+	if (unsigned n = ::emptyRange(s))
+	{
+		min = 1;
+		max = 0;
+		return s + n;
+	}
+
+	int op;
+	char const* t = ::rangeOperator(s, op);
+
+	if (!::isNumber(t, false))
 	{
 		error = Positive_Integer_Expected;
+		return t;
 	}
-	else
+
+	char* e;
+	unsigned v = ::strtoul(t, &e, 10);
+
+	switch (op)
 	{
-		char* e;
+		case Op_Less:
+			if (v == 0) { min = 1; max = 0; }
+			else { min = 0; max = v - 1; }
+			return e;
 
-		min = ::strtoul(s, &e, 10);
-
-		s = ::skipSpaces(e);
-
-		if (!::isdigit(*s))
-		{
-			error = Positive_Integer_Expected;
-		}
-		else
-		{
-			max = ::strtoul(s, &e, 10);
-
-			if (min > max)
-				mstl::swap(min, max);
-
-			s = e;
-		}
+		case Op_LessEqual:		min = 0; max = v; return e;
+		case Op_Greater:			min = v + 1; max = unsigned(-1); return e;
+		case Op_GreaterEqual:	min = v; max = unsigned(-1); return e;
 	}
 
-	return s;
+	min = max = v;
+	t = ::skipSpaces(e);
+
+	if (::isNumber(t, false))
+	{
+		max = ::strtoul(t, &e, 10);
+
+		if (min > max)
+			mstl::swap(min, max);
+	}
+
+	return e;
 }
 
 
 char const*
 Position::parseSignedRange(char const* s, Error& error, int& min, int& max)
 {
-	if (!::isdigit(s[0]) && ((s[0] != '-' && s[1] != '+') || !::isdigit(s[1])))
+	s = ::skipSpaces(s);
+
+	int const MinInt = -2147483647 - 1;
+	int const MaxInt = 2147483647;
+
+	if (*s == '*' && ::isDelim(s[1]))
+	{
+		min = MinInt;
+		max = MaxInt;
+		return s + 1;
+	}
+
+	if (unsigned n = ::emptyRange(s))
+	{
+		min = 1;
+		max = 0;
+		return s + n;
+	}
+
+	int op;
+	char const* t = ::rangeOperator(s, op);
+
+	if (!::isNumber(t, true))
 	{
 		error = Integer_Expected;
+		return t;
 	}
-	else
+
+	char* e;
+	int v = ::strtol(t, &e, 10);
+
+	switch (op)
 	{
-		char* e;
-		int sign;
-
-		if (*s == '-')
-		{
-			sign = -1;
-			++s;
-		}
-		else if (*s == '+')
-		{
-			sign = 1;
-			++s;
-		}
-		else
-		{
-			sign = 1;
-		}
-
-		min = sign*::strtoul(s, &e, 10);
-		s = ::skipSpaces(e);
-
-		if (!::isdigit(s[0]) && ((s[0] != '-' && s[1] != '+') || !::isdigit(s[1])))
-		{
-			error = Integer_Expected;
-		}
-		else
-		{
-			if (*s == '-')
-			{
-				sign = -1;
-				++s;
-			}
-			else if (*s == '+')
-			{
-				sign = 1;
-				++s;
-			}
-			else
-			{
-				sign = 1;
-			}
-
-			max = sign*::strtoul(s, &e, 10);
-
-			if (min > max)
-				mstl::swap(min, max);
-
-			s = e;
-		}
+		case Op_Less:				min = MinInt; max = v - 1; return e;
+		case Op_LessEqual:		min = MinInt; max = v; return e;
+		case Op_Greater:			min = v + 1; max = MaxInt; return e;
+		case Op_GreaterEqual:	min = v; max = MaxInt; return e;
 	}
 
-	return s;
+	min = max = v;
+	t = ::skipSpaces(e);
+
+	if (::isNumber(t, true))
+	{
+		max = ::strtol(t, &e, 10);
+
+		if (min > max)
+			mstl::swap(min, max);
+	}
+
+	return e;
 }
 
 // vi:set ts=3 sw=3:

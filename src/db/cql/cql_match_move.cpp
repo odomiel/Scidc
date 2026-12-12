@@ -68,7 +68,21 @@ ExchangeEvaluation::match(Board const& board, Move const& move, Variant variant)
 bool
 IsCastling::match(Board const& board, Move const& move, Variant variant)
 {
-	return move.isCastling();
+	if (!move.isCastling())
+		return false;
+
+	if (m_sides == 0)
+		return true;
+
+	bool white = (move.color() == db::color::White);
+	unsigned side;
+
+	if (move.isShortCastling())
+		side = white ? db::castling::WhiteKingside : db::castling::BlackKingside;
+	else
+		side = white ? db::castling::WhiteQueenside : db::castling::BlackQueenside;
+
+	return (m_sides & side) != 0;
 }
 
 
@@ -124,7 +138,9 @@ MoveTo::match(Board const& board, Move const& move, Variant variant)
 	{
 		uint64_t pos = set1Bit(move.to());
 
-		switch (move.captured())
+		// captured() setzt einen Schlagzug voraus; ein stiller Zug zieht auf
+		// ein leeres Feld (bis 26.12.12: Zusicherungsverletzung)
+		switch (move.isCapture() ? move.captured() : db::piece::None)
 		{
 			case db::piece::King:	return bool(pos & m_designator.kings(board.notToMove()));
 			case db::piece::Queen:	return bool(pos & m_designator.queens(board.notToMove()));

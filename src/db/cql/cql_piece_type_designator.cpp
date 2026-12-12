@@ -31,15 +31,19 @@ using namespace cql::error;
 using namespace cql::piece;
 
 
+// Bis 26.12.12 fiel in "[...]" das letzte Zeichen weg, zurueckgegeben wurde
+// die Stelle vor der "]", und unbekannte Zeichen wurden still uebergangen --
+// ":castling [KQ]" scheiterte, ":castling X" galt als "keine Rochade".
 char const*
 PieceTypeDesignator::parse(char const* s, Error& error)
 {
 	char const* p = s;
 	char const* q = s;
+	char const* end;
 
 	if (*q == '[')
 	{
-		for ( ; *q != ']'; ++q)
+		for (++q; *q != ']'; ++q)
 		{
 			if (*q == '\0')
 			{
@@ -49,7 +53,7 @@ PieceTypeDesignator::parse(char const* s, Error& error)
 		}
 
 		++p;
-		--q;
+		end = q + 1;
 
 		if (p == q)
 		{
@@ -59,38 +63,42 @@ PieceTypeDesignator::parse(char const* s, Error& error)
 	}
 	else
 	{
-		++q;
+		end = ++q;
 	}
 
 	for ( ; p < q; ++p)
 	{
 		switch (*p)
 		{
-			case 'K': m_pieces.set(WK); break;
-			case 'Q': m_pieces.set(WQ); break;
-			case 'R': m_pieces.set(WR); break;
-			case 'B': m_pieces.set(WB); break;
-			case 'N': m_pieces.set(WN); break;
-			case 'P': m_pieces.set(WP); break;
-			case 'k': m_pieces.set(BK); break;
-			case 'q': m_pieces.set(BQ); break;
-			case 'r': m_pieces.set(BR); break;
-			case 'b': m_pieces.set(BB); break;
-			case 'n': m_pieces.set(BN); break;
-			case 'p': m_pieces.set(BP); break;
-			case '.': m_pieces.set(E);  break;
-			case 'A': m_pieces.set(WK | WQ | WR | WB | WN | WP); break;
-			case 'a': m_pieces.set(BK | BQ | BR | BB | BN | BP); break;
-			case 'M': m_pieces.set(WQ | WR); break;
-			case 'm': m_pieces.set(BQ | BR); break;
-			case 'I': m_pieces.set(WB | WN); break;
-			case 'i': m_pieces.set(BB | BN); break;
-			case 'U': m_pieces.set(WK | WQ | WR | WB | WN | WP | BK | BQ | BR | BB | BN | BP); break;
-			case '?': m_pieces.set(WK | WQ | WR | WB | WN | WP | BK | BQ | BR | BB | BN | BP | E); break;
+			case 'K': m_pieces |= WK; break;
+			case 'Q': m_pieces |= WQ; break;
+			case 'R': m_pieces |= WR; break;
+			case 'B': m_pieces |= WB; break;
+			case 'N': m_pieces |= WN; break;
+			case 'P': m_pieces |= WP; break;
+			case 'k': m_pieces |= BK; break;
+			case 'q': m_pieces |= BQ; break;
+			case 'r': m_pieces |= BR; break;
+			case 'b': m_pieces |= BB; break;
+			case 'n': m_pieces |= BN; break;
+			case 'p': m_pieces |= BP; break;
+			case '.': m_pieces |= E;  break;
+			case 'A': m_pieces |= WK | WQ | WR | WB | WN | WP; break;
+			case 'a': m_pieces |= BK | BQ | BR | BB | BN | BP; break;
+			case 'M': m_pieces |= WQ | WR; break;
+			case 'm': m_pieces |= BQ | BR; break;
+			case 'I': m_pieces |= WB | WN; break;
+			case 'i': m_pieces |= BB | BN; break;
+			case 'U': m_pieces |= WK | WQ | WR | WB | WN | WP | BK | BQ | BR | BB | BN | BP; break;
+			case '?': m_pieces |= WK | WQ | WR | WB | WN | WP | BK | BQ | BR | BB | BN | BP | E; break;
+
+			default:
+				error = Invalid_Designator;
+				return p;
 		}
 	}
 
-	return q;
+	return end;
 }
 
 // vi:set ts=3 sw=3:

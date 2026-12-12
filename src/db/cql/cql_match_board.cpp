@@ -426,17 +426,23 @@ AttackCount::AttackCount(Designator const& fst, Designator const& snd, unsigned 
 bool
 AttackCount::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
 {
-	color::ID sideToMove = board.sideToMove();
-
+	// Board::attacks(c, sq) liefert die Angreifer der Farbe c *auf* sq. Bis
+	// 26.12.12 wurde dort das Feld des Angreifers eingesetzt, und gezaehlt
+	// wurde nur fuer die Partei am Zug -- die Hilfe bindet das Zaehlen an
+	// die Farben der beiden Angaben, nicht an das Zugrecht.
 	unsigned n = 0;
 
-	if (m_color[sideToMove])
+	for (unsigned c = 0; c < 2; ++c)
 	{
-		uint64_t attackers	= m_fst.pieces(board, sideToMove);
-		uint64_t affected		= m_snd.pieces(board, board.notToMove());
+		if (!m_color[c])
+			continue;
 
-		while (attackers)
-			n += count(board.attacks(sideToMove, lsbClear(attackers)) & affected);
+		color::ID attacker = color::ID(c);
+		uint64_t attackers	= m_fst.pieces(board, attacker);
+		uint64_t affected		= m_snd.pieces(board, color::opposite(attacker));
+
+		while (affected)
+			n += count(board.attacks(attacker, Square(lsbClear(affected))) & attackers);
 	}
 
 	return result(n);
@@ -495,7 +501,9 @@ Castling::Castling(PieceTypeDesignator const& designator)
 bool
 Castling::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
 {
-	return bool(board.signature().castling() & m_castling);
+	// Die Signatur fuehrt ihr Rochadefeld nur fuer den Index; am laufenden
+	// Brett ist es leer (bis 26.12.12: ":castling" traf nie)
+	return bool(board.castlingRights() & m_castling);
 }
 
 

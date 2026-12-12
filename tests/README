@@ -475,6 +475,14 @@ Seit 26.12.12-b2: TestCqlDialog (der Suchdialog der Partienliste: Treffer in
 eigener Ansicht, Ansicht 0 unberuehrt, Fehler laesst die Liste stehen und
 markiert die Stelle, Zuruecksetzen, Lupe loest ab, deutsche Meldung -- am
 alten Stand gibt es CqlDialog nicht, drei Fehlschlaege).
+Seit 26.12.12-b3: TestCqlHilfe (jedes Beispiel aus tcl/help/en/CQL-*.txt --
+329 Stueck, der Sammler steht als cql_hilfebeispiele() in der Datei -- endet
+mit einer Trefferzahl oder mit "CQL <Name> at <Stelle>"; kein Absturz, kein
+Haenger, keine Meldung ohne Namen; Untergrenze 143 Zahlen). Dazu 40 Faelle in
+TestCql: Bereichsangaben, "!", ECO-Listen, Rochade, :attackcount, :fen,
+Unterlisten der Partieangaben. Am alten Stand 65 Zahlen, drei Haenger
+(:ray, :rayattack, :comment), ein Absturz (:birthyear), drei
+Zusicherungsverletzungen; TestCql dort rund 30 Abweichungen.
 
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine

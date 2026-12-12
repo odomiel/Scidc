@@ -26,7 +26,7 @@
 
 namespace cql {
 
-inline bool PieceTypeDesignator::test(piece::ID piece) const { return m_pieces.test(piece); }
+inline bool PieceTypeDesignator::test(piece::ID piece) const { return (m_pieces & piece) != 0; }
 inline PieceTypeDesignator::Pieces const& PieceTypeDesignator::pieces() const { return m_pieces; }
 
 } // namespace cql

@@ -4767,6 +4767,49 @@ class TestCql(unittest.TestCase):
         ("(match (position :not (position K)))", 0),
         ("(match (position :sequence ((position Pe4) (position pe5))))", 1),
         ("(match (position :gappedsequence ((position Pe4) (position :mate))))", 0),
+        # seit 26.12.12-b3. Ng1 und Nc6 stehen nie gleichzeitig auf dem Brett;
+        # das "und" gilt je Stellung, nicht ueber die Partie.
+        ("(match (position :and ((position Ng1) (position Nc6))))", 0),
+        ("(match (position :or ((position Ng1) (position Nc6))))", 3),
+        # Bereichsangaben nach CQL-Range-Specifiers (bis b3 nur "N M")
+        ("(match (position :piececount P 8))", 3),
+        ("(match (position :piececount P <8))", 0),
+        ("(match (position :piececount P >=8))", 3),
+        ("(match (position :piececount [Pp] 16))", 3),
+        ("(match (position :piececount P *))", 3),
+        ("(match (position :piececount P -))", 0),
+        # "!" vor einem Schluesselwort
+        ("(match (position !:check))", 3),
+        ("(match (position !:mate :check))", 0),
+        ("(match (position !:check qh4))", 0),   # qh4 nur in der Mattstellung
+        ("(match !:result 1-0)", 2),
+        ("(match !:player Narr)", 2),
+        # Unterlisten der Partieangaben (":or" werte bis b3 verkehrt aus)
+        ("(match :not (match :result 1-0))", 2),
+        ("(match :or ((match :result 1-0) (match :result 0-1)))", 2),
+        ("(match :and ((match :result 1-0) (match :result 0-1)))", 0),
+        ("(match ; Kommentar\n; noch einer\n:result 1-0)", 1),
+        # ECO-Listen (bis b3 wies der Leser jeden Code ab)
+        ("(match :eco A00)", 1),
+        ("(match :eco A00,D30-69)", 2),
+        ("(match :eco B00-99,C00-99)", 1),
+        ("(match :eco *)", 3),
+        # Rochade: Rechte am Brett, Rochadezug (keine der Partien rochiert)
+        ("(match (position :castling K))", 3),
+        ("(match (position :castling [KQ]))", 3),
+        ("(match (position :iscastling))", 0),
+        ("(match (position :iscastling K))", 0),
+        # :attackcount zaehlt Angriffe auf das zweite Feld, nicht vom ersten aus
+        ("(match (position :attackcount q K 1))", 1),
+        ("(match (position :attackcount B n 1))", 1),
+        ("(match (position :attackcount A k 2))", 0),
+        ('(match (position :fen "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1"))', 1),
+        ("(match (position :checkcount 0))", 0),
+        # bis b3: Absturz (kein Lexikoneintrag) bzw. Endlosschleife
+        ("(match :birthyear >=1990)", 0),
+        ("(match :deathyear 1800 1950)", 0),
+        ("(match (position :ray (Qa? n k[?4-8])))", 0),
+        ("(match (position :moveto [Qq] :matchcount >=4))", 0),
     )
 
     FEHLER = (
@@ -4780,6 +4823,13 @@ class TestCql(unittest.TestCase):
         ("(match (position :flipcolor Ka1))", "Keyword_Not_Implemented"),
         ("(match (position :accumulate x))", "Keyword_Not_Implemented"),
         ("(match :forany x [Qq] (position $x[h4]))", "Keyword_Not_Implemented"),
+        # seit 26.12.12-b3
+        ("(match (position :castling R))", "Invalid_Designator"),
+        ('(match (position :fen "x"))', "Invalid_Fen"),
+        ('(match (position :fen "abc))', "Unterminated_String"),
+        ("(match :eco F00)", "Invalid_Eco_Code"),
+        ("(match (position :piececount P >))", "Positive_Integer_Expected"),
+        ('(match :comment "decisive")', "Keyword_Not_Implemented"),  # bis b3: haengt
     )
 
     @classmethod
@@ -4830,6 +4880,111 @@ class TestCql(unittest.TestCase):
         dereferenzierten bis 26.12.12 einen Nullzeiger, :forany beendete sie."""
         self.suche("(match :forany x [Qq] (position $x[h4]))")
         self.suche("(match (position :and ((position :check) (position qh4))))")
+        self.assertEqual(INSTANZ.frage("expr {1 + 1}"), "2")
+
+
+def cql_hilfebeispiele(wurzel=pfad("tcl", "help", "en")):
+    """Die Abfragen aus den Beispielbloecken der englischen CQL-Hilfe.
+
+    Bildet nach, was make_html.tcl aus dem Markup macht: <cql>abschnitt:wort</cql>
+    wird zu ":wort" (ein vorangestelltes "!" bleibt stehen), &K; zu K.
+    Bruchstuecke werden eingebettet -- Schluesselwoerter der Match-Liste in
+    "(match ...)", die der Relationsliste in ":relation (...)", alle anderen
+    in eine Stellungsliste. Die schliessende Klammer steht auf einer eigenen
+    Zeile, weil viele Beispiele mit einem ";"-Kommentar enden.
+    """
+    import glob
+    import html
+    beispiele = []
+    for datei in sorted(glob.glob(os.path.join(wurzel, "CQL-*.txt"))):
+        seite = os.path.basename(datei)[:-4]
+        with open(datei, "rb") as f:
+            text = f.read().decode("latin-1")
+        text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+        for _, blk in re.findall(r"<(verbatim|verb)>(.*?)</\1>", text, re.S):
+            blk = re.sub(r"<(cql|keyword)>\s*(!?)[a-z]+:([^<]*?)\s*</\1>", r"\2:\3", blk)
+            blk = re.sub(r"<(cql|keyword)>\s*([^<]*?)\s*</\1>", r"\2", blk)
+            blk = re.sub(r"&([A-Za-z]);", r"\1", blk)
+            blk = html.unescape(re.sub(r"<[^>]+>", "", blk)).strip()
+            if blk.startswith("position ") and blk.endswith(")"):
+                blk = "(" + blk         # Tippfehler in CQL-Relation-List
+            if blk.startswith("(match"):
+                abfrage = blk
+            elif blk.startswith("(position"):
+                abfrage = "(match %s)" % blk
+            elif blk.startswith((":", "!:")):
+                if seite == "CQL-Match-List":
+                    abfrage = "(match %s\n)" % blk
+                elif seite == "CQL-Relation-List":
+                    abfrage = "(match (position :relation (%s\n)))" % blk
+                else:
+                    abfrage = "(match (position %s\n))" % blk
+            else:
+                continue                # Fliesstext, Syntaxschablonen
+            beispiele.append((seite, abfrage))
+    return beispiele
+
+
+class TestCqlHilfe(unittest.TestCase):
+    """Jedes Beispiel der CQL-Hilfe endet geordnet, seit 26.12.12-b3.
+
+    Geordnet heisst: eine Trefferzahl oder eine benannte Absage
+    "CQL <Name> at <Stelle>". Viele Beispiele nennen Schluesselwoerter, die
+    die Maschine nicht kennt (Invalid_Keyword, Keyword_Not_Implemented), oder
+    sind Schablonen wie "<Expression>" -- das ist erlaubt. Nicht erlaubt ist
+    ein Absturz, ein Haenger (die Instanz antwortet nicht mehr) oder eine
+    Meldung ohne Namen, hinter der eine Zusicherungsverletzung steckt.
+
+    Am Stand vor b3 lieferten mit diesem Sammler 65 von 329 Beispielen eine
+    Zahl (jetzt 143); drei hingen (:ray, :rayattack, :comment), eines beendete
+    das Programm (:birthyear), drei endeten in einer Zusicherungsverletzung
+    ohne Namen (:castling, :moveto).
+    """
+
+    # Untergrenzen: weniger Beispiele hiesse, der Sammler greift nicht mehr;
+    # weniger Treffer, dass ein Leserzweig wieder bricht.
+    MINDESTENS_BEISPIELE = 320
+    MINDESTENS_ZAHLEN = 143
+
+    @classmethod
+    def setUpClass(cls):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        cls.pgn = os.path.join(INSTANZ.heim, "cqlhilfe.pgn")
+        with open(cls.pgn, "w", encoding="utf-8") as f:
+            f.write(PROBE_PGN + "\n" + NARR_PGN)
+        cls.ziel = os.path.join(INSTANZ.heim, "cqlhilfe.sci")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        INSTANZ.frage("::scidc::db::new {%s} Normal 0" % cls.ziel)
+        INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (cls.ziel, cls.ziel))
+        INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                      % (cls.ziel, cls.pgn))
+
+    @classmethod
+    def tearDownClass(cls):
+        INSTANZ.roh("::scidc::db::close {%s}" % cls.ziel)
+
+    def test_sammler(self):
+        beispiele = cql_hilfebeispiele()
+        self.assertGreaterEqual(len(beispiele), self.MINDESTENS_BEISPIELE)
+        seiten = {seite for seite, _ in beispiele}
+        for seite in ("CQL-Match-List", "CQL-Position-List", "CQL-Relation-List"):
+            self.assertIn(seite, seiten)
+
+    def test_jedes_beispiel_endet_geordnet(self):
+        zahlen = 0
+        for seite, abfrage in cql_hilfebeispiele():
+            with self.subTest(seite=seite, abfrage=abfrage):
+                gut, text = INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}"
+                                        % (self.ziel, abfrage))
+                if gut:
+                    self.assertRegex(text, r"^\d+$")
+                    zahlen += 1
+                else:
+                    self.assertNotIn("died", text)
+                    self.assertRegex(text, r"CQL [A-Z][A-Za-z_]+ at \d+")
+        self.assertGreaterEqual(zahlen, self.MINDESTENS_ZAHLEN)
         self.assertEqual(INSTANZ.frage("expr {1 + 1}"), "2")
 
 

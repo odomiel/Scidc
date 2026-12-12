@@ -31,7 +31,7 @@ inline Annotator::Annotator(char const* s, char const* e, bool ignoreCase) :m_pa
 inline Event::Event(char const* s, char const* e, bool ignoreCase) :m_pattern(s, e), m_ignoreCase(ignoreCase) {}
 inline Site::Site(char const* s, char const* e, bool ignoreCase) :m_pattern(s, e), m_ignoreCase(ignoreCase) {}
 inline Date::Date(db::Date const& min, db::Date const& max) :m_min(min), m_max(max) {}
-inline Eco::Eco(db::Eco min, db::Eco max) :m_min(min), m_max(max) {}
+inline Eco::Eco(unsigned min, unsigned max) :m_min(min), m_max(max) {}
 inline EventCountry::EventCountry(mstl::bitset const& countries) :m_countries(countries) {}
 inline EventMode::EventMode(unsigned modes) :m_modes(modes) {}
 inline EventType::EventType(unsigned types) :m_types(types) {}

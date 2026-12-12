@@ -468,11 +468,18 @@ matchGameCql(cql::Match& match, Database& db, unsigned index, variant::Type vari
 
 	unsigned flags = game.atLineEnd() ? cql::flags::IsFinalPosition : 0;
 
-	if (match.match(info, game.currentBoard(), variant, flags))
-		return true;
+	// Zugbedingungen gelten dem Zug, der zur Stellung fuehrte; die
+	// Ausgangsstellung hat keinen. Bis 26.12.12 wurde sie trotzdem geprueft,
+	// und eine Abfrage nur aus Zugbedingungen (":iscastling") traf dort jede
+	// Partie.
+	if (!(sections & cql::Match::Section_Moves))
+	{
+		if (match.match(info, game.currentBoard(), variant, flags))
+			return true;
 
-	if (!match.proceed())
-		return false;
+		if (!match.proceed())
+			return false;
+	}
 
 	while (!game.atLineEnd())
 	{

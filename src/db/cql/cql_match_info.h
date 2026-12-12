@@ -149,14 +149,16 @@ class Eco : public Match
 {
 public:
 
-	Eco(db::Eco min, db::Eco max);
+	// Grundcodes als Zahl 0..499 (A00 = 0, E99 = 499); erweiterte Codes
+	// zaehlen zu ihrem Grundcode
+	Eco(unsigned min, unsigned max);
 
 	bool match(GameInfo const& info, Variant variant, unsigned gameNumber) override;
 
 private:
 
-	db::Eco m_min;
-	db::Eco m_max;
+	unsigned m_min;
+	unsigned m_max;
 };
 
 
