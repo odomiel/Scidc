@@ -186,6 +186,13 @@ den Laeufer. Gebunden wird gegen dieselben .a wie cdb2sci.
                       evaluatePawns() gesetzt), der Koenigsschutz (ein
                       Schritt vor = ein Defekt) und die Quadratregel im
                       Bauernendspiel. Am alten Stand 7 Fehlschlaege
+  t_pawn_count.cpp    cql::pawns (:pawncount, seit 26.12.12-b4): jedes
+                      Attribut an einer Stellung, deren Antwort sich von
+                      Hand abzaehlen laesst, dazu jede Spezifikation gegen
+                      die farbgespiegelte Stellung (prueft "vorwaerts" fuer
+                      Schwarz). Neues Modul, daher Mutationsprobe statt
+                      altem Stand: ahead/defended/stopped verdreht ergibt
+                      25, 1 und 2 Fehlschlaege
   t_sevenzip.cpp      util::sevenzip (SC7, seit 26.12.05-b1): die beiden
                       Testdateien von Scidc2go byte-genau (eine solid, eine
                       mit Unterordner, eingebettet in t_sevenzip_data.h),
@@ -483,6 +490,9 @@ TestCql: Bereichsangaben, "!", ECO-Listen, Rochade, :attackcount, :fen,
 Unterlisten der Partieangaben. Am alten Stand 65 Zahlen, drei Haenger
 (:ray, :rayattack, :comment), ein Absturz (:birthyear), drei
 Zusicherungsverletzungen; TestCql dort rund 30 Abweichungen.
+Seit 26.12.12-b4: :pawncount, :halfmoveclock, :halfmovenumber, :ischeck --
+17 Faelle in TestCql, Untergrenze von TestCqlHilfe 171 (am Stand b3: 18
+Fehlschlaege). Die Bauernattribute einzeln in Lage 2 (t_pawn_count.cpp).
 
 Dazu ein Fall um eine **praeparierte** Datei (TestBeschaedigteDatenbank,
 seit 26.11.15-b1, Befund H1 des Audits vom 08.11.2026): er legt eine

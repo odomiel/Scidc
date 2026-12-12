@@ -119,6 +119,7 @@ set CqlError(Invalid_Fyle_In_Square_Designator) "invalid file in square designat
 set CqlError(Invalid_Rank_In_Square_Designator) "invalid rank in square designator"
 set CqlError(Missing_Rank_In_Square_Designator) "rank missing in square designator"
 set CqlError(Keyword_Not_Implemented) "this keyword is not implemented yet"
+set CqlError(Invalid_Pawn_Attribute) "unknown pawn attribute"
 
 } ;# namespace mc
 

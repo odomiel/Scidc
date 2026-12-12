@@ -66,6 +66,22 @@ ExchangeEvaluation::match(Board const& board, Move const& move, Variant variant)
 
 
 bool
+IsCheck::match(Board const& board, Move const& move, Variant variant)
+{
+	// Die Schachmarke des Zuges ist nicht bei jedem Zug gesetzt (sie entsteht
+	// erst beim Aufbereiten fuer die Anzeige) -- am Brett nachrechnen.
+	db::Board next(board);
+	next.doMove(move, variant);
+
+	if (!next.isInCheck())
+		return false;
+
+	unsigned checks = board.checksGiven(board.sideToMove()) + 1;
+	return m_min <= checks && checks <= m_max;
+}
+
+
+bool
 IsCastling::match(Board const& board, Move const& move, Variant variant)
 {
 	if (!move.isCastling())

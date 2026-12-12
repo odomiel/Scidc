@@ -62,6 +62,17 @@ struct NoEnPassant : public Match
 };
 
 
+// :ischeck -- der Zug gibt Schach; mit Bereich zusaetzlich die Zahl der
+// Schachgebote der ziehenden Seite einschliesslich dieses Zuges
+struct IsCheck : public Match
+{
+	IsCheck(unsigned min = 1, unsigned max = unsigned(-1)) :m_min(min), m_max(max) {}
+	bool match(Board const& board, Move const& move, Variant variant) override;
+	unsigned m_min;
+	unsigned m_max;
+};
+
+
 struct IsCastling : public Match
 {
 	// castling::Rights der zugelassenen Seiten; 0 = jede Rochade

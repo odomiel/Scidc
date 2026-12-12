@@ -8,6 +8,26 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.12
 
+- **b4** – Paket 32. **CQL `:pawncount`, `:halfmoveclock`, `:halfmovenumber`, `:ischeck`.**
+  `:pawncount` neu in `src/db/cql/cql_pawn_count.{h,cpp}` (nur Bitbretter, a1 = 0): alle
+  Attribute der Hilfe – Linie (`single`/`double`/`triple`), Reihe (`uno`/`duo`/`trio`/`quart`,
+  `quart(n)` als Verbund), Nachbarn (`connected`, `integrated`, `isolated`, `halfisolated`,
+  `backward`), Ketten (`defended`, `defender`, `chained(n)`), Gegner (`passed`, `candidate`,
+  `blocked`, `stoppable`, `stopped`, `behind`, `inside`, `symmetrical`, `mirrored`, dazu
+  `unblocked`/`unstoppable`), Sicht (`forefront`, `rear`) und Zählweisen (`islands`, `compounds`,
+  `files`, `ranks`, `bothsides`, `oneside`); `!` verneint, `!`/`(n)` mit den Grenzen der Hilfe.
+  Die Attribute filtern in ihrer Reihenfolge, Struktur wird gegen die verbliebene Menge
+  gerechnet (Beispiel `single-behind`). Maßgeblich war die deutsche Hilfe – die englische ist
+  halb übersetzt und vertauscht „line“ und „file“. Bereich als Anzahl oder in Prozent der
+  ausgewählten Bauern; ohne Bereich „mindestens 1“; Designator freigestellt. Neue Fehlerart
+  `Invalid_Pawn_Attribute` (Brücke, Dialogtext de/en). `:halfmovenumber end` trifft die
+  Endstellung, `end-N` meldet `Keyword_Not_Implemented` (die Auswertung kennt die Partielänge
+  nicht). `:ischeck` rechnet das Schach am Brett nach – die Schachmarke des Zuges ist nicht
+  immer gesetzt. Hilfebeispiele: 171 statt 143 von 329 mit Trefferzahl.
+  Lage 2: `t_pawn_count.cpp` (9 Fälle, darunter jede Spezifikation gegen die farbgespiegelte
+  Stellung; Mutationsprobe an `ahead`, `defended`, `stopped` je rot). Lage 3: 17 Fälle in
+  `TestCql`, Untergrenze in `TestCqlHilfe` 171; Gegenprobe am Stand b3: 18 Fehlschläge.
+
 - **b3** – Paket 31. **CQL-Hilfebeispiele durch den Parser.** Alle 329 Beispiele aus
   `tcl/help/en/CQL-*.txt` laufen über `::scidc::view::cql`. Am alten Stand: 65 mit Trefferzahl,
   drei Hänger (`:ray`, `:rayattack`, `:comment`), ein Absturz (`:birthyear`), drei

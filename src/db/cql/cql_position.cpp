@@ -1563,6 +1563,246 @@ Position::parsePieceCount(Match& match, char const* s, Error& error)
 }
 
 
+// Prozentbereich nach CQL-Percentage-Specifiers: "<N%", "<=N%", ">N%",
+// ">=N%", "N% M%" oder (wie im Beispiel "blocked 100%") "N%".
+static char const*
+parsePercentRange(char const* s, cql::error::Type& error, double& min, double& max)
+{
+	double const Eps = 1e-9;
+
+	for (int i = 0; i < 2; ++i)
+	{
+		s = ::skipSpaces(s);
+
+		int op = 0;	// 1 <, 2 <=, 3 >, 4 >=
+
+		if (s[0] == '<')			op = s[1] == '=' ? 2 : 1;
+		else if (s[0] == '>')	op = s[1] == '=' ? 4 : 3;
+
+		if (op && i == 1)
+			return s;	// zweite Angabe ohne Vergleich
+
+		s += (op == 2 || op == 4) ? 2 : (op ? 1 : 0);
+
+		if (!::isdigit(*s))
+		{
+			if (i == 1)
+				return s;
+			error = Positive_Integer_Expected;
+			return s;
+		}
+
+		char* e;
+		unsigned long v = ::strtoul(s, &e, 10);
+
+		if (*e != '%')
+		{
+			if (i == 1)
+				return s;	// keine zweite Prozentangabe
+			error = Range_Expected;
+			return e;
+		}
+
+		if (v > 100)
+		{
+			error = Integer_Out_Of_Range;
+			return s;
+		}
+
+		s = e + 1;
+
+		switch (op)
+		{
+			case 1: min = 0.0; max = v - Eps; return s;
+			case 2: min = 0.0; max = v; return s;
+			case 3: min = v + Eps; max = 100.0; return s;
+			case 4: min = v; max = 100.0; return s;
+		}
+
+		if (i == 0)
+			min = max = v;
+		else if (v < min)
+			min = v;
+		else
+			max = v;
+	}
+
+	return s;
+}
+
+
+char const*
+Position::parsePawnCount(Match& match, char const* s, Error& error)
+{
+	Designator designator;
+
+	// Der Designator ist freigestellt (Beispiel "double!-forefront-duo >0").
+	// Attributnamen sind ganze Woerter aus Kleinbuchstaben; ein einzelner
+	// Kleinbuchstabe ("p", "p[a-d?]") ist dagegen eine Figurenangabe.
+	if (	*s == '[' || ::isupper(*s) || *s == '.' || *s == '?'
+		|| (::islower(*s) && !::islower(s[1])))
+	{
+		s = designator.parse(s, error);
+
+		if (error != No_Error)
+			return s;
+
+		s = ::skipSpaces(s);
+	}
+	else
+	{
+		designator.parse("[Pp]", error);
+	}
+
+	{
+		using namespace db::color;
+
+		bool onlyPawns = designator.empty() == 0 && (designator.pawns(White) | designator.pawns(Black));
+
+		for (int c = 0; c < 2 && onlyPawns; ++c)
+		{
+			ID color = ID(c);
+
+			if (	designator.kings(color) | designator.queens(color) | designator.rooks(color)
+				 | designator.bishops(color) | designator.knights(color))
+			{
+				onlyPawns = false;
+			}
+		}
+
+		if (!onlyPawns)
+		{
+			error = Invalid_Designator;
+			return s;
+		}
+	}
+
+	cql::pawns::Spec spec;
+
+	if (*s == '!' || ::islower(*s))
+	{
+		char const* t = spec.parse(s, error);
+
+		if (error != No_Error)
+			return t;
+
+		if (!::isDelim(*t))
+		{
+			error = Invalid_Pawn_Attribute;
+			return t;
+		}
+
+		s = ::skipSpaces(t);
+	}
+
+	mstl::auto_ptr<cql::board::PawnCount> count(new cql::board::PawnCount(designator, spec));
+
+	// Prozent, wenn hinter der ersten Zahl ein "%" steht
+	char const* t = s;
+
+	while (*t == '<' || *t == '>' || *t == '=')
+		++t;
+	while (::isdigit(*t))
+		++t;
+
+	if (*t == '%')
+	{
+		double min = 0.0, max = 100.0;
+		s = ::parsePercentRange(s, error, min, max);
+		if (error != No_Error)
+			return s;
+		count->setPercent(min, max);
+	}
+	else if (*s == ')' || *s == ':' || *s == '(' || *s == '\0')
+	{
+		count->setRange(1, unsigned(-1));	// ohne Bereich: mindestens einmal (wie :ray)
+	}
+	else
+	{
+		unsigned min, max;
+		s = parseUnsignedRange(s, error, min, max);
+		if (error != No_Error)
+			return s;
+		count->setRange(min, max);
+	}
+
+	m_boardMatchList.push_back(count.release());
+	match.m_isStandard = false;
+	match.m_sections |= Match::Section_Positions;
+	return s;
+}
+
+
+char const*
+Position::parseHalfmoveClock(Match& match, char const* s, Error& error)
+{
+	unsigned min, max;
+	s = parseUnsignedRange(s, error, min, max);
+
+	if (error == No_Error)
+		m_boardMatchList.push_back(new cql::board::HalfMoveClock(min, max));
+
+	match.m_isStandard = false;
+	match.m_sections |= Match::Section_Positions;
+	return s;
+}
+
+
+char const*
+Position::parseHalfmoveNumber(Match& match, char const* s, Error& error)
+{
+	if (::strncmp(s, "end", 3) == 0)
+	{
+		if (!::isDelim(s[3]))
+		{
+			// "end-N" muesste die Laenge der Partie kennen
+			error = Keyword_Not_Implemented;
+			return s;
+		}
+
+		m_boardMatchList.push_back(new cql::board::HalfMoveNumber(0, 0, true));
+		s += 3;
+	}
+	else
+	{
+		unsigned min, max;
+		s = parseUnsignedRange(s, error, min, max);
+
+		if (error != No_Error)
+			return s;
+
+		m_boardMatchList.push_back(new cql::board::HalfMoveNumber(min, max, false));
+	}
+
+	match.m_isStandard = false;
+	match.m_sections |= Match::Section_Positions;
+	return s;
+}
+
+
+char const*
+Position::parseIsCheck(Match& match, char const* s, Error& error)
+{
+	unsigned min = 1, max = unsigned(-1);
+
+	if (::isdigit(*s) || *s == '<' || *s == '>')
+	{
+		s = parseUnsignedRange(s, error, min, max);
+
+		if (error != No_Error)
+			return s;
+
+		if (min == 0)
+			min = 1;	// "Die untere Schranke ... kann nicht kleiner als 1 sein"
+	}
+
+	m_moveMatchList.push_back(new cql::move::IsCheck(min, max));
+	match.m_isStandard = false;
+	match.m_sections |= Match::Section_Moves;
+	return s;
+}
+
+
 char const*
 Position::parsePieceDrop(Match& match, char const* s, Error& error)
 {
@@ -2011,10 +2251,13 @@ Position::parseKeyword(Match& match, char const* s, Error& error)
 		Pair("following",						&Position::parseFollowing),
 		Pair("gameisover",					&Position::parseGameIsOver),
 		Pair("gappedsequence",				&Position::parseGappedSequence),
+		Pair("halfmoveclock",				&Position::parseHalfmoveClock),
 		Pair("halfmoveclocklimit",			&Position::parseHalfmoveClockLimit),
+		Pair("halfmovenumber",				&Position::parseHalfmoveNumber),
 		Pair("initial",						&Position::parseInitial),
 		Pair("inside",							&Position::parseInside),
 		Pair("iscastling",					&Position::parseIsCastling),
+		Pair("ischeck",						&Position::parseIsCheck),
 		Pair("losing",							&Position::parseLosing),
 		Pair("markall",						&Position::parseMarkAll),
 		Pair("matchcount",					&Position::parseMatchCount),
@@ -2036,6 +2279,7 @@ Position::parseKeyword(Match& match, char const* s, Error& error)
 		Pair("nostalemate",					&Position::parseNoStalemate),
 		Pair("not",								&Position::parseNot),
 		Pair("or",								&Position::parseOr),
+		Pair("pawncount",						&Position::parsePawnCount),
 		Pair("piececount",					&Position::parsePieceCount),
 		Pair("piecedrop",						&Position::parsePieceDrop),
 		Pair("power",							&Position::parsePower),

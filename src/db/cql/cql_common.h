@@ -109,6 +109,8 @@ namespace error
 		// Schluesselwort ist bekannt, aber nicht umgesetzt (seit 26.12.12; bis
 		// dahin ueberging der Parser es still und las sein Argument nicht)
 		Keyword_Not_Implemented,
+		// unbekanntes oder falsch geschriebenes Attribut bei :pawncount
+		Invalid_Pawn_Attribute,
 	};
 
 } // namespace error

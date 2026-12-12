@@ -150,6 +150,10 @@ private:
 	char const* parseOr(Match& match, char const* s, Error& error);
 	char const* parsePattern(Match& match, char const* s, Error& error);
 	char const* parsePieceCount(Match& match, char const* s, Error& error);
+	char const* parsePawnCount(Match& match, char const* s, Error& error);
+	char const* parseHalfmoveClock(Match& match, char const* s, Error& error);
+	char const* parseHalfmoveNumber(Match& match, char const* s, Error& error);
+	char const* parseIsCheck(Match& match, char const* s, Error& error);
 	char const* parsePieceDrop(Match& match, char const* s, Error& error);
 	char const* parsePower(Match& match, char const* s, Error& error);
 	char const* parsePowerDifference(Match& match, char const* s, Error& error);

@@ -28,6 +28,7 @@
 #define _cql_match_board_included
 
 #include "cql_designator.h"
+#include "cql_pawn_count.h"
 #include "cql_engine.h"
 
 #include "db_board.h"
@@ -105,6 +106,48 @@ private:
 	Designator	m_fst;
 	Designator	m_snd;
 	bool			m_color[2];
+};
+
+
+// :pawncount (cql_pawn_count.h); Bereich als Anzahl oder in Prozent der
+// Bauern, die der Designator auswaehlt.
+class PawnCount : public Match
+{
+public:
+
+	PawnCount(Designator const& designator, pawns::Spec const& spec);
+
+	void setRange(unsigned min, unsigned max);
+	void setPercent(double min, double max);
+
+	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
+
+private:
+
+	Designator		m_designator;
+	pawns::Spec		m_spec;
+	bool				m_percent;
+	unsigned			m_min;
+	unsigned			m_max;
+	double			m_minPercent;
+	double			m_maxPercent;
+};
+
+
+// :halfmoveclock -- in Varianten immer erfuellt
+struct HalfMoveClock : public MatchMinMax
+{
+	HalfMoveClock(unsigned min, unsigned max) :MatchMinMax(min, max) {}
+	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
+};
+
+
+// :halfmovenumber -- "end" trifft die Endstellung; in Varianten nie erfuellt
+struct HalfMoveNumber : public MatchMinMax
+{
+	HalfMoveNumber(unsigned min, unsigned max, bool end) :MatchMinMax(min, max), m_end(end) {}
+	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
+	bool m_end;
 };
 
 

@@ -449,6 +449,93 @@ AttackCount::match(GameInfo const& info, Board const& board, Variant variant, un
 }
 
 
+PawnCount::PawnCount(Designator const& designator, pawns::Spec const& spec)
+	:m_designator(designator)
+	,m_spec(spec)
+	,m_percent(false)
+	,m_min(1)
+	,m_max(unsigned(-1))
+	,m_minPercent(0.0)
+	,m_maxPercent(100.0)
+{
+}
+
+
+void
+PawnCount::setRange(unsigned min, unsigned max)
+{
+	m_percent = false;
+	m_min = min;
+	m_max = max;
+}
+
+
+void
+PawnCount::setPercent(double min, double max)
+{
+	m_percent = true;
+	m_minPercent = min;
+	m_maxPercent = max;
+}
+
+
+bool
+PawnCount::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
+{
+	unsigned count = 0;
+	unsigned total = 0;
+
+	for (unsigned c = 0; c < 2; ++c)
+	{
+		color::ID color = color::ID(c);
+		uint64_t own = board.pawns(color) & m_designator.pawns(color);
+
+		if (!m_designator.pawns(color))
+			continue;
+
+		color::ID other = color::opposite(color);
+		uint64_t king = board.kings(other);
+		int oppKing = king ? int(__builtin_ctzll(king)) : -1;
+
+		count += m_spec.count(own, board.pawns(other), color, oppKing, board.sideToMove() == other);
+		total += __builtin_popcountll(own);
+	}
+
+	if (!m_percent)
+		return mstl::is_between(count, m_min, m_max);
+
+	// bezogen auf die Bauern des Designators; ohne sie trifft nichts
+	if (total == 0)
+		return false;
+
+	double percent = (100.0*count)/total;
+	return m_minPercent <= percent && percent <= m_maxPercent;
+}
+
+
+bool
+HalfMoveClock::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
+{
+	if (flags & flags::IsInsideVariation)
+		return true;
+
+	return result(board.halfMoveClock());
+}
+
+
+bool
+HalfMoveNumber::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
+{
+	if (flags & flags::IsInsideVariation)
+		return false;
+
+	if (m_end)
+		return (flags & flags::IsFinalPosition) != 0;
+
+	return result(board.plyNumber());
+}
+
+
 bool
 CannotWin::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
 {

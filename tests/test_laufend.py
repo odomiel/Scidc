@@ -4810,6 +4810,21 @@ class TestCql(unittest.TestCase):
         ("(match :deathyear 1800 1950)", 0),
         ("(match (position :ray (Qa? n k[?4-8])))", 0),
         ("(match (position :moveto [Qq] :matchcount >=4))", 0),
+        # seit 26.12.12-b4: :pawncount (Attribute einzeln in Lage 2,
+        # t_pawn_count.cpp), :halfmoveclock, :halfmovenumber, :ischeck
+        ("(match (position :pawncount P 8))", 3),
+        ("(match (position :pawncount P blocked! >0))", 2),    # e4/e5, d4/d5
+        ("(match (position :pawncount P duo! >0))", 1),        # c4 d4
+        ("(match (position :pawncount P blocked 100%))", 3),   # Grundstellung
+        ("(match (position :pawncount p !blocked >0))", 0),
+        ("(match (position :pawncount [Pp] passed >0))", 0),
+        ("(match (position :pawncount trio-islands))", 3),     # ohne Bereich: >= 1
+        ("(match (position :pawncount p bothsides 0))", 0),
+        ("(match (position :halfmoveclock 3 9))", 1),          # nach 3.Bb5
+        ("(match (position :halfmovenumber 0))", 3),
+        ("(match (position :halfmovenumber end))", 3),
+        ("(match (position :ischeck))", 1),                    # 2...Qh4#
+        ("(match (position :ischeck 2))", 0),
     )
 
     FEHLER = (
@@ -4830,6 +4845,11 @@ class TestCql(unittest.TestCase):
         ("(match :eco F00)", "Invalid_Eco_Code"),
         ("(match (position :piececount P >))", "Positive_Integer_Expected"),
         ('(match :comment "decisive")', "Keyword_Not_Implemented"),  # bis b3: haengt
+        # seit 26.12.12-b4
+        ("(match (position :pawncount P bogus 1))", "Invalid_Pawn_Attribute"),
+        ("(match (position :pawncount N single 1))", "Invalid_Designator"),
+        ("(match (position :pawncount P blocked 120%))", "Integer_Out_Of_Range"),
+        ("(match (position :halfmovenumber end-3))", "Keyword_Not_Implemented"),
     )
 
     @classmethod
@@ -4944,7 +4964,7 @@ class TestCqlHilfe(unittest.TestCase):
     # Untergrenzen: weniger Beispiele hiesse, der Sammler greift nicht mehr;
     # weniger Treffer, dass ein Leserzweig wieder bricht.
     MINDESTENS_BEISPIELE = 320
-    MINDESTENS_ZAHLEN = 143
+    MINDESTENS_ZAHLEN = 171     # b3: 143, b4 (:pawncount & Co.): 171
 
     @classmethod
     def setUpClass(cls):
