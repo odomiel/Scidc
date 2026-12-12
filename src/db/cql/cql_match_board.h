@@ -62,6 +62,12 @@ public:
 	// das behielten verschachtelte Stellungslisten (:and, :or, :sequence)
 	// ihren Trefferzaehler ueber Partiegrenzen -- bis 26.12.12.
 	virtual void reset() {}
+
+	// Jede Stellung der Partie sehen, bevor ausgewertet wird. Fuer Schluessel
+	// mit Gedaechtnis (:repetition): match() wird nicht fuer jede Stellung
+	// gerufen, sobald eine fruehere Bedingung der Liste scheitert -- bis
+	// 26.12.12 zaehlte ":halfmovenumber 8 :repetition" deshalb nie.
+	virtual void observe(GameInfo const& info, Board const& board, unsigned flags) {}
 };
 
 
@@ -84,6 +90,7 @@ public:
 	typedef mstl::list<Designator> List;
 
 	void add(Designator const& designator);
+	bool empty() const { return m_list.empty(); }
 
 	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
 
@@ -165,6 +172,58 @@ struct HalfMoveNumber : public MatchMinMax
 	HalfMoveNumber(unsigned min, unsigned max, bool end) :MatchMinMax(min, max), m_end(end) {}
 	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
 	bool m_end;
+};
+
+
+// :movenumber und :halfmovenumber mit "end"/"end-N" (seit 26.12.12). Eine
+// Grenze mit m_*End zaehlt von der Endstellung der Hauptlinie zurueck; die
+// liefert der Treiber je Partie ueber setEndPly (Match::Section_GameEnd).
+// :movenumber wurde bis 26.12.12 nur bei Zugbedingungen geprueft und blieb
+// sonst wirkungslos.
+struct NumberRange : public Match
+{
+	enum Kind { Ply, MoveNumber };
+
+	NumberRange(Kind kind, unsigned min, unsigned max, bool minEnd, bool maxEnd)
+		:m_kind(kind), m_min(min), m_max(max), m_minEnd(minEnd), m_maxEnd(maxEnd) {}
+
+	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
+
+	static void setEndPly(unsigned ply);
+
+	Kind		m_kind;
+	unsigned	m_min;
+	unsigned	m_max;
+	bool		m_minEnd;
+	bool		m_maxEnd;
+};
+
+
+// :mustcapture -- Schlagpflicht (nur in den Schlagschach-Formen)
+struct MustCapture : public Match
+{
+	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
+};
+
+
+// :insidevariation -- die Stellung liegt in einer Variante
+struct InsideVariation : public Match
+{
+	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
+};
+
+
+// :opposition -- rein formal ueber den Abstand der Koenige (Hilfe):
+// stehen sie auf einer Linie, Reihe oder Diagonale, hat bei ungerader Zahl
+// freier Felder dazwischen die Seite die Opposition, die nicht am Zug ist,
+// bei gerader die Seite am Zug.
+struct Opposition : public Match
+{
+	// color::White/Black; Opposition::SideToMove ohne Angabe
+	enum { SideToMove = 2 };
+	Opposition(unsigned color) :m_color(color) {}
+	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
+	unsigned m_color;
 };
 
 
@@ -426,9 +485,11 @@ class Repetition : public Match
 {
 public:
 
-	Repetition();
+	Repetition(unsigned count = 3);
 
 	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
+	void observe(GameInfo const& info, Board const& board, unsigned flags) override;
+	void reset() override;
 
 private:
 
@@ -446,6 +507,8 @@ private:
 
 	GameInfo const*	m_info;
 	RepetitionMap		m_map;
+	unsigned				m_count;	// 3: :repetition/:threefoldrepetition, 5: :fivefoldrepetition
+	bool					m_hit;	// Ergebnis fuer die zuletzt gesehene Stellung
 };
 
 

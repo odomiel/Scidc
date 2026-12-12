@@ -4977,6 +4977,7 @@ class TestCql(unittest.TestCase):
         ("(match (position :halfmoveclock 3 9))", 1),          # nach 3.Bb5
         ("(match (position :halfmovenumber 0))", 3),
         ("(match (position :halfmovenumber end))", 3),
+        ("(match (position :halfmovenumber end-3))", 3),     # seit b10
         ("(match (position :ischeck))", 1),                    # 2...Qh4#
         ("(match (position :ischeck 2))", 0),
         # seit 26.12.12-b5: Transformationen (Modul in Lage 2, t_transform.cpp);
@@ -5022,7 +5023,7 @@ class TestCql(unittest.TestCase):
         ("(match (position :pawncount P bogus 1))", "Invalid_Pawn_Attribute"),
         ("(match (position :pawncount N single 1))", "Invalid_Designator"),
         ("(match (position :pawncount P blocked 120%))", "Integer_Out_Of_Range"),
-        ("(match (position :halfmovenumber end-3))", "Keyword_Not_Implemented"),
+        ("(match (position :halfmovenumber end-x))", "Positive_Integer_Expected"),  # end-3 gilt seit b10
         # seit 26.12.12-b5: eine FEN laesst sich nicht feldweise umrechnen
         ('(match (position :fen "4k3/8/8/8/8/8/8/4K3 w - - 0 1" :flip))',
          "Keyword_Not_Implemented"),
@@ -5443,6 +5444,310 @@ class TestCqlLogik(unittest.TestCase):
                 self.assertIn("CQL " + fehler, text)
 
 
+class TestCqlStellung(unittest.TestCase):
+    """Stellungsliste: neue Schluessel und Leserluecken, seit 26.12.12-b10.
+
+    Bis b9 meldeten :ismate, :isstalemate, :isdoublecheck, :iscontactcheck,
+    :isnull, :isillegal, :isinvalid, :forced, :captureforced,
+    :takeslastpiece, :mustcapture, :insidevariation, :threefoldrepetition,
+    :fivefoldrepetition und :opposition Invalid_Keyword; "L"/"D" als Linie
+    oder Reihe, ":promote [RBN]" ohne Feld, ":promote []" und "end-N" bei
+    :movenumber/:halfmovenumber wurden abgewiesen.
+
+    Dazu vorhandene Fehler, die erst damit sichtbar wurden: :movenumber
+    wirkte nur zusammen mit einer Zugbedingung (":movenumber 1000" traf
+    jede Partie), eine verneinte Zugbedingung ("!:ischeck") traf nie,
+    :initial schraenkte nichts ein, und :repetition zaehlte nicht, sobald
+    eine fruehere Bedingung der Liste scheiterte.
+
+    Zugbedingungen gelten hier wie :ischeck dem Zug, der zur Stellung
+    fuehrt. Schlagschach wird an einer eigenen Datenbank geprueft.
+    """
+
+    PGN = """[Event "Matt"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "A"]
+[Black "B"]
+[Result "1-0"]
+
+1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0
+
+[Event "Patt"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2"]
+[White "A"]
+[Black "B"]
+[Result "1/2-1/2"]
+
+1. e3 a5 2. Qh5 Ra6 3. Qxa5 h5 4. h4 Rah6 5. Qxc7 f6 6. Qxd7+ Kf7 7. Qxb7 Qd3
+8. Qxb8 Qh7 9. Qxc8 Kg6 10. Qe6 1/2-1/2
+
+[Event "Legal"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3"]
+[White "A"]
+[Black "B"]
+[Result "1-0"]
+
+1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0
+
+[Event "Doppel"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4"]
+[White "A"]
+[Black "B"]
+[Result "1-0"]
+
+1. e4 c6 2. d4 d5 3. Nc3 dxe4 4. Nxe4 Nd7 5. Qe2 Ngf6 6. Nd6# 1-0
+
+[Event "Doppelschach"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "11"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/4B3/8/8/4RK2 w - - 0 1"]
+
+1. Bc6+ Kf7 *
+
+[Event "Wiederholung"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "5"]
+[White "A"]
+[Black "B"]
+[Result "1/2-1/2"]
+
+1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 Ng8 5. Nf3 Nf6 6. Ng1 Ng8 7. Nf3 Nf6
+8. Ng1 Ng8 1/2-1/2
+
+[Event "Null"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "6"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+
+1. e4 -- 2. d4 *
+
+[Event "Springer"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "7"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "8/P6k/8/8/8/8/8/K7 w - - 0 1"]
+
+1. a8=N *
+
+[Event "Dame"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "8"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "8/P6k/8/8/8/8/8/K7 w - - 0 1"]
+
+1. a8=Q *
+
+[Event "Laeufer"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "9"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/8/2B1K3 w - - 0 1"]
+
+1. Bd2 Ke7 *
+
+[Event "Opposition"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "10"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "4k3/8/4K3/8/8/8/8/8 w - - 0 1"]
+
+1. Kd6 Kd8 *
+"""
+
+    SCHLAG = """[Event "Schlag"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[Variant "suicide"]
+
+1. e3 b5 2. Bxb5 *
+
+[Event "Letzte"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[Variant "suicide"]
+[SetUp "1"]
+[FEN "8/8/8/8/8/8/8/RkK5 w - - 0 1"]
+
+1. Rxb1 *
+
+[Event "NichtLetzte"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[Variant "suicide"]
+[SetUp "1"]
+[FEN "7k/8/8/8/8/8/8/Rn5K w - - 0 1"]
+
+1. Rxb1 *
+"""
+
+    # Matt (4.Dxf7#), Patt (Loyd, 10.De6), Legal (6...Ke7 erzwungen, 7.Sd5#),
+    # Doppel (6.Sd6#, kein Doppelschach: e7 ist gefesselt), Wiederholung
+    # (Ausgangsstellung bei Halbzug 0, 4, 8, 12, 16), Null (1...--),
+    # Springer/Dame (Umwandlung), Laeufer (nur dunkelfeldriger Laeufer),
+    # Opposition (Ke6/Ke8, Weiss am Zug), Doppelschach (1.Lc6+)
+    FAELLE = [
+        ("(match (position :ismate))", "3"),
+        ("(match (position !:ismate))", "11"),
+        ("(match (position :isstalemate))", "1"),
+        ("(match (position :isdoublecheck))", "1"),
+        ("(match (position :iscontactcheck))", "4"),
+        ("(match (position :ischeck))", "5"),
+        ("(match (position !:ischeck))", "11"),
+        ("(match (position :ischeck !:iscontactcheck))", "1"),
+        ("(match (position :isnull))", "1"),
+        ("(match (position !:isnull))", "11"),
+        ("(match (position :isillegal))", "0"),
+        ("(match (position :isinvalid))", "0"),
+        ("(match (position :forced))", "1"),
+        ("(match (position :forced :ismate))", "0"),
+        ("(match (position :repetition))", "1"),
+        ("(match (position :threefoldrepetition))", "1"),
+        ("(match (position :fivefoldrepetition))", "1"),
+        ("(match (position :halfmovenumber 8 :threefoldrepetition))", "1"),
+        ("(match (position :halfmovenumber 8 :fivefoldrepetition))", "0"),
+        ("(match (position :halfmovenumber 16 :fivefoldrepetition))", "1"),
+        ("(match (position :promote [RBN]))", "1"),
+        ("(match (position :promote [BN]a8))", "1"),
+        ("(match (position :promote Q))", "1"),
+        ("(match (position :promote []))", "9"),
+        ("(match (position BL?))", "7"),
+        ("(match (position BD?))", "7"),
+        ("(match (position [Bb]L?))", "7"),
+        ("(match (position B[L?]))", "7"),
+        ("(match (position BcL))", "3"),
+        ("(match (position :initial))", "11"),
+        ("(match (position :initial :opposition))", "7"),
+        ("(match (position :initial :opposition K))", "7"),
+        ("(match (position :initial :opposition k))", "1"),
+        ("(match (position :movenumber 1000))", "0"),
+        ("(match (position :movenumber 8 10))", "2"),
+        ("(match (position :movenumber end :ismate))", "3"),
+        ("(match (position :halfmovenumber end :ismate))", "3"),
+        ("(match (position :halfmovenumber end-1 :ischeck))", "1"),
+        ("(match (position :movenumber end-3))", "5"),
+        ("(match (position :movenumber end-4 end-3 :check))", "1"),
+        ("(match (position :insidevariation))", "0"),
+        ("(match (position !:insidevariation))", "11"),
+        ("(match (position :mustcapture))", "0"),
+        ("(match (position :captureforced))", "0"),
+        ("(match (position :takeslastpiece))", "0"),
+    ]
+
+    # Schlag (1.e3 b5 2.Lxb5: Schlagpflicht), Letzte (Txb1 schlaegt die
+    # letzte Figur), NichtLetzte (Txb1, der Koenig bleibt). In allen dreien
+    # gibt es Stellungen mit und ohne Schlagpflicht. Erzwungen ist der
+    # schlagende Zug in Schlag und NichtLetzte; in Letzte kann auch der
+    # Koenig nach b1 schlagen.
+    FAELLE_SCHLAG = [
+        ("(match (position :mustcapture))", "3"),
+        ("(match (position !:mustcapture))", "3"),
+        ("(match (position :captureforced))", "3"),
+        ("(match (position :takeslastpiece))", "1"),
+        ("(match (position :forced))", "2"),
+        ("(match (position :takeslastpiece !:forced))", "1"),
+        ("(match (position :halfmovenumber 0 :mustcapture))", "2"),
+    ]
+
+    ABSAGEN = [
+        ("(match (position :promote Re5))", "Invalid_Promotion_Ranks"),
+        ("(match (position BDD))", "Invalid_Rank_In_Square_Designator"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        cls.ziele = {}
+        for name, text, art in (("stellung", cls.PGN, "Normal"),
+                                ("schlag", cls.SCHLAG, "Antichess")):
+            pgn = os.path.join(INSTANZ.heim, name + ".pgn")
+            with open(pgn, "w", encoding="utf-8") as f:
+                f.write(text)
+            ziel = os.path.join(INSTANZ.heim, name + ".sci")
+            INSTANZ.frage("::scidc::db::new {%s} %s 0" % (ziel, art))
+            INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (ziel, ziel))
+            INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                          % (ziel, pgn))
+            cls.ziele[name] = (ziel, art)
+
+    @classmethod
+    def tearDownClass(cls):
+        for ziel, art in cls.ziele.values():
+            INSTANZ.roh("::scidc::db::close {%s}" % ziel)
+
+    def cql(self, name, abfrage):
+        ziel, art = self.ziele[name]
+        return INSTANZ.roh("::scidc::view::cql {%s} %s 0 {%s}" % (ziel, art, abfrage))
+
+    def test_partienzahl(self):
+        self.assertEqual(INSTANZ.roh("::scidc::db::count games {%s} Normal"
+                                     % self.ziele["stellung"][0]), (True, "11"))
+
+    def test_abfragen(self):
+        for abfrage, erwartet in self.FAELLE:
+            with self.subTest(abfrage=abfrage):
+                self.assertEqual(self.cql("stellung", abfrage), (True, erwartet))
+
+    def test_schlagschach(self):
+        for abfrage, erwartet in self.FAELLE_SCHLAG:
+            with self.subTest(abfrage=abfrage):
+                self.assertEqual(self.cql("schlag", abfrage), (True, erwartet))
+
+    def test_absagen(self):
+        for abfrage, fehler in self.ABSAGEN:
+            with self.subTest(abfrage=abfrage):
+                ok, text = self.cql("stellung", abfrage)
+                self.assertFalse(ok, text)
+                self.assertIn("CQL " + fehler, text)
+
+
 class TestCqlHilfe(unittest.TestCase):
     """Jedes Beispiel der CQL-Hilfe endet geordnet, seit 26.12.12-b3.
 
@@ -5462,10 +5767,11 @@ class TestCqlHilfe(unittest.TestCase):
     # Untergrenzen: weniger Beispiele hiesse, der Sammler greift nicht mehr;
     # weniger Treffer, dass ein Leserzweig wieder bricht.
     MINDESTENS_BEISPIELE = 320
-    MINDESTENS_ZAHLEN = 234     # b3: 143, b4 (:pawncount & Co.): 171,
+    MINDESTENS_ZAHLEN = 261     # b3: 143, b4 (:pawncount & Co.): 171,
                                 # b5 (Transformationen): 196,
                                 # b8 (Match-Liste): 220, b9 (Logik): 228,
-                                # Hilfe nach b9 (Klammern, Wertungsarten): 234
+                                # Hilfe nach b9 (Klammern, Wertungsarten): 234,
+                                # b10 (Stellungsliste): 261
 
     @classmethod
     def setUpClass(cls):

@@ -28,6 +28,7 @@
 #include "cql_transform.h"
 #include "cql_match_info.h"
 #include "cql_position.h"
+#include "cql_match_board.h"
 
 #include "db_game_info.h"
 #include "db_board.h"
@@ -816,6 +817,13 @@ void
 Match::setTags(db::TagSet const* tags)
 {
 	info::Tag::setCurrent(tags);
+}
+
+
+void
+Match::setEndPly(unsigned ply)
+{
+	board::NumberRange::setEndPly(ply);
 }
 
 
@@ -2968,16 +2976,36 @@ Match::match(GameInfo const& info, db::Board const& board, variant::Type variant
 	if (m_finalOnly && !(flags & flags::IsFinalPosition))
 		return false;
 
+	// bis 26.12.12 gemerkt, aber nie ausgewertet: ":initial" schraenkte nichts ein
+	if (m_initialOnly && !(flags & flags::IsInitialPosition))
+		return false;
+
 	MatchPositionList::iterator i = m_matchPositionList.begin();
 	MatchPositionList::iterator e = m_matchPositionList.end();
 
+	for (MatchPositionList::iterator k = i; k != e; ++k)
+		(*k)->observe(info, board, flags);
+
 	for ( ; i != e; ++i)
 	{
+		// eine Liste nur aus Zugbedingungen redet hier nicht mit (verneint
+		// traf sie sonst nie)
+		if ((*i)->isMoveOnly())
+			continue;
+
 		if (!(*i)->match(info, board, variant, flags))
 			return false;
 	}
 
 	return true;
+}
+
+
+void
+Match::observe(GameInfo const& info, db::Board const& board, unsigned flags)
+{
+	for (MatchPositionList::iterator i = m_matchPositionList.begin(); i != m_matchPositionList.end(); ++i)
+		(*i)->observe(info, board, flags);
 }
 
 
@@ -2991,6 +3019,9 @@ Match::match(db::Board const& board, Move const& move, variant::Type variant)
 
 	for ( ; i != e; ++i)
 	{
+		if (!(*i)->hasMoves())
+			continue;	// ohne Zugbedingung: in der Zugphase neutral
+
 		if (!(*i)->match(board, move, variant))
 			return false;
 	}

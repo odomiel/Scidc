@@ -524,6 +524,15 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.12-b10: TestCqlStellung prueft die neuen Schluessel der
+Stellungsliste an elf Partien (Matt, Patt, Doppelschach, Nullzug,
+Wiederholungen, Umwandlungen, Laeufer auf hellen/dunklen Feldern,
+Opposition) und an einer Schlagschach-Datenbank (Variante "Antichess",
+im PGN [Variant "suicide"] -- "antichess" erkennt der Import nicht). Am
+alten Stand 49 Faelle rot. Mit dabei vier vorhandene Fehler: :movenumber
+ohne Zugbedingung, verneinte Zugbedingungen, :initial, :repetition in
+Kombination.
+
 Nach 26.12.12-b9 wurde die CQL-Hilfe nachgezogen (Klammerfehler, Wertungsarten,
 die das Programm nicht kennt); TestCqlHilfe verlangt seitdem 234 Beispiele mit
 Trefferzahl.

@@ -39,6 +39,7 @@ namespace flags
 	{
 		IsFinalPosition	= 1 << 0,
 		IsInsideVariation	= 1 << 1,
+		IsInitialPosition	= 1 << 2,	///< Ausgangsstellung der Partie (":initial"), seit 26.12.12
 	};
 };
 

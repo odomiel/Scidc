@@ -73,6 +73,60 @@ struct IsCheck : public Match
 };
 
 
+// Zustand der Stellung nach dem Zug (Board::Checkmate, Stalemate,
+// DoubleCheck): :ismate, :isstalemate, :isdoublecheck (seit 26.12.12)
+struct IsState : public Match
+{
+	IsState(unsigned state) :m_state(state) {}
+	bool match(Board const& board, Move const& move, Variant variant) override;
+	unsigned m_state;
+};
+
+
+// :iscontactcheck -- der Zug gibt Kontaktschach
+struct IsContactCheck : public Match
+{
+	bool match(Board const& board, Move const& move, Variant variant) override;
+};
+
+
+// :isnull, :isillegal, :isinvalid -- Merkmale des Zuges selbst
+struct IsNull : public Match
+{
+	bool match(Board const& board, Move const& move, Variant variant) override;
+};
+
+struct IsIllegal : public Match
+{
+	bool match(Board const& board, Move const& move, Variant variant) override;
+};
+
+struct IsInvalid : public Match
+{
+	bool match(Board const& board, Move const& move, Variant variant) override;
+};
+
+
+// :forced -- es gab keinen anderen legalen Zug
+struct Forced : public Match
+{
+	bool match(Board const& board, Move const& move, Variant variant) override;
+};
+
+
+// Antichess: :captureforced -- der Zug schlaegt, weil geschlagen werden
+// musste; :takeslastpiece -- der Zug schlaegt die letzte gegnerische Figur
+struct CaptureForced : public Match
+{
+	bool match(Board const& board, Move const& move, Variant variant) override;
+};
+
+struct TakesLastPiece : public Match
+{
+	bool match(Board const& board, Move const& move, Variant variant) override;
+};
+
+
 struct IsCastling : public Match
 {
 	// castling::Rights der zugelassenen Seiten; 0 = jede Rochade
@@ -181,12 +235,14 @@ class Promote : public Match
 public:
 
 	Promote(Designator const& designator);
+	Promote();	// ":promote []" -- der Zug ist keine Umwandlung
 
 	bool match(Board const& board, Move const& move, Variant variant) override;
 
 private:
 
-	Designator m_designator;
+	Designator	m_designator;
+	bool			m_none;
 };
 
 } // namespace move

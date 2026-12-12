@@ -1742,7 +1742,7 @@ Designator::parse(char const* s, Error& error)
 
 		s = t + 1;
 	}
-	else if (*t == '?' || ('a' <= *t && *t <= 'h'))
+	else if (*t == '?' || ('a' <= *t && *t <= 'h') || *t == 'L' || *t == 'D')
 	{
 		s = parseRange(t, error, squares);
 
@@ -1865,6 +1865,22 @@ Designator::finish()
 }
 
 
+// a1 ist dunkel: hell sind die Felder mit ungerader Summe aus Linie und Reihe
+static uint64_t
+lightSquares()
+{
+	uint64_t mask = 0;
+
+	for (unsigned sq = 0; sq < 64; ++sq)
+	{
+		if (((sq & 7) + (sq >> 3)) & 1)
+			mask |= uint64_t(1) << sq;
+	}
+
+	return mask;
+}
+
+
 char const*
 Designator::parseSequence(char const* s, Error& error, uint64_t& squares)
 {
@@ -1885,18 +1901,63 @@ Designator::parseRange(char const* s, Error& error, uint64_t& squares)
 	Byte fyle1 = FyleA;
 	Byte fyle2 = FyleH;
 
-	if (s[0] != '?' && (s[0] < 'a' || 'h' < s[0]))
+	// "L"/"D" fuer Linie oder Reihe: alle hellen bzw. dunklen Felder
+	// (Hilfe, "Square Designators"); nicht fuer beides zugleich. Seit 26.12.12,
+	// vorher Invalid_Square_Designator.
+	uint64_t colorMask = ~uint64_t(0);
+
+	if (s[0] == 'L' || s[0] == 'D')
+	{
+		colorMask = (s[0] == 'L') ? ::lightSquares() : ~::lightSquares();
+
+		if (s[1] == '-')
+		{
+			error = Any_Fyle_Not_Allowed_In_Range;
+			return s;
+		}
+
+		if (s[1] == 'L' || s[1] == 'D')
+		{
+			error = Invalid_Rank_In_Square_Designator;
+			return s + 1;
+		}
+
+		s += 1;
+	}
+	else if (s[0] != '?' && (s[0] < 'a' || 'h' < s[0]))
 	{
 		error = Invalid_Fyle_In_Square_Designator;
 		return s;
 	}
 
-	if (s[0] != '?')
-		fyle1 = fyle2 = FyleA + s[0] - 'a';
+	else
+	{
+		if (s[0] != '?')
+			fyle1 = fyle2 = FyleA + s[0] - 'a';
 
-	s += 1;
+		s += 1;
+	}
 
-	if (s[0] == '-')
+	if (colorMask == ~uint64_t(0) && (s[0] == 'L' || s[0] == 'D'))
+	{
+		colorMask = (s[0] == 'L') ? ::lightSquares() : ~::lightSquares();
+
+		if (s[1] == '-')
+		{
+			error = Any_Rank_Not_Allowed_In_Range;
+			return s;
+		}
+
+		for (Byte f = fyle1; f <= fyle2; ++f)
+		{
+			for (Byte r = Rank1; r <= Rank8; ++r)
+				squares |= set1Bit(make(Fyle(f), Rank(r))) & colorMask;
+		}
+
+		return s + 1;
+	}
+
+	if (s[0] == '-' && colorMask == ~uint64_t(0))
 	{
 		if (s[-1] == '?')
 		{
@@ -1969,7 +2030,7 @@ Designator::parseRange(char const* s, Error& error, uint64_t& squares)
 	for (Byte f = fyle1; f <= fyle2; ++f)
 	{
 		for (Byte r = rank1; r <= rank2; ++r)
-			squares |= set1Bit(make(Fyle(f), Rank(r)));
+			squares |= set1Bit(make(Fyle(f), Rank(r))) & colorMask;
 	}
 
 	return s;

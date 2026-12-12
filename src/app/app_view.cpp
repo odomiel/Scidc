@@ -483,6 +483,10 @@ matchGameCql(cql::Match& match, Database& db, unsigned index, variant::Type vari
 
 	game.moveToMainlineStart();
 
+	// "end-N" (seit 26.12.12) zaehlt von der Endstellung der Hauptlinie
+	if (sections & cql::Match::Section_GameEnd)
+		cql::Match::setEndPly(game.currentBoard().plyNumber() + game.countHalfMoves());
+
 	unsigned flags = game.atLineEnd() ? cql::flags::IsFinalPosition : 0;
 
 	// Zugbedingungen gelten dem Zug, der zur Stellung fuehrte; die
@@ -491,11 +495,17 @@ matchGameCql(cql::Match& match, Database& db, unsigned index, variant::Type vari
 	// Partie.
 	if (!(sections & cql::Match::Section_Moves))
 	{
-		if (match.match(info, game.currentBoard(), variant, flags))
+		if (match.match(info, game.currentBoard(), variant, flags | cql::flags::IsInitialPosition))
 			return true;
 
 		if (!match.proceed())
 			return false;
+	}
+	else
+	{
+		// Wiederholungen zaehlen ab der Ausgangsstellung, auch wenn sie mangels
+		// Zug nicht ausgewertet wird
+		match.observe(info, game.currentBoard(), flags | cql::flags::IsInitialPosition);
 	}
 
 	while (!game.atLineEnd())

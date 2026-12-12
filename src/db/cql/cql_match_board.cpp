@@ -30,6 +30,7 @@
 
 #include "db_game_info.h"
 #include "db_board_base.h"
+#include "db_move_list.h"
 
 #include "m_utility.h"
 #include "m_assert.h"
@@ -547,6 +548,100 @@ HalfMoveNumber::match(GameInfo const& info, Board const& board, Variant variant,
 }
 
 
+static unsigned g_endPly = 0;
+
+
+void
+NumberRange::setEndPly(unsigned ply)
+{
+	g_endPly = ply;
+}
+
+
+bool
+NumberRange::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
+{
+	if (flags & flags::IsInsideVariation)
+		return false;
+
+	unsigned value	= m_kind == Ply ? board.plyNumber() : board.moveNumber();
+	unsigned end	= m_kind == Ply ? g_endPly : mstl::div2(g_endPly) + 1;
+	unsigned lo		= m_min;
+	unsigned hi		= m_max;
+
+	if (m_minEnd)
+	{
+		if (end < m_min)
+			return false;
+		lo = end - m_min;
+	}
+
+	if (m_maxEnd)
+	{
+		if (end < m_max)
+			return false;
+		hi = end - m_max;
+	}
+
+	if (lo > hi)
+		mstl::swap(lo, hi);
+
+	return lo <= value && value <= hi;
+}
+
+
+bool
+MustCapture::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
+{
+	if (!db::variant::isAntichess(variant))
+		return false;
+
+	db::MoveList moves;
+	board.generateMoves(variant, moves);
+	board.filterLegalMoves(moves, variant);
+
+	for (unsigned i = 0; i < moves.size(); ++i)
+	{
+		if (moves[i].isCapture())
+			return true;
+	}
+
+	return false;
+}
+
+
+bool
+InsideVariation::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
+{
+	return (flags & flags::IsInsideVariation) != 0;
+}
+
+
+bool
+Opposition::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
+{
+	db::Square wk = board.kingSquare(White);
+	db::Square bk = board.kingSquare(Black);
+
+	int df = mstl::abs(int(db::sq::fyle(wk)) - int(db::sq::fyle(bk)));
+	int dr = mstl::abs(int(db::sq::rank(wk)) - int(db::sq::rank(bk)));
+
+	if (df != 0 && dr != 0 && df != dr)
+		return false;
+
+	int between = mstl::max(df, dr) - 1;
+
+	if (between < 1)
+		return false;	// nebeneinander: kein Zug ist dorthin moeglich
+
+	db::color::ID toMove = board.sideToMove();
+	db::color::ID holder = (between % 2) ? db::color::opposite(toMove) : toMove;
+	db::color::ID wanted = m_color == SideToMove ? toMove : db::color::ID(m_color);
+
+	return holder == wanted;
+}
+
+
 bool
 CannotWin::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
 {
@@ -885,6 +980,27 @@ Repetition::match(GameInfo const& info, Board const& board, Variant variant, uns
 	if (flags & flags::IsInsideVariation)
 		return false; // skip variations
 
+	return m_hit;
+}
+
+
+void
+Repetition::reset()
+{
+	m_map.clear();
+	m_info = 0;
+	m_hit = false;
+}
+
+
+void
+Repetition::observe(GameInfo const& info, Board const& board, unsigned flags)
+{
+	m_hit = false;
+
+	if (flags & flags::IsInsideVariation)
+		return;
+
 	if (m_info != &info)
 	{
 		m_map.clear();
@@ -901,10 +1017,8 @@ Repetition::match(GameInfo const& info, Board const& board, Variant variant, uns
 
 	if (i == e)
 		bucket.push_back(board.exactZHPosition());
-	else if (++i->m_count == 3)
-		return true;
-
-	return false;
+	else if (++i->m_count == m_count)
+		m_hit = true;
 }
 
 

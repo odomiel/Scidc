@@ -61,6 +61,7 @@ public:
 		Section_Comments	= 1 << 3,
 		Section_Flags		= 1 << 4,
 		Section_Tags		= 1 << 5,	///< PGN-Tags der Partiedaten (:tag), seit 26.12.12
+		Section_GameEnd	= 1 << 6,	///< Endstellung der Hauptlinie ("end-N"), seit 26.12.12
 	};
 
 	typedef mstl::pair<char const*, char const*> Range;
@@ -91,6 +92,13 @@ public:
 	/// PGN-Tags der aktuellen Partie fuer ":tag" (Section_Tags); gilt bis
 	/// zum naechsten Aufruf. Ohne Tags trifft ":tag" nie.
 	static void setTags(db::TagSet const* tags);
+	/// Halbzugnummer der Endstellung der Hauptlinie (Section_GameEnd).
+	static void setEndPly(unsigned ply);
+
+	/// Eine Stellung nur ansehen, nicht auswerten (board::Match::observe) --
+	/// fuer die Ausgangsstellung, wenn Zugbedingungen ihre Auswertung
+	/// verhindern.
+	void observe(db::GameInfo const& info, db::Board const& board, unsigned flags);
 
 	/// Use this method at start of game. Returns false if never matching.
 	/// Use only if game information section is involved.

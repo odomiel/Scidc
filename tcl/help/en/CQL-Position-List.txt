@@ -2764,7 +2764,7 @@ can be used as a range argument. Two examples:
 
 <p>
 This is matching the final position (after last move in game); see also
-<cql>position:final</cql>.
+<cql>position:terminal</cql>.
 </p>
 
 <verb>
@@ -2788,7 +2788,7 @@ This is simpler and more efficient than this equivalent notation:
 <verbatim>
 (position <cql>position:sequence</cql> (
   (position <cql>position:moveto</cql> &U;)
-  (position <cql>position:final</cql>))
+  (position <cql>position:terminal</cql>))
 </verbatim>
 
 <annotation>
@@ -2796,7 +2796,7 @@ The use of <cql>:halfmovenumber</cql> may reduce the search time considerably.
 </annotation>
 
 <p>
-See also: <cql>position:initial</cql>, <cql>position:final</cql>,
+See also: <cql>position:initial</cql>, <cql>position:terminal</cql>,
 <cql>position:movenumber</cql>.
 </p>
 
@@ -3149,7 +3149,7 @@ Two examples:
 
 <p>
 This denotes the final position (after last move in game); see also
-<cql>position:final</cql>.
+<cql>position:terminal</cql>.
 </p>
 
 <verb>
@@ -3172,7 +3172,7 @@ in the game.
 
 <p>
 See also: <cql>position:halfmovenumber</cql>, <cql>position:initial</cql>,
-<cql>position:final</cql>.
+<cql>position:terminal</cql>.
 </p>
 
 <h3 id="position:moveto">:moveto</h3>

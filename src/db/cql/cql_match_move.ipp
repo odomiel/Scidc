@@ -30,7 +30,8 @@ namespace move {
 inline MoveFrom::MoveFrom(Designator const& designator) :m_designator(designator) {}
 inline MoveTo::MoveTo(Designator const& designator) :m_designator(designator) {}
 inline PieceDrop::PieceDrop(Designator const& designator) :m_designator(designator) {}
-inline Promote::Promote(Designator const& designator) :m_designator(designator) {}
+inline Promote::Promote(Designator const& designator) :m_designator(designator), m_none(false) {}
+inline Promote::Promote() :m_none(true) {}
 
 inline
 ExchangeEvaluation::ExchangeEvaluation(int minScore, int maxScore)

@@ -470,6 +470,9 @@ Position::doMatchSelf(GameInfo const& info, Board const& board, Variant variant,
 
 		for ( ; i != e; ++i)
 		{
+			if ((*i)->isMoveOnly())
+				continue;	// redet erst in der Zugphase mit
+
 			if (!(*i)->match(info, board, variant, flags))
 				return m_not;
 		}
@@ -497,12 +500,79 @@ Position::doMatchSelf(Board const& board, Move const& move, Variant variant)
 
 		for ( ; i != e; ++i)
 		{
+			if (!(*i)->hasMoves())
+				continue;	// ohne Zugbedingung: in der Zugphase neutral
+
 			if (!(*i)->match(board, move, variant))
 				return m_not;
 		}
 	}
 
 	return !m_not;
+}
+
+
+void
+Position::observe(GameInfo const& info, Board const& board, unsigned flags)
+{
+	for (BoardMatchList::iterator i = m_boardMatchList.begin(); i != m_boardMatchList.end(); ++i)
+		(*i)->observe(info, board, flags);
+
+	for (PositionList::iterator i = m_positionList.begin(); i != m_positionList.end(); ++i)
+		(*i)->observe(info, board, flags);
+
+	for (unsigned i = 0; i < m_transformed.size(); ++i)
+		m_transformed[i]->observe(info, board, flags);
+
+	if (m_cutExpression)
+		m_cutExpression->observe(info, board, flags);
+}
+
+
+bool
+Position::hasMoves() const
+{
+	if (!m_moveMatchList.empty())
+		return true;
+
+	for (PositionList::const_iterator i = m_positionList.begin(); i != m_positionList.end(); ++i)
+	{
+		if ((*i)->hasMoves())
+			return true;
+	}
+
+	for (unsigned i = 0; i < m_transformed.size(); ++i)
+	{
+		if (m_transformed[i]->hasMoves())
+			return true;
+	}
+
+	return false;
+}
+
+
+bool
+Position::isMoveOnly() const
+{
+	if (!hasMoves())
+		return false;
+
+	if (	!m_boardMatchList.empty()
+		|| !m_designators->empty()
+		|| m_finalState
+		|| m_relation
+		|| m_cutExpression)
+	{
+		return false;
+	}
+
+	for (PositionList::const_iterator i = m_positionList.begin(); i != m_positionList.end(); ++i)
+	{
+		if (!(*i)->isMoveOnly())
+			return false;
+	}
+
+	return true;
 }
 
 
@@ -527,11 +597,6 @@ Position::match(GameInfo const& info, Board const& board, Variant variant, unsig
 bool
 Position::match(Board const& board, Move const& move, Variant variant)
 {
-	unsigned moveNumber = board.moveNumber();
-
-	if (m_minMoveNumber > moveNumber || moveNumber > m_maxMoveNumber)
-		return m_not;
-
 	return doMatch(board, move, variant);
 }
 
@@ -1413,7 +1478,93 @@ Position::parseMoveFrom(Match& match, char const* s, Error& error)
 char const*
 Position::parseMoveNumber(Match& match, char const* s, Error& error)
 {
-	return parseUnsignedRange(s, error, m_minMoveNumber, m_maxMoveNumber);
+	return parseNumberRange(match, s, error, cql::board::NumberRange::MoveNumber);
+}
+
+
+// Ein Bereich, dessen Grenzen auch "end" oder "end-N" sein duerfen (Hilfe zu
+// :movenumber/:halfmovenumber); sonst wie parseUnsignedRange.
+char const*
+Position::parseNumberRange(Match& match, char const* s, Error& error, int kind)
+{
+	unsigned	bound[2];
+	bool		isEnd[2] = { false, false };
+	unsigned	n = 0;
+
+	s = ::skipSpaces(s);
+
+	if (::strncmp(s, "end", 3) != 0)
+	{
+		char const* t = s;
+
+		while (::isdigit(*t))
+			++t;
+
+		// "10 end" -- eine Zahl, dann "end"
+		if (t == s || ::strncmp(::skipSpaces(t), "end", 3) != 0)
+		{
+			unsigned min, max;
+			s = parseUnsignedRange(s, error, min, max);
+
+			if (error == No_Error)
+			{
+				m_boardMatchList.push_back(new cql::board::NumberRange(
+					cql::board::NumberRange::Kind(kind), min, max, false, false));
+			}
+
+			match.m_isStandard = false;
+			match.m_sections |= Match::Section_Positions;
+			return s;
+		}
+	}
+
+	while (n < 2)
+	{
+		s = ::skipSpaces(s);
+
+		if (::strncmp(s, "end", 3) == 0)
+		{
+			s += 3;
+			isEnd[n] = true;
+			bound[n] = 0;
+
+			if (*s == '-' && ::isdigit(s[1]))
+			{
+				char* e;
+				bound[n] = ::strtoul(s + 1, &e, 10);
+				s = e;
+			}
+			else if (!::isDelim(*s))
+			{
+				error = Positive_Integer_Expected;
+				return s;
+			}
+		}
+		else if (::isdigit(*s))
+		{
+			char* e;
+			bound[n] = ::strtoul(s, &e, 10);
+			s = e;
+		}
+		else
+		{
+			break;
+		}
+
+		++n;
+	}
+
+	if (n == 1)
+	{
+		bound[1] = bound[0];
+		isEnd[1] = isEnd[0];
+	}
+
+	m_boardMatchList.push_back(new cql::board::NumberRange(
+		cql::board::NumberRange::Kind(kind), bound[0], bound[1], isEnd[0], isEnd[1]));
+	match.m_isStandard = false;
+	match.m_sections |= Match::Section_Positions | Match::Section_GameEnd;
+	return s;
 }
 
 
@@ -1819,32 +1970,9 @@ Position::parseHalfmoveClock(Match& match, char const* s, Error& error)
 char const*
 Position::parseHalfmoveNumber(Match& match, char const* s, Error& error)
 {
-	if (::strncmp(s, "end", 3) == 0)
-	{
-		if (!::isDelim(s[3]))
-		{
-			// "end-N" muesste die Laenge der Partie kennen
-			error = Keyword_Not_Implemented;
-			return s;
-		}
-
-		m_boardMatchList.push_back(new cql::board::HalfMoveNumber(0, 0, true));
-		s += 3;
-	}
-	else
-	{
-		unsigned min, max;
-		s = parseUnsignedRange(s, error, min, max);
-
-		if (error != No_Error)
-			return s;
-
-		m_boardMatchList.push_back(new cql::board::HalfMoveNumber(min, max, false));
-	}
-
-	match.m_isStandard = false;
-	match.m_sections |= Match::Section_Positions;
-	return s;
+	// bis 26.12.12 nur "end" ohne Abstand; "end-N" endete mit
+	// Keyword_Not_Implemented
+	return parseNumberRange(match, s, error, cql::board::NumberRange::Ply);
 }
 
 
@@ -1868,6 +1996,148 @@ Position::parseIsCheck(Match& match, char const* s, Error& error)
 	match.m_isStandard = false;
 	match.m_sections |= Match::Section_Moves;
 	return s;
+}
+
+
+char const*
+Position::addMoveMatch(Match& match, char const* s, move::Match* m)
+{
+	m_moveMatchList.push_back(m);
+	match.m_isStandard = false;
+	match.m_sections |= Match::Section_Moves;
+	return s;
+}
+
+
+char const*
+Position::addBoardMatch(Match& match, char const* s, board::Match* m)
+{
+	m_boardMatchList.push_back(m);
+	match.m_isStandard = false;
+	match.m_sections |= Match::Section_Positions;
+	return s;
+}
+
+
+// Zugbedingungen, seit 26.12.12 (vorher Invalid_Keyword). Sie gelten wie
+// :ischeck dem Zug, der zur Stellung fuehrt.
+char const*
+Position::parseIsMate(Match& match, char const* s, Error& error)
+{
+	return addMoveMatch(match, s, new cql::move::IsState(db::Board::Checkmate));
+}
+
+
+char const*
+Position::parseIsStalemate(Match& match, char const* s, Error& error)
+{
+	return addMoveMatch(match, s, new cql::move::IsState(db::Board::Stalemate));
+}
+
+
+char const*
+Position::parseIsDoubleCheck(Match& match, char const* s, Error& error)
+{
+	return addMoveMatch(match, s, new cql::move::IsState(db::Board::DoubleCheck));
+}
+
+
+char const*
+Position::parseIsContactCheck(Match& match, char const* s, Error& error)
+{
+	return addMoveMatch(match, s, new cql::move::IsContactCheck);
+}
+
+
+char const*
+Position::parseIsNull(Match& match, char const* s, Error& error)
+{
+	return addMoveMatch(match, s, new cql::move::IsNull);
+}
+
+
+char const*
+Position::parseIsIllegal(Match& match, char const* s, Error& error)
+{
+	return addMoveMatch(match, s, new cql::move::IsIllegal);
+}
+
+
+char const*
+Position::parseIsInvalid(Match& match, char const* s, Error& error)
+{
+	return addMoveMatch(match, s, new cql::move::IsInvalid);
+}
+
+
+char const*
+Position::parseForced(Match& match, char const* s, Error& error)
+{
+	return addMoveMatch(match, s, new cql::move::Forced);
+}
+
+
+char const*
+Position::parseCaptureForced(Match& match, char const* s, Error& error)
+{
+	return addMoveMatch(match, s, new cql::move::CaptureForced);
+}
+
+
+char const*
+Position::parseTakesLastPiece(Match& match, char const* s, Error& error)
+{
+	return addMoveMatch(match, s, new cql::move::TakesLastPiece);
+}
+
+
+// Stellungsbedingungen, seit 26.12.12
+char const*
+Position::parseMustCapture(Match& match, char const* s, Error& error)
+{
+	return addBoardMatch(match, s, new cql::board::MustCapture);
+}
+
+
+char const*
+Position::parseInsideVariation(Match& match, char const* s, Error& error)
+{
+	return addBoardMatch(match, s, new cql::board::InsideVariation);
+}
+
+
+char const*
+Position::parseThreefoldRepetition(Match& match, char const* s, Error& error)
+{
+	return addBoardMatch(match, s, new cql::board::Repetition(3));
+}
+
+
+char const*
+Position::parseFivefoldRepetition(Match& match, char const* s, Error& error)
+{
+	return addBoardMatch(match, s, new cql::board::Repetition(5));
+}
+
+
+char const*
+Position::parseOpposition(Match& match, char const* s, Error& error)
+{
+	unsigned color = cql::board::Opposition::SideToMove;
+
+	s = ::skipSpaces(s);
+
+	if ((*s == 'K' || *s == 'k') && ::isDelim(s[1]))
+	{
+		color = (*s == 'K') ? White : Black;
+
+		if (transform::swapsColors())
+			color ^= 1;
+
+		++s;
+	}
+
+	return addBoardMatch(match, s, new cql::board::Opposition(color));
 }
 
 
@@ -1953,15 +2223,29 @@ Position::parsePreTransformMatchCount(Match& match, char const* s, Error& error)
 char const*
 Position::parsePromote(Match& match, char const* s, Error& error)
 {
+	s = ::skipSpaces(s);
+
+	// "[]": der Zug ist keine Umwandlung (Hilfe); bis 26.12.12
+	// Empty_Piece_Designator
+	if (s[0] == '[' && s[1] == ']' && ::isDelim(s[2]))
+	{
+		m_moveMatchList.push_back(new cql::move::Promote);
+		match.m_sections |= Match::Section_Moves;
+		return s + 2;
+	}
+
 	Designator designator;
 	char const* t = designator.parse(s, error);
 
 	if (error == No_Error)
 	{
-		uint64_t pieces = (designator.pieces(White) | designator.pieces(Black))
-							 & ~(db::board::RankMask1 | db::board::RankMask8);
+		// Abgewiesen wird nur eine Angabe ganz ausserhalb der Grundreihen;
+		// ohne Feld ("[RBN]") gilt jedes Feld, bis 26.12.12 wurde auch das
+		// abgewiesen (Invalid_Promotion_Ranks)
+		uint64_t all		= designator.pieces(White) | designator.pieces(Black);
+		uint64_t pieces	= all & (db::board::RankMask1 | db::board::RankMask8);
 
-		if (pieces)
+		if (all && !pieces)
 		{
 			error = Invalid_Promotion_Ranks;
 		}
@@ -2285,6 +2569,7 @@ Position::parseKeyword(Match& match, char const* s, Error& error)
  		Pair("blackelo",						&Position::parseBlackElo),
  		Pair("blackrating",					&Position::parseBlackRating),
 		Pair("btm",								&Position::parseBlackToMove),
+		Pair("captureforced",				&Position::parseCaptureForced),
 		Pair("castling",						&Position::parseCastling),
 		Pair("check",							&Position::parseCheck),
 		Pair("checkcount",					&Position::parseCheckCount),
@@ -2301,6 +2586,7 @@ Position::parseKeyword(Match& match, char const* s, Error& error)
 		Pair("exclude",						&Position::parseExclude),
 		Pair("fen",								&Position::parseFen),
 		Pair("fiftymoverule",				&Position::parseFiftyMoveRule),
+		Pair("fivefoldrepetition",			&Position::parseFivefoldRepetition),
 		Pair("flip",							&Position::parseFlipDihedral),
 		Pair("flipcolor",						&Position::parseFlipColor),
 		Pair("flipdiagonal",					&Position::parseFlipDiagonal),
@@ -2309,6 +2595,7 @@ Position::parseKeyword(Match& match, char const* s, Error& error)
 		Pair("flipoffdiagonal",				&Position::parseFlipOffDiagonal),
 		Pair("flipvertical",					&Position::parseFlipVertical),
 		Pair("following",						&Position::parseFollowing),
+		Pair("forced",							&Position::parseForced),
 		Pair("gameisover",					&Position::parseGameIsOver),
 		Pair("gappedsequence",				&Position::parseGappedSequence),
 		Pair("halfmoveclock",				&Position::parseHalfmoveClock),
@@ -2316,8 +2603,16 @@ Position::parseKeyword(Match& match, char const* s, Error& error)
 		Pair("halfmovenumber",				&Position::parseHalfmoveNumber),
 		Pair("initial",						&Position::parseInitial),
 		Pair("inside",							&Position::parseInside),
+		Pair("insidevariation",				&Position::parseInsideVariation),
 		Pair("iscastling",					&Position::parseIsCastling),
 		Pair("ischeck",						&Position::parseIsCheck),
+		Pair("iscontactcheck",				&Position::parseIsContactCheck),
+		Pair("isdoublecheck",				&Position::parseIsDoubleCheck),
+		Pair("isillegal",						&Position::parseIsIllegal),
+		Pair("isinvalid",						&Position::parseIsInvalid),
+		Pair("ismate",							&Position::parseIsMate),
+		Pair("isnull",							&Position::parseIsNull),
+		Pair("isstalemate",					&Position::parseIsStalemate),
 		Pair("losing",							&Position::parseLosing),
 		Pair("markall",						&Position::parseMarkAll),
 		Pair("matchcount",					&Position::parseMatchCount),
@@ -2327,6 +2622,7 @@ Position::parseKeyword(Match& match, char const* s, Error& error)
 		Pair("movefrom",						&Position::parseMoveFrom),
 		Pair("movenumber",					&Position::parseMoveNumber),
 		Pair("moveto",							&Position::parseMoveTo),
+		Pair("mustcapture",					&Position::parseMustCapture),
 		Pair("noannotate",					&Position::parseNoAnnotate),
 		Pair("nocastling",					&Position::parseNoCastling),
 		Pair("nocheck",						&Position::parseNoCheck),
@@ -2338,6 +2634,7 @@ Position::parseKeyword(Match& match, char const* s, Error& error)
 		Pair("nomatingmaterial",			&Position::parseNoMatingMaterial),
 		Pair("nostalemate",					&Position::parseNoStalemate),
 		Pair("not",								&Position::parseNot),
+		Pair("opposition",					&Position::parseOpposition),
 		Pair("or",								&Position::parseOr),
 		Pair("pawncount",						&Position::parsePawnCount),
 		Pair("piececount",					&Position::parsePieceCount),
@@ -2367,7 +2664,9 @@ Position::parseKeyword(Match& match, char const* s, Error& error)
 		Pair("stalemate",						&Position::parseStalemate),
 		Pair("sumrange",						&Position::parseSumRange),
 		Pair("tagmatch",						&Position::parseTagMatch),
+		Pair("takeslastpiece",				&Position::parseTakesLastPiece),
 		Pair("terminal",						&Position::parseTerminal),
+		Pair("threefoldrepetition",		&Position::parseThreefoldRepetition),
 		Pair("variant",						&Position::parseVariant),
 		Pair("variations",					&Position::parseVariations),
 		Pair("variationsonly",				&Position::parseVariationsOnly),

@@ -8,6 +8,23 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.12
 
+- **b10** – Paket 38. **CQL-Stellungsliste.** Hilfebeispiele 261 statt 234 von 329.
+  Neue Zugbedingungen (wie `:ischeck` für den Zug, der zur Stellung führt, alle verneinbar):
+  `:ismate`, `:isstalemate`, `:isdoublecheck` (über `Board::isDoubleCheck` – `checkState` meldet bei
+  Matt nur das Matt), `:iscontactcheck`, `:isnull`, `:isillegal`, `:isinvalid`, `:forced`, für
+  Schlagschach `:captureforced` und `:takeslastpiece`. Neue Stellungsbedingungen: `:mustcapture`,
+  `:insidevariation`, `:threefoldrepetition`, `:fivefoldrepetition`, `:opposition` (rein formal über
+  den Abstand der Könige, wie die Hilfe es beschreibt). Leser: helle/dunkle Felder `L`/`D` als Linie
+  oder Reihe, `:promote` ohne Feld (`[RBN]`) und `:promote []`, `end`/`end-N` bei `:movenumber` und
+  `:halfmovenumber` (`board::NumberRange`; die Endstellung liefert der Treiber über
+  `Match::Section_GameEnd`). Dabei vier vorhandene Fehler behoben: `:movenumber` wirkte nur mit einer
+  Zugbedingung (`:movenumber 1000` traf jede Partie); eine verneinte Zugbedingung (`!:ischeck`) traf
+  nie, weil die Teilliste auch in der Stellungsphase „nein“ sagte (`Position::isMoveOnly`/`hasMoves`);
+  `:initial` wurde gemerkt, aber nie ausgewertet (`flags::IsInitialPosition`); `:repetition` zählte
+  nicht, sobald eine frühere Bedingung der Liste scheiterte (`board::Match::observe`, dazu zählt die
+  Ausgangsstellung jetzt mit, und der Zähler wird je Partie verworfen). Hilfe: fünf Verweise auf das
+  nicht vorhandene `:final` zeigen auf `:terminal`. Lage 3: `TestCqlStellung` (45 Fälle, eine
+  Schlagschach-Datenbank mit sieben), am alten Stand 49 rot; `TestCqlHilfe.MINDESTENS_ZAHLEN` 261.
 - **b9** – Paket 37. **CQL-Match-Liste: Logik und `:tag`.** Hilfebeispiele 229 statt 221 von 329.
   Neu: `:xor` (genau eine Unterliste trifft; über Stellungslisten `Keyword_Not_Implemented`),
   `:cond` (Paare aus Bedingung und Ausdruck, direkt oder in einer umschließenden Klammer; bei

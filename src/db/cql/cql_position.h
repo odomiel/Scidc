@@ -159,6 +159,39 @@ private:
 	char const* parseHalfmoveClock(Match& match, char const* s, Error& error);
 	char const* parseHalfmoveNumber(Match& match, char const* s, Error& error);
 	char const* parseIsCheck(Match& match, char const* s, Error& error);
+	char const* parseCaptureForced(Match& match, char const* s, Error& error);
+	char const* parseFivefoldRepetition(Match& match, char const* s, Error& error);
+	char const* parseForced(Match& match, char const* s, Error& error);
+	char const* parseInsideVariation(Match& match, char const* s, Error& error);
+	char const* parseIsContactCheck(Match& match, char const* s, Error& error);
+	char const* parseIsDoubleCheck(Match& match, char const* s, Error& error);
+	char const* parseIsIllegal(Match& match, char const* s, Error& error);
+	char const* parseIsInvalid(Match& match, char const* s, Error& error);
+	char const* parseIsMate(Match& match, char const* s, Error& error);
+	char const* parseIsNull(Match& match, char const* s, Error& error);
+	char const* parseIsStalemate(Match& match, char const* s, Error& error);
+	char const* parseMustCapture(Match& match, char const* s, Error& error);
+	char const* parseOpposition(Match& match, char const* s, Error& error);
+	char const* parseTakesLastPiece(Match& match, char const* s, Error& error);
+	char const* parseThreefoldRepetition(Match& match, char const* s, Error& error);
+	char const* parseNumberRange(Match& match, char const* s, Error& error, int kind);
+	char const* addMoveMatch(Match& match, char const* s, move::Match* m);
+	char const* addBoardMatch(Match& match, char const* s, board::Match* m);
+
+public:
+
+	/// Nur Zugbedingungen (die Stellungsphase ist ohne Inhalt): eine solche
+	/// Teilliste darf in der Stellungsphase nicht mitreden, sonst trifft sie
+	/// verneint nie (bis 26.12.12: "!:ischeck").
+	bool isMoveOnly() const;
+	/// Jede Stellung an Schluessel mit Gedaechtnis weiterreichen
+	/// (board::Match::observe), bevor ausgewertet wird.
+	void observe(db::GameInfo const& info, db::Board const& board, unsigned flags);
+	/// Enthaelt Zugbedingungen (auch in Teillisten).
+	bool hasMoves() const;
+
+private:
+
 	char const* parsePieceDrop(Match& match, char const* s, Error& error);
 	char const* parsePower(Match& match, char const* s, Error& error);
 	char const* parsePowerDifference(Match& match, char const* s, Error& error);

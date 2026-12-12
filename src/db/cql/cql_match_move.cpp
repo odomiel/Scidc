@@ -82,6 +82,85 @@ IsCheck::match(Board const& board, Move const& move, Variant variant)
 
 
 bool
+IsState::match(Board const& board, Move const& move, Variant variant)
+{
+	if (move.isNull())
+		return false;
+
+	db::Board next(board);
+	next.doMove(move, variant);
+
+	// checkState meldet bei Matt nur das Matt, nicht das Doppelschach
+	if ((m_state & db::Board::DoubleCheck) && next.isInCheck() && next.isDoubleCheck())
+		return true;
+
+	return (next.checkState(variant) & m_state) != 0;
+}
+
+
+bool
+IsContactCheck::match(Board const& board, Move const& move, Variant variant)
+{
+	if (move.isNull())
+		return false;
+
+	db::Board next(board);
+	next.doMove(move, variant);
+	return next.isContactCheck();
+}
+
+
+bool
+IsNull::match(Board const& board, Move const& move, Variant variant)
+{
+	return move.isNull();
+}
+
+
+bool
+IsIllegal::match(Board const& board, Move const& move, Variant variant)
+{
+	return move.isIllegal();
+}
+
+
+bool
+IsInvalid::match(Board const& board, Move const& move, Variant variant)
+{
+	return move.isInvalid();
+}
+
+
+bool
+Forced::match(Board const& board, Move const& move, Variant variant)
+{
+	db::MoveList moves;
+	board.generateMoves(variant, moves);
+	board.filterLegalMoves(moves, variant);
+	return moves.size() == 1;
+}
+
+
+bool
+CaptureForced::match(Board const& board, Move const& move, Variant variant)
+{
+	// Im Schlagschach ist Schlagen Pflicht, sobald es moeglich ist; ein
+	// schlagender Zug war also erzwungen (Hilfe zu :captureforced)
+	return db::variant::isAntichess(variant) && move.isCapture();
+}
+
+
+bool
+TakesLastPiece::match(Board const& board, Move const& move, Variant variant)
+{
+	if (!db::variant::isAntichess(variant) || !move.isCapture())
+		return false;
+
+	return board.materialCount(db::color::opposite(board.sideToMove())).total() == 1;
+}
+
+
+bool
 IsCastling::match(Board const& board, Move const& move, Variant variant)
 {
 	if (!move.isCastling())
@@ -202,6 +281,9 @@ bool
 Promote::match(Board const& board, Move const& move, Variant variant)
 {
 	M_ASSERT(board.sideToMove() == move.color());
+
+	if (m_none)
+		return !move.isPromotion();
 
 	if (move.isPromotion())
 	{
