@@ -644,7 +644,6 @@ cql/cql_position.o: db_move_list.ipp
 cql/cql_position.o: db_signature.h
 cql/cql_position.o: db_signature.ipp
 cql/cql_position.o: db_board.ipp
-cql/cql_position.o: cql/cql_relation.ipp
 cql/cql_position.o: cql/cql_piece_type_designator.h
 cql/cql_position.o: cql/cql_piece_type_designator.ipp
 cql/cql_position.o: cql/cql_match.h
@@ -738,7 +737,6 @@ cql/cql_relation.o: ../mstl/m_construct.h
 cql/cql_relation.o: ../mstl/m_construct.ipp
 cql/cql_relation.o: ../mstl/m_algorithm.h
 cql/cql_relation.o: ../mstl/m_algorithm.ipp
-cql/cql_relation.o: cql/cql_relation.ipp
 cql/cql_relation.o: cql/cql_match_relation.h
 cql/cql_relation.o: cql/cql_match_relation.ipp
 db_annotation.o: db_annotation.h

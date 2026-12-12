@@ -91,6 +91,7 @@ public:
 
 	void add(Designator const& designator);
 	bool empty() const { return m_list.empty(); }
+	uint64_t squares() const;	// Vereinigung aller Felder (fuer :pattern)
 
 	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
 

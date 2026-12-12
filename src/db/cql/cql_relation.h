@@ -36,10 +36,13 @@
 
 namespace cql {
 
-namespace relation { class Match; }
-
 class Position;
 
+// ":relation" (seit 26.12.12-b13 neu): eine Liste mit Relation trifft eine
+// Stellung P2, wenn es eine fruehere Stellung P1 gibt, an der die Liste
+// selbst traf, und P1/P2 der Relation genuegen (Hilfe: "matches a position
+// P1 if and only if at some later point ... there is a position P2"). Fuer
+// die Partiesuche ist das gleichwertig; gemeldet wird hier an P2.
 class Relation
 {
 public:
@@ -49,23 +52,33 @@ public:
 
 	Relation();
 
-	bool match(Board const& board, bool insideVariation);
+	// P2-Pruefung gegen alle gemerkten P1
+	bool match(Board const& board);
+	// Stellung als P1 merken
+	void add(Board const& board);
 
 	char const* parse(char const* s, Error& error);
 
-	// call at end of parsing the position; required for :pattern
-	void finish(Position const& pos);
+	// erlaubte Felder fuer :pattern (Felder der Designatoren der Liste)
+	void setPattern(uint64_t squares);
 
 	// call before starting new game
 	void reset();
 
 private:
 
-	typedef mstl::vector<relation::Match*> MatchList;
-
 	enum SideToMove { Ignore, Same, Change };
 
-	bool match(Board const& board);
+	struct Snapshot
+	{
+		uint64_t				pieces[2][6];	// Koenig .. Bauer
+		db::color::ID		sideToMove;
+	};
+
+	typedef mstl::vector<Snapshot> Snapshots;
+
+	static void snapshot(Board const& board, Snapshot& snap);
+	bool compare(Snapshot const& p1, Snapshot const& p2) const;
 
 	char const* parseChangeSideToMove(char const* s, Error& error);
 	char const* parseFlip(char const* s, Error& error);
@@ -80,19 +93,27 @@ private:
 	char const* parseVariations(char const* s, Error& error);
 	char const* parseVariationsOnly(char const* s, Error& error);
 
-	Board			m_pos;
 	SideToMove	m_sideToMove;
 	bool			m_variationsOnly;
-	bool			m_mainlineOnly;
 	bool			m_usePattern;
-	bool			m_matched;
-	Designator	m_pattern;
-	MatchList	m_matchList;
+	bool			m_shift;
+	bool			m_flip;
+	bool			m_hasMissingDesignator;
+	bool			m_hasNewDesignator;
+	bool			m_hasMissing;
+	bool			m_hasNew;
+	uint64_t		m_pattern;
+	Designator	m_missingDesignator;
+	Designator	m_newDesignator;
+	unsigned		m_minMissing, m_maxMissing;
+	unsigned		m_minNew, m_maxNew;
+	unsigned		m_minDifferent, m_maxDifferent;
+	unsigned		m_minSame, m_maxSame;
+	Snapshots	m_snapshots;
 };
 
 } // namespace cql
 
-#include "cql_relation.ipp"
 
 #endif // _cql_relation_included
 

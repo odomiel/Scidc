@@ -8,6 +8,15 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.12
 
+- **b13** – Paket 41, erster Teil. **CQL: `:relation` neu.** Der Leser fand kein einziges Schlüsselwort (er
+  las den Namen ohne den Doppelpunkt), ohne Abschnittsmarke lief der Treiber nicht über die Stellungen
+  (`(position :relation ())` traf jede Partie), und verglichen wurde nur mit der ersten Stellung der Partie.
+  Jetzt merkt sich die Relation jede Stellung P1, an der ihre Liste trifft, und vergleicht jede spätere
+  Stellung P2 damit: `:missingpiececount`/`:newpiececount` (mit Designator zählen nur passende Figuren, andere
+  dürfen nicht fehlen bzw. hinzukommen), `:originaldifferentcount`, `:originalsamecount`, `:pattern` (nur die
+  Felder der Designatoren der Liste), `:shift`, `:flip`, Seite am Zug, `:variationsonly` (trifft nie: gesucht
+  wird nur in der Hauptvariante). `cql_relation.ipp` entfällt. Lage 3: vierte Datenbank „relation“, 12 neue
+  Fälle, am b12-Stand alle rot; Hilfebeispiele mit Trefferzahl 280 → 283.
 - **b12** – Paket 40. **CQL: Zugfolgen und Zähler.** Neu in der Stellungsliste: `:line` (Zugfolge in langer
   Notation, wird in eine `:sequence` übersetzt; Zugnummern, Schachzeichen, Umwandlung, `e.p.`, Feldangaben wie
   `[ac]3`, beliebiger Gegenzug zwischen zwei Zügen derselben Farbe) und `:line*` bzw. `"… *"`

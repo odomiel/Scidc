@@ -615,6 +615,20 @@ Position::match(GameInfo const& info, Board const& board, Variant variant, unsig
 	{
 		bool match = doMatch(info, board, variant, flags);
 
+		// Relation: an P2 zaehlt nur, ob eine fruehere Stellung P1 passt, an
+		// der die Liste selbst traf; die Stellung wird danach P1-Kandidat.
+		// Bis 26.12.12-b12 merkte sich die Relation nur die erste Stellung
+		// der Partie, und auf eine fehlende Relation folgte "m_not".
+		if (m_relation)
+		{
+			bool found = m_relation->match(board);
+
+			if (match != m_not)
+				m_relation->add(board);
+
+			match = found != m_not;
+		}
+
 		// Ohne ":matchcount" zaehlt die Stellung selbst. Bis 26.12.12-b10
 		// meldete eine Liste "getroffen", sobald sie in der Partie irgendwann
 		// traf: fuer die oberste Liste gleichwertig (die Suche endet beim
@@ -622,9 +636,6 @@ Position::match(GameInfo const& info, Board const& board, Variant variant, unsig
 		// vorher" statt "jetzt".
 		result = m_hasMatchCount ? countResult(match, flags) : match;
 	}
-
-	if (m_relation && !m_relation->match(board, false)) // XXX set parameter insideVariation
-		return m_not;
 
 	return result;
 }
@@ -3361,6 +3372,10 @@ Position::parseRelation(Match& match, char const* s, Error& error)
 	if (m_relation == 0)
 		m_relation = new Relation;
 
+	// ohne den Abschnitt laeuft der Treiber nicht ueber die Stellungen: bis
+	// 26.12.12-b12 traf "(position :relation ())" deshalb jede Partie
+	match.m_sections |= Match::Section_Positions;
+	match.m_isStandard = false;
 	return m_relation->parse(s, error);
 }
 
@@ -3773,6 +3788,10 @@ Position::parse(Match& match, char const* s, Error& error)
 
 	if (!match.m_ranges.empty())
 		match.m_isStandard = false;
+
+	// :pattern: erlaubt sind die Felder der Designatoren dieser Liste
+	if (m_relation)
+		m_relation->setPattern(m_designators->squares());
 
 	if (m_transformations && !m_isCopy)
 	{

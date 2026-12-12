@@ -5697,6 +5697,63 @@ class TestCqlStellung(unittest.TestCase):
 1. e4 a6 2. e5 d5 3. exd6 *
 """
 
+    RELATION = """[Event "Wiederholung"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+
+1. Nf3 Nf6 2. Ng1 Ng8 *
+
+[Event "Null"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+
+1. e4 -- 2. d4 *
+
+[Event "Verlust"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/r7/R3K3 w - - 0 1"]
+
+1. Rxa2 Kd8 2. Ra1 Ke8 *
+
+[Event "Schieber"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "8/8/8/3k4/8/8/3K4/8 w - - 0 1"]
+
+1. Kc2 Kc5 *
+
+[Event "Spiegel"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "5"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/8/3K4 w - - 0 1"]
+
+1. Ke1 Kd8 *
+"""
+
     # Matt (4.Dxf7#), Patt (Loyd, 10.De6), Legal (6...Ke7 erzwungen, 7.Sd5#),
     # Doppel (6.Sd6#, kein Doppelschach: e7 ist gefesselt), Wiederholung
     # (Ausgangsstellung bei Halbzug 0, 4, 8, 12, 16), Null (1...--),
@@ -5854,6 +5911,35 @@ class TestCqlStellung(unittest.TestCase):
         ("(match (position :goodbishop b 0 : 3))", "0"),
     ]
 
+    # Wiederholung (Ausgangsstellung nach vier Halbzuegen), Null (gleiche
+    # Stellung, andere Seite am Zug), Verlust (Txa2, Ta1: der schwarze Turm
+    # fehlt, sonst gleich), Schieber (beide Koenige eine Linie nach links),
+    # Spiegel (Kd1/Ke8 -> Ke1/Kd8). Bis b12 fand der Leser kein einziges
+    # Schluesselwort (Invalid_Relation_Keyword), und "(:...)"-lose
+    # Relationen trafen jede Partie, weil der Treiber die Stellungen nicht
+    # durchlief.
+    FAELLE_RELATION = [
+        ("(match (position :relation ()))", "1"),
+        ("(match (position :relation (:changesidetomove)))", "1"),
+        ("(match (position :relation (:ignoresidetomove)))", "2"),
+        ("(match (position :relation (:missingpiececount a 1)))", "1"),
+        ("(match (position :relation (:missingpiececount A 1 unlimited)))", "0"),
+        ("(match (position :relation (:shift)))", "2"),
+        ("(match (position :relation (:flip)))", "2"),
+        ("(match (position :relation (:flip :shift)))", "3"),
+        ("(match (position :relation (:variationsonly)))", "0"),
+        ("(match (position Ke1 Ra1 :relation ()))", "1"),
+        # nur die Felder der Designatoren zaehlen
+        ("(match (position Ke1 Ra1 :relation (:pattern)))", "3"),
+        ("(match (position Ke1 Ra1 :relation (:pattern :originalsamecount 3)))", "0"),
+    ]
+
+    ABSAGEN_RELATION = [
+        ("(match (position :relation (:foo)))", "Invalid_Relation_Keyword"),
+        ("(match (position :relation (:missingpiececount A 1 :missingpiececount A 2)))",
+         "Invalid_Relation_Keyword"),
+    ]
+
     ABSAGEN_ZUGFOLGE = [
         ("(match (position :line* (e2-e4 d7-d5)))", "Ambiguous_Line_Move"),
         ("(match (position :line* (Pe2-e4 Pd7-d5 Pe4xd5)))", "Ambiguous_Line_Move"),
@@ -5893,7 +5979,8 @@ class TestCqlStellung(unittest.TestCase):
         cls.ziele = {}
         for name, text, art in (("stellung", cls.PGN, "Normal"),
                                 ("schlag", cls.SCHLAG, "Antichess"),
-                                ("zugfolge", cls.ZUGFOLGE, "Normal")):
+                                ("zugfolge", cls.ZUGFOLGE, "Normal"),
+                                ("relation", cls.RELATION, "Normal")):
             pgn = os.path.join(INSTANZ.heim, name + ".pgn")
             with open(pgn, "w", encoding="utf-8") as f:
                 f.write(text)
@@ -5943,6 +6030,18 @@ class TestCqlStellung(unittest.TestCase):
             with self.subTest(abfrage=abfrage):
                 self.assertEqual(self.cql("zugfolge", abfrage), (True, erwartet))
 
+    def test_relation(self):
+        for abfrage, erwartet in self.FAELLE_RELATION:
+            with self.subTest(abfrage=abfrage):
+                self.assertEqual(self.cql("relation", abfrage), (True, erwartet))
+
+    def test_relation_absagen(self):
+        for abfrage, fehler in self.ABSAGEN_RELATION:
+            with self.subTest(abfrage=abfrage):
+                ok, text = self.cql("relation", abfrage)
+                self.assertFalse(ok, text)
+                self.assertIn("CQL " + fehler, text)
+
     def test_zugfolge_absagen(self):
         for abfrage, fehler in self.ABSAGEN_ZUGFOLGE:
             with self.subTest(abfrage=abfrage):
@@ -5970,12 +6069,13 @@ class TestCqlHilfe(unittest.TestCase):
     # Untergrenzen: weniger Beispiele hiesse, der Sammler greift nicht mehr;
     # weniger Treffer, dass ein Leserzweig wieder bricht.
     MINDESTENS_BEISPIELE = 320
-    MINDESTENS_ZAHLEN = 280     # b3: 143, b4 (:pawncount & Co.): 171,
+    MINDESTENS_ZAHLEN = 283     # b3: 143, b4 (:pawncount & Co.): 171,
                                 # b5 (Transformationen): 196,
                                 # b8 (Match-Liste): 220, b9 (Logik): 228,
                                 # Hilfe nach b9 (Klammern, Wertungsarten): 234,
                                 # b10 (Stellungsliste): 261
-                                # b12 (:line, :xor, :cond & Co.): 280
+                                # b12 (:line, :xor, :cond & Co.): 280,
+                                # b13 (:relation): 283
 
     @classmethod
     def setUpClass(cls):

@@ -401,6 +401,18 @@ void MatchRay::add(Designator const& designator) { m_designators.push_back(desig
 
 
 
+uint64_t
+Designators::squares() const
+{
+	uint64_t result = 0;
+
+	for (List::const_iterator i = m_list.begin(); i != m_list.end(); ++i)
+		result |= i->pieces(color::White) | i->pieces(color::Black) | i->empty();
+
+	return result;
+}
+
+
 bool
 Designators::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
 {

@@ -524,6 +524,11 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.12-b13: TestCqlStellung prueft :relation an einer vierten
+Datenbank ("relation": Wiederholung, Nullzug, Turmverlust, verschobene und
+gespiegelte Koenige); am b12-Stand alle 12 Faelle rot. Die beiden Absagen
+waren auch dort gruen -- der alte Leser wies jedes Schluesselwort ab.
+
 Seit 26.12.12-b12: TestCqlStellung prueft :line/:line*, :xor, :cond,
 :matchconsecutive, :repetitioncount, :pretransformmatchcount,
 :pawncountdifference und :goodbishop an einer dritten Datenbank
