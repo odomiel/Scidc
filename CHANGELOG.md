@@ -6,6 +6,14 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 > mit der neuen Versionsnummer ergänzen – analog zum Versions-Bump in den drei Versionsdateien.
 > Reine Housekeeping-Commits ohne `bN` müssen nicht eingetragen werden.
 
+## 26.12.16
+
+- **b1** – **Messpunkte nachgeholt, keine Verhaltensänderung.** `shadow.tcl`: das „TODO“ zu
+  `overrideredirect` durch den Messbefund ersetzt (unter Wayland/Xwayland keine Reste nach dem Ausblenden der
+  Menüschatten, Pixelvergleich per `XGetImage`). Abdocken nach dem `makeSnapshot`-Fix (26.12.12-b6) gemessen:
+  die Größen der übrigen Fenster kehren beim Andocken zurück; einmalig verrutscht die senkrechte Teilung um
+  1 px, weil der Schnappschuss nur das nächste Panedwindow sichert.
+
 ## 26.12.15
 
 - **b6** – **CQL: Abschluss.** `:exclude` (beide Formen; der Treiber läuft die Partie dafür bis zum Ende ab),

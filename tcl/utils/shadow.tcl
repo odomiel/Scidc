@@ -196,8 +196,12 @@ proc Create {parent} {
 			wm focusmodel $w passive
 			catch { wm attributes $w -type tooltip }
 			wm withdraw $w
-			# TODO: For any reason setting overrideredirect is causing exposure problems when
-			# umapping the shadows. But w/o overrideredirect this window will take the focus.
+			# Ohne overrideredirect nimmt der Fenstermanager das Fenster in Verwaltung
+			# und gibt ihm den Fokus. Die von Scidb vermerkten Darstellungsfehler beim
+			# Ausblenden: gemessen 26.12.16 unter Wayland/Xwayland (fuenf Menues ueber
+			# dem Hauptfenster, Pixel per XGetImage vorher/nachher) -- kein Rest. Mit
+			# Compositor wird jedes Fenster fuer sich gezeichnet; ein X11 ohne
+			# Compositor war nicht zur Hand.
 			wm overrideredirect $w yes
 			# wirkungslos, aber unschaedlich: WM_TRANSIENT_FOR ist ein Hinweis an
 			# den Fenstermanager, und overrideredirect-Fenster verwaltet er nicht
