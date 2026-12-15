@@ -123,6 +123,7 @@ set CqlError(Invalid_Pawn_Attribute) "unknown pawn attribute"
 set CqlError(Invalid_Language_Code) "invalid language code"
 set CqlError(Invalid_Line_Move) "invalid move in :line"
 set CqlError(Ambiguous_Line_Move) "move or transformation not allowed in :line*"
+set CqlError(Tag_With_Relation) "tags cannot be used together with :relation"
 
 } ;# namespace mc
 

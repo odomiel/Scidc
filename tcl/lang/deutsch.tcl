@@ -787,6 +787,7 @@
 ::application::database::games::mc::CqlError(Invalid_Language_Code)	"ungültiger Sprachcode"
 ::application::database::games::mc::CqlError(Invalid_Line_Move)	"ungültiger Zug in :line"
 ::application::database::games::mc::CqlError(Ambiguous_Line_Move)	"Zug oder Transformation in :line* nicht zulässig"
+::application::database::games::mc::CqlError(Tag_With_Relation)	"Tags sind zusammen mit :relation nicht zulässig"
 
 ### application::database::players #####################################
 ::application::database::player::mc::EditPlayer			"Spieler bearbeiten"

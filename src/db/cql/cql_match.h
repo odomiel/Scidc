@@ -86,11 +86,9 @@ public:
 
 	/// Returns true if any comment should be matched.
 	/// Use only if comment section is involved.
-	bool matchComments() const;
 
 	/// Use this method only if any comment should be matched.
 	/// Use only if comment section is involved.
-	bool matchComments(char const* data, unsigned length);
 
 	/// PGN-Tags der aktuellen Partie fuer ":tag" (Section_Tags); gilt bis
 	/// zum naechsten Aufruf. Ohne Tags trifft ":tag" nie.
@@ -145,14 +143,12 @@ public:
 
 private:
 
-	typedef mstl::list<mstl::pattern> MatchCommentList;
 	typedef mstl::vector<info::Match*> MatchGameInfoList;
 	typedef mstl::vector<Position*> MatchPositionList;
 	typedef mstl::vector<Match::Logical*> MatchLogicalList;
 
 	Match(bool isTopLevel);
 
-	bool doMatchComments(char const* data, unsigned length);
 	bool doMatch(db::GameInfo const& info, db::variant::Type variant, unsigned gameNo);
 
 	void reset();
@@ -245,6 +241,7 @@ private:
 
 	bool						m_isTopLevel;
 	mstl::vector<Designator*>	m_tagDesignators;
+	bool						m_hasRelation;	// eine Stellungsliste nutzt :relation
 	bool						m_not;
 	bool						m_isStandard;
 	bool						m_proceed;
@@ -254,7 +251,6 @@ private:
 	unsigned					m_idn;
 	MatchLogicalList		m_matchLogicalList;
 	MatchGameInfoList		m_matchGameInfoList;
-	MatchCommentList		m_matchCommentList;
 	MatchPositionList		m_matchPositionList;
 	mstl::vector<bool>	m_positionFound;	// je Stellungsliste: hat in dieser Partie getroffen
 	Ranges					m_ranges;

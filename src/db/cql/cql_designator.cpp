@@ -1756,6 +1756,11 @@ Designator::parse(char const* s, Error& error)
 			return e;
 		}
 
+		// Transformationen (:flip, :shift, :flipcolor ...) verschieben die
+		// Felder der Angabe, nicht die Figur (seit 26.12.15-b4; vorher blieben
+		// die Felder stehen). Faellt dabei alles vom Brett, ist die Kopie leer.
+		squares = transform::apply(squares);
+
 		m_tag = tag;
 		m_tagSquares = squares;
 

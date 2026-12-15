@@ -777,6 +777,7 @@
 ::application::database::games::mc::CqlError(Invalid_Language_Code)	"invalid language code"
 ::application::database::games::mc::CqlError(Invalid_Line_Move)	"invalid move in :line"
 ::application::database::games::mc::CqlError(Ambiguous_Line_Move)	"move or transformation not allowed in :line*"
+::application::database::games::mc::CqlError(Tag_With_Relation)	"tags cannot be used together with :relation"
 
 ### application::database::players #####################################
 ::application::database::player::mc::EditPlayer			"Edit Player"

@@ -735,6 +735,7 @@ cqlErrorName(cql::error::Type error)
 		"Invalid_Language_Code",
 		"Invalid_Line_Move",
 		"Ambiguous_Line_Move",
+		"Tag_With_Relation",
 	};
 
 	return unsigned(error) < U_NUMBER_OF(Names) ? Names[error] : "Unknown_Error";

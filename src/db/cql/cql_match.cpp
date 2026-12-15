@@ -93,7 +93,6 @@ public:
 		return *m_list.back();
 	}
 
-	virtual bool matchComments(char const* data, unsigned length) = 0;
 	virtual bool match(GameInfo const& info, variant::Type variant, unsigned gameNo) = 0;
 
 	MatchList m_list;
@@ -108,21 +107,6 @@ namespace logical {
 
 struct And : public Match::Logical
 {
-	bool matchComments(char const* data, unsigned length)
-	{
-		MatchList::iterator i = m_list.begin();
-		MatchList::iterator e = m_list.end();
-
-		for ( ; i != e; ++i)
-		{
-			// Listen ohne Kommentarsuche zaehlen hier nicht mit
-			if ((*i)->matchComments() && !(*i)->matchComments(data, length))
-				return false;
-		}
-
-		return true;
-	}
-
 	bool match(GameInfo const& info, variant::Type variant, unsigned gameNo)
 	{
 		MatchList::iterator i = m_list.begin();
@@ -141,26 +125,6 @@ struct And : public Match::Logical
 
 struct Or : public Match::Logical
 {
-	bool matchComments(char const* data, unsigned length)
-	{
-		MatchList::iterator i = m_list.begin();
-		MatchList::iterator e = m_list.end();
-
-		bool any = false;
-
-		for ( ; i != e; ++i)
-		{
-			if ((*i)->matchComments())
-			{
-				if ((*i)->matchComments(data, length))
-					return true;
-				any = true;
-			}
-		}
-
-		return !any;
-	}
-
 	bool match(GameInfo const& info, variant::Type variant, unsigned gameNo)
 	{
 		MatchList::iterator i = m_list.begin();
@@ -181,11 +145,6 @@ struct Or : public Match::Logical
 // Genau eine Unterliste trifft (seit 26.12.12; vorher unbekannt)
 struct Xor : public Match::Logical
 {
-	bool matchComments(char const* data, unsigned length)
-	{
-		return true;	// Kommentare werden in Unterlisten nicht gesucht
-	}
-
 	bool match(GameInfo const& info, variant::Type variant, unsigned gameNo)
 	{
 		unsigned count = 0;
@@ -206,11 +165,6 @@ struct Xor : public Match::Logical
 // Fall, dass keine Bedingung trifft (Hilfe zu :cond). Seit 26.12.12.
 struct Cond : public Match::Logical
 {
-	bool matchComments(char const* data, unsigned length)
-	{
-		return true;
-	}
-
 	bool match(GameInfo const& info, variant::Type variant, unsigned gameNo)
 	{
 		unsigned n = m_list.size();
@@ -785,6 +739,7 @@ Match::Match()
 	,m_ignoreEitherColor(false)
 	,m_sections(0)
 	,m_idn(0)
+	,m_hasRelation(false)
 {
 }
 
@@ -798,6 +753,7 @@ Match::Match(bool isTopLevel)
 	,m_ignoreEitherColor(false)
 	,m_sections(0)
 	,m_idn(0)
+	,m_hasRelation(false)
 {
 }
 
@@ -2883,6 +2839,14 @@ Match::parse(char const* s, Error& error)
 
 	s = parseBody(s + 5, error);
 
+	// "Tags may not be used in a matchlist if a :relation occurs" (Hilfe
+	// "Tagging"); seit 26.12.15
+	if (error == No_Error && countTags() > 0 && m_hasRelation)
+	{
+		error = Tag_With_Relation;
+		return s;
+	}
+
 	if (error == No_Error)
 	{
 		s = ::skipSpaces(s);
@@ -3187,46 +3151,5 @@ Match::setNextMove(db::Move const* move)
 	Position::setNextMove(move);
 }
 
-
-bool
-Match::matchComments(char const* data, unsigned length)
-{
-	M_REQUIRE(matchComments());
-
-	bool match = doMatchComments(data, length);
-
-	if (m_not)
-		match = !match;
-
-	return match;
-}
-
-
-bool
-Match::doMatchComments(char const* data, unsigned length)
-{
-	{
-		MatchCommentList::const_iterator i = m_matchCommentList.begin();
-		MatchCommentList::const_iterator e = m_matchCommentList.end();
-
-		for ( ; i != e; ++i)
-		{
-			if (!i->search(data, data + length))
-				return false;
-		}
-	}
-	{
-		MatchLogicalList::const_iterator i = m_matchLogicalList.begin();
-		MatchLogicalList::const_iterator e = m_matchLogicalList.end();
-
-		for ( ; i != e; ++i)
-		{
-			if (!(*i)->matchComments(data, length))
-				return false;
-		}
-	}
-
-	return true;
-}
 
 // vi:set ts=3 sw=3:

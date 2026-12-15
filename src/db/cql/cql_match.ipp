@@ -27,7 +27,6 @@
 namespace cql {
 
 inline bool Match::isStandard() const		{ return m_ranges.empty(); }
-inline bool Match::matchComments() const	{ return !m_matchCommentList.empty(); }
 inline bool Match::proceed() const			{ return m_proceed; }
 
 inline Match::Ranges const& Match::nonStandardRanges() const { return m_ranges; }

@@ -8,6 +8,15 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.15
 
+- **b4** – **CQL: Kleinkram nach Tagging und Folgen.** Getaggte Designatoren folgen jetzt den Transformationen:
+  `$n[c6] :flip` prüft auch f3 usw., `$k[d3] :flipcolor` auch d6 (die Figur bleibt dieselbe, nur die Felder
+  verschieben sich). Tags zusammen mit `:relation` werden abgewiesen, wie es die Hilfe verlangt – neuer Fehler
+  `Tag_With_Relation` mit Text in beiden Sprachdateien. Entfernt: `mstl::pattern::search` (defekt, ohne Aufrufer),
+  die alte Kommentarphase der CQL (`m_matchCommentList`, `matchComments` in den logischen Listen) und
+  `cql_match_relation.*` (nirgends eingebunden; dazu die veralteten Abhängigkeitszeilen in `src/db/Makefile`).
+  Lage 3: fünf neue Fälle in `TestCqlTagging`, am Vorstand die drei mit neuem Verhalten rot, die beiden
+  Vergleichsfälle grün.
+
 - **b3** – **CQL: Folgen werten vorwärts aus.** `:sequence`, `:gappedsequence`, `:matchconsecutive` und `:line`
   beginnen an der aktuellen Stellung (Hilfe: „beginning with the current position“); bisher schlossen sie dort
   ab. Für sich allein ändert das am Treffer einer Partie nichts, mit weiteren Bedingungen derselben Liste aber

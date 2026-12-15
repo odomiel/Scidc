@@ -6492,6 +6492,12 @@ class TestCqlTagging(unittest.TestCase):
         ("(match :forany k [Kk] (position :piececount $k 1))", "5"),
         ("(match :forany q Q (position $q))", "1"),   # Kandidat erst nach der Umwandlung
         ("(match :forany c A (position :btm :attackcount $c k 1 :matchcount >=1 :flipcolor))", "2"),
+        # Transformationen verschieben die Felder der Angabe, nicht die Figur
+        # (seit b4; vorher blieben sie stehen): c6 gespiegelt ist f3 (Spaeter)
+        ("(match :forany n N (position $n[c6] :flip))", "1"),
+        ("(match :forany n N (position $n[c6]))", "0"),
+        ("(match :forany k k (position $k[d3] :flipcolor))", "2"),   # Kd6
+        ("(match :forany k k (position $k[d3]))", "0"),
         # "?[27]": Reihenmenge, so im Tagging-Beispiel der Hilfe
         ("(match (position [Pp]?[27]))", "3"),
         ("(match (position Pb[27]))", "1"),
@@ -6507,6 +6513,8 @@ class TestCqlTagging(unittest.TestCase):
         ("(match :not (match :forany x R))", "Keyword_Not_Implemented"),
         ("(match (position P?[]))", "Missing_Rank_In_Square_Designator"),
         ("(match (position P?[29]))", "Invalid_Rank_In_Square_Designator"),
+        # Hilfe: Tags nicht zusammen mit :relation (seit b4)
+        ("(match :forany r R (position :relation ()))", "Tag_With_Relation"),
     ]
 
     @classmethod

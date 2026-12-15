@@ -117,6 +117,8 @@ namespace error
 		// :line (seit 26.12.12-b12): Zug nicht lesbar bzw. bei :line* nicht eindeutig oder transformiert
 		Invalid_Line_Move,
 		Ambiguous_Line_Move,
+		// Tags (:forany) zusammen mit :relation (Hilfe "Tagging"), seit 26.12.15
+		Tag_With_Relation,
 	};
 
 } // namespace error

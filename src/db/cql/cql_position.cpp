@@ -3519,6 +3519,7 @@ Position::parseRelation(Match& match, char const* s, Error& error)
 	// 26.12.12-b12 traf "(position :relation ())" deshalb jede Partie
 	match.m_sections |= Match::Section_Positions;
 	match.m_isStandard = false;
+	match.m_hasRelation = true;
 	return m_relation->parse(s, error);
 }
 

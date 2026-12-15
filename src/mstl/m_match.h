@@ -41,10 +41,6 @@ public:
 	bool match_ignore_case(char const* s, char const* e) const;
 	bool match_ignore_case(string const& s) const;
 
-	char const* search(char const* s, char const* e) const;
-	char const* search(string const& s) const;
-	char const* search_ignore_case(char const* s, char const* e) const;
-	char const* search_ignore_case(string const& s) const;
 
 private:
 

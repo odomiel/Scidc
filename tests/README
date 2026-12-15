@@ -524,6 +524,10 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.15-b4: TestCqlTagging prueft zusaetzlich, dass Transformationen
+die Felder getaggter Designatoren verschieben, und die Absage
+Tag_With_Relation.
+
 Seit 26.12.15-b3: TestCqlFolgeVorwaerts prueft, dass Folgen an der
 aktuellen Stellung beginnen (mit :initial, Feldbedingungen, Tags); am
 Vorstand 7 von 15 Faellen rot, die uebrigen sichern ab, dass einzelne
