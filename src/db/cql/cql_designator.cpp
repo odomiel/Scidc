@@ -1492,10 +1492,20 @@ Designator::Designator()
 }
 
 
+cql::Board const&
+Designator::effective(db::Board const& board, cql::Board& tmp) const
+{
+	this->board();	// Tag nachziehen
+	return hasPromotionRestriction() ? restricted(board, tmp) : m_board;
+}
+
+
 uint64_t
 Designator::pieces(db::Board const& board, color::ID color) const
 {
-	cql::Board::Pieces const& pieces = this->board().pieces[color];
+	// bis 26.12.15 ohne "~": Angriffe sahen nur die Felder
+	cql::Board tmp;
+	cql::Board::Pieces const& pieces = effective(board, tmp).pieces[color];
 
 	return	(board.kings(color)		& pieces.kings)
 			 | (board.queens(color)		& pieces.queens)
@@ -1530,13 +1540,16 @@ unsigned
 Designator::powerWhite(db::Board const& board, variant::Type variant)
 {
 	material::Count count;
+	// bis 26.12.15 ohne Tag und "~" (m_board unmittelbar)
+	cql::Board tmp;
+	cql::Board const& d = effective(board, tmp);
 
-	count.pawn		= ::countAny(m_board.pieces[White].pawns,		board.pawns(White));
-	count.knight	= ::countAny(m_board.pieces[White].knights,	board.knights(White));
-	count.bishop	= ::countAny(m_board.pieces[White].bishops,	board.bishops(White));
-	count.rook		= ::countAny(m_board.pieces[White].rooks,		board.rooks(White));
-	count.queen		= ::countAny(m_board.pieces[White].queens,	board.queens(White));
-	count.king		= ::countAny(m_board.pieces[White].kings,		board.kings(White));
+	count.pawn		= ::countAny(d.pieces[White].pawns,		board.pawns(White));
+	count.knight	= ::countAny(d.pieces[White].knights,	board.knights(White));
+	count.bishop	= ::countAny(d.pieces[White].bishops,	board.bishops(White));
+	count.rook		= ::countAny(d.pieces[White].rooks,		board.rooks(White));
+	count.queen		= ::countAny(d.pieces[White].queens,	board.queens(White));
+	count.king		= ::countAny(d.pieces[White].kings,		board.kings(White));
 
 	return power(count, variant);
 }
@@ -1546,13 +1559,16 @@ unsigned
 Designator::powerBlack(db::Board const& board, variant::Type variant)
 {
 	material::Count count;
+	// bis 26.12.15 ohne Tag und "~" (m_board unmittelbar)
+	cql::Board tmp;
+	cql::Board const& d = effective(board, tmp);
 
-	count.pawn		= ::countAny(m_board.pieces[Black].pawns,		board.pawns(Black));
-	count.knight	= ::countAny(m_board.pieces[Black].knights,	board.knights(Black));
-	count.bishop	= ::countAny(m_board.pieces[Black].bishops,	board.bishops(Black));
-	count.rook		= ::countAny(m_board.pieces[Black].rooks,		board.rooks(Black));
-	count.queen		= ::countAny(m_board.pieces[Black].queens,	board.queens(Black));
-	count.king		= ::countAny(m_board.pieces[Black].kings,		board.kings(Black));
+	count.pawn		= ::countAny(d.pieces[Black].pawns,		board.pawns(Black));
+	count.knight	= ::countAny(d.pieces[Black].knights,	board.knights(Black));
+	count.bishop	= ::countAny(d.pieces[Black].bishops,	board.bishops(Black));
+	count.rook		= ::countAny(d.pieces[Black].rooks,		board.rooks(Black));
+	count.queen		= ::countAny(d.pieces[Black].queens,	board.queens(Black));
+	count.king		= ::countAny(d.pieces[Black].kings,		board.kings(Black));
 
 	return power(count, variant);
 }

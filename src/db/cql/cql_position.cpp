@@ -485,6 +485,7 @@ parseRange(char const* s, error::Type& error, float& lower, float& upper)
 Position::Position()
 	:m_relation(0)
 	,m_cutExpression(0)
+	,m_excludeExpression(0)
 	,m_designators(new cql::board::Designators)
 	,m_state(0)
 	,m_finalState(0)
@@ -492,6 +493,9 @@ Position::Position()
 	,m_includeVariations(false)
 	,m_not(false)
 	,m_preceding(false)
+	,m_cutSelf(false)
+	,m_excludeSelf(false)
+	,m_resetAccumulator(-1)
 	,m_matchCount(0)
 	,m_minMatchCount(1)
 	,m_maxMatchCount(1)
@@ -516,6 +520,7 @@ Position::~Position()
 	delete m_designators;
 	delete m_relation;
 	delete m_cutExpression;
+	delete m_excludeExpression;
 	::deleteAll(m_boardMatchList.begin(), m_boardMatchList.end());
 	::deleteAll(m_moveMatchList.begin(), m_moveMatchList.end());
 	::deleteAll(m_transformed.begin(), m_transformed.end());
@@ -685,6 +690,11 @@ Position::doMatchSelf(GameInfo const& info, Board const& board, Variant variant,
 			return false;
 	}
 
+	// ":exclude (position ...)": beeinflusst den Treffer nicht, schliesst
+	// aber die Partie aus (seit 26.12.15)
+	if (m_excludeExpression && m_excludeExpression->match(info, board, variant, flags))
+		m_excludeFunc();
+
 	if (m_finalState)
 	{
 		if (!m_finalState->match(info, board, variant, flags))
@@ -763,6 +773,8 @@ Position::observe(GameInfo const& info, Board const& board, unsigned flags)
 
 	if (m_cutExpression)
 		m_cutExpression->observe(info, board, flags);
+	if (m_excludeExpression)
+		m_excludeExpression->observe(info, board, flags);
 }
 
 
@@ -826,6 +838,16 @@ Position::match(GameInfo const& info, Board const& board, Variant variant, unsig
 	}
 	else
 	{
+		// ":reset name" leert den Zaehler vor der Auswertung dieser Liste;
+		// mit ":accumulate*" bleibt der Anteil der Farbwechsel (Hilfe)
+		if (m_resetAccumulator >= 0)
+		{
+			Accumulator& acc = g_accumulators[m_resetAccumulator];
+			acc.value[0] = 0;
+			if (!acc.star)
+				acc.value[1] = 0;
+		}
+
 		bool match = m_accumulator >= 0
 							? accumulate(info, board, variant, flags)
 							: doMatch(info, board, variant, flags);
@@ -855,6 +877,17 @@ Position::match(GameInfo const& info, Board const& board, Variant variant, unsig
 		// ersten Treffer), in :sequence, :and und :or aber "irgendwann
 		// vorher" statt "jetzt".
 		result = m_hasMatchCount ? countResult(match, flags) : match;
+	}
+
+	// ":cut"/":exclude" ohne Teilliste: es zaehlt der Treffer der Liste
+	// selbst. Bis 26.12.15 setzte ":cut" so nur den Rueckruf, ausgeloest
+	// wurde er nie.
+	if (result)
+	{
+		if (m_cutSelf)
+			m_cutFunc();
+		if (m_excludeSelf)
+			m_excludeFunc();
 	}
 
 	return result;
@@ -1046,6 +1079,10 @@ Position::parseCastling(Match& match, char const* s, Error& error)
 }
 
 
+// Tiefe der gerade gelesenen ":cut"-Teillisten (fuer ":preceding")
+static unsigned g_cutDepth = 0;
+
+
 char const*
 Position::parseCut(Match& match, char const* s, Error& error)
 {
@@ -1060,7 +1097,9 @@ Position::parseCut(Match& match, char const* s, Error& error)
 		if (error != No_Error)
 			return t;
 
+		++g_cutDepth;	// ":preceding" gilt nur hier
 		s = pos->parse(match, t, error);
+		--g_cutDepth;
 
 		// Die Teilliste entscheidet nur, wann die Suche endet; sie ist keine
 		// Bedingung ("never failing", Hilfe). Bis 26.12.12 hing sie als
@@ -1076,6 +1115,7 @@ Position::parseCut(Match& match, char const* s, Error& error)
 	else
 	{
 		m_cutFunc = CutFunc(&Match::cut, &match);
+		m_cutSelf = true;
 	}
 
 	match.m_isStandard = false;
@@ -1245,6 +1285,16 @@ Position::parseEndGame(Match& match, char const* s, Error& error)
 }
 
 
+// In der Hilfe beschrieben, aber nicht umgesetzt (Engine, Endspieldatenbanken):
+// bis 26.12.15 "Invalid_Keyword", als sei das Wort unbekannt.
+char const*
+Position::parseNotImplemented(Match& match, char const* s, Error& error)
+{
+	error = Keyword_Not_Implemented;
+	return s;
+}
+
+
 char const*
 Position::parseEndmost(Match& match, char const* s, Error& error)
 {
@@ -1266,6 +1316,14 @@ Position::parseEnPassant(Match& match, char const* s, Error& error)
 char const*
 Position::parseEvaluation(Match& match, char const* s, Error& error)
 {
+	// Ohne angebundene Engine (Engine::Creator wird nirgends gesetzt) lief
+	// die Suche bis 26.12.15 in die Zusicherung von Evaluation::match.
+	if (!Engine::hasCreator())
+	{
+		error = Keyword_Not_Implemented;
+		return s;
+	}
+
 	char const *t = ::skipToDelim(s);
 	mstl::string mode(s, t);
 
@@ -1294,7 +1352,7 @@ Position::parseEvaluation(Match& match, char const* s, Error& error)
 
 	cql::board::Evaluation::Mode emode = mode == "depth" ? cql::Engine::Depth : cql::Engine::MoveTime;
 
-	s = ::skipSpaces(s);
+	s = ::skipSpaces(e);	// bis 26.12.15 "s": die Zahl wurde zweimal gelesen
 
 	if (::isdigit(*s) || *s == '.')
 	{
@@ -1340,8 +1398,37 @@ Position::parseEvaluation(Match& match, char const* s, Error& error)
 char const*
 Position::parseExclude(Match& match, char const* s, Error& error)
 {
-	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
-	error = Keyword_Not_Implemented;
+	// Wie ":cut" in zwei Formen: ohne Argument schliesst ein Treffer dieser
+	// Liste die Partie aus, mit Teilliste deren Treffer. Das Ergebnis der
+	// Liste bleibt unberuehrt (Hilfe; seit 26.12.15, vorher "nicht umgesetzt").
+	char const* t = ::skipSpaces(s);
+
+	if (*t == '(')
+	{
+		mstl::auto_ptr<Position> pos(new Position);
+
+		t = ::openPosition(t, error);
+
+		if (error != No_Error)
+			return t;
+
+		s = pos->parse(match, t, error);
+
+		if (error == No_Error)
+		{
+			delete m_excludeExpression;
+			m_excludeExpression = pos.release();
+		}
+	}
+	else
+	{
+		m_excludeSelf = true;
+	}
+
+	m_excludeFunc = CutFunc(&Match::exclude, &match);
+	match.m_hasExclude = true;
+	match.m_isStandard = false;
+	match.m_sections |= Match::Section_Positions;
 	return s;
 }
 
@@ -3450,8 +3537,17 @@ Position::parsePowerDifference(Match& match, char const* s, Error& error)
 char const*
 Position::parsePreceding(Match& match, char const* s, Error& error)
 {
-	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
-	error = Keyword_Not_Implemented;
+	// ":cut (position :preceding ...)": trifft die Teilliste, endet die
+	// Suche mit negativem Ergebnis, vor allen anderen Bedingungen (Hilfe zu
+	// :cut; seit 26.12.15, vorher "nicht umgesetzt"). Ausserhalb einer
+	// :cut-Teilliste ohne Bedeutung, darum abgewiesen.
+	if (g_cutDepth == 0)
+	{
+		error = Keyword_Not_Implemented;
+		return s;
+	}
+
+	m_preceding = true;
 	return s;
 }
 
@@ -3642,8 +3738,15 @@ Position::parseRepetition(Match& match, char const* s, Error& error)
 char const*
 Position::parseReset(Match& match, char const* s, Error& error)
 {
-	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
-	error = Keyword_Not_Implemented;
+	// ":reset name" (seit 26.12.15, vorher "nicht umgesetzt")
+	mstl::string name;
+	s = ::parseAccumulatorName(s, error, name);
+
+	if (error != No_Error)
+		return s;
+
+	m_resetAccumulator = ::accumulatorIndex(name);
+	match.m_isStandard = false;
 	return s;
 }
 
@@ -3890,6 +3993,7 @@ Position::parseKeyword(Match& match, char const* s, Error& error)
 		Pair("doublecheck",					&Position::parseDoubleCheck),
 	 	Pair("elo",								&Position::parseElo),
 		Pair("endgame",						&Position::parseEndGame),
+		Pair("endgameevaluation",			&Position::parseNotImplemented),
 		Pair("endmost",						&Position::parseEndmost),
 		Pair("enpassant",						&Position::parseEnPassant),
 		Pair("evaluation",					&Position::parseEvaluation),
@@ -3933,6 +4037,7 @@ Position::parseKeyword(Match& match, char const* s, Error& error)
 		Pair("mate",							&Position::parseMate),
 		Pair("matingmaterial",				&Position::parseMatingMaterial),
 		Pair("maxswapevaluation",			&Position::parseMaxSwapEvaluation),
+		Pair("moveevaluation",				&Position::parseNotImplemented),
 		Pair("movefrom",						&Position::parseMoveFrom),
 		Pair("movenumber",					&Position::parseMoveNumber),
 		Pair("moveto",							&Position::parseMoveTo),
@@ -4156,6 +4261,8 @@ Position::reset()
 
 	if (m_cutExpression)
 		m_cutExpression->reset();
+	if (m_excludeExpression)
+		m_excludeExpression->reset();
 }
 
 

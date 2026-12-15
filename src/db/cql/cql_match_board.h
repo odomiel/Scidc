@@ -461,9 +461,18 @@ protected:
 
 	typedef mstl::vector<cql::Position*> PositionList;
 
+	/// Glied k an Stellung pos der Hauptlinie (GameLine). Jedes Glied sieht
+	/// jede Stellung hoechstens einmal und in der Reihenfolge der Partie;
+	/// fehlende davor werden nachgeholt, Ergebnisse gemerkt. Bis 26.12.15
+	/// wurde ein Glied fuer jede Startstellung erneut ausgewertet, und
+	/// Schluessel mit Zustand darin (:matchcount, :repetitioncount,
+	/// :relation, Akkumulatoren) zaehlten mehrfach und ausser der Reihe.
+	bool memberAt(unsigned k, unsigned pos, GameInfo const& info, Variant variant);
+
 	GameInfo const*	m_info;
 	PositionList		m_list;
 	unsigned				m_index;
+	mstl::vector<mstl::vector<bool> > m_memo;	// je Glied: Ergebnis je Stellung
 };
 
 

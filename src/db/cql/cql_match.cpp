@@ -735,6 +735,8 @@ Match::Match()
 	,m_not(false)
 	,m_isStandard(true)
 	,m_proceed(true)
+	,m_hasExclude(false)
+	,m_excluded(false)
 	,m_eitherColor(false)
 	,m_ignoreEitherColor(false)
 	,m_sections(0)
@@ -749,6 +751,8 @@ Match::Match(bool isTopLevel)
 	,m_not(false)
 	,m_isStandard(true)
 	,m_proceed(true)	// bis 26.12.12 uninitialisiert
+	,m_hasExclude(false)
+	,m_excluded(false)
 	,m_eitherColor(false)
 	,m_ignoreEitherColor(false)
 	,m_sections(0)
@@ -3058,6 +3062,7 @@ Match::reset()
 	// ":cut" gilt je Partie; bis 26.12.12 blieb es nach dem ersten Treffer
 	// fuer alle folgenden Partien gesetzt
 	m_proceed = true;
+	m_excluded = false;
 	{ m_positionFound.clear(); m_positionFound.resize(m_matchPositionList.size(), false); }
 
 	MatchPositionList::iterator i = m_matchPositionList.begin();

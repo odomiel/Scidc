@@ -87,8 +87,9 @@ public:
 	Designator();
 
 	// "~"/"~~" (seit 26.12.12-b14): nur (nicht) umgewandelte Figuren. Die
-	// Einschraenkung wirkt in match/count/find und ueber promotionOk in
-	// :movefrom/:moveto; andere Schluessel sehen nur die Felder.
+	// Einschraenkung wirkt in match/count/find (damit auch in Strahlen), ueber
+	// promotionOk in :movefrom/:moveto und seit 26.12.15 in Angriffen und
+	// :power (pieces(board, farbe), powerWhite/powerBlack).
 	bool promotionOk(db::Board const& board, db::color::ID color, db::piece::Type type, db::Square sq) const;
 	bool hasPromotionRestriction() const;
 
@@ -168,6 +169,8 @@ private:
 	char const* parseRange(char const* s, Error& error, uint64_t& squares);
 
 	cql::Board const& restricted(db::Board const& board, cql::Board& tmp) const;
+	/// Brett der Angabe fuer diese Stellung: Tag nachgezogen, "~" angewandt
+	cql::Board const& effective(db::Board const& board, cql::Board& tmp) const;
 	cql::Board const& board() const;
 	void syncTag() const;
 

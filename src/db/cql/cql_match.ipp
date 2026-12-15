@@ -34,6 +34,9 @@ inline Match::Ranges const& Match::nonStandardRanges() const { return m_ranges; 
 inline unsigned Match::sections() const { return m_sections; }
 
 inline void Match::cut()			{ m_proceed = false; }
+inline void Match::exclude()		{ m_excluded = true; m_proceed = false; }
+inline bool Match::hasExclude() const	{ return m_hasExclude; }
+inline bool Match::excluded() const		{ return m_excluded; }
 
 } // namespace cql
 

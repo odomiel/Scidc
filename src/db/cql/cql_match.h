@@ -84,11 +84,12 @@ public:
 	/// Use this method after match of initial board position. Returns false if never matching.
 	bool proceed() const;
 
-	/// Returns true if any comment should be matched.
-	/// Use only if comment section is involved.
-
-	/// Use this method only if any comment should be matched.
-	/// Use only if comment section is involved.
+	/// ":exclude" kommt vor (seit 26.12.15): der Treiber laeuft die Partie
+	/// auch nach einem Treffer bis zum Ende ab, denn ein spaeteres
+	/// ":exclude" schliesst sie trotzdem aus.
+	bool hasExclude() const;
+	/// Ein ":exclude" hat in dieser Partie getroffen: die Partie scheidet aus.
+	bool excluded() const;
 
 	/// PGN-Tags der aktuellen Partie fuer ":tag" (Section_Tags); gilt bis
 	/// zum naechsten Aufruf. Ohne Tags trifft ":tag" nie.
@@ -154,6 +155,7 @@ private:
 	void reset();
 	void addPosition(Position* position);
 	void cut();
+	void exclude();
 
 	char const* parseAnd(char const* s, Error& error);
 	char const* parseBody(char const* s, Error& error);
@@ -245,6 +247,8 @@ private:
 	bool						m_not;
 	bool						m_isStandard;
 	bool						m_proceed;
+	bool						m_hasExclude;
+	bool						m_excluded;
 	bool						m_eitherColor;			// :eithercolor in der laufenden Liste
 	bool						m_ignoreEitherColor;	// Liste ist schon eine der beiden Farben
 	unsigned					m_sections;

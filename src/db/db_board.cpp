@@ -5906,6 +5906,16 @@ Board::doMove(Move const& m, variant::Type variant)
 	}
 	// ...no we did not forget the king!
 
+	// Ohne Reserve (dort erledigt es addToHolding) blieb das Kennzeichen
+	// einer geschlagenen umgewandelten Figur bis 26.12.15 stehen; zog
+	// spaeter eine Figur derselben Farbe auf das Feld, galt sie als
+	// umgewandelt. Fuer undoMove merkt es sich m_capturePromoted.
+	if (!variant::isZhouse(variant) && (m_promotedPieces[sntm] & toMask))
+	{
+		m_promotedPieces[sntm] ^= toMask;
+		m_capturePromoted = true;
+	}
+
 	m_piece[from] = piece::None;
 	m_occupiedBy[m_stm] ^= bothMask;
 	m_occupiedL90 ^= MaskL90[from];
@@ -6254,6 +6264,10 @@ Board::undoMove(Move const& m, variant::Type variant)
 			break;
 	}
 	// ...no we did not forget the king!
+
+	// Gegenstueck zu doMove: das Kennzeichen der geschlagenen Figur zurueck
+	if (!variant::isZhouse(variant) && m_capturePromoted)
+		m_promotedPieces[m_stm] |= toMask;
 
 	m_piece[to] = replace;
 	m_occupiedBy[sntm] ^= bothMask;

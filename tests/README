@@ -524,6 +524,12 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.15-b6: TestCqlAbschluss prueft :exclude, :cut ohne Teilliste,
+:preceding, :reset, "~" in Angriffen und bei :power, das Kennzeichen einer
+geschlagenen umgewandelten Figur, Strahlen in allen Richtungen und Zaehler
+in Folgegliedern; am Vorstand 15 von 24 Faellen rot. Dazu TestCql.FEHLER:
+:evaluation ohne Engine, :moveevaluation, :endgameevaluation.
+
 Seit 26.12.15-b5: TestCqlTransformRest prueft :fen unter Transformationen,
 :iscastling beim Farbwechsel und sichert die :pretransform...-Zaehler ab;
 am Vorstand 6 von 14 Faellen rot.

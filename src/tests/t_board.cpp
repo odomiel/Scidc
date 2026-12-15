@@ -178,6 +178,50 @@ TEST(Board, a_whole_opening_line_undoes_cleanly)
 }
 
 
+TEST(Board, captured_promoted_piece_leaves_no_mark)
+{
+	// Bis 26.12.15 blieb ausserhalb von Crazyhouse das Kennzeichen einer
+	// geschlagenen umgewandelten Figur stehen: zog spaeter eine Figur
+	// derselben Farbe auf das Feld, galt sie als umgewandelt (CQL "~").
+	// undoMove muss es wiederherstellen.
+	char const* line[] = { "a8=Q", "Rxa8", "Rxa8+" };
+	unsigned const count = sizeof(line)/sizeof(line[0]);
+
+	Board board;
+	board.setup("1r2k3/P7/8/8/8/8/8/R3K3 w - - 0 1", variant::Normal);
+
+	Move moves[count];
+
+	for (unsigned i = 0; i < count; ++i)
+	{
+		moves[i] = board.parseMove(line[i], variant::Normal);
+
+		if (!moves[i].isLegal())
+		{
+			::test::failed(line[i], __FILE__, __LINE__);
+			return;
+		}
+
+		board.prepareUndo(moves[i]);
+		board.doMove(moves[i], variant::Normal);
+
+		if (i == 0)
+			CHECK(board.isPromotedPiece(sq::a8));		// die neue Dame
+		else
+			CHECK(!board.isPromotedPiece(sq::a8));		// schwarzer, dann weisser Turm
+	}
+
+	CHECK_EQ(board.promoted(color::White), uint64_t(0));
+
+	board.undoMove(moves[2], variant::Normal);
+	CHECK(!board.isPromotedPiece(sq::a8));
+	board.undoMove(moves[1], variant::Normal);
+	CHECK(board.isPromotedPiece(sq::a8));				// die Dame steht wieder
+	board.undoMove(moves[0], variant::Normal);
+	CHECK_EQ(board.promoted(color::White), uint64_t(0));
+}
+
+
 TEST(Board, illegal_move_is_not_parsed)
 {
 	Board board;

@@ -47,6 +47,13 @@ static bool isAlwaysTrue(db::piece::Type) { return true; }
 
 namespace bits {
 
+// Strahlen (":ray" & Co.). Bis 26.12.15 trafen sie praktisch nie oder
+// falsch: die Folgeangaben begannen bei Index 2 (die zweite Angabe wurde
+// uebergangen, ein Strahl aus zwei Angaben galt ohne Pruefung), die letzte
+// Ausgangsfigur jeder Linie blieb unbeachtet ("r && ..." nach dem
+// Entnehmen ihres Bits), und die Diagonale bestand aus den uebrigen
+// Ausgangsfiguren statt aus ihren Feldern.
+
 typedef bool (*RayCondition)(db::piece::Type);
 
 
@@ -63,7 +70,7 @@ struct RayHorizontal
 
 	unsigned matchLeft(Square s, uint64_t ray, uint64_t empty)
 	{
-		for (unsigned index = 2; index < m_designators.size(); ++index)
+		for (unsigned index = 1; index < m_designators.size(); ++index)
 		{
 			uint64_t pieces = m_designators[index].find(m_board) & ray;
 
@@ -87,7 +94,7 @@ struct RayHorizontal
 
 	unsigned matchRight(Square s, uint64_t ray, uint64_t empty)
 	{
-		for (unsigned index = 2; index < m_designators.size(); ++index)
+		for (unsigned index = 1; index < m_designators.size(); ++index)
 		{
 			uint64_t pieces = m_designators[index].find(m_board) & ray;
 
@@ -131,7 +138,7 @@ struct RayHorizontal
 			{
 				Square s = lsbClear(r);
 
-				if (r && cond(m_board.piece(s)))
+				if (cond(m_board.piece(s)))
 				{
 					uint64_t bit	= set1Bit(s);
 					uint64_t rl		= ray & (bit - 1);	// left from square s
@@ -166,7 +173,7 @@ struct RayVertical
 
 	unsigned matchBelow(Square s, uint64_t ray, uint64_t empty)
 	{
-		for (unsigned index = 2; index < m_designators.size(); ++index)
+		for (unsigned index = 1; index < m_designators.size(); ++index)
 		{
 			uint64_t pieces = m_designators[index].find(m_board) & ray;
 
@@ -190,7 +197,7 @@ struct RayVertical
 
 	unsigned matchAbove(Square s, uint64_t ray, uint64_t empty)
 	{
-		for (unsigned index = 2; index < m_designators.size(); ++index)
+		for (unsigned index = 1; index < m_designators.size(); ++index)
 		{
 			uint64_t pieces = m_designators[index].find(m_board) & ray;
 
@@ -234,7 +241,7 @@ struct RayVertical
 			{
 				Square s = lsbClear(r);
 
-				if (r && cond(m_board.piece(s)))
+				if (cond(m_board.piece(s)))
 				{
 					uint64_t bit	= set1Bit(s);
 					uint64_t rb		= ray & (bit - 1);	// below square s
@@ -269,7 +276,7 @@ struct RayDiagonal
 
 	unsigned matchBelow(Square s, uint64_t ray, uint64_t empty, uint64_t diagonal)
 	{
-		for (unsigned index = 2; index < m_designators.size(); ++index)
+		for (unsigned index = 1; index < m_designators.size(); ++index)
 		{
 			uint64_t pieces = m_designators[index].find(m_board) & ray;
 
@@ -293,7 +300,7 @@ struct RayDiagonal
 
 	unsigned matchAbove(Square s, uint64_t ray, uint64_t empty, uint64_t diagonal)
 	{
-		for (unsigned index = 2; index < m_designators.size(); ++index)
+		for (unsigned index = 1; index < m_designators.size(); ++index)
 		{
 			uint64_t pieces = m_designators[index].find(m_board) & ray;
 
@@ -333,10 +340,10 @@ struct RayDiagonal
 		{
 			Square s = lsbClear(pieces);
 
-			if (pieces && cond(m_board.piece(s)))
+			if (cond(m_board.piece(s)))
 			{
 				uint64_t	diagonal = maskDiagonal[s];
-				uint64_t	ray		= pieces & diagonal;
+				uint64_t	ray		= diagonal;
 				uint64_t bit		= set1Bit(s);
 				uint64_t rb			= ray & (bit - 1);	// below square s
 				uint64_t ra			= ray & ~(rb | bit);	// above square s
@@ -925,11 +932,7 @@ Sequence::match(GameInfo const& info, Board const& board, Variant variant, unsig
 	bool ok = true;
 
 	for (unsigned k = 0; k < m_list.size() && ok; ++k)
-	{
-		GameLine::select(start + k);
-		SequenceEntry const& e = GameLine::entry(start + k);
-		ok = m_list[k]->match(info, e.board, variant, e.flags);
-	}
+		ok = memberAt(k, start + k, info, variant);
 
 	GameLine::select(start);
 	return ok;
@@ -981,12 +984,9 @@ MatchConsecutive::match(GameInfo const& info, Board const& board, Variant varian
 
 	for (unsigned k = 0; k < m_list.size(); ++k)
 	{
-		GameLine::select(start + k);
-		SequenceEntry const& e = GameLine::entry(start + k);
-
 		for (unsigned j = 0; j < m_list.size(); ++j)
 		{
-			if (m_list[j]->match(info, e.board, variant, e.flags))
+			if (memberAt(j, start + k, info, variant))
 				fits[j] |= 1u << k;
 		}
 	}
@@ -1153,11 +1153,35 @@ LineStar::reset()
 GappedSequence::~GappedSequence() { ::deleteAll(m_list.begin(), m_list.end()); }
 
 
+bool
+GappedSequence::memberAt(unsigned k, unsigned pos, GameInfo const& info, Variant variant)
+{
+	if (m_memo.size() != m_list.size())
+	{
+		m_memo.clear();
+		m_memo.resize(m_list.size());
+	}
+
+	mstl::vector<bool>& memo = m_memo[k];
+
+	while (memo.size() <= pos)
+	{
+		unsigned p = memo.size();
+		GameLine::select(p);
+		SequenceEntry const& e = GameLine::entry(p);
+		memo.push_back(m_list[k]->match(info, e.board, variant, e.flags));
+	}
+
+	return memo[pos];
+}
+
+
 void
 GappedSequence::reset()
 {
 	m_info = 0;
 	m_index = 0;
+	m_memo.clear();
 
 	for (PositionList::iterator i = m_list.begin(); i != m_list.end(); ++i)
 		(*i)->reset();
@@ -1193,11 +1217,7 @@ GappedSequence::match(GameInfo const& info, Board const& board, Variant variant,
 		ok = false;
 
 		for ( ; j < n && !ok; ++j)
-		{
-			GameLine::select(j);
-			SequenceEntry const& e = GameLine::entry(j);
-			ok = m_list[k]->match(info, e.board, variant, e.flags);
-		}
+			ok = memberAt(k, j, info, variant);
 	}
 
 	GameLine::select(start);

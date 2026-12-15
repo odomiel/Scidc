@@ -127,6 +127,7 @@ private:
 	char const* parseElo(Match& match, char const* s, Error& error);
 	char const* parseEndGame(Match& match, char const* s, Error& error);
 	char const* parseEndmost(Match& match, char const* s, Error& error);
+	char const* parseNotImplemented(Match& match, char const* s, Error& error);
 	char const* parseEnPassant(Match& match, char const* s, Error& error);
 	char const* parseEvaluation(Match& match, char const* s, Error& error);
 	char const* parseExchangeEvaluation(Match& match, char const* s, Error& error);
@@ -243,6 +244,7 @@ private:
 	PositionList			m_positionList;
 	Relation*				m_relation;
 	Position*				m_cutExpression;
+	Position*				m_excludeExpression;	// ":exclude (position ...)", seit 26.12.15
 	board::Designators*	m_designators;
 	board::State*			m_state;
 	board::State*			m_finalState;
@@ -251,6 +253,10 @@ private:
 	bool						m_not;
 	bool						m_preceding;
 	CutFunc					m_cutFunc;
+	CutFunc					m_excludeFunc;
+	bool						m_cutSelf;			// ":cut" ohne Teilliste: trifft die Liste, endet die Suche
+	bool						m_excludeSelf;		// ":exclude" ohne Teilliste
+	int						m_resetAccumulator;	// ":reset name", -1 ohne
 	unsigned					m_matchCount;
 	unsigned					m_minMatchCount;
 	unsigned					m_maxMatchCount;

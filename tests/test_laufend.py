@@ -5010,9 +5010,14 @@ class TestCql(unittest.TestCase):
         # (bis b4 die Transformationen, seither :following) bzw. Zusicherung,
         # die das Programm beendete (:forany)
         ("(match (position :following Ka1))", "Keyword_Not_Implemented"),
-        # :accumulate ist seit b14 umgesetzt; :reset (in der Hilfe
-        # ausgeblendet) nicht
-        ("(match (position :reset x))", "Keyword_Not_Implemented"),
+        # :accumulate ist seit b14 umgesetzt, :reset seit 26.12.15-b6
+        # (TestCqlAbschluss); ":preceding" ausserhalb einer :cut-Teilliste
+        ("(match (position :preceding Ka1))", "Keyword_Not_Implemented"),
+        # seit 26.12.15-b6 abgewiesen: ohne Engine lief :evaluation in eine
+        # Zusicherung, die beiden anderen meldeten "Invalid_Keyword"
+        ("(match (position :evaluation depth 5 mate))", "Keyword_Not_Implemented"),
+        ("(match (position :moveevaluation depth 5 mate))", "Keyword_Not_Implemented"),
+        ("(match (position :endgameevaluation win))", "Keyword_Not_Implemented"),
         # :forany ist seit 26.12.15-b2 umgesetzt, nur nicht in Unterlisten
         ("(match :not (match :forany x [Qq]))", "Keyword_Not_Implemented"),
         # seit 26.12.12-b3
@@ -6694,6 +6699,197 @@ class TestCqlTransformRest(unittest.TestCase):
                                              % (self.ziel, abfrage)), (True, erwartet))
 
 
+class TestCqlAbschluss(unittest.TestCase):
+    """Abschluss der CQL, seit 26.12.15-b6.
+
+    :exclude, :preceding und :reset waren "nicht umgesetzt", :cut ohne
+    Teilliste setzte nur den Rueckruf. "~" galt nicht in Angriffen und
+    :power. Strahlen trafen praktisch nie (Folgeangaben ab Index 2, letzte
+    Ausgangsfigur uebergangen, Diagonale aus den falschen Feldern). Glieder
+    einer Folge wurden je Startstellung erneut ausgewertet, Zaehler darin
+    liefen mehrfach. In db::Board blieb das Kennzeichen einer geschlagenen umgewandelten
+    Figur stehen (dazu Lage 2: Board.captured_promoted_piece_leaves_no_mark).
+    """
+
+    PGN = """[Event "Fen"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/4P3/R3K3 w Q - 0 1"]
+
+1. Ra2 Kd7 *
+
+[Event "Rochade"]
+[White "C"]
+[Black "D"]
+[Result "*"]
+
+1. e3 e5 2. Qe2 Nf6 3. Qd1 Be7 4. Qe2 O-O *
+
+[Event "Doppelangriff"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "r6k/2P5/8/8/8/8/Q7/4K3 w - - 0 1"]
+
+1. c8=Q+ Kh7 *
+
+[Event "Kennzeichen"]
+[White "C"]
+[Black "D"]
+[Result "*"]
+[SetUp "1"]
+[FEN "1r2k3/P7/8/8/8/8/8/R3K3 w - - 0 1"]
+
+1. a8=Q Rxa8 2. Rxa8+ Ke7 *
+
+[Event "Diagonale"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "7k/8/8/8/8/2n5/8/B3K3 w - - 0 1"]
+
+1. Kd1 Kg8 *
+
+[Event "Turm"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "8/8/3k4/8/8/3K4/8/R7 w - - 0 1"]
+
+1. Rh1 Kc5 2. Rh8 Kd6 3. Ra8 Ke6 *
+
+[Event "ZweiTuerme"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "8/8/3k4/8/8/3K4/8/R6R w - - 0 1"]
+
+1. Rh8 Kc5 2. Ra8 Kd6 *
+
+[Event "Springer"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "6rk/6pp/8/6N1/8/8/8/K7 w - - 0 1"]
+
+1. Nf7# *
+
+[Event "Spaeter"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "6rk/6pp/8/8/p7/5N2/8/K7 w - - 0 1"]
+
+1. Ng5 a3 2. Nf7# *
+
+[Event "Excelsior"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "5"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "7k/8/8/8/8/8/1P6/K7 w - - 0 1"]
+
+1. b4 Kg8 2. b5 Kf8 3. b6 Ke8 4. b7 Kd7 5. b8=Q *
+
+[Event "ZweiLaeufer"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "8/8/3k4/8/8/3K4/7R/R7 w - - 0 1"]
+
+1. Rh8 Kc5 2. R1a8 Kd6 *
+
+"""
+
+    FAELLE = [
+        # :exclude: ein spaeterer Treffer schliesst die Partie aus
+        ('(match (position :movefrom Qd1 :exclude (position :iscastling k)))', "0"),
+        ('(match (position :movefrom Qd1 :exclude (position :iscastling K)))', "1"),
+        ('(match (position :movefrom Qe2 :exclude))', "0"),
+        # :cut ohne Teilliste beendet die Suche nach dem Treffer der Liste
+        ('(match (position :movefrom Qd1 :cut) (position :iscastling k))', "0"),
+        ('(match (position :movefrom Qd1) (position :iscastling k))', "1"),
+        # :preceding: die :cut-Teilliste geht allen Bedingungen vor
+        ('(match (position :movefrom Qe2 :cut (position :preceding :movefrom Qe2)))', "0"),
+        ('(match (position :movefrom Qe2 :cut (position :movefrom Qe2)))', "1"),
+        # :reset leert den Zaehler vor der Liste (je Stellung ohnehin)
+        ('(match (position :and ((position :accumulate a K) (position :accumulate a k :sumrange a 2))))', "11"),
+        ('(match (position :and ((position :accumulate a K) (position :reset a :accumulate a k :sumrange a 2))))', "0"),
+        # "~" in Angriffen: Doppelangriff von Q~ und Q~~ auf den Turm
+        ('(match (position :attackcount Q~ r 1))', "2"),
+        ('(match (position :attackcount Q r 2))', "1"),
+        # "~" bei :power (am Anfang ist keine Dame umgewandelt)
+        ('(match (position :initial :power Q~ 0))', "11"),
+        # geschlagene umgewandelte Dame: der spaetere Turm auf a8 ist kein R~
+        ('(match (position :terminal R~))', "0"),
+        # Strahlen
+        ('(match (position :ray (Q r)))', "2"),
+        ('(match (position :ray (Q~~ r)))', "1"),
+        ('(match (position :ray (Q . r)))', "1"),
+        ('(match (position :raydiagonal (B n k)))', "1"),
+        ('(match (position :raydiagonal (B . . n)))', "0"),
+        ('(match (position :rayattack (B n)))', "1"),
+        # Zaehler in Folgegliedern: jede Stellung einmal
+        ('(match (position :gappedsequence ((position :movefrom Q :matchcount 3))))', "1"),
+        # alt: der Zaehler lief bei jeder Startstellung weiter und kam auf 4
+        ('(match (position :gappedsequence ((position :movefrom Q :matchcount 4 100))))', "0"),
+        ('(match (position :matchconsecutive ((position :movefrom Q :matchcount 3) (position))))', "1"),
+        # Tags mit den neuen Treibern: in "ZweiLaeufer" erreicht je ein
+        # anderer Turm h8 und a8, das zaehlt nur ohne Tag
+        ('(match :forany r R (position $r[h8]) (position $r[a8]))', "1"),
+        ("(match (position R[h8]) (position R[a8]))", "3"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        pgn = os.path.join(INSTANZ.heim, "abschluss.pgn")
+        with open(pgn, "w", encoding="utf-8") as f:
+            f.write(cls.PGN)
+        cls.ziel = os.path.join(INSTANZ.heim, "abschluss.sci")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        INSTANZ.frage("::scidc::db::new {%s} Normal 0" % cls.ziel)
+        INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (cls.ziel, cls.ziel))
+        INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                      % (cls.ziel, pgn))
+
+    @classmethod
+    def tearDownClass(cls):
+        INSTANZ.roh("::scidc::db::close {%s}" % cls.ziel)
+
+    def test_abfragen(self):
+        for abfrage, erwartet in self.FAELLE:
+            with self.subTest(abfrage=abfrage):
+                self.assertEqual(INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}"
+                                             % (self.ziel, abfrage)), (True, erwartet))
+
+
 class TestCqlHilfe(unittest.TestCase):
     """Jedes Beispiel der CQL-Hilfe endet geordnet, seit 26.12.12-b3.
 
@@ -6713,7 +6909,7 @@ class TestCqlHilfe(unittest.TestCase):
     # Untergrenzen: weniger Beispiele hiesse, der Sammler greift nicht mehr;
     # weniger Treffer, dass ein Leserzweig wieder bricht.
     MINDESTENS_BEISPIELE = 320
-    MINDESTENS_ZAHLEN = 298     # b3: 143, b4 (:pawncount & Co.): 171,
+    MINDESTENS_ZAHLEN = 299     # b3: 143, b4 (:pawncount & Co.): 171,
                                 # b5 (Transformationen): 196,
                                 # b8 (Match-Liste): 220, b9 (Logik): 228,
                                 # Hilfe nach b9 (Klammern, Wertungsarten): 234,

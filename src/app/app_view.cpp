@@ -597,6 +597,7 @@ matchGameCql(	cql::Match& match,
 	// der Hilfe). Bis 26.12.12-b10 galten sie dem Zug, der zur Stellung
 	// fuehrte, und wurden in einer eigenen Phase geprueft.
 	unsigned flags = cql::flags::IsInitialPosition;
+	bool found = false;
 
 	// Folgen sehen voraus (seit 26.12.15): die Stellungen der Hauptlinie
 	// werden vorab angelegt, ausgewertet wird dann wie unten je Stellung
@@ -638,19 +639,22 @@ matchGameCql(	cql::Match& match,
 
 		bool found = false;
 
-		for (unsigned i = 0; i < entries.size() && !found; ++i)
+		// mit ":exclude" bis zum Ende oder zum Ausschluss weiter
+		for (unsigned i = 0; i < entries.size() && (!found || match.hasExclude()); ++i)
 		{
 			cql::board::GameLine::select(i);
 			cql::board::SequenceEntry const& e = entries[i];
-			found = match.match(info, e.board, variant, e.flags);
 
-			if (!match.proceed())	// ":cut"
+			if (match.match(info, e.board, variant, e.flags))
+				found = true;
+
+			if (!match.proceed())	// ":cut", ":exclude"
 				break;
 		}
 
 		cql::Match::setNextMove(0);
 		cql::board::GameLine::set(0, 0);
-		return found;
+		return found && !match.excluded();
 	}
 
 	for (;;)
@@ -669,13 +673,19 @@ matchGameCql(	cql::Match& match,
 		bool hit = match.match(info, game.currentBoard(), variant, flags);
 		cql::Match::setNextMove(0);
 
+		// ":exclude" (seit 26.12.15) kann eine Partie noch nach dem Treffer
+		// ausschliessen: dann bis zum Ende oder zum Ausschluss weiter
 		if (hit)
-			return true;
+		{
+			if (!match.hasExclude())
+				return true;
+			found = true;
+		}
 
 		// ":cut": die Suche in dieser Partie endet (bis 26.12.12 nur nach der
 		// Ausgangsstellung abgefragt)
 		if (atEnd || !match.proceed())
-			return false;
+			return found && !match.excluded();
 
 		if (binding)
 			marks.apply(next);

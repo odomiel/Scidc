@@ -8,6 +8,18 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.15
 
+- **b6** – **CQL: Abschluss.** `:exclude` (beide Formen; der Treiber läuft die Partie dafür bis zum Ende ab),
+  `:preceding` (nur in einer `:cut`-Teilliste, sonst „nicht umgesetzt“) und `:reset` sind umgesetzt; `:cut` ohne
+  Teilliste löste den Rückruf nie aus. `~` gilt jetzt auch in Angriffen (`:attackcount` & Co.) und bei `:power`
+  (`Designator::effective`). **Strahlen trafen praktisch nie**: die Folgeangaben begannen bei Index 2, die letzte
+  Ausgangsfigur jeder Linie wurde übergangen, die Diagonale bestand aus den übrigen Ausgangsfiguren statt aus
+  ihren Feldern (`cql_match_board.cpp`). Glieder von `:gappedsequence`/`:matchconsecutive` werden je Stellung
+  nur einmal und in Partiereihenfolge ausgewertet (`GappedSequence::memberAt`); Zähler darin liefen vorher je
+  Startstellung weiter. `db::Board` vergisst das Umwandlungskennzeichen einer geschlagenen Figur (außer
+  Zhouse, wo es in den Vorrat wandert). `:evaluation` weist ohne angebundene Engine ab statt in eine
+  Zusicherung zu laufen (dazu Lesefehler bei der Tiefe behoben), `:moveevaluation`/`:endgameevaluation` melden
+  „nicht umgesetzt“ statt „unbekannt“. Lage 2: `Board.captured_promoted_piece_leaves_no_mark`. Lage 3:
+  `TestCqlAbschluss` (24 Fälle, Gegenprobe 15 rot) und drei Fehlerfälle; Hilfebeispiele mit Trefferzahl 298 → 299.
 - **b5** – **CQL: Reste der Transformationen.** `:fen` unter einer Transformation meldete „nicht umgesetzt“;
   jetzt wird die Stellung umgerechnet (`transformFen` in `cql_position.cpp`, Einzelfeld über das neue
   `transform::applySquare` – ohne die Randauffüllung der Feldermengen, eine Figur fällt vom Brett statt sich zu
