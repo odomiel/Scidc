@@ -2380,6 +2380,61 @@ Game::countComments() const
 }
 
 
+static void
+collectComments(MoveNode const* node, mstl::vector<mstl::string>& result)
+{
+	for ( ; node; node = node->next())
+	{
+		for (unsigned k = 0; k < 2; ++k)
+		{
+			move::Position pos = k ? move::Post : move::Ante;
+
+			if (node->hasComment(pos))
+			{
+				result.push_back(mstl::string());
+				node->comment(pos).flatten(result.back(), encoding::Utf8, 0);
+			}
+		}
+
+		for (unsigned i = 0; i < node->variationCount(); ++i)
+			::collectComments(node->variation(i), result);
+	}
+}
+
+
+void
+Game::collectComments(mstl::vector<mstl::string>& result) const
+{
+	::collectComments(m_startNode, result);
+}
+
+
+static bool
+containsInvalidMoves(MoveNode const* node)
+{
+	for ( ; node; node = node->next())
+	{
+		if (node->move().isInvalid())
+			return true;
+
+		for (unsigned i = 0; i < node->variationCount(); ++i)
+		{
+			if (::containsInvalidMoves(node->variation(i)))
+				return true;
+		}
+	}
+
+	return false;
+}
+
+
+bool
+Game::containsInvalidMoves() const
+{
+	return ::containsInvalidMoves(m_startNode);
+}
+
+
 unsigned
 Game::countVariations() const
 {

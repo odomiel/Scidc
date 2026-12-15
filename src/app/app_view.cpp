@@ -468,9 +468,32 @@ matchGameCql(cql::Match& match, Database& db, unsigned index, variant::Type vari
 
 	cql::Match::setTags(loaded ? &tags : 0);
 
+	// ":comment" und ":hasspecialmarker invalidmove" (seit 26.12.15) brauchen
+	// die Partiedaten; bis dahin wies die Bruecke jede Kommentarsuche ab
+	mstl::vector<mstl::string> comments;
+
+	if (sections & (cql::Match::Section_Comments | cql::Match::Section_Invalid))
+	{
+		if (!loaded)
+		{
+			if (db.loadGame(index, game) != load::Ok)
+				return false;
+			loaded = true;
+		}
+
+		if (sections & cql::Match::Section_Comments)
+			game.collectComments(comments);
+		if (sections & cql::Match::Section_Invalid)
+			cql::Match::setInvalidMoves(game.containsInvalidMoves() ? 1 : 0);
+	}
+
+	cql::Match::setComments((sections & cql::Match::Section_Comments) ? &comments : 0);
+
 	// setzt auch den Zustand der Stellungslisten zurueck
 	bool matches = match.match(info, variant, index);
 	cql::Match::setTags(0);
+	cql::Match::setComments(0);
+	cql::Match::setInvalidMoves(-1);
 
 	if (!matches)
 		return false;
@@ -527,8 +550,6 @@ unsigned
 View::searchGames(cql::Match& match)
 {
 	M_REQUIRE(isUsed(table::Games));
-	M_REQUIRE(!(match.sections() & cql::Match::Section_Comments));
-
 	Database&		db			= *m_cursor.m_db;
 	Filter&			filter	= m_filter[table::Games];
 	variant::Type	variant	= db.variant();

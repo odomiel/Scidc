@@ -62,6 +62,7 @@ public:
 		Section_Flags		= 1 << 4,
 		Section_Tags		= 1 << 5,	///< PGN-Tags der Partiedaten (:tag), seit 26.12.12
 		Section_GameEnd	= 1 << 6,	///< Endstellung der Hauptlinie ("end-N"), seit 26.12.12
+		Section_Invalid	= 1 << 7,	///< ungueltige Zuege der Partie (invalidmove), seit 26.12.15
 	};
 
 	typedef mstl::pair<char const*, char const*> Range;
@@ -92,6 +93,11 @@ public:
 	/// PGN-Tags der aktuellen Partie fuer ":tag" (Section_Tags); gilt bis
 	/// zum naechsten Aufruf. Ohne Tags trifft ":tag" nie.
 	static void setTags(db::TagSet const* tags);
+	/// Kommentare der aktuellen Partie fuer ":comment" (Section_Comments)
+	static void setComments(mstl::vector<mstl::string> const* comments);
+	/// Ob die aktuelle Partie einen ungueltigen Zug enthaelt (Section_Invalid;
+	/// -1 = unbekannt)
+	static void setInvalidMoves(int state);
 	/// Halbzugnummer der Endstellung der Hauptlinie (Section_GameEnd).
 	static void setEndPly(unsigned ply);
 
@@ -177,6 +183,8 @@ private:
 	char const* parseDeathYear(char const* s, Error& error);
 	char const* parseEco(char const* s, Error& error);
 	char const* parseElo(char const* s, Error& error);
+	char const* parseEventCategory(char const* s, Error& error);
+	char const* parseGoodGame(char const* s, Error& error);
 	char const* parseEvent(char const* s, Error& error);
 	char const* parseEventCountry(char const* s, Error& error);
 	char const* parseEventDate(char const* s, Error& error);

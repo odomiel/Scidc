@@ -777,9 +777,6 @@ cmdCql(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 							"CQL %s at %u", cqlErrorName(err), unsigned(pos ? pos - query : 0));
 	}
 
-	if (match.sections() & cql::Match::Section_Comments)
-		return error(CmdCql, 0, 0, "CQL Keyword_Not_Implemented at 0 (comment search)");
-
 	Cursor const& cursor = Scidb->cursor(database, variant);
 	unsigned count = scidb->searchGames(const_cast<Cursor&>(cursor), match, view);
 

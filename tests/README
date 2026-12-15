@@ -524,6 +524,10 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.15-b1: TestCqlPartie prueft den Rest der Match-Liste
+(:eventcategory, :goodgame, :comment, ":startposition *", Marke
+invalidmove) an neun eigenen Partien; am Vorstand alle 29 Faelle rot.
+
 Seit 26.12.13-b1: TestCqlStellung prueft "~"/"~~", "[+]"/"[*]",
 :accumulate[*] und :sumrange an zwei weiteren Datenbanken ("figuren":
 Umwandlung, Freibauern, en passant; "reserve": Crazyhouse mit Einsetzen);

@@ -6,6 +6,18 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 > mit der neuen Versionsnummer ergänzen – analog zum Versions-Bump in den drei Versionsdateien.
 > Reine Housekeeping-Commits ohne `bN` müssen nicht eingetragen werden.
 
+## 26.12.15
+
+- **b1** – Paket 42. **CQL: Rest der Match-Liste.** Neu: `:eventcategory` (Tag „EventCategory“, Zahlen auch
+  römisch, 0 = ohne Angabe), `:goodgame` (die Abkürzung aus der Hilfe; mit `!` verneinbar), `:startposition *`
+  (jede Nummer außer 0) und die Marke `invalidmove` bei `:hasspecialmarker` (der Treiber prüft die Züge der
+  Partie samt Varianten). `:comment` ist jetzt ein gewöhnlicher Spielinfo-Vergleich, dem der Treiber die
+  Kommentare der Partie reicht – vorher lehnte die Brücke jede Kommentarsuche ab, und die eigene Kommentarphase
+  aus Scidb rief nie jemand auf. Beim Messen gefunden: `mstl::pattern::search` arbeitet im einfachen Zweig mit
+  einem Nullzeiger weiter und beendete bei `:comment "*kurz*"` das Programm; benutzt wird nun `match` mit
+  `*…*`. Neue Lage-3-Klasse `TestCqlPartie` (neun Partien), 29 Fälle, am Vorstand alle rot; Hilfebeispiele
+  mit Trefferzahl 288 → 294.
+
 ## 26.12.13
 
 - **b1** – Paket 41, zweiter Teil. **CQL: Designatoren und Akkumulatoren.** Neu: `~`/`~~` für (nicht)

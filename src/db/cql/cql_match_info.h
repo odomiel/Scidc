@@ -31,6 +31,8 @@
 
 #include "m_match.h"
 #include "m_bitset.h"
+#include "m_vector.h"
+#include "m_string.h"
 
 namespace db   { class GameInfo; class TagSet; }
 namespace mstl { class bitset; }
@@ -478,6 +480,7 @@ public:
 	bool match(GameInfo const& info, Variant variant, unsigned gameNumber) override;
 
 	static void setCurrent(db::TagSet const* tags);
+	static db::TagSet const* current() { return m_current; }
 
 private:
 
@@ -491,6 +494,53 @@ private:
 	static db::TagSet const* m_current;
 };
 
+// :comment "muster" -- ein Kommentar der Partie enthaelt das Muster (seit
+// 26.12.15; vorher eine eigene Kommentarphase, die der Treiber nie aufrief).
+// Die Kommentare setzt der Treiber je Partie (Section_Comments).
+class Comment : public Match
+{
+public:
+
+	typedef mstl::vector<mstl::string> Comments;
+
+	Comment(mstl::string const& pattern);
+
+	bool match(GameInfo const& info, Variant variant, unsigned gameNumber) override;
+
+	static void setCurrent(Comments const* comments);
+
+private:
+
+	mstl::pattern m_pattern;
+
+	static Comments const* m_current;
+};
+
+// :eventcategory -- FIDE-Kategorie aus dem Tag "EventCategory" (arabisch oder
+// roemisch); 0 heisst "ohne Angabe". Seit 26.12.15, braucht Section_Tags.
+class EventCategory : public Match
+{
+public:
+
+	EventCategory(unsigned min, unsigned max);
+
+	bool match(GameInfo const& info, Variant variant, unsigned gameNumber) override;
+
+	static unsigned parseValue(char const* s, char const* e);
+
+private:
+
+	unsigned m_min;
+	unsigned m_max;
+};
+
+// :goodgame -- die Abkuerzung aus der Hilfe (Bedenkzeit, keine Simultan-
+// partie, Laenge, kein kurzes Remis, Titel oder Wertung). Seit 26.12.15.
+struct GoodGame : public Match
+{
+	bool match(GameInfo const& info, Variant variant, unsigned gameNumber) override;
+};
+
 // :annotator "" -- Partien ohne Kommentator
 struct NoAnnotator : public Match
 {
@@ -502,15 +552,24 @@ class SpecialGameMarkers : public Match
 {
 public:
 
-	enum { Flag_Added = ::db::GameInfo::Flag_Last << 1 };
+	enum
+	{
+		Flag_Added			= ::db::GameInfo::Flag_Last << 1,
+		Flag_InvalidMove	= Flag_Added << 1,	///< seit 26.12.15, Treiber (Section_Moves)
+	};
 
 	SpecialGameMarkers(unsigned flags);
 
 	bool match(GameInfo const& info, Variant variant, unsigned gameNumber) override;
 
+	/// Ob die aktuelle Partie einen ungueltigen Zug enthaelt; -1 = unbekannt
+	static void setInvalidMoves(int state);
+
 private:
 
 	unsigned m_flags;
+
+	static int m_invalidMoves;
 };
 
 

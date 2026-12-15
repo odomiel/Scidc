@@ -43,6 +43,7 @@
 
 #include <cctype>
 #include <cstring>
+#include <stdio.h>
 #include <cstdlib>
 
 using namespace cql;
@@ -817,6 +818,20 @@ Match::setTags(db::TagSet const* tags)
 
 
 void
+Match::setComments(mstl::vector<mstl::string> const* comments)
+{
+	info::Comment::setCurrent(comments);
+}
+
+
+void
+Match::setInvalidMoves(int state)
+{
+	info::SpecialGameMarkers::setInvalidMoves(state);
+}
+
+
+void
 Match::setEndPly(unsigned ply)
 {
 	board::NumberRange::setEndPly(ply);
@@ -1087,12 +1102,105 @@ Match::parseComment(char const* s, Error& error)
 			return s;
 		}
 
-		m_matchCommentList.push_back(comment);
+		// seit 26.12.15 ein Spielinfo-Vergleich: :not, :or & Co. wirken wie
+		// bei jedem anderen Schluessel. Die eigene Kommentarphase
+		// (m_matchCommentList) rief der Treiber nie auf.
+		m_matchGameInfoList.push_back(new info::Comment(comment));
 		s = t + 1;
 	}
 
 	m_isStandard = false;
-	m_sections |= Section_Comments;
+	m_sections |= Section_GameInfo | Section_Comments;
+	return s;
+}
+
+
+// ":eventcategory >=20", ":eventcategory >=XX" (seit 26.12.15): Bereich wie
+// bei :elo, die Zahlen auch roemisch. Die beiden ersten Woerter werden fuer
+// Position::parseUnsignedRange umgeschrieben.
+char const*
+Match::parseEventCategory(char const* s, Error& error)
+{
+	s = ::skipSpaces(s);
+
+	mstl::string buf;
+	char const* ends[2] = { s, s };
+	unsigned offs[2] = { 0, 0 };
+	char const* p = s;
+
+	for (unsigned k = 0; k < 2; ++k)
+	{
+		p = ::skipSpaces(p);
+
+		if (::isDelim(*p))
+			break;
+
+		char const* q = p;
+
+		while (*q == '<' || *q == '>' || *q == '=')
+			++q;
+
+		char const* e = ::skipToDelim(q);
+
+		// das zweite Wort nur, wenn es eine Zahl ist (sonst folgt ein
+		// Schluessel wie ":not")
+		if (	k
+			&& !::isdigit(*q)
+			&& ::strncmp(q, "unlimited", 9) != 0
+			&& info::EventCategory::parseValue(q, e) == 0)
+		{
+			break;
+		}
+
+		if (k)
+			buf.append(' ');
+		buf.append(p, q - p);
+
+		if (q < e && !::isdigit(*q) && *q != '*' && *q != '-' && ::strncmp(q, "unlimited", 9) != 0)
+		{
+			unsigned v = info::EventCategory::parseValue(q, e);
+
+			if (v == 0)
+			{
+				error = Positive_Integer_Expected;
+				return q;
+			}
+
+			char num[16];
+			::snprintf(num, sizeof(num), "%u", v);
+			buf.append(num);
+		}
+		else
+		{
+			buf.append(q, e - q);
+		}
+
+		ends[k] = p = e;
+		offs[k] = buf.size();
+	}
+
+	unsigned min, max;
+	char const* r = Position::parseUnsignedRange(buf.c_str(), error, min, max);
+
+	if (error != No_Error)
+		return s;
+
+	unsigned used = r - buf.c_str();
+	char const* t = (used > offs[0] && offs[1] > offs[0]) ? ends[1] : ends[0];
+
+	m_matchGameInfoList.push_back(new info::EventCategory(min, max));
+	m_isStandard = false;
+	m_sections |= Section_GameInfo | Section_Tags;
+	return t;
+}
+
+
+char const*
+Match::parseGoodGame(char const* s, Error& error)
+{
+	m_matchGameInfoList.push_back(new info::GoodGame);
+	m_isStandard = false;
+	m_sections |= Section_GameInfo;
 	return s;
 }
 
@@ -1552,6 +1660,12 @@ Match::parseHasSpecialMarkers(char const* s, Error& error)
 			else if (marker == "illegalcastling")
 			{
 				flags |= GameInfo::Flag_Illegal_Castling;
+			}
+			else if (marker == "invalidmove")
+			{
+				// seit 26.12.15; der Treiber prueft die Zuege der Partie
+				flags |= info::SpecialGameMarkers::Flag_InvalidMove;
+				m_sections |= Section_Invalid;
 			}
 			else
 			{
@@ -2311,6 +2425,15 @@ Match::parseStartPosition(char const* s, Error& error)
 				positions.set(idn);
 			}
 		}
+		else if (*s == '*' && ::isDelim(s[1]))
+		{
+			// jede unterstuetzte Ausgangsstellung: Shuffle-Chess-Stellung oder
+			// FICS-Variante, also jede Nummer ausser 0 (seit 26.12.15; vorher
+			// Position_Number_Expected)
+			positions.set();
+			positions.reset(0);
+			t = s + 1;
+		}
 		else if (::isalpha(*s))
 		{
 			mstl::string pos(s, t = ::skipToDelim(s));
@@ -2755,6 +2878,7 @@ Match::parseBody(char const* s, Error& error)
 		Pair("eithercolor",			&Match::parseEitherColor),
 		Pair("elo",						&Match::parseElo),
 		Pair("event",					&Match::parseEvent),
+		Pair("eventcategory",		&Match::parseEventCategory),
 		Pair("eventcountry",			&Match::parseEventCountry),
 		Pair("eventdate",				&Match::parseEventDate),
 		Pair("eventmode",				&Match::parseEventMode),
@@ -2762,6 +2886,7 @@ Match::parseBody(char const* s, Error& error)
 		Pair("forany",					&Match::parseForAny),
 		Pair("gamenumber",			&Match::parseGameNumber),
 		Pair("gender",					&Match::parseGender),
+		Pair("goodgame",				&Match::parseGoodGame),
 		Pair("hasannotation",		&Match::parseHasAnnotation),
 		Pair("hascomments",			&Match::parseHasComments),
 		Pair("hasmarker",				&Match::parseHasMarkers),			// so in der Hilfe

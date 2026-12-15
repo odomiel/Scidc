@@ -32,6 +32,8 @@
 
 #include "m_utility.h"
 
+#include <ctype.h>
+
 using namespace cql;
 
 
@@ -426,13 +428,175 @@ NoAnnotator::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 }
 
 
+int SpecialGameMarkers::m_invalidMoves = -1;
+
+
+void
+SpecialGameMarkers::setInvalidMoves(int state)
+{
+	m_invalidMoves = state;
+}
+
+
 bool
 SpecialGameMarkers::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 {
-	return	((m_flags & GameInfo::Flag_Deleted) && info.isDeleted())
+	return	((m_flags & Flag_InvalidMove) && m_invalidMoves == 1)
+			|| ((m_flags & GameInfo::Flag_Deleted) && info.isDeleted())
 			|| ((m_flags & GameInfo::Flag_Changed) && info.isChanged())
 			|| ((m_flags & GameInfo::Flag_Illegal_Castling) && info.containsIllegalCastlings())
 			|| ((m_flags & GameInfo::Flag_Illegal_Move) && info.containsIllegalMoves());
+}
+
+
+info::Comment::Comments const* info::Comment::m_current = 0;
+
+
+// Teilzeichenkette (Hilfe): das Muster wird in "*...*" gehuellt und ueber den
+// ganzen Kommentar verglichen. mstl::pattern::search ist dafuer unbrauchbar --
+// der einfache Zweig arbeitet mit einem Nullzeiger weiter, wenn das erste
+// Zeichen fehlt, und beendete das Programm (gemessen 26.12.15).
+info::Comment::Comment(mstl::string const& pattern)
+	:m_pattern("*" + pattern + "*")
+{
+}
+
+
+void
+info::Comment::setCurrent(Comments const* comments)
+{
+	m_current = comments;
+}
+
+
+bool
+info::Comment::match(GameInfo const& info, Variant variant, unsigned gameNumber)
+{
+	if (!m_current)
+		return false;
+
+	for (unsigned i = 0; i < m_current->size(); ++i)
+	{
+		mstl::string const& c = (*m_current)[i];
+
+		if (m_pattern.match(c))
+			return true;
+	}
+
+	return false;
+}
+
+
+info::EventCategory::EventCategory(unsigned min, unsigned max)
+	:m_min(min)
+	,m_max(max)
+{
+}
+
+
+// Arabische oder roemische Zahl (I..C); 0, wenn keine
+unsigned
+info::EventCategory::parseValue(char const* s, char const* e)
+{
+	if (s == e)
+		return 0;
+
+	if (::isdigit(*s))
+	{
+		unsigned v = 0;
+
+		for ( ; s < e; ++s)
+		{
+			if (!::isdigit(*s) || v > 1000)
+				return 0;
+			v = 10*v + (*s - '0');
+		}
+
+		return v;
+	}
+
+	unsigned v = 0;
+	unsigned prev = 0;
+
+	for (char const* p = e; p > s; )
+	{
+		unsigned d;
+
+		switch (*--p)
+		{
+			case 'I': case 'i': d = 1; break;
+			case 'V': case 'v': d = 5; break;
+			case 'X': case 'x': d = 10; break;
+			case 'L': case 'l': d = 50; break;
+			case 'C': case 'c': d = 100; break;
+			default: return 0;
+		}
+
+		if (d < prev)
+			v -= d;
+		else
+			v += (prev = d);
+	}
+
+	return v;
+}
+
+
+bool
+info::EventCategory::match(GameInfo const& info, Variant variant, unsigned gameNumber)
+{
+	db::TagSet const* tags = Tag::current();
+	unsigned v = 0;
+
+	if (tags && tags->contains(tag::EventCategory))
+	{
+		mstl::string const& s = tags->value(tag::EventCategory);
+		v = parseValue(s.begin(), s.end());
+	}
+
+	return m_min <= v && v <= m_max;
+}
+
+
+bool
+info::GoodGame::match(GameInfo const& info, Variant variant, unsigned gameNumber)
+{
+	if (info.timeMode() != time::Normal && info.timeMode() != time::Corr)
+		return false;
+
+	if (info.eventType() == event::Simultan)
+		return false;
+
+	unsigned plies = info.plyCount();
+
+	if (plies < 16)
+		return false;
+
+	if (info.result() == result::Draw && plies < 40)
+		return false;
+
+	unsigned const Titles =	title::fromID(title::IM) | title::fromID(title::GM)
+								 | title::fromID(title::WIM) | title::fromID(title::WGM)
+								 | title::fromID(title::CIM) | title::fromID(title::CGM);
+
+	for (unsigned i = 0; i < 2; ++i)
+	{
+		color::ID c = color::ID(i);
+
+		if (title::fromID(info.title(c)) & Titles)
+			return true;
+
+		if (	info.findRating(c, rating::Elo) >= 2350
+			|| info.findRating(c, rating::DWZ) >= 2350
+			|| info.findRating(c, rating::ECF) >= 220
+			|| info.findRating(c, rating::ICCF) >= 2350
+			|| info.findRating(c, rating::USCF) >= 2375)
+		{
+			return true;
+		}
+	}
+
+	return false;
 }
 
 

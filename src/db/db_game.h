@@ -357,6 +357,12 @@ public:
 	unsigned countMarks() const override;
 	/// Counts the number of comments
 	unsigned countComments() const override;
+	/// Alle Kommentare der Partie (Haupt- und Nebenlinien) als reiner Text,
+	/// je Kommentar ein Eintrag (CQL ":comment", seit 26.12.15)
+	void collectComments(mstl::vector<mstl::string>& result) const;
+	/// Ein Zug der Partie ist ungueltig (Kinderschach; CQL
+	/// ":hasspecialmarker invalidmove", seit 26.12.15)
+	bool containsInvalidMoves() const;
 	/// Counts the number of variations
 	unsigned countVariations() const override;
 	/// Get set of tags

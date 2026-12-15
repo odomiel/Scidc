@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.13 b1 Beta"
+	set version "26.12.15 b1 Beta"
 }
 
 

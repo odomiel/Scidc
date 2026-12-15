@@ -5020,7 +5020,8 @@ class TestCql(unittest.TestCase):
         ('(match (position :fen "abc))', "Unterminated_String"),
         ("(match :eco F00)", "Invalid_Eco_Code"),
         ("(match (position :piececount P >))", "Positive_Integer_Expected"),
-        ('(match :comment "decisive")', "Keyword_Not_Implemented"),  # bis b3: haengt
+        # :comment: bis b3 haengend, bis 26.12.13-b1 Keyword_Not_Implemented
+        # (die Bruecke wies jede Kommentarsuche ab), seither TestCqlPartie
         # seit 26.12.12-b4
         ("(match (position :pawncount P bogus 1))", "Invalid_Pawn_Attribute"),
         ("(match (position :pawncount N single 1))", "Invalid_Designator"),
@@ -6191,6 +6192,209 @@ class TestCqlStellung(unittest.TestCase):
                 self.assertIn("CQL " + fehler, text)
 
 
+class TestCqlPartie(unittest.TestCase):
+    """Match-Liste, Rest (Paket 42), seit 26.12.15-b1.
+
+    Bis dahin kannte der Leser :eventcategory und :goodgame nicht, wies
+    ":startposition *" und ":hasspecialmarker invalidmove" ab, und die
+    Bruecke lehnte jede Abfrage mit :comment ab ("comment search"). Neun
+    Partien: Cat20 (Kategorie 20, GM, Kommentar "decisive game"), Cat10
+    (Kategorie 10, Kommentar "kurz"), Ohne (keine Kategorie), dazu je eine,
+    die an genau einer Bedingung von :goodgame scheitert (KurzRemis, Simultan,
+    Schnell, Kurz) oder sie ueber eine Wertung erfuellt (Wertung), und
+    Roemisch (Kategorie "XV").
+    """
+
+    PGN = """[Event "Cat20"]
+[Site "?"]
+[Date "2020.01.01"]
+[Round "1"]
+[White "Carlsen, M"]
+[Black "Caruana, F"]
+[Result "1-0"]
+[EventCategory "20"]
+[WhiteTitle "GM"]
+[WhiteElo "2850"]
+[BlackElo "2820"]
+[TimeMode "normal"]
+[EventType "tourn"]
+
+1. e4 {Ein decisive game beginnt.} e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 1-0
+
+[Event "Cat10"]
+[Site "?"]
+[Date "2020.01.01"]
+[Round "1"]
+[White "A"]
+[Black "B"]
+[Result "1/2-1/2"]
+[EventCategory "10"]
+
+1. d4 d5 2. c4 e6 {kurz} 1/2-1/2
+
+[Event "Ohne"]
+[Site "?"]
+[Date "2020.01.01"]
+[Round "1"]
+[White "C"]
+[Black "D"]
+[Result "0-1"]
+
+1. f3 e5 2. g4 Qh4# 0-1
+
+[Event "KurzRemis"]
+[Site "?"]
+[Date "2020.01.01"]
+[Round "1"]
+[White "W KurzRemis"]
+[Black "B KurzRemis"]
+[Result "1/2-1/2"]
+[WhiteTitle "GM"]
+[TimeMode "normal"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 10. Bc2 c5 1/2-1/2
+
+[Event "Simultan"]
+[Site "?"]
+[Date "2020.01.01"]
+[Round "1"]
+[White "W Simultan"]
+[Black "B Simultan"]
+[Result "1-0"]
+[WhiteElo "2500"]
+[TimeMode "normal"]
+[EventType "simul"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 10. Bc2 c5 1-0
+
+[Event "Wertung"]
+[Site "?"]
+[Date "2020.01.01"]
+[Round "1"]
+[White "W Wertung"]
+[Black "B Wertung"]
+[Result "1-0"]
+[BlackElo "2400"]
+[TimeMode "corr"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 1-0
+
+[Event "Schnell"]
+[Site "?"]
+[Date "2020.01.01"]
+[Round "1"]
+[White "W Schnell"]
+[Black "B Schnell"]
+[Result "1-0"]
+[WhiteTitle "GM"]
+[TimeMode "rapid"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6 8. c3 O-O 9. h3 Na5 10. Bc2 c5 1-0
+
+[Event "Kurz"]
+[Site "?"]
+[Date "2020.01.01"]
+[Round "1"]
+[White "W Kurz"]
+[Black "B Kurz"]
+[Result "1-0"]
+[WhiteTitle "GM"]
+[TimeMode "normal"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 1-0
+
+[Event "Roemisch"]
+[Site "?"]
+[Date "2020.01.01"]
+[Round "1"]
+[White "W Roemisch"]
+[Black "B Roemisch"]
+[Result "*"]
+[EventCategory "XV"]
+
+1. e4 *
+"""
+
+    FAELLE = [
+        ("(match :eventcategory >=20)", "1"),
+        ("(match :eventcategory >=XX)", "1"),
+        ("(match :eventcategory XV)", "1"),         # Tag "XV"
+        ("(match :eventcategory 15)", "1"),
+        ("(match :eventcategory V XV)", "2"),       # 10 und 15
+        ("(match :eventcategory 0)", "6"),          # ohne Angabe
+        ("(match :eventcategory 0 :not)", "3"),
+        ("(match :eventcategory >=20 :result 1-0)", "1"),
+        ("(match :eventcategory 11 unlimited)", "2"),
+        ("(match :goodgame)", "2"),                 # Cat20, Wertung
+        ("(match !:goodgame)", "7"),
+        ('(match :goodgame :event "Wertung")', "1"),
+        ('(match :goodgame :event "Simultan")', "0"),
+        ('(match :goodgame :event "KurzRemis")', "0"),
+        ('(match :goodgame :event "Schnell")', "0"),
+        ('(match :goodgame :event "Kurz")', "0"),
+        ('(match :comment "decisive game")', "1"),
+        ('(match :comment "nichtda")', "0"),
+        ('(match :comment "*kurz*")', "1"),         # beendete das Programm
+        ('(match :not (match :comment "decisive"))', "8"),
+        ('(match :or ((match :comment "kurz") (match :comment "decisive")))', "2"),
+        ('(match !:comment "kurz")', "8"),
+        ("(match :startposition *)", "9"),
+        ("(match :startposition * :not)", "0"),
+        ("(match :startposition 518,*)", "9"),
+        # ungueltige Zuege lassen sich ueber PGN nicht erzeugen (wie bei
+        # :isinvalid); festgehalten ist, dass die Marke gelesen wird
+        ("(match :hasspecialmarker invalidmove)", "0"),
+        ("(match :not (match :hasspecialmarker invalidmove))", "9"),
+    ]
+
+    ABSAGEN = [
+        ("(match :eventcategory QQ)", "Positive_Integer_Expected"),
+        ("(match :eventcategory)", "Positive_Integer_Expected"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        pgn = os.path.join(INSTANZ.heim, "partie.pgn")
+        with open(pgn, "w", encoding="utf-8") as f:
+            f.write(cls.PGN)
+        cls.ziel = os.path.join(INSTANZ.heim, "partie.sci")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        INSTANZ.frage("::scidc::db::new {%s} Normal 0" % cls.ziel)
+        INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (cls.ziel, cls.ziel))
+        INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                      % (cls.ziel, pgn))
+
+    @classmethod
+    def tearDownClass(cls):
+        INSTANZ.roh("::scidc::db::close {%s}" % cls.ziel)
+
+    def cql(self, abfrage):
+        return INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}" % (self.ziel, abfrage))
+
+    def test_partienzahl(self):
+        self.assertEqual(INSTANZ.frage("::scidc::db::count games {%s} Normal" % self.ziel), "9")
+
+    def test_abfragen(self):
+        for abfrage, erwartet in self.FAELLE:
+            with self.subTest(abfrage=abfrage):
+                self.assertEqual(self.cql(abfrage), (True, erwartet))
+
+    def test_absagen(self):
+        for abfrage, fehler in self.ABSAGEN:
+            with self.subTest(abfrage=abfrage):
+                ok, text = self.cql(abfrage)
+                self.assertFalse(ok, text)
+                self.assertIn("CQL " + fehler, text)
+
+    def test_programm_lebt(self):
+        self.cql('(match :comment "*")')
+        self.cql('(match :comment "?")')
+        self.assertEqual(INSTANZ.frage("expr {1 + 1}"), "2")
+
+
 class TestCqlHilfe(unittest.TestCase):
     """Jedes Beispiel der CQL-Hilfe endet geordnet, seit 26.12.12-b3.
 
@@ -6210,14 +6414,15 @@ class TestCqlHilfe(unittest.TestCase):
     # Untergrenzen: weniger Beispiele hiesse, der Sammler greift nicht mehr;
     # weniger Treffer, dass ein Leserzweig wieder bricht.
     MINDESTENS_BEISPIELE = 320
-    MINDESTENS_ZAHLEN = 285     # b3: 143, b4 (:pawncount & Co.): 171,
+    MINDESTENS_ZAHLEN = 294     # b3: 143, b4 (:pawncount & Co.): 171,
                                 # b5 (Transformationen): 196,
                                 # b8 (Match-Liste): 220, b9 (Logik): 228,
                                 # Hilfe nach b9 (Klammern, Wertungsarten): 234,
                                 # b10 (Stellungsliste): 261
                                 # b12 (:line, :xor, :cond & Co.): 280,
                                 # b13 (:relation): 283,
-                                # b14 (~, [+], :accumulate): 285
+                                # b14 (~, [+], :accumulate): 285,
+                                # 26.12.15-b1 (Paket 42): 294
 
     @classmethod
     def setUpClass(cls):
