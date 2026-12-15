@@ -3632,12 +3632,39 @@ Position::parseSumRange(Match& match, char const* s, Error& error)
 }
 
 
+// ":tagmatch name designator" (seit 26.12.15; vorher Keyword_Not_Implemented)
 char const*
 Position::parseTagMatch(Match& match, char const* s, Error& error)
 {
-	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
-	error = Keyword_Not_Implemented;
-	return s;
+	s = ::skipSpaces(s);
+
+	char const* e = s;
+
+	while (::isalnum(*e) || *e == '_')
+		++e;
+
+	if (e == s || Designator::findTag(s, e) < 0)
+	{
+		error = Invalid_Tag_Name;
+		return s;
+	}
+
+	mstl::string name("$");
+	name.append(s, e - s);
+
+	Designator tagged;
+	tagged.parse(name.c_str(), error);
+	M_ASSERT(error == No_Error);
+	tagged.finish();
+
+	Designator designator;
+	s = designator.parse(::skipSpaces(e), error);
+
+	if (error != No_Error)
+		return s;
+
+	designator.finish();
+	return addBoardMatch(match, s, new cql::board::TagMatch(tagged, designator));
 }
 
 

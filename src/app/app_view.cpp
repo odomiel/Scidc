@@ -44,6 +44,7 @@
 
 #include "cql_match.h"
 #include "cql_common.h"
+#include "cql_designator.h"
 
 #include "u_misc.h"
 #include "u_zstream.h"
@@ -445,20 +446,97 @@ View::searchGames(Query const& query)
 // uebersetzt, aber nirgends aufgerufen. Abgedeckt sind Partieangaben, Zuege
 // und Stellungen der Hauptvariante; eine Partie trifft, sobald eine ihrer
 // Stellungen trifft.
+// Tagging (seit 26.12.15): jede Figur der Ausgangsstellung erhaelt eine Marke,
+// die ihr ueber Zuege und Umwandlung folgt; eingesetzte Figuren (Crazyhouse)
+// erhalten neue. Gefuehrt wird nur die Hauptlinie, wie bei der Suche selbst.
+namespace {
+
+struct Marks
+{
+	int	sq[64];
+	int	next;
+
+	void init(Board const& board)
+	{
+		next = 0;
+
+		for (unsigned i = 0; i < 64; ++i)
+			sq[i] = board.piece(Square(i)) == piece::None ? -1 : next++;
+	}
+
+	void apply(Move const& move)
+	{
+		if (move.isNull())
+			return;
+
+		if (move.isPieceDrop())
+		{
+			sq[move.to()] = next++;
+		}
+		else if (move.isCastling())
+		{
+			int k = sq[move.castlingKingFrom()];
+			int r = sq[move.castlingRookFrom()];
+
+			sq[move.castlingKingFrom()] = sq[move.castlingRookFrom()] = -1;
+			sq[move.castlingKingTo()] = k;
+			sq[move.castlingRookTo()] = r;
+		}
+		else
+		{
+			if (move.isEnPassant())
+				sq[move.enPassantSquare()] = -1;
+
+			sq[move.to()] = sq[move.from()];
+			sq[move.from()] = -1;
+		}
+	}
+};
+
+
+// Bit 6*Farbe + Art - 1, wie Designator::typeMask
+void
+noteTypes(Board const& board, Marks const& marks, mstl::vector<unsigned>& seen)
+{
+	for (unsigned i = 0; i < 64; ++i)
+	{
+		int m = marks.sq[i];
+
+		if (m < 0)
+			continue;
+
+		if (unsigned(m) >= seen.size())
+			seen.resize(m + 1, 0);
+
+		piece::Type type = board.piece(Square(i));
+
+		if (type != piece::None)
+			seen[m] |= 1u << (6*board.color(Square(i)) + type - 1);
+	}
+}
+
+} // namespace
+
+
 static bool
-matchGameCql(cql::Match& match, Database& db, unsigned index, variant::Type variant)
+matchGameCql(	cql::Match& match,
+					Database& db,
+					unsigned index,
+					variant::Type variant,
+					Game& game,
+					bool loaded,
+					int const* binding)
 {
 	GameInfo const& info = db.gameInfo(index);
 	unsigned sections = match.sections();
-	Game game;
-	bool loaded = false;
 	TagSet tags;
+	Marks marks;
 
 	// ":tag" (seit 26.12.12) braucht die Tags der Partiedaten; uebergeben
 	// werden nur die, die der Index nicht fuehrt
 	if (sections & cql::Match::Section_Tags)
 	{
-		if (db.loadGame(index, game) != load::Ok)
+		if (!loaded && db.loadGame(index, game) != load::Ok)
 			return false;
 
 		loaded = true;
@@ -506,6 +584,9 @@ matchGameCql(cql::Match& match, Database& db, unsigned index, variant::Type vari
 
 	game.moveToMainlineStart();
 
+	if (binding)
+		marks.init(game.currentBoard());
+
 	// "end-N" (seit 26.12.12) zaehlt von der Endstellung der Hauptlinie
 	if (sections & cql::Match::Section_GameEnd)
 		cql::Match::setEndPly(game.currentBoard().plyNumber() + game.countHalfMoves());
@@ -527,6 +608,8 @@ matchGameCql(cql::Match& match, Database& db, unsigned index, variant::Type vari
 			next = game.nextMove();
 
 		cql::Match::setNextMove(atEnd ? 0 : &next);
+		if (binding)
+			cql::Designator::setTagState(marks.sq, &game.currentBoard(), binding);
 		bool hit = match.match(info, game.currentBoard(), variant, flags);
 		cql::Match::setNextMove(0);
 
@@ -538,11 +621,83 @@ matchGameCql(cql::Match& match, Database& db, unsigned index, variant::Type vari
 		if (atEnd || !match.proceed())
 			return false;
 
+		if (binding)
+			marks.apply(next);
+
 		game.forward();
 		flags = 0;
 	}
 
 	return false;
+}
+
+
+// Ohne Tags ein Lauf; mit ":forany" einer je Bindung der Tags an Marken,
+// deren Figur irgendwann eine der Arten des Designators hat (Felder
+// unbeachtet), zwei Tags nie an dieselbe Marke (Hilfe "Tagging").
+static bool
+matchGameCql(cql::Match& match, Database& db, unsigned index, variant::Type variant)
+{
+	Game game;
+
+	if (match.countTags() == 0)
+		return matchGameCql(match, db, index, variant, game, false, 0);
+
+	if (db.loadGame(index, game) != load::Ok)
+		return false;
+
+	mstl::vector<unsigned> seen;
+	Marks marks;
+
+	game.moveToMainlineStart();
+	marks.init(game.currentBoard());
+	noteTypes(game.currentBoard(), marks, seen);
+
+	while (!game.atLineEnd())
+	{
+		marks.apply(game.nextMove());
+		game.forward();
+		noteTypes(game.currentBoard(), marks, seen);
+	}
+
+	mstl::vector<int> cand[2];
+
+	for (unsigned t = 0; t < match.countTags(); ++t)
+	{
+		unsigned mask = match.tagDesignator(t).typeMask();
+
+		for (unsigned m = 0; m < seen.size(); ++m)
+		{
+			if (seen[m] & mask)
+				cand[t].push_back(m);
+		}
+	}
+
+	bool found = false;
+	int binding[2] = { -1, -1 };
+
+	for (unsigned i = 0; i < cand[0].size() && !found; ++i)
+	{
+		binding[0] = cand[0][i];
+
+		if (match.countTags() == 1)
+		{
+			found = matchGameCql(match, db, index, variant, game, true, binding);
+			continue;
+		}
+
+		for (unsigned k = 0; k < cand[1].size() && !found; ++k)
+		{
+			if (cand[1][k] == binding[0])
+				continue;
+
+			binding[1] = cand[1][k];
+			found = matchGameCql(match, db, index, variant, game, true, binding);
+		}
+	}
+
+	cql::Designator::setTagState(0, 0, 0);
+	return found;
 }
 
 

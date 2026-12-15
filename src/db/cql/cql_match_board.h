@@ -256,6 +256,23 @@ private:
 };
 
 
+// :tagmatch name designator (seit 26.12.15): die gebundene Figur steht auf
+// einem Feld, das der Designator trifft
+class TagMatch : public Match
+{
+public:
+
+	TagMatch(Designator const& tagged, Designator const& designator);
+
+	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
+
+private:
+
+	Designator m_tagged;
+	Designator m_designator;
+};
+
+
 struct Check : public Match
 {
 	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;

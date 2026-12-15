@@ -524,6 +524,11 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.15-b2: TestCqlTagging prueft :forany, "$name" und :tagmatch
+an fuenf eigenen Partien, dazu dass jede Stellungsliste irgendeine
+Stellung treffen darf; am Vorstand 23 von 25 Faellen rot (die zwei
+gruenen sind Absagen, die schon vorher so endeten).
+
 Seit 26.12.15-b1: TestCqlPartie prueft den Rest der Match-Liste
 (:eventcategory, :goodgame, :comment, ":startposition *", Marke
 invalidmove) an neun eigenen Partien; am Vorstand alle 29 Faelle rot.

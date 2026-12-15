@@ -47,6 +47,7 @@ namespace cql {
 namespace info { class Match; }
 
 class Position;
+class Designator;
 
 class Match
 {
@@ -98,6 +99,11 @@ public:
 	/// Ob die aktuelle Partie einen ungueltigen Zug enthaelt (Section_Invalid;
 	/// -1 = unbekannt)
 	static void setInvalidMoves(int state);
+
+	/// Tags aus ":forany" (hoechstens zwei, nur in der obersten Liste; seit
+	/// 26.12.15). Der Treiber laeuft die Abfrage je Bindung einmal.
+	unsigned countTags() const;
+	Designator const& tagDesignator(unsigned i) const;
 	/// Halbzugnummer der Endstellung der Hauptlinie (Section_GameEnd).
 	static void setEndPly(unsigned ply);
 
@@ -237,6 +243,7 @@ private:
 	char const* parseYear(char const* s, Error& error);
 
 	bool						m_isTopLevel;
+	mstl::vector<Designator*>	m_tagDesignators;
 	bool						m_not;
 	bool						m_isStandard;
 	bool						m_proceed;
@@ -248,6 +255,7 @@ private:
 	MatchGameInfoList		m_matchGameInfoList;
 	MatchCommentList		m_matchCommentList;
 	MatchPositionList		m_matchPositionList;
+	mstl::vector<bool>	m_positionFound;	// je Stellungsliste: hat in dieser Partie getroffen
 	Ranges					m_ranges;
 };
 

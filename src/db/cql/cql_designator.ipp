@@ -26,14 +26,24 @@
 
 namespace cql {
 
-inline uint64_t Designator::kings(db::color::ID color) const	{ return m_board.pieces[color].kings; }
-inline uint64_t Designator::queens(db::color::ID color) const	{ return m_board.pieces[color].queens; }
-inline uint64_t Designator::rooks(db::color::ID color) const	{ return m_board.pieces[color].rooks; }
-inline uint64_t Designator::bishops(db::color::ID color) const	{ return m_board.pieces[color].bishops; }
-inline uint64_t Designator::knights(db::color::ID color) const	{ return m_board.pieces[color].knights; }
-inline uint64_t Designator::pawns(db::color::ID color) const	{ return m_board.pieces[color].pawns; }
-inline uint64_t Designator::pieces(db::color::ID color) const	{ return m_board.pieces[color].any; }
-inline uint64_t Designator::empty() const								{ return m_board.empty; }
+inline bool Designator::isTagged() const									{ return m_tag >= 0; }
+inline int Designator::tag() const											{ return m_tag; }
+
+inline cql::Board const& Designator::board() const
+{
+	if (m_tag >= 0)
+		syncTag();
+	return m_board;
+}
+
+inline uint64_t Designator::kings(db::color::ID color) const	{ return board().pieces[color].kings; }
+inline uint64_t Designator::queens(db::color::ID color) const	{ return board().pieces[color].queens; }
+inline uint64_t Designator::rooks(db::color::ID color) const	{ return board().pieces[color].rooks; }
+inline uint64_t Designator::bishops(db::color::ID color) const	{ return board().pieces[color].bishops; }
+inline uint64_t Designator::knights(db::color::ID color) const	{ return board().pieces[color].knights; }
+inline uint64_t Designator::pawns(db::color::ID color) const	{ return board().pieces[color].pawns; }
+inline uint64_t Designator::pieces(db::color::ID color) const	{ return board().pieces[color].any; }
+inline uint64_t Designator::empty() const								{ return board().empty; }
 
 inline
 bool

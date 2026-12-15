@@ -807,6 +807,21 @@ Match::~Match()
 	::deleteAll(m_matchGameInfoList.begin(), m_matchGameInfoList.end());
 	::deleteAll(m_matchPositionList.begin(), m_matchPositionList.end());
 	::deleteAll(m_matchLogicalList.begin(), m_matchLogicalList.end());	// bis 26.12.12 nicht freigegeben
+	::deleteAll(m_tagDesignators.begin(), m_tagDesignators.end());
+}
+
+
+unsigned
+Match::countTags() const
+{
+	return m_tagDesignators.size();
+}
+
+
+Designator const&
+Match::tagDesignator(unsigned i) const
+{
+	return *m_tagDesignators[i];
 }
 
 
@@ -1487,11 +1502,46 @@ Match::parseEventType(char const* s, Error& error)
 }
 
 
+// ":forany name designator" (seit 26.12.15; bis 26.12.12 eine Zusicherung,
+// die das Programm beendete, danach Keyword_Not_Implemented). Nur in der
+// obersten Liste, hoechstens zwei Tags, Namen alphanumerisch und eindeutig.
 char const*
 Match::parseForAny(char const* s, Error& error)
 {
-	// bis 26.12.12 eine Zusicherung, die das Programm beendete
-	error = Keyword_Not_Implemented;
+	if (!m_isTopLevel)
+	{
+		error = Keyword_Not_Implemented;
+		return s;
+	}
+
+	s = ::skipSpaces(s);
+
+	char const* e = s;
+
+	while (::isalnum(*e) || *e == '_')
+		++e;
+
+	if (e == s || !::isspace(*e) || Designator::addTag(mstl::string(s, e)) < 0)
+	{
+		error = Invalid_Tag_Name;
+		return s;
+	}
+
+	mstl::auto_ptr<Designator> designator(new Designator);
+	s = designator->parse(::skipSpaces(e), error);
+
+	if (error != No_Error)
+		return s;
+
+	if (designator->isTagged())
+	{
+		error = Invalid_Designator;	// "$x" als Kandidatenmenge ergibt nichts
+		return s;
+	}
+
+	designator->finish();
+	m_tagDesignators.push_back(designator.release());
+	m_isStandard = false;
 	return s;
 }
 
@@ -2811,6 +2861,7 @@ char const*
 Match::parse(char const* s, Error& error)
 {
 	error = No_Error;
+	Designator::clearTags();
 
 	s = ::skipSpaces(s);
 
@@ -3043,6 +3094,7 @@ Match::reset()
 	// ":cut" gilt je Partie; bis 26.12.12 blieb es nach dem ersten Treffer
 	// fuer alle folgenden Partien gesetzt
 	m_proceed = true;
+	{ m_positionFound.clear(); m_positionFound.resize(m_matchPositionList.size(), false); }
 
 	MatchPositionList::iterator i = m_matchPositionList.begin();
 	MatchPositionList::iterator e = m_matchPositionList.end();
@@ -3106,13 +3158,26 @@ Match::match(GameInfo const& info, db::Board const& board, variant::Type variant
 
 	Position::clearAccumulators();
 
-	for ( ; i != e; ++i)
+	// Jede Stellungsliste muss irgendeine Stellung der Partie treffen (Hilfe
+	// "The match list"), nicht alle dieselbe. Bis 26.12.15 brach die Schleife
+	// bei der ersten nicht treffenden Liste ab und verlangte so einen
+	// gemeinsamen Treffer -- "(position Ra1) (position Rh1)" traf nie, wenn
+	// der Turm zieht. Ausgewertet werden alle Listen in jeder Stellung, damit
+	// ihr Zustand (:matchcount, Folgen) weiterlaeuft.
+	if (m_positionFound.size() != m_matchPositionList.size())
+		{ m_positionFound.clear(); m_positionFound.resize(m_matchPositionList.size(), false); }
+
+	bool all = true;
+
+	for (unsigned k = 0; i != e; ++i, ++k)
 	{
-		if (!(*i)->match(info, board, variant, flags))
-			return false;
+		if ((*i)->match(info, board, variant, flags))
+			m_positionFound[k] = true;
+		else if (!m_positionFound[k])
+			all = false;
 	}
 
-	return true;
+	return all;
 }
 
 

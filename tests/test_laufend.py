@@ -5013,7 +5013,8 @@ class TestCql(unittest.TestCase):
         # :accumulate ist seit b14 umgesetzt; :reset (in der Hilfe
         # ausgeblendet) nicht
         ("(match (position :reset x))", "Keyword_Not_Implemented"),
-        ("(match :forany x [Qq] (position $x[h4]))", "Keyword_Not_Implemented"),
+        # :forany ist seit 26.12.15-b2 umgesetzt, nur nicht in Unterlisten
+        ("(match :not (match :forany x [Qq]))", "Keyword_Not_Implemented"),
         # seit 26.12.12-b3
         ("(match (position :castling R))", "Invalid_Designator"),
         ('(match (position :fen "x"))', "Invalid_Fen"),
@@ -6395,6 +6396,162 @@ class TestCqlPartie(unittest.TestCase):
         self.assertEqual(INSTANZ.frage("expr {1 + 1}"), "2")
 
 
+class TestCqlTagging(unittest.TestCase):
+    """Tagging (:forany, "$name", :tagmatch), seit 26.12.15-b2.
+
+    Bis dahin wies der Leser :forany und :tagmatch ab, "$name" galt als
+    ungueltiger Designator. Ausserdem verlangte die Match-Liste, dass alle
+    ihre Stellungslisten in *derselben* Stellung treffen; die Hilfe ("The
+    match list") verlangt nur, dass jede irgendeine Stellung trifft. Ohne
+    das traf keines der vier Tagging-Beispiele der Hilfe.
+
+    Turm (ein Turm besucht alle vier Ecken), ZweiTuerme (zwei Tuerme teilen
+    sie sich -- ohne Tags nicht zu unterscheiden), Springer (Matt mit dem
+    ersten Springerzug), Spaeter (Matt mit dem zweiten), Excelsior (b2-b8=D).
+    """
+
+    PGN = """[Event "Turm"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "1"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "8/8/3k4/8/8/3K4/8/R7 w - - 0 1"]
+
+1. Rh1 Kc5 2. Rh8 Kd6 3. Ra8 Ke6 *
+
+[Event "ZweiTuerme"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "2"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "8/8/3k4/8/8/3K4/8/R6R w - - 0 1"]
+
+1. Rh8 Kc5 2. Ra8 Kd6 *
+
+[Event "Springer"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "3"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "6rk/6pp/8/6N1/8/8/8/K7 w - - 0 1"]
+
+1. Nf7# *
+
+[Event "Spaeter"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "4"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "6rk/6pp/8/8/p7/5N2/8/K7 w - - 0 1"]
+
+1. Ng5 a3 2. Nf7# *
+
+[Event "Excelsior"]
+[Site "?"]
+[Date "????.??.??"]
+[Round "5"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "7k/8/8/8/8/8/1P6/K7 w - - 0 1"]
+
+1. b4 Kg8 2. b5 Kf8 3. b6 Ke8 4. b7 Kd7 5. b8=Q *
+"""
+
+    ECKEN = "(position $rook[a1]) (position $rook[h1]) (position $rook[h8]) (position $rook[a8])"
+
+    FAELLE = [
+        ("(match :forany rook [rR] " + ECKEN + ")", "1"),
+        ("(match (position Ra1) (position Rh1) (position Rh8) (position Ra8))", "2"),
+        # Hilfe, viertes Beispiel; ohne Tag traefe auch Spaeter nicht
+        ("(match :forany knight N (position :movefrom $knight :matchcount 1)"
+         " (position :mate :attackcount $knight k 1))", "1"),
+        ("(match :forany knight N (position :attackcount $knight k 1))", "2"),
+        # die Umwandlung aendert die Marke nicht
+        ("(match :forany p P (position :tagmatch p Q))", "1"),
+        ("(match :forany pawn [Pp] (position :movefrom $pawn :promote U))", "1"),
+        ("(match :forany pawn [Pp] (position :initial :tagmatch pawn [Pp]?[27]))", "3"),
+        # zwei Tags nie an dieselbe Marke
+        ("(match :forany a R :forany b R (position $a[a1] $b[h1]))", "1"),
+        ("(match :forany a R :forany b R)", "1"),
+        ("(match :forany a R)", "2"),
+        ("(match :forany k K (position $k[d3]))", "2"),
+        ("(match :forany k [Kk] (position :piececount $k 1))", "5"),
+        ("(match :forany q Q (position $q))", "1"),   # Kandidat erst nach der Umwandlung
+        ("(match :forany c A (position :btm :attackcount $c k 1 :matchcount >=1 :flipcolor))", "2"),
+        # "?[27]": Reihenmenge, so im Tagging-Beispiel der Hilfe
+        ("(match (position [Pp]?[27]))", "3"),
+        ("(match (position Pb[27]))", "1"),
+    ]
+
+    ABSAGEN = [
+        ("(match :forany x R :forany y R :forany z R)", "Invalid_Tag_Name"),
+        ("(match :forany a R :forany a R)", "Invalid_Tag_Name"),
+        ("(match :forany R)", "Invalid_Tag_Name"),
+        ("(match (position $nichtda))", "Invalid_Designator"),
+        ("(match :forany a $a)", "Invalid_Designator"),
+        ("(match (position :tagmatch nichtda R))", "Invalid_Tag_Name"),
+        ("(match :not (match :forany x R))", "Keyword_Not_Implemented"),
+        ("(match (position P?[]))", "Missing_Rank_In_Square_Designator"),
+        ("(match (position P?[29]))", "Invalid_Rank_In_Square_Designator"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        pgn = os.path.join(INSTANZ.heim, "tagging.pgn")
+        with open(pgn, "w", encoding="utf-8") as f:
+            f.write(cls.PGN)
+        cls.ziel = os.path.join(INSTANZ.heim, "tagging.sci")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        INSTANZ.frage("::scidc::db::new {%s} Normal 0" % cls.ziel)
+        INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (cls.ziel, cls.ziel))
+        INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                      % (cls.ziel, pgn))
+
+    @classmethod
+    def tearDownClass(cls):
+        INSTANZ.roh("::scidc::db::close {%s}" % cls.ziel)
+
+    def cql(self, abfrage):
+        return INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}" % (self.ziel, abfrage))
+
+    def test_partienzahl(self):
+        self.assertEqual(INSTANZ.frage("::scidc::db::count games {%s} Normal" % self.ziel), "5")
+
+    def test_abfragen(self):
+        for abfrage, erwartet in self.FAELLE:
+            with self.subTest(abfrage=abfrage):
+                self.assertEqual(self.cql(abfrage), (True, erwartet))
+
+    def test_absagen(self):
+        for abfrage, fehler in self.ABSAGEN:
+            with self.subTest(abfrage=abfrage):
+                ok, text = self.cql(abfrage)
+                self.assertFalse(ok, text)
+                self.assertIn("CQL " + fehler, text)
+
+    def test_ohne_tags_danach(self):
+        # der Tag-Zustand der letzten Suche wirkt nicht nach
+        self.cql("(match :forany k K (position $k[d3]))")
+        self.assertEqual(self.cql("(match (position Kd3))"), (True, "2"))
+
+
 class TestCqlHilfe(unittest.TestCase):
     """Jedes Beispiel der CQL-Hilfe endet geordnet, seit 26.12.12-b3.
 
@@ -6414,7 +6571,7 @@ class TestCqlHilfe(unittest.TestCase):
     # Untergrenzen: weniger Beispiele hiesse, der Sammler greift nicht mehr;
     # weniger Treffer, dass ein Leserzweig wieder bricht.
     MINDESTENS_BEISPIELE = 320
-    MINDESTENS_ZAHLEN = 294     # b3: 143, b4 (:pawncount & Co.): 171,
+    MINDESTENS_ZAHLEN = 298     # b3: 143, b4 (:pawncount & Co.): 171,
                                 # b5 (Transformationen): 196,
                                 # b8 (Match-Liste): 220, b9 (Logik): 228,
                                 # Hilfe nach b9 (Klammern, Wertungsarten): 234,
@@ -6422,7 +6579,8 @@ class TestCqlHilfe(unittest.TestCase):
                                 # b12 (:line, :xor, :cond & Co.): 280,
                                 # b13 (:relation): 283,
                                 # b14 (~, [+], :accumulate): 285,
-                                # 26.12.15-b1 (Paket 42): 294
+                                # 26.12.15-b1 (Paket 42): 294,
+                                # 26.12.15-b2 (Tagging): 298
 
     @classmethod
     def setUpClass(cls):

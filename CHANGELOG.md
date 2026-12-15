@@ -8,6 +8,20 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.15
 
+- **b2** – **CQL: Tagging.** Neu: `:forany` (höchstens zwei Tags, nur in der obersten Liste), `$name` bzw.
+  `$name[felder]` als Designator und `:tagmatch`. Der Treiber verfolgt jede Figur der Ausgangsstellung über
+  die Züge der Hauptlinie (Marke; Umwandlung behält sie, Einsetzen vergibt eine neue) und lässt die Abfrage
+  einmal je Bindung laufen; Kandidaten sind die Marken, deren Figur irgendwann eine der Arten des Designators
+  hat. Ein getaggter Designator zieht sein Brett vor jeder Benutzung nach, Transformationen wirken auf ihn
+  nicht. Dazu, weil ohne das keines der vier Tagging-Beispiele traf: **jede Stellungsliste der Match-Liste muss
+  irgendeine Stellung treffen** (Hilfe „The match list“) – bisher mussten alle in derselben Stellung treffen,
+  `(position Ra1) (position Rh1)` traf nie, wenn der Turm zog. Außerdem die Reihenmenge `?[27]` aus dem
+  Tagging-Beispiel. Beim Messen gefunden: der Konstruktor von `:attackcount` fragt die Farben schon beim Lesen
+  ab und hätte den Platzhalter des getaggten Designators überschrieben. Das Excelsior-Beispiel trifft weiter
+  nicht – Folgen werten rückwärts aus, eine Folge ab `:initial` kann nie abschließen (auch ohne Tags). Neue
+  Lage-3-Klasse `TestCqlTagging` (fünf Partien), 25 Fälle, am Vorstand 23 rot (die zwei grünen sind Absagen,
+  die schon vorher so endeten); Hilfebeispiele mit Trefferzahl 294 → 298.
+
 - **b1** – Paket 42. **CQL: Rest der Match-Liste.** Neu: `:eventcategory` (Tag „EventCategory“, Zahlen auch
   römisch, 0 = ohne Angabe), `:goodgame` (die Abkürzung aus der Hilfe; mit `!` verneinbar), `:startposition *`
   (jede Nummer außer 0) und die Marke `invalidmove` bei `:hasspecialmarker` (der Treiber prüft die Züge der

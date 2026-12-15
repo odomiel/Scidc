@@ -30,6 +30,8 @@
 #include "db_board.h"
 #include "db_board_base.h"
 
+#include "m_vector.h"
+
 #include <cctype>
 #include <cstring>
 
@@ -1464,7 +1466,10 @@ static bool shiftoffdiagonal(uint64_t& value, int step)	{ return shift(value, -s
 
 
 Designator::Designator()
-	:m_match(::match)
+	:m_tag(-1)
+	,m_tagSquares(0)
+	,m_tagGen(0)
+	,m_match(::match)
 	,m_count(::count),
 	m_find(::find)
 {
@@ -1490,7 +1495,7 @@ Designator::Designator()
 uint64_t
 Designator::pieces(db::Board const& board, color::ID color) const
 {
-	cql::Board::Pieces const& pieces = m_board.pieces[color];
+	cql::Board::Pieces const& pieces = this->board().pieces[color];
 
 	return	(board.kings(color)		& pieces.kings)
 			 | (board.queens(color)		& pieces.queens)
@@ -1700,6 +1705,75 @@ Designator::parse(char const* s, Error& error)
 	char const* p;
 	char const* q;
 	char const* t;
+
+	if (*s == '$')
+	{
+		// "$name" / "$name[felder]" (Tagging, seit 26.12.15; vorher
+		// Invalid_Designator). Der Name ist alphanumerisch, Felder stehen
+		// deshalb in Klammern.
+		char const* e = s + 1;
+
+		while (::isalnum(*e) || *e == '_')
+			++e;
+
+		int tag = findTag(s + 1, e);
+
+		if (tag < 0)
+		{
+			error = Invalid_Designator;
+			return s;
+		}
+
+		uint64_t squares = ~uint64_t(0);
+
+		if (*e == '[')
+		{
+			bool holding = false;
+			squares = 0;
+
+			if (e[1] == ']')
+			{
+				error = Invalid_Square_Designator;
+				return e;
+			}
+
+			e = parseSequence(e + 1, error, squares, holding);
+
+			if (error != No_Error)
+				return e;
+
+			if (*e != ']' || holding)
+			{
+				error = Invalid_Square_Designator;
+				return e;
+			}
+
+			++e;
+		}
+		else if (!::isDelim(*e))
+		{
+			error = Invalid_Square_Designator;
+			return e;
+		}
+
+		m_tag = tag;
+		m_tagSquares = squares;
+
+		// Platzhalter fuer die Auswertung beim Lesen (Transformationen,
+		// leere Kopien); vor jeder Benutzung ersetzt syncTag ihn
+		for (unsigned i = 0; i < 2; ++i)
+		{
+			m_board.pieces[i].kings		= squares;
+			m_board.pieces[i].queens	= squares;
+			m_board.pieces[i].rooks		= squares;
+			m_board.pieces[i].bishops	= squares;
+			m_board.pieces[i].knights	= squares;
+			m_board.pieces[i].pawns		= squares;
+		}
+
+		m_board.complete();
+		return e;
+	}
 
 	if (*s == '[')
 	{
@@ -2028,9 +2102,151 @@ Designator::matchesHolding(db::color::ID color, db::piece::Type type) const
 }
 
 
+// --- Tagging --------------------------------------------------------------
+
+namespace {
+
+mstl::vector<mstl::string>	s_tagNames;
+int const*						s_tagMarks		= 0;
+db::Board const*				s_tagBoard		= 0;
+int								s_tagBinding[2]	= { -1, -1 };
+unsigned							s_tagGen			= 1;
+
+} // namespace
+
+
+void
+Designator::clearTags()
+{
+	s_tagNames.clear();
+}
+
+
+int
+Designator::addTag(mstl::string const& name)
+{
+	if (findTag(name.begin(), name.end()) >= 0 || s_tagNames.size() >= 2)
+		return -1;
+
+	s_tagNames.push_back(name);
+	return s_tagNames.size() - 1;
+}
+
+
+int
+Designator::findTag(char const* s, char const* e)
+{
+	for (unsigned i = 0; i < s_tagNames.size(); ++i)
+	{
+		if (s_tagNames[i].size() == unsigned(e - s) && ::strncmp(s_tagNames[i].c_str(), s, e - s) == 0)
+			return i;
+	}
+
+	return -1;
+}
+
+
+unsigned
+Designator::countTags()
+{
+	return s_tagNames.size();
+}
+
+
+void
+Designator::setTagState(int const* marks, db::Board const* board, int const* binding)
+{
+	s_tagMarks = marks;
+	s_tagBoard = board;
+	s_tagBinding[0] = binding ? binding[0] : -1;
+	s_tagBinding[1] = binding ? binding[1] : -1;
+
+	if (++s_tagGen == 0)
+		s_tagGen = 1;
+}
+
+
+// Das Brett des Designators ist die gebundene Figur auf ihrem Feld, sofern
+// das Feld zur Angabe gehoert; Farbe und Art kommen vom Brett (eine
+// Umwandlung aendert die Marke nicht). Transformationen wirken auf eine
+// Figur nicht -- :flipcolor laesst "$tag" stehen, wie in der Hilfe.
+void
+Designator::syncTag() const
+{
+	// ohne Zustand (beim Lesen) bleibt der Platzhalter stehen: Konstruktoren
+	// wie der von :attackcount fragen die Farben schon dann ab
+	if (m_tagGen == s_tagGen || !s_tagMarks)
+		return;
+
+	m_tagGen = s_tagGen;
+	m_board = cql::Board();
+
+	int mark = s_tagBinding[m_tag];
+
+	if (mark >= 0 && s_tagMarks && s_tagBoard)
+	{
+		for (unsigned sq = 0; sq < 64; ++sq)
+		{
+			if (s_tagMarks[sq] != mark)
+				continue;
+
+			uint64_t bit = uint64_t(1) << sq;
+
+			if (!(bit & m_tagSquares))
+				break;
+
+			cql::Board::Pieces& p = m_board.pieces[s_tagBoard->color(db::Square(sq))];
+
+			switch (s_tagBoard->piece(db::Square(sq)))
+			{
+				case db::piece::King:	p.kings		|= bit; break;
+				case db::piece::Queen:	p.queens		|= bit; break;
+				case db::piece::Rook:	p.rooks		|= bit; break;
+				case db::piece::Bishop:	p.bishops	|= bit; break;
+				case db::piece::Knight:	p.knights	|= bit; break;
+				case db::piece::Pawn:	p.pawns		|= bit; break;
+				default:						break;
+			}
+			break;
+		}
+	}
+
+	m_board.complete();
+}
+
+
+unsigned
+Designator::typeMask() const
+{
+	unsigned mask = 0;
+
+	for (unsigned c = 0; c < 2; ++c)
+	{
+		cql::Board::Pieces const& p = m_board.pieces[c];
+		uint64_t const sets[6] = { p.kings, p.queens, p.rooks, p.bishops, p.knights, p.pawns };
+		db::piece::Type const types[6] =
+		{
+			db::piece::King, db::piece::Queen, db::piece::Rook,
+			db::piece::Bishop, db::piece::Knight, db::piece::Pawn,
+		};
+
+		for (unsigned i = 0; i < 6; ++i)
+		{
+			if (sets[i])
+				mask |= 1u << (6*c + types[i] - 1);
+		}
+	}
+
+	return mask;
+}
+
+
 bool
 Designator::match(db::Board const& board) const
 {
+	if (m_tag >= 0)
+		return ::match(this->board(), board);
+
 	if ((m_holding[0] | m_holding[1]) && ::countHolding(board, m_holding) > 0)
 		return true;
 
@@ -2045,6 +2261,9 @@ Designator::match(db::Board const& board) const
 unsigned
 Designator::count(db::Board const& board) const
 {
+	if (m_tag >= 0)
+		return ::count(this->board(), board);
+
 	unsigned n = (m_holding[0] | m_holding[1]) ? ::countHolding(board, m_holding) : 0;
 
 	if (!hasPromotionRestriction())
@@ -2058,6 +2277,9 @@ Designator::count(db::Board const& board) const
 uint64_t
 Designator::find(db::Board const& board) const
 {
+	if (m_tag >= 0)
+		return ::find(this->board(), board);
+
 	if (!hasPromotionRestriction())
 		return m_find(m_board, board);
 
@@ -2233,6 +2455,35 @@ Designator::parseRange(char const* s, Error& error, uint64_t& squares)
 			mstl::swap(fyle1, fyle2);
 
 		s += 2;
+	}
+
+	// "?[27]": Menge von Reihen in Klammern (seit 26.12.15; so im
+	// Tagging-Beispiel der Hilfe, nach der Grammatik "[?2,?7]")
+	if (s[0] == '[' && colorMask == ~uint64_t(0))
+	{
+		char const* r = s + 1;
+		uint64_t found = 0;
+
+		for ( ; *r != ']'; ++r)
+		{
+			if (*r < '1' || '8' < *r)
+			{
+				error = Invalid_Rank_In_Square_Designator;
+				return r;
+			}
+
+			for (Byte f = fyle1; f <= fyle2; ++f)
+				found |= set1Bit(make(Fyle(f), Rank(Rank1 + *r - '1')));
+		}
+
+		if (r == s + 1)
+		{
+			error = Missing_Rank_In_Square_Designator;
+			return s;
+		}
+
+		squares |= found;
+		return r + 1;
 	}
 
 	if (s[0] != '?' && (s[0] < '1' || '8' < s[0]))

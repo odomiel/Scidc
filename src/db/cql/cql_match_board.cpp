@@ -661,6 +661,21 @@ CannotWin::match(GameInfo const& info, Board const& board, Variant variant, unsi
 }
 
 
+TagMatch::TagMatch(Designator const& tagged, Designator const& designator)
+	:m_tagged(tagged)
+	,m_designator(designator)
+{
+}
+
+
+bool
+TagMatch::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
+{
+	uint64_t sq = m_tagged.find(board);
+	return sq && (m_designator.find(board) & sq);
+}
+
+
 bool
 Check::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
 {
