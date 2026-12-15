@@ -5028,9 +5028,8 @@ class TestCql(unittest.TestCase):
         ("(match (position :pawncount N single 1))", "Invalid_Designator"),
         ("(match (position :pawncount P blocked 120%))", "Integer_Out_Of_Range"),
         ("(match (position :halfmovenumber end-x))", "Positive_Integer_Expected"),  # end-3 gilt seit b10
-        # seit 26.12.12-b5: eine FEN laesst sich nicht feldweise umrechnen
-        ('(match (position :fen "4k3/8/8/8/8/8/8/4K3 w - - 0 1" :flip))',
-         "Keyword_Not_Implemented"),
+        # :fen unter :flip meldete von 26.12.12-b5 bis 26.12.15-b4
+        # Keyword_Not_Implemented, seither TestCqlTransformRest
     )
 
     @classmethod
@@ -6601,6 +6600,82 @@ class TestCqlFolgeVorwaerts(unittest.TestCase):
         with open(pgn, "w", encoding="utf-8") as f:
             f.write(TestCqlTagging.PGN)
         cls.ziel = os.path.join(INSTANZ.heim, "folge.sci")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        INSTANZ.frage("::scidc::db::new {%s} Normal 0" % cls.ziel)
+        INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (cls.ziel, cls.ziel))
+        INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                      % (cls.ziel, pgn))
+
+    @classmethod
+    def tearDownClass(cls):
+        INSTANZ.roh("::scidc::db::close {%s}" % cls.ziel)
+
+    def test_abfragen(self):
+        for abfrage, erwartet in self.FAELLE:
+            with self.subTest(abfrage=abfrage):
+                self.assertEqual(INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}"
+                                             % (self.ziel, abfrage)), (True, erwartet))
+
+
+class TestCqlTransformRest(unittest.TestCase):
+    """Reste der Transformationen, seit 26.12.15-b5.
+
+    :fen meldete unter einer Transformation "nicht umgesetzt"; jetzt wird
+    die Stellung umgerechnet. Beim reinen Farbwechsel tauschen auch
+    Zugrecht und Rochaderechte, nach Spiegelung oder Verschiebung zaehlen
+    nur Figuren und Zugrecht. :iscastling tauschte beim Farbwechsel die
+    Seiten nicht (anders als :castling). Die :pretransform...-Zaehler
+    stimmten schon -- die Faelle sichern sie ab.
+    """
+
+    PGN = """[Event "Fen"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/4P3/R3K3 w Q - 0 1"]
+
+1. Ra2 Kd7 *
+
+[Event "Rochade"]
+[White "C"]
+[Black "D"]
+[Result "*"]
+
+1. e3 e5 2. Qe2 Nf6 3. Qd1 Be7 4. Qe2 O-O *
+"""
+
+    FAELLE = [
+        # :fen unter Farbwechsel: Figuren, Zugrecht und Rochaderecht getauscht
+        ("(match (position :fen \"r3k3/4p3/8/8/8/8/8/4K3 b q - 0 1\" :flipcolor))", "1"),
+        ("(match (position :fen \"r3k3/4p3/8/8/8/8/8/4K3 b q - 0 1\"))", "0"),
+        ("(match (position :fen \"r3k3/4p3/8/8/8/8/8/4K3 b - - 0 1\" :flipcolor))", "0"),
+        # nach Verschiebung und Spiegelung nur Figuren und Zugrecht
+        ("(match (position :fen \"5k2/8/8/8/8/8/5P2/1R3K2 w - - 0 1\" :shifthorizontal))", "1"),
+        ("(match (position :fen \"5k2/8/8/8/8/8/5P2/1R3K2 w - - 0 1\"))", "0"),
+        ("(match (position :fen \"3k4/8/8/8/8/8/3P4/3K3R w - - 0 1\" :flipvertical))", "1"),
+        ("(match (position :fen \"4k3/8/8/8/8/8/4P3/R3K3 b Q - 0 1\" :flipdihedral))", "0"),
+        # :iscastling: Schwarz rochiert kurz, Weiss nie
+        ("(match (position :iscastling K))", "0"),
+        ("(match (position :iscastling K :flipcolor))", "1"),
+        # :pretransformmatchcount zaehlt je Kopie: die Kopie "Qd1" zieht
+        # zweimal, ueber alle Kopien zieht die Dame dreimal
+        ("(match (position :movefrom Qe2 :pretransformmatchcount 2 :shift))", "1"),
+        ("(match (position :movefrom Qe2 :matchcount 2 :shift))", "0"),
+        ("(match (position :movefrom Qe2 :matchcount 3 :shift))", "1"),
+        ("(match (position Qd1 :pretransformrepetitioncount 3 :shift))", "1"),
+        ("(match (position Qd1 :repetitioncount 3 :shift))", "0"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        pgn = os.path.join(INSTANZ.heim, "trest.pgn")
+        with open(pgn, "w", encoding="utf-8") as f:
+            f.write(cls.PGN)
+        cls.ziel = os.path.join(INSTANZ.heim, "trest.sci")
         INSTANZ.frage("proc ::probeLog {args} { return 0 }")
         INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
         INSTANZ.frage("::scidc::db::new {%s} Normal 0" % cls.ziel)

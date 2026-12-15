@@ -361,7 +361,10 @@ class Fen : public Match
 {
 public:
 
-	Fen(Board const& board);
+	/// never: die (umgerechnete) Stellung gibt es nicht, trifft nie;
+	/// piecesOnly: nur Figuren, Zugrecht und Reserve vergleichen (nach
+	/// Spiegelung oder Verschiebung, wo Rochade und En passant keinen Sinn haben)
+	Fen(Board const& board, bool never = false, bool piecesOnly = false);
 
 	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
 
@@ -369,6 +372,8 @@ private:
 
 	Board	m_board;
 	bool	m_includeHolding;
+	bool	m_never;
+	bool	m_piecesOnly;
 };
 
 

@@ -41,6 +41,10 @@ struct Transform
 	bool isIdentity() const;
 
 	uint64_t squares(uint64_t set) const;
+	/// Ein einzelnes Feld ohne Randauffuellung; -1, wenn es vom Brett faellt
+	int square(int sq) const;
+	/// Nur Farbwechsel, keine Spiegelung oder Verschiebung
+	bool isColorOnly() const;
 
 	int8_t	dihedral;	// 0..7: Bit 0 Linien spiegeln, Bit 1 Reihen spiegeln,
 								//       Bit 2 an der Hauptdiagonalen spiegeln (zuerst)
@@ -74,6 +78,15 @@ void apply(cql::Board& board);
 
 // Feldermenge im Kontext umrechnen
 uint64_t apply(uint64_t set);
+
+// Einzelnes Feld im Kontext umrechnen (fuer :fen); -1, wenn es vom Brett
+// faellt. Anders als bei Feldermengen fuellt eine Verschiebung den Rand
+// nicht auf: eine Stellung hat je Figur genau ein Feld.
+int applySquare(int sq);
+
+// Enthaelt der Kontext nur Farbwechsel (dann behalten Rochaderechte und
+// En-passant-Feld ihren Sinn)?
+bool colorOnly();
 
 // Transformation fuer die Dauer eines Blocks in den Kontext
 class Scope

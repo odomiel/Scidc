@@ -136,6 +136,30 @@ Transform::squares(uint64_t set) const
 }
 
 
+int
+Transform::square(int sq) const
+{
+	unsigned s = mapSquare(sq, dihedral);
+	int f = int(s & 7) + dx;
+	int r = int(s >> 3) + dy;
+
+	if (f < 0 || f > 7 || r < 0 || r > 7)
+		return -1;
+
+	if (color)
+		r = 7 - r;
+
+	return 8*r + f;
+}
+
+
+bool
+Transform::isColorOnly() const
+{
+	return dihedral == 0 && dx == 0 && dy == 0;
+}
+
+
 void
 transform::enumerate(unsigned keywords, List& result)
 {
@@ -267,6 +291,29 @@ transform::apply(uint64_t set)
 		set = Context[i - 1].squares(set);
 
 	return set;
+}
+
+
+int
+transform::applySquare(int sq)
+{
+	for (unsigned i = Context.size(); i > 0 && sq >= 0; --i)
+		sq = Context[i - 1].square(sq);
+
+	return sq;
+}
+
+
+bool
+transform::colorOnly()
+{
+	for (unsigned i = 0; i < Context.size(); ++i)
+	{
+		if (!Context[i].isColorOnly())
+			return false;
+	}
+
+	return true;
 }
 
 

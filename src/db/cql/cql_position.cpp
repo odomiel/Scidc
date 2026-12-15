@@ -317,6 +317,105 @@ lengthOfKeyword(char const* s)
 }
 
 
+// ":fen" unter einer Transformation: jede Figur auf ihr umgerechnetes Feld,
+// beim Farbwechsel mit getauschter Farbe, ebenso Zugrecht, Schachzaehler
+// und Reserve. Rochaderechte und En-passant-Feld bleiben nur bei reinem
+// Farbwechsel (dort mit getauschten Seiten) -- nach einer Spiegelung oder
+// Verschiebung steht der Koenig nicht mehr auf seinem Ausgangsfeld, die
+// Rechte haetten keinen Sinn. Faellt eine Figur vom Brett, gibt es diese
+// Stellung nicht: die Kopie trifft nie.
+static cql::board::Fen*
+transformFen(db::Board const& board, db::variant::Type variant)
+{
+	bool swap = cql::transform::swapsColors();
+	bool colorOnly = cql::transform::colorOnly();
+	db::Board nb;
+
+	nb.clear();
+
+	for (int s = 0; s < 64; ++s)
+	{
+		db::piece::ID p = board.pieceAt(db::Square(s));
+
+		if (p == db::piece::Empty)
+			continue;
+
+		int d = cql::transform::applySquare(s);
+
+		if (d < 0)
+			return new cql::board::Fen(board, true);
+
+		nb.setAt(db::Square(d), swap ? db::piece::swap(p) : p, variant);
+	}
+
+	db::color::ID toMove = board.sideToMove();
+	nb.setToMove(swap ? db::color::opposite(toMove) : toMove);
+
+	if (colorOnly)
+	{
+		for (unsigned c = 0; c < 2; ++c)
+		{
+			db::color::ID from = db::color::ID(c);
+			db::color::ID to = swap ? db::color::opposite(from) : from;
+
+			if (board.canCastleShort(from))
+				nb.setCastleShort(to);
+			if (board.canCastleLong(from))
+				nb.setCastleLong(to);
+		}
+
+		if (board.enPassantSquare() != db::sq::Null)
+		{
+			int d = cql::transform::applySquare(board.enPassantSquare());
+
+			if (d >= 0)
+				nb.setEnPassantSquare(db::Square(d));
+		}
+	}
+
+	unsigned wc = board.checksGiven(db::color::White);
+	unsigned bc = board.checksGiven(db::color::Black);
+
+	if (swap)
+		mstl::swap(wc, bc);
+	if (wc || bc)
+		nb.setChecksGiven(wc, bc);
+
+	db::Board::Material hold[2] = { board.holding(db::color::White), board.holding(db::color::Black) };
+
+	if (swap)
+		mstl::swap(hold[0], hold[1]);
+
+	if (hold[0].total() + hold[1].total() > 0)
+	{
+		mstl::string h;
+		char const* letters[2] = { "PNBRQ", "pnbrq" };
+
+		for (unsigned c = 0; c < 2; ++c)
+		{
+			unsigned n[5] = { hold[c].pawn, hold[c].knight, hold[c].bishop, hold[c].rook, hold[c].queen };
+
+			for (unsigned k = 0; k < 5; ++k)
+				h.append(n[k], letters[c][k]);
+		}
+
+		nb.setHolding(h.c_str());
+	}
+
+	// ueber die FEN neu aufbauen: Schluessel und Zustand wie bei einer
+	// eingelesenen Stellung
+	db::Board result;
+	mstl::string fen;
+
+	nb.toFen(fen, variant);
+
+	if (!result.setup(fen.c_str(), variant))
+		return new cql::board::Fen(board, true);
+
+	return new cql::board::Fen(result, false, !colorOnly);
+}
+
+
 static char const*
 parseSequence(cql::board::GappedSequence& seq, Match& match, char const* s, error::Type& error)
 {
@@ -1011,6 +1110,14 @@ Position::parseIsCastling(Match& match, char const* s, Error& error)
 		if (designator.test(cql::piece::WQ)) sides |= db::castling::WhiteQueenside;
 		if (designator.test(cql::piece::BQ)) sides |= db::castling::BlackQueenside;
 
+		// Farbwechsel tauscht die Seiten wie bei :castling (bis 26.12.15
+		// vergessen)
+		if (cql::transform::swapsColors())
+		{
+			sides = ((sides & db::castling::WhiteBothSides) << 2)
+					| ((sides & ~unsigned(db::castling::WhiteBothSides)) >> 2);
+		}
+
 		s = t;
 	}
 
@@ -1262,13 +1369,6 @@ Position::parseFen(Match& match, char const* s, Error& error)
 	char const* t;
 	mstl::string fen;
 
-	if (transform::active())
-	{
-		// eine FEN laesst sich nicht feldweise umrechnen
-		error = Keyword_Not_Implemented;
-		return s;
-	}
-
 	if (*s == '"')
 	{
 		t = ::strchr(s + 1, '"');
@@ -1308,7 +1408,12 @@ Position::parseFen(Match& match, char const* s, Error& error)
 
 	if (Board::isValidFen(fen.c_str(), variant) && board.setup(fen.c_str(), variant) == fen.c_str() + fen.size())
 	{
-		m_boardMatchList.push_back(new cql::board::Fen(board));
+		// Unter einer Transformation die umgerechnete Stellung (seit
+		// 26.12.15-b5; vorher "nicht umgesetzt")
+		if (transform::active())
+			m_boardMatchList.push_back(::transformFen(board, variant));
+		else
+			m_boardMatchList.push_back(new cql::board::Fen(board));
 		s = t;
 	}
 	else

@@ -756,8 +756,10 @@ ToMove::match(GameInfo const& info, Board const& board, Variant variant, unsigne
 }
 
 
-Fen::Fen(Board const& board)
+Fen::Fen(Board const& board, bool never, bool piecesOnly)
 	:m_board(board)
+	,m_never(never)
+	,m_piecesOnly(piecesOnly)
 {
 	m_includeHolding	=  board.checksGiven(White) > 0
 							|| board.checksGiven(Black) > 0
@@ -769,6 +771,34 @@ Fen::Fen(Board const& board)
 bool
 Fen::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
 {
+	if (m_never)
+		return false;
+
+	if (m_piecesOnly)
+	{
+		if (	board.sideToMove() != m_board.sideToMove()
+			|| board.pieces() != m_board.pieces())
+		{
+			return false;
+		}
+
+		for (uint64_t occ = board.pieces(); occ; occ &= occ - 1)
+		{
+			db::Square s = db::Square(__builtin_ctzll(occ));
+
+			if (board.pieceAt(s) != m_board.pieceAt(s))
+				return false;
+		}
+
+		if (m_includeHolding && variant::isZhouse(variant))
+		{
+			return	board.holding(White).value == m_board.holding(White).value
+					&& board.holding(Black).value == m_board.holding(Black).value;
+		}
+
+		return true;
+	}
+
 	if (m_includeHolding && (variant::isZhouse(variant) || variant == variant::ThreeCheck))
 		return board.isEqualZHPosition(m_board);
 

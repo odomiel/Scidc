@@ -8,6 +8,18 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.15
 
+- **b5** – **CQL: Reste der Transformationen.** `:fen` unter einer Transformation meldete „nicht umgesetzt“;
+  jetzt wird die Stellung umgerechnet (`transformFen` in `cql_position.cpp`, Einzelfeld über das neue
+  `transform::applySquare` – ohne die Randauffüllung der Feldermengen, eine Figur fällt vom Brett statt sich zu
+  verdoppeln; dann trifft die Kopie nie). Beim reinen Farbwechsel tauschen auch Zugrecht, Rochaderechte,
+  En-passant-Feld, Schachzähler und Reserve; nach Spiegelung oder Verschiebung vergleicht `board::Fen` nur
+  Figuren, Zugrecht und Reserve – der König steht dort nicht mehr auf seinem Ausgangsfeld, Rochade und
+  En passant hätten keinen Sinn. `:iscastling` tauschte beim Farbwechsel die Seiten nicht (anders als
+  `:castling`). Nachgemessen ohne Änderung: `:pretransformmatchcount`/`:pretransformrepetitioncount` zählen
+  längst je Kopie, wie die Hilfe es will; der Vermerk aus Paket 33 war veraltet. Lage 3:
+  `TestCqlTransformRest`, 14 Fälle, am Vorstand 6 rot (die übrigen sind Gegenstücke ohne Transformation und
+  die Zähler); der alte Absagefall in `TestCql` entfällt.
+
 - **b4** – **CQL: Kleinkram nach Tagging und Folgen.** Getaggte Designatoren folgen jetzt den Transformationen:
   `$n[c6] :flip` prüft auch f3 usw., `$k[d3] :flipcolor` auch d6 (die Figur bleibt dieselbe, nur die Felder
   verschieben sich). Tags zusammen mit `:relation` werden abgewiesen, wie es die Hilfe verlangt – neuer Fehler
