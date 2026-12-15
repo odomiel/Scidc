@@ -64,6 +64,7 @@ public:
 		Section_Tags		= 1 << 5,	///< PGN-Tags der Partiedaten (:tag), seit 26.12.12
 		Section_GameEnd	= 1 << 6,	///< Endstellung der Hauptlinie ("end-N"), seit 26.12.12
 		Section_Invalid	= 1 << 7,	///< ungueltige Zuege der Partie (invalidmove), seit 26.12.15
+		Section_Sequence	= 1 << 8,	///< Folgen: Stellungen vorab anlegen (GameLine), seit 26.12.15
 	};
 
 	typedef mstl::pair<char const*, char const*> Range;

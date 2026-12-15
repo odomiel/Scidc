@@ -824,25 +824,47 @@ Sequence::pushBack()
 }
 
 
-SequenceEntry
-SequenceEntry::current(db::Board const& board, unsigned flags)
-{
-	SequenceEntry entry;
-	entry.board = board;
-	entry.flags = flags;
-	entry.hasMove = cql::Position::nextMove() != 0;
-
-	if (entry.hasMove)
-		entry.move = *cql::Position::nextMove();
-
-	return entry;
-}
-
-
 void
 SequenceEntry::select() const
 {
 	cql::Position::setNextMove(hasMove ? &move : 0);
+}
+
+
+namespace {
+
+GameLine::Entries const*	s_lineEntries = 0;
+int const*						s_lineBinding = 0;
+unsigned							s_lineIndex = 0;
+
+} // namespace
+
+
+void
+GameLine::set(Entries const* entries, int const* binding)
+{
+	s_lineEntries = entries;
+	s_lineBinding = binding;
+	s_lineIndex = 0;
+}
+
+
+bool GameLine::active()								{ return s_lineEntries != 0; }
+unsigned GameLine::size()							{ return s_lineEntries ? s_lineEntries->size() : 0; }
+unsigned GameLine::index()							{ return s_lineIndex; }
+SequenceEntry const& GameLine::entry(unsigned i)	{ return (*s_lineEntries)[i]; }
+
+
+void
+GameLine::select(unsigned i)
+{
+	SequenceEntry const& e = (*s_lineEntries)[i];
+
+	s_lineIndex = i;
+	e.select();
+
+	if (e.hasMarks)
+		Designator::setTagState(e.marks, &e.board, s_lineBinding);
 }
 
 
@@ -854,66 +876,33 @@ GappedSequence::observe(GameInfo const& info, Board const& board, unsigned flags
 }
 
 
+// ":sequence": die Glieder treffen die Stellungen ab der aktuellen, eine je
+// Glied (Hilfe: "beginning with the current position"). Bis 26.12.15
+// schloss die Folge an der aktuellen Stellung ab -- mit weiteren
+// Bedingungen derselben Liste (":initial", "Re8") traf sie dadurch nie oder
+// an der falschen Stellung.
 bool
 Sequence::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
 {
-	if (m_info != &info)
-	{
-		m_info = &info;
-		m_index = 0;
-		m_stack.clear();
-	}
-
-	SequenceEntry entry = SequenceEntry::current(board, flags);
-
-	if (m_list[m_index]->match(info, board, variant, flags))
-	{
-		if (++m_index == m_list.size())
-		{
-			m_index = 0;
-			m_stack.clear();
-			return true;
-		}
-
-		m_stack.push_back(entry);
+	if (!GameLine::active())
 		return false;
-	}
 
-	// Die Folge reisst ab. Sie kann an einer spaeteren der gemerkten
-	// Stellungen neu beginnen: die aelteste verwerfen und pruefen, ob die
-	// uebrigen samt der aktuellen einen Anfang der Folge bilden. Bis
-	// 26.12.12-b10 begann die Pruefung wieder bei der aeltesten Stellung, die
-	// Folge blieb so "angefangen", und :sequence wirkte wie :gappedsequence.
-	// Die Zugbedingungen sehen dabei den Zug der jeweiligen Stellung.
-	db::Move const* current = cql::Position::nextMove();
+	unsigned start = GameLine::index();
 
-	m_stack.push_back(entry);
-	m_index = 0;
+	if (start + m_list.size() > GameLine::size())
+		return false;
 
-	while (!m_stack.empty())
+	bool ok = true;
+
+	for (unsigned k = 0; k < m_list.size() && ok; ++k)
 	{
-		m_stack.erase(m_stack.begin());
-
-		unsigned k = 0;
-
-		for ( ; k < m_stack.size(); ++k)
-		{
-			SequenceEntry const& e = m_stack[k];
-			e.select();
-
-			if (!m_list[k]->match(info, e.board, variant, e.flags))
-				break;
-		}
-
-		if (k == m_stack.size())
-		{
-			m_index = k;
-			break;
-		}
+		GameLine::select(start + k);
+		SequenceEntry const& e = GameLine::entry(start + k);
+		ok = m_list[k]->match(info, e.board, variant, e.flags);
 	}
 
-	cql::Position::setNextMove(current);
-	return false;
+	GameLine::select(start);
+	return ok;
 }
 
 
@@ -944,30 +933,26 @@ assignAll(mstl::vector<unsigned> const& fits, unsigned list, unsigned used)
 }
 
 
+// Die Listen treffen die Stellungen ab der aktuellen, je eine, in
+// beliebiger Reihenfolge (seit 26.12.15 vorwaerts, vorher das Fenster der
+// zurueckliegenden Stellungen)
 bool
 MatchConsecutive::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
 {
-	if (m_info != &info)
-	{
-		m_info = &info;
-		m_window.clear();
-	}
-
-	m_window.push_back(SequenceEntry::current(board, flags));
-
-	if (m_window.size() > m_list.size())
-		m_window.erase(m_window.begin());
-
-	if (m_window.size() < m_list.size() || m_list.size() > 32)
+	if (!GameLine::active() || m_list.size() > 32)
 		return false;
 
-	db::Move const* current = cql::Position::nextMove();
+	unsigned start = GameLine::index();
+
+	if (start + m_list.size() > GameLine::size())
+		return false;
+
 	mstl::vector<unsigned> fits(m_list.size(), 0u);
 
-	for (unsigned k = 0; k < m_window.size(); ++k)
+	for (unsigned k = 0; k < m_list.size(); ++k)
 	{
-		SequenceEntry const& e = m_window[k];
-		e.select();
+		GameLine::select(start + k);
+		SequenceEntry const& e = GameLine::entry(start + k);
 
 		for (unsigned j = 0; j < m_list.size(); ++j)
 		{
@@ -976,16 +961,8 @@ MatchConsecutive::match(GameInfo const& info, Board const& board, Variant varian
 		}
 	}
 
-	cql::Position::setNextMove(current);
+	GameLine::select(start);
 	return assignAll(fits, 0, 0);
-}
-
-
-void
-MatchConsecutive::reset()
-{
-	GappedSequence::reset();
-	m_window.clear();
 }
 
 
@@ -1157,14 +1134,6 @@ GappedSequence::reset()
 }
 
 
-void
-Sequence::reset()
-{
-	GappedSequence::reset();
-	m_stack.clear();
-}
-
-
 cql::Position&
 GappedSequence::pushBack()
 {
@@ -1174,25 +1143,35 @@ GappedSequence::pushBack()
 }
 
 
+// ":gappedsequence": ab der aktuellen Stellung null oder mehr Stellungen,
+// dann eine fuer das erste Glied, null oder mehr, eine fuer das zweite ...
+// (Hilfe). Die frueheste Stellung je Glied zu nehmen genuegt: ein spaeterer
+// Treffer liesse den folgenden Gliedern nur weniger Stellungen.
 bool
 GappedSequence::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
 {
-	if (m_info != &info)
-	{
-		m_info = &info;
-		m_index = 0;
-	}
+	if (!GameLine::active())
+		return false;
 
-	if (m_list[m_index]->match(info, board, variant, flags))
+	unsigned start = GameLine::index();
+	unsigned n = GameLine::size();
+	unsigned j = start;
+	bool ok = true;
+
+	for (unsigned k = 0; k < m_list.size() && ok; ++k)
 	{
-		if (++m_index == m_list.size())
+		ok = false;
+
+		for ( ; j < n && !ok; ++j)
 		{
-			m_index = 0;
-			return true;
+			GameLine::select(j);
+			SequenceEntry const& e = GameLine::entry(j);
+			ok = m_list[k]->match(info, e.board, variant, e.flags);
 		}
 	}
 
-	return false;
+	GameLine::select(start);
+	return ok;
 }
 
 

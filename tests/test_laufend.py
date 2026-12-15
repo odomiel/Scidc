@@ -6552,6 +6552,65 @@ class TestCqlTagging(unittest.TestCase):
         self.assertEqual(self.cql("(match (position Kd3))"), (True, "2"))
 
 
+class TestCqlFolgeVorwaerts(unittest.TestCase):
+    """Folgen werten vorwaerts aus, seit 26.12.15-b3.
+
+    Bis dahin schlossen :sequence, :gappedsequence, :matchconsecutive und
+    :line an der aktuellen Stellung ab statt dort zu beginnen (Hilfe:
+    "beginning with the current position"). Fuer sich allein aendert das am
+    Treffer einer Partie nichts; mit weiteren Bedingungen derselben Liste
+    (":initial", "Ra1") traf die Folge nie oder an der falschen Stellung --
+    so das Excelsior-Beispiel der Hilfe. Partien wie in TestCqlTagging.
+    """
+
+    FAELLE = [
+        ("(match (position :initial :gappedsequence ((position :promote U))))", "1"),
+        ("(match (position :initial :sequence ((position) (position :movefrom k))))", "3"),
+        # Hilfe, Tagging, zweites Beispiel (Excelsior)
+        ("(match :forany pawn [Pp] (position :initial :tagmatch pawn [Pp]?[27]"
+         " :gappedsequence ((position :movefrom $pawn :promote U))))", "1"),
+        ("(match (position Ra1 :sequence ((position :movefrom Ra1) (position))))", "2"),
+        ("(match (position Rh1 :sequence ((position :movefrom Ra1) (position))))", "0"),
+        ("(match (position :sequence ((position :movefrom R) (position :movefrom k)"
+         " (position :movefrom R) (position :movefrom k) (position :movefrom R))))", "1"),
+        ("(match (position :gappedsequence ((position Rh8) (position Ra8))))", "2"),
+        ("(match (position :gappedsequence ((position Ra8) (position Rh8))))", "1"),
+        ("(match (position :initial :matchconsecutive ((position :movefrom k) (position :movefrom R))))", "2"),
+        ("(match (position :initial :line \"Ra1-h1 kd6-c5\"))", "1"),
+        ("(match (position :initial :line \"Rh1-h8\"))", "1"),   # ZweiTuerme
+        ("(match (position :initial :line \"Rh8-a8\"))", "0"),
+        ("(match (position :line \"Rh8-a8\"))", "1"),             # Turm, dritter Zug
+        ("(match :forany r R (position $r[a1] :gappedsequence ((position $r[h8]))))", "1"),
+        # die Folge passt nicht mehr hinter das Partieende
+        ("(match (position :terminal :sequence ((position) (position))))", "0"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        pgn = os.path.join(INSTANZ.heim, "folge.pgn")
+        with open(pgn, "w", encoding="utf-8") as f:
+            f.write(TestCqlTagging.PGN)
+        cls.ziel = os.path.join(INSTANZ.heim, "folge.sci")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        INSTANZ.frage("::scidc::db::new {%s} Normal 0" % cls.ziel)
+        INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (cls.ziel, cls.ziel))
+        INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                      % (cls.ziel, pgn))
+
+    @classmethod
+    def tearDownClass(cls):
+        INSTANZ.roh("::scidc::db::close {%s}" % cls.ziel)
+
+    def test_abfragen(self):
+        for abfrage, erwartet in self.FAELLE:
+            with self.subTest(abfrage=abfrage):
+                self.assertEqual(INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}"
+                                             % (self.ziel, abfrage)), (True, erwartet))
+
+
 class TestCqlHilfe(unittest.TestCase):
     """Jedes Beispiel der CQL-Hilfe endet geordnet, seit 26.12.12-b3.
 

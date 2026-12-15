@@ -8,6 +8,17 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.15
 
+- **b3** – **CQL: Folgen werten vorwärts aus.** `:sequence`, `:gappedsequence`, `:matchconsecutive` und `:line`
+  beginnen an der aktuellen Stellung (Hilfe: „beginning with the current position“); bisher schlossen sie dort
+  ab. Für sich allein ändert das am Treffer einer Partie nichts, mit weiteren Bedingungen derselben Liste aber
+  schon: `:initial :gappedsequence (...)` traf nie, `Ra1 :sequence (...)` prüfte die falsche Stellung. Damit trifft
+  auch das Excelsior-Beispiel der Tagging-Hilfe. Der Treiber legt die Stellungen der Hauptlinie samt nächstem Zug
+  und Marken vorab an, sobald eine Folge vorkommt (`GameLine`, Abschnitt `Section_Sequence`); die Folge wählt
+  ihre Stellungen daraus. `:gappedsequence` nimmt je Glied die früheste passende Stellung, und die
+  Rückfalllogik des alten `:sequence` entfällt. Neue Lage-3-Klasse `TestCqlFolgeVorwaerts`, 15 Fälle, am
+  Vorstand 7 rot (die übrigen sind Folgen ohne weitere Bedingung und Negativfälle, die vorher schon stimmten);
+  die übrige Lage 3 bleibt unverändert grün.
+
 - **b2** – **CQL: Tagging.** Neu: `:forany` (höchstens zwei Tags, nur in der obersten Liste), `$name` bzw.
   `$name[felder]` als Designator und `:tagmatch`. Der Treiber verfolgt jede Figur der Ausgangsstellung über
   die Züge der Hauptlinie (Marke; Umwandlung behält sie, Einsetzen vergibt eine neue) und lässt die Abfrage

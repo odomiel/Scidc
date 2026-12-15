@@ -1403,6 +1403,8 @@ char const*
 Position::parseGappedSequence(Match& match, char const* s, Error& error)
 {
 	mstl::auto_ptr<cql::board::GappedSequence> seq(new cql::board::GappedSequence);
+	// Folgen sehen voraus: der Treiber legt die Stellungen vorab an
+	match.m_sections |= Match::Section_Sequence | Match::Section_Positions;
 	s = ::parseSequence(*seq, match, s, error);
 	if (error == No_Error)
 		m_boardMatchList.push_back(seq.release());
@@ -2443,6 +2445,8 @@ char const*
 Position::parseMatchConsecutive(Match& match, char const* s, Error& error)
 {
 	mstl::auto_ptr<cql::board::MatchConsecutive> seq(new cql::board::MatchConsecutive);
+	// Folgen sehen voraus: der Treiber legt die Stellungen vorab an
+	match.m_sections |= Match::Section_Sequence | Match::Section_Positions;
 	s = ::parseSequence(*seq, match, s, error);
 	if (error == No_Error)
 		m_boardMatchList.push_back(seq.release());
@@ -3174,6 +3178,7 @@ Position::parseLine(Match& match, char const* s, Error& error)
 		return end;
 	}
 
+	match.m_sections |= Match::Section_Sequence;	// :line ist eine Folge
 	mstl::auto_ptr<cql::board::Sequence> seq(new cql::board::Sequence);
 
 	int expected = moves[0].side >= 0 ? moves[0].side : (moves[0].color >= 0 ? moves[0].color : 0);
@@ -3548,6 +3553,8 @@ char const*
 Position::parseSequence(Match& match, char const* s, Error& error)
 {
 	mstl::auto_ptr<cql::board::Sequence> seq(new cql::board::Sequence);
+	// Folgen sehen voraus: der Treiber legt die Stellungen vorab an
+	match.m_sections |= Match::Section_Sequence | Match::Section_Positions;
 	s = ::parseSequence(*seq, match, s, error);
 	if (error == No_Error)
 		m_boardMatchList.push_back(seq.release());

@@ -45,6 +45,7 @@
 #include "cql_match.h"
 #include "cql_common.h"
 #include "cql_designator.h"
+#include "cql_match_board.h"
 
 #include "u_misc.h"
 #include "u_zstream.h"
@@ -596,6 +597,61 @@ matchGameCql(	cql::Match& match,
 	// der Hilfe). Bis 26.12.12-b10 galten sie dem Zug, der zur Stellung
 	// fuehrte, und wurden in einer eigenen Phase geprueft.
 	unsigned flags = cql::flags::IsInitialPosition;
+
+	// Folgen sehen voraus (seit 26.12.15): die Stellungen der Hauptlinie
+	// werden vorab angelegt, ausgewertet wird dann wie unten je Stellung
+	if (sections & cql::Match::Section_Sequence)
+	{
+		cql::board::GameLine::Entries entries;
+
+		for (;;)
+		{
+			bool atEnd = game.atLineEnd();
+
+			entries.push_back(cql::board::SequenceEntry());
+			cql::board::SequenceEntry& e = entries.back();
+
+			e.board = game.currentBoard();
+			e.flags = flags | (atEnd ? unsigned(cql::flags::IsFinalPosition) : 0u);
+			e.hasMove = !atEnd;
+
+			if (!atEnd)
+				e.move = game.nextMove();
+
+			if (binding)
+			{
+				e.hasMarks = true;
+				::memcpy(e.marks, marks.sq, sizeof(e.marks));
+			}
+
+			if (atEnd)
+				break;
+
+			if (binding)
+				marks.apply(e.move);
+
+			game.forward();
+			flags = 0;
+		}
+
+		cql::board::GameLine::set(&entries, binding);
+
+		bool found = false;
+
+		for (unsigned i = 0; i < entries.size() && !found; ++i)
+		{
+			cql::board::GameLine::select(i);
+			cql::board::SequenceEntry const& e = entries[i];
+			found = match.match(info, e.board, variant, e.flags);
+
+			if (!match.proceed())	// ":cut"
+				break;
+		}
+
+		cql::Match::setNextMove(0);
+		cql::board::GameLine::set(0, 0);
+		return found;
+	}
 
 	for (;;)
 	{

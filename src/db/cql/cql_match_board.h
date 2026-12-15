@@ -409,17 +409,35 @@ struct NoEndGame : public Match
 /// zeigen (Position::setNextMove).
 struct SequenceEntry
 {
-	SequenceEntry() :hasMove(false), flags(0) {}
+	SequenceEntry() :hasMove(false), hasMarks(false), flags(0) {}
 
 	db::Board	board;
 	db::Move		move;
 	bool			hasMove;
+	bool			hasMarks;	///< marks gilt (Tagging)
 	unsigned		flags;
+	int			marks[64];	///< Marke je Feld, -1 leer (Tagging)
 
-	/// Die aktuelle Stellung mit dem naechsten Zug aus Position::nextMove().
-	static SequenceEntry current(db::Board const& board, unsigned flags);
 	/// Den Zug dieses Eintrags fuer die Zugbedingungen setzen.
 	void select() const;
+};
+
+
+/// Die Stellungen der Hauptlinie einer Partie, vom Treiber vorab angelegt,
+/// sobald die Abfrage eine Folge enthaelt (Match::Section_Sequence). Folgen
+/// werten damit vorwaerts ab der aktuellen Stellung aus, wie in der Hilfe;
+/// bis 26.12.15 schlossen sie rueckwaerts an der aktuellen Stellung ab.
+struct GameLine
+{
+	typedef mstl::vector<SequenceEntry> Entries;
+
+	static void set(Entries const* entries, int const* binding);
+	static bool active();
+	static unsigned size();
+	static unsigned index();
+	static SequenceEntry const& entry(unsigned i);
+	/// Stellung i zur aktuellen machen: Index, naechster Zug, Marken
+	static void select(unsigned i);
 };
 
 
@@ -451,15 +469,6 @@ public:
 	virtual cql::Position& pushBack() override;
 
 	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
-	void reset() override;
-
-private:
-
-	// beim Zurueckfallen werden die Teillisten erneut an den gemerkten
-	// Stellungen ausgewertet (seit b11 mit deren Zug)
-	typedef mstl::vector<SequenceEntry> Stack;
-
-	Stack m_stack;
 };
 
 
@@ -471,13 +480,6 @@ class MatchConsecutive : public GappedSequence
 public:
 
 	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags) override;
-	void reset() override;
-
-private:
-
-	typedef mstl::vector<SequenceEntry> Window;
-
-	Window m_window;
 };
 
 

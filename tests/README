@@ -524,6 +524,11 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.15-b3: TestCqlFolgeVorwaerts prueft, dass Folgen an der
+aktuellen Stellung beginnen (mit :initial, Feldbedingungen, Tags); am
+Vorstand 7 von 15 Faellen rot, die uebrigen sichern ab, dass einzelne
+Folgen ihre Trefferzahl behalten.
+
 Seit 26.12.15-b2: TestCqlTagging prueft :forany, "$name" und :tagmatch
 an fuenf eigenen Partien, dazu dass jede Stellungsliste irgendeine
 Stellung treffen darf; am Vorstand 23 von 25 Faellen rot (die zwei
