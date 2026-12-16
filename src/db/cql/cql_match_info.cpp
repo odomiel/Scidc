@@ -92,6 +92,17 @@ info::Site::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 }
 
 
+// Wertung genau der verlangten Art. GameInfo::findRating faellt sonst auf
+// die Elo zurueck (gewollt fuer Partienliste und Sortierung); bis 26.12.16
+// traf damit ":rating ECF 1500 1600" Partien, die nur Elo fuehren, und
+// ":goodgame" hielt jeden mit Elo >= 220 ueber "ECF >= 220" fuer stark.
+static uint16_t
+strictRating(GameInfo const& info, db::color::ID color, db::rating::Type type)
+{
+	return info.findRating(color, type, false);
+}
+
+
 bool
 Rating::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 {
@@ -99,7 +110,7 @@ Rating::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 
 	for (unsigned i = 0; i < 2; ++i)
 	{
-		uint16_t score = info.findRating(color::ID(i), m_ratingType);
+		uint16_t score = ::strictRating(info, color::ID(i), m_ratingType);
 
 		// leerer Bereich ("-"): ohne Wertung; bis 26.12.12 passte nie etwas
 		if ((m_colors & (1 << i)) && (m_minScore > m_maxScore ? score == 0 : mstl::is_between(score, m_minScore, m_maxScore)))
@@ -332,8 +343,8 @@ Subround::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 bool
 AverageRating::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 {
-	unsigned w = info.findRating(White, m_ratingType);
-	unsigned b = info.findRating(Black, m_ratingType);
+	unsigned w = ::strictRating(info, White, m_ratingType);
+	unsigned b = ::strictRating(info, Black, m_ratingType);
 
 	if (m_min > m_max)
 		return w == 0 && b == 0;
@@ -354,8 +365,8 @@ AverageRating::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 bool
 RatingDifference::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 {
-	unsigned w = info.findRating(White, m_ratingType);
-	unsigned b = info.findRating(Black, m_ratingType);
+	unsigned w = ::strictRating(info, White, m_ratingType);
+	unsigned b = ::strictRating(info, Black, m_ratingType);
 
 	if (w == 0 || b == 0)
 		return false;
@@ -586,11 +597,11 @@ info::GoodGame::match(GameInfo const& info, Variant variant, unsigned gameNumber
 		if (title::fromID(info.title(c)) & Titles)
 			return true;
 
-		if (	info.findRating(c, rating::Elo) >= 2350
-			|| info.findRating(c, rating::DWZ) >= 2350
-			|| info.findRating(c, rating::ECF) >= 220
-			|| info.findRating(c, rating::ICCF) >= 2350
-			|| info.findRating(c, rating::USCF) >= 2375)
+		if (	::strictRating(info, c, rating::Elo) >= 2350
+			|| ::strictRating(info, c, rating::DWZ) >= 2350
+			|| ::strictRating(info, c, rating::ECF) >= 220
+			|| ::strictRating(info, c, rating::ICCF) >= 2350
+			|| ::strictRating(info, c, rating::USCF) >= 2375)
 		{
 			return true;
 		}

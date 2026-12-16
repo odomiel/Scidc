@@ -6868,10 +6868,10 @@ class TestCqlAbschluss(unittest.TestCase):
     def setUpClass(cls):
         if INSTANZ is None:
             raise unittest.SkipTest(GRUND or "keine Instanz")
-        pgn = os.path.join(INSTANZ.heim, "abschluss.pgn")
+        pgn = os.path.join(INSTANZ.heim, cls.__name__.lower() + ".pgn")
         with open(pgn, "w", encoding="utf-8") as f:
             f.write(cls.PGN)
-        cls.ziel = os.path.join(INSTANZ.heim, "abschluss.sci")
+        cls.ziel = os.path.join(INSTANZ.heim, cls.__name__.lower() + ".sci")
         INSTANZ.frage("proc ::probeLog {args} { return 0 }")
         INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
         INSTANZ.frage("::scidc::db::new {%s} Normal 0" % cls.ziel)
@@ -6888,6 +6888,60 @@ class TestCqlAbschluss(unittest.TestCase):
             with self.subTest(abfrage=abfrage):
                 self.assertEqual(INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}"
                                              % (self.ziel, abfrage)), (True, erwartet))
+
+
+class TestCqlWertung(TestCqlAbschluss):
+    """Wertungen in der CQL-Suche genau nach Art, seit 26.12.16-b2.
+
+    GameInfo::findRating faellt ohne Wertung der verlangten Art auf die Elo
+    zurueck -- gewollt fuer Partienliste und Sortierung. In der Suche traf
+    damit ":rating ECF 1500 1600" eine Partie, die nur Elo fuehrt, und
+    ":goodgame" hielt Elo 1550 ueber "ECF >= 220" fuer stark.
+    """
+
+    PGN = """[Event "NurElo"]
+[White "Erster, A"]
+[Black "Zweiter, B"]
+[Result "1-0"]
+[TimeMode "normal"]
+[WhiteElo "1550"]
+[BlackElo "1500"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. c3 Nf6 5. d4 exd4 6. cxd4 Bb4+ 7. Bd2 Bxd2+ 8. Nbxd2 d5 9. exd5 Nxd5 1-0
+
+[Event "MitECF"]
+[White "Dritter, C"]
+[Black "Vierter, D"]
+[Result "0-1"]
+[TimeMode "normal"]
+[WhiteECF "150"]
+[BlackECF "140"]
+
+1. d4 d5 2. c4 e6 3. Nc3 Nf6 4. Bg5 Be7 5. e3 O-O 6. Nf3 h6 7. Bh4 b6 8. cxd5 Nxd5 9. Bxe7 Qxe7 0-1
+
+[Event "StarkeElo"]
+[White "Fuenfter, E"]
+[Black "Sechster, F"]
+[Result "1-0"]
+[TimeMode "normal"]
+[WhiteElo "2400"]
+[BlackElo "2380"]
+
+1. c4 e5 2. Nc3 Nf6 3. Nf3 Nc6 4. g3 d5 5. cxd5 Nxd5 6. Bg2 Nb6 7. O-O Be7 8. d3 O-O 9. a3 Be6 1-0
+
+"""
+
+    FAELLE = [
+        ("(match :rating ECF 1500 1600)", "0"),
+        ("(match :rating ECF 100 200)", "1"),
+        ("(match :rating Elo 1500 1600)", "1"),
+        ("(match :rating DWZ 1 3000)", "0"),
+        ("(match :goodgame)", "1"),
+        ("(match :averagerating ECF 145 145)", "1"),
+        ("(match :averagerating Elo 1525 1525)", "1"),
+        ("(match :ratingdifference ECF 10 10)", "1"),
+        ("(match :ratingdifference ECF 50 50)", "0"),
+    ]
 
 
 class TestCqlHilfe(unittest.TestCase):

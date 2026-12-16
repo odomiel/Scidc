@@ -524,6 +524,11 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.16-b2: TestCqlWertung prueft, dass :rating & Co. nur die
+verlangte Wertungsart auswerten (kein Rueckfall auf Elo); am Vorstand 4 von
+9 Faellen rot. TestCqlAbschluss legt seine Datenbank seither unter dem
+Klassennamen an, damit Unterklassen eigene Dateien bekommen.
+
 Seit 26.12.15-b6: TestCqlAbschluss prueft :exclude, :cut ohne Teilliste,
 :preceding, :reset, "~" in Angriffen und bei :power, das Kennzeichen einer
 geschlagenen umgewandelten Figur, Strahlen in allen Richtungen und Zaehler

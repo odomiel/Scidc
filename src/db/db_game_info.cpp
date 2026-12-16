@@ -1144,7 +1144,7 @@ GameInfo::playerRating(color::ID color, rating::Type type) const
 
 
 uint16_t
-GameInfo::findRating(color::ID color, rating::Type type) const
+GameInfo::findRating(color::ID color, rating::Type type, bool fallbackToElo) const
 {
 	if (type == rating::Elo)
 		return findElo(color);
@@ -1163,7 +1163,7 @@ GameInfo::findRating(color::ID color, rating::Type type) const
 	if (pd.rating && type == rating::Type(pd.ratingType))
 		return pd.rating;
 
-	return m_player[color]->findRating(type);
+	return m_player[color]->findRating(type, fallbackToElo);
 }
 
 

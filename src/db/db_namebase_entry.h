@@ -322,7 +322,10 @@ public:
 	species::ID findType() const;
 	sex::ID findSex() const;
 	uint16_t findElo() const;
-	uint16_t findRating(rating::Type type) const;
+	/// Wertung der Art "type". Ohne eine solche Wertung liefert sie die Elo
+	/// (Partienliste, Sortierung); mit fallbackToElo=false dann 0 (CQL-Suche,
+	/// seit 26.12.16: ":rating ECF" traf Partien, die nur Elo fuehren).
+	uint16_t findRating(rating::Type type, bool fallbackToElo = true) const;
 	rating::Type findRatingType() const;
 	int32_t findFideID() const;
 

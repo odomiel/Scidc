@@ -8,6 +8,12 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.16
 
+- **b2** – **CQL: Wertungen genau nach Art.** `GameInfo::findRating` fällt ohne Wertung der verlangten Art auf
+  die Elo zurück – gewollt für Partienliste und Sortierung, in der Suche aber falsch: `:rating ECF 1500 1600`
+  traf Partien, die nur Elo führen, `:ratingdifference`/`:averagerating` rechneten mit der Elo, und
+  `:goodgame` hielt über „ECF ≥ 220“ jeden mit Elo ≥ 220 für stark. Neuer Schalter `fallbackToElo` an
+  `GameInfo::findRating`/`NamebasePlayer::findRating` (Vorgabe wie bisher), die CQL fragt streng
+  (`strictRating` in `cql_match_info.cpp`). Lage 3: `TestCqlWertung`, 9 Fälle, Gegenprobe 4 rot.
 - **b1** – **Messpunkte nachgeholt, keine Verhaltensänderung.** `shadow.tcl`: das „TODO“ zu
   `overrideredirect` durch den Messbefund ersetzt (unter Wayland/Xwayland keine Reste nach dem Ausblenden der
   Menüschatten, Pixelvergleich per `XGetImage`). Abdocken nach dem `makeSnapshot`-Fix (26.12.12-b6) gemessen:

@@ -69,7 +69,7 @@ NamebasePlayer::NamebasePlayer()
 
 
 uint16_t
-NamebasePlayer::findRating(rating::Type type) const
+NamebasePlayer::findRating(rating::Type type, bool fallbackToElo) const
 {
 	if (type == rating::Any)
 	{
@@ -85,7 +85,7 @@ NamebasePlayer::findRating(rating::Type type) const
 	if (m_player)
 		return mstl::abs(m_player->highestRating(type));
 
-	return m_rating[rating::Elo];
+	return fallbackToElo || type == rating::Any ? m_rating[rating::Elo] : 0;
 }
 
 

@@ -192,7 +192,8 @@ public:
 	species::ID findPlayerType(color::ID color) const;
 	sex::ID findSex(color::ID color) const;
 	uint16_t findElo(color::ID color) const;
-	uint16_t findRating(color::ID color, rating::Type type) const;
+	/// fallbackToElo: siehe NamebasePlayer::findRating
+	uint16_t findRating(color::ID color, rating::Type type, bool fallbackToElo = true) const;
 	rating::Type findRatingType(color::ID color) const;
 	country::Code findEventCountry() const;
 	int32_t findFideID(color::ID color) const;
