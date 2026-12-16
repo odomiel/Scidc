@@ -318,3 +318,28 @@ class TestAbgleich(unittest.TestCase):
                                  "Verweis nur in der Quelle")
                 self.assertEqual(quelle[1] - ziel[1], set(),
                                  "Abschnitt nur in der Quelle")
+
+
+class TestCqlBeispiele(unittest.TestCase):
+    """Die Beispiele der CQL-Hilfe sind formal vollstaendig, seit 26.12.16-b3.
+
+    Bis dahin hatten fuenf Beispiele eine Klammer zu viel oder zu wenig, und
+    eines in CQL-Relation-List begann mit "position" statt "(position" -- der
+    Sammler in Lage 3 setzte die Klammer stillschweigend davor. Ob ein
+    Beispiel auch etwas findet, prueft Lage 3 (TestCqlHilfe); hier nur der
+    Aufbau, ohne laufendes Programm. Geprueft wird die englische Hilfe, aus
+    der Lage 3 sammelt.
+    """
+
+    def test_klammern(self):
+        from .test_laufend import cql_hilfebeispiele
+        beispiele = cql_hilfebeispiele()
+        self.assertGreater(len(beispiele), 300)
+        for seite, abfrage in beispiele:
+            with self.subTest(seite=seite, abfrage=abfrage[:60]):
+                self.assertTrue(abfrage.startswith("("))
+                tiefe = 0
+                for c in abfrage:
+                    tiefe += {"(": 1, ")": -1}.get(c, 0)
+                    self.assertGreaterEqual(tiefe, 0, "schliessende Klammer zu viel")
+                self.assertEqual(tiefe, 0, "Klammern nicht ausgeglichen")

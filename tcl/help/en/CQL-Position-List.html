@@ -3024,7 +3024,7 @@ This is simpler and more efficient than this equivalent notation:
 <div class='box'><pre><code><!--
 -->(position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:sequence">:sequence</a></span> (
   (position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:moveto">:moveto</a></span> <span class='cql' title='Any piece at all'>&#x25d1;</span>)
-  (position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:terminal">:terminal</a></span>))<!--
+  (position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:terminal">:terminal</a></span>)))<!--
 --></code></pre></div>
 
 <div class='annotation'><img src='../images/annotation.png' style='float:left; margin:0 1em 0 0' alt='annotation' />
@@ -3742,10 +3742,10 @@ is identical to the following sequenc:
 
 <div class='box'><pre><code><!--
 -->(position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:sequence">:sequence</a></span> (
-  (position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:movefrom">:movefrom</a></span> Pe2 <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:moveto">:moveto</a></span> e4)
-  (position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:movefrom">:movefrom</a></span> pe7 <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:moveto">:moveto</a></span> e6)
-  (position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:movefrom">:movefrom</a></span> Pd2 <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:moveto">:moveto</a></span> d4)
-  (position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:movefrom">:movefrom</a></span> pd7 <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:moveto">:moveto</a></span> d5)))<!--
+  (position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:movefrom">:movefrom</a></span> Pe2 <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:moveto">:moveto</a></span> .e4)
+  (position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:movefrom">:movefrom</a></span> pe7 <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:moveto">:moveto</a></span> .e6)
+  (position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:movefrom">:movefrom</a></span> Pd2 <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:moveto">:moveto</a></span> .d4)
+  (position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:movefrom">:movefrom</a></span> pd7 <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:moveto">:moveto</a></span> .d5)))<!--
 --></code></pre></div>
 
 <p>
@@ -4113,7 +4113,7 @@ Example:
 </p>
 
 <div class='box'><pre><code><!--
--->(match (
+-->(match
   (position
     <span style='white-space:nowrap;'><span class='keyword'>:result</span></span> 1-0
     <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:whiteelo">:whiteelo</a></span> 0 2300
@@ -4335,7 +4335,7 @@ Example:
 -->(position
   <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:moveto">:moveto</a></span> [Aa]d4
   <span style='white-space:nowrap;'><span class='keyword'>:pretransformmatchcount</span></span> &gt;=12
-  <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:shift">:shift</a></span>))<!--
+  <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:shift">:shift</a></span>)<!--
 --></code></pre></div>
 
 <p>
@@ -4783,8 +4783,7 @@ Only capture moves were evaluated.
 -->(match
   (position <span style='white-space:nowrap;'><span class='keyword'>:moveevaluation</span></span> [<span class='piece'>&#x2659;</span><span class='piece'>&#x265f;</span>] ?[?1,?8]
              &lt;=0.0 movetime 5000 absolute)
-  (position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:promotion">:promotion</a></span> <span class='cql' title='Any piece at all'>&#x25d1;</span> <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:cut">:cut</a></span>)))
-  (position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:preceding">:preceding</a></span>)<!--
+  (position <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:promotion">:promotion</a></span> <span class='cql' title='Any piece at all'>&#x25d1;</span> <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:cut">:cut</a></span>))<!--
 --></code></pre></div>
 
 <p>

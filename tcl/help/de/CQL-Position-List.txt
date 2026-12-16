@@ -3719,10 +3719,10 @@ enstprechende Formulierung mit <cql>:sequence</cql>. So ist die folgende Sequenz
 (position
   <cql>position:initial</cql>
   <cql>position:sequence</cql> (
-    (position <cql>position:movefrom</cql> &P;e2 <cql>position:moveto</cql> e4)
-    (position <cql>position:movefrom</cql> &p;e7 <cql>position:moveto</cql> e6)
-    (position <cql>position:movefrom</cql> &P;d2 <cql>position:moveto</cql> d4)
-    (position <cql>position:movefrom</cql> &p;d7 <cql>position:moveto</cql> d5)))
+    (position <cql>position:movefrom</cql> &P;e2 <cql>position:moveto</cql> .e4)
+    (position <cql>position:movefrom</cql> &p;e7 <cql>position:moveto</cql> .e6)
+    (position <cql>position:movefrom</cql> &P;d2 <cql>position:moveto</cql> .d4)
+    (position <cql>position:movefrom</cql> &p;d7 <cql>position:moveto</cql> .d5)))
 </verbatim>
 
 <p>

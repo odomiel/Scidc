@@ -89,7 +89,7 @@ To search games in which the same position occurs with white and black to move
 </p>
 
 <verb>
-position <cql>position:relation</cql> (<keyword>relation:changesidetomove</keyword>))
+(position <cql>position:relation</cql> (<keyword>relation:changesidetomove</keyword>))
 </verb>
 
 <h3 id="relation:flip">:flip</h3>

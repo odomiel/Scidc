@@ -2788,7 +2788,7 @@ This is simpler and more efficient than this equivalent notation:
 <verbatim>
 (position <cql>position:sequence</cql> (
   (position <cql>position:moveto</cql> &U;)
-  (position <cql>position:terminal</cql>))
+  (position <cql>position:terminal</cql>)))
 </verbatim>
 
 <annotation>
@@ -3506,10 +3506,10 @@ is identical to the following sequenc:
 
 <verbatim>
 (position <cql>position:sequence</cql> (
-  (position <cql>position:movefrom</cql> Pe2 <cql>position:moveto</cql> e4)
-  (position <cql>position:movefrom</cql> pe7 <cql>position:moveto</cql> e6)
-  (position <cql>position:movefrom</cql> Pd2 <cql>position:moveto</cql> d4)
-  (position <cql>position:movefrom</cql> pd7 <cql>position:moveto</cql> d5)))
+  (position <cql>position:movefrom</cql> Pe2 <cql>position:moveto</cql> .e4)
+  (position <cql>position:movefrom</cql> pe7 <cql>position:moveto</cql> .e6)
+  (position <cql>position:movefrom</cql> Pd2 <cql>position:moveto</cql> .d4)
+  (position <cql>position:movefrom</cql> pd7 <cql>position:moveto</cql> .d5)))
 </verbatim>
 
 <p>
@@ -3877,7 +3877,7 @@ Example:
 </p>
 
 <verbatim>
-(match (
+(match
   (position
     <keyword>position:result</keyword> 1-0
     <cql>position:whiteelo</cql> 0 2300
@@ -4099,7 +4099,7 @@ Example:
 (position
   <cql>position:moveto</cql> [Aa]d4
   <keyword>position:pretransformmatchcount</keyword> &gt;=12
-  <cql>position:shift</cql>))
+  <cql>position:shift</cql>)
 </verbatim>
 
 <p>
@@ -4547,8 +4547,7 @@ Only capture moves were evaluated.
 (match
   (position <keyword>position:moveevaluation</keyword> [&P;&p;] ?[?1,?8]
              &lt;=0.0 movetime 5000 absolute)
-  (position <cql>position:promotion</cql> &U; <cql>position:cut</cql>)))
-  (position <cql>position:preceding</cql>)
+  (position <cql>position:promotion</cql> &U; <cql>position:cut</cql>))
 </verbatim>
 
 <p>
@@ -4655,9 +4654,9 @@ A much better way is:
 
 <verbatim>
 (position
-  <cql>position:piececount</cql> &P;d[2-7] 3 6
+  <cql>position:piececount</cql> &P;[d2-7] 3 6
   <cql>position:shifthorizontal</cql>
-  <cql>position:flipcolor</cql>))
+  <cql>position:flipcolor</cql>)
 </verbatim>
 
 EXCLUDE-END

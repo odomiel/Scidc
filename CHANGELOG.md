@@ -8,6 +8,15 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.16
 
+- **b3** – **CQL-Hilfe: Tippfehler in den Beispielen.** `CQL-Position-List`: `:sequence … :terminal` (Klammer
+  fehlte), `(match (` vor einer Stellungsliste (Klammer zu viel), `:pretransformmatchcount … :shift))`, der
+  `:moveevaluation`-Fall (verwaiste Zeile `(position :preceding)`, jetzt wie in der deutschen Fassung) und im
+  ausgeblendeten Teil `&P;d[2-7]` → `&P;[d2-7]`; in `:sequence` stand viermal ein bloßes Feld (`:moveto e4`),
+  laut Hilfe selbst heißt der Zug auf ein leeres Feld `.e4` (de und en). `CQL-Relation-List`: ein Beispiel
+  begann mit `position` statt `(position` – der Sammler in Lage 3 setzte die Klammer bisher selbst davor; der
+  Umweg ist entfernt. Neue Lage-1-Prüfung `test_hilfe.TestCqlBeispiele` (Klammern je Beispiel, Gegenprobe
+  5 rot); Hilfebeispiele mit Trefferzahl 299 → 304. **Werkzeugleiste „Partiennummer“ gemessen**: sie ist per
+  Vorgabe sichtbar (frisches Profil: abgebildet, 214×30 px), die Notiz aus 26.12.12 traf nicht zu.
 - **b2** – **CQL: Wertungen genau nach Art.** `GameInfo::findRating` fällt ohne Wertung der verlangten Art auf
   die Elo zurück – gewollt für Partienliste und Sortierung, in der Suche aber falsch: `:rating ECF 1500 1600`
   traf Partien, die nur Elo führen, `:ratingdifference`/`:averagerating` rechneten mit der Elo, und

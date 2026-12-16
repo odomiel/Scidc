@@ -92,7 +92,7 @@ sinnvoll bei der Suche nach beidseitigem Zugzwang, wie folgt:
 </p>
 
 <verb>
-position <cql>position:relation</cql> (<keyword>relation:changesidetomove</keyword>))
+(position <cql>position:relation</cql> (<keyword>relation:changesidetomove</keyword>))
 </verb>
 
 <h3 id="relation:flip">:flip&emsp;<n>(Spiegelung)</n></h3>

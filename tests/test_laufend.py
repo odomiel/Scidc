@@ -5111,8 +5111,6 @@ def cql_hilfebeispiele(wurzel=pfad("tcl", "help", "en")):
             blk = re.sub(r"<(cql|keyword)>\s*([^<]*?)\s*</\1>", r"\2", blk)
             blk = re.sub(r"&([A-Za-z]);", r"\1", blk)
             blk = html.unescape(re.sub(r"<[^>]+>", "", blk)).strip()
-            if blk.startswith("position ") and blk.endswith(")"):
-                blk = "(" + blk         # Tippfehler in CQL-Relation-List
             if blk.startswith("(match"):
                 abfrage = blk
             elif blk.startswith("(position"):
@@ -6963,7 +6961,7 @@ class TestCqlHilfe(unittest.TestCase):
     # Untergrenzen: weniger Beispiele hiesse, der Sammler greift nicht mehr;
     # weniger Treffer, dass ein Leserzweig wieder bricht.
     MINDESTENS_BEISPIELE = 320
-    MINDESTENS_ZAHLEN = 299     # b3: 143, b4 (:pawncount & Co.): 171,
+    MINDESTENS_ZAHLEN = 304     # b3: 143, b4 (:pawncount & Co.): 171,
                                 # b5 (Transformationen): 196,
                                 # b8 (Match-Liste): 220, b9 (Logik): 228,
                                 # Hilfe nach b9 (Klammern, Wertungsarten): 234,
@@ -6973,6 +6971,8 @@ class TestCqlHilfe(unittest.TestCase):
                                 # b14 (~, [+], :accumulate): 285,
                                 # 26.12.15-b1 (Paket 42): 294,
                                 # 26.12.15-b2 (Tagging): 298
+                                # 26.12.15-b6 (Abschluss): 299
+                                # 26.12.16-b3 (Tippfehler der Hilfe): 304
 
     @classmethod
     def setUpClass(cls):

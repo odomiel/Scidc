@@ -524,6 +524,11 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.16-b3: test_hilfe.TestCqlBeispiele prueft ohne laufendes
+Programm, dass jedes CQL-Hilfebeispiel mit "(" beginnt und ausgeglichene
+Klammern hat (am Vorstand 5 rot). Der Sammler cql_hilfebeispiele setzt keine
+fehlende Klammer mehr selbst davor.
+
 Seit 26.12.16-b2: TestCqlWertung prueft, dass :rating & Co. nur die
 verlangte Wertungsart auswerten (kein Rueckfall auf Elo); am Vorstand 4 von
 9 Faellen rot. TestCqlAbschluss legt seine Datenbank seither unter dem
