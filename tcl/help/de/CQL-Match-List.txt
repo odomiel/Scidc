@@ -1691,7 +1691,9 @@ Siehe auch:
   <tr><td>&#x2022;</td><td><a href="#match:eco">:eco</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:gamenumber">:gamenumber</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:hasmarker">:hasmarker</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#match:hasmarkers">:hasmarkers</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:hasspecialmarker">:hasspecialmarker</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#match:hasspecialmarkers">:hasspecialmarkers</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:plycount">:plycount</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:result">:result</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:termination">:termination</a></td></tr>
@@ -2047,6 +2049,12 @@ Suche nach Partien, in denen irgendeine Markierung gesetzt wurde; d.h. alle
 Partien ohne eine Markierung sind ausgeschlossen.
 </p>
 
+<h3 id="match:hasmarkers">:hasmarkers<extension/></h3>
+
+<p>
+Gleichbedeutend mit <cql>match:hasmarker</cql>.
+</p>
+
 <h3 id="match:hasspecialmarker">:hasspecialmarker<extension/>&emsp;<n>(Spezielle Partiemarkierung?)</n></h3>
 
 <p>
@@ -2105,6 +2113,12 @@ Beispiel:
 <p>
 Suche nach Partien ohne unerlaubte Züge, regelwidrige Züge (wie regelwidrige
 Rochade) sind jedoch zulässig.
+</p>
+
+<h3 id="match:hasspecialmarkers">:hasspecialmarkers<extension/></h3>
+
+<p>
+Gleichbedeutend mit <cql>match:hasspecialmarker</cql>.
 </p>
 
 <h3 id="match:plycount">:plycount<extension/>&emsp;<n>(Halbzugzähler)</n></h3>
@@ -2330,6 +2344,7 @@ Siehe auch: <cql>match:date</cql>.
   <tr><td>&#x2022;</td><td><a href="#match:hasvariations">:hasvariations</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:ischess960">:ischess960</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:isshufflechess">:isshufflechess</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#match:positionnumber">:positionnumber</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:startposition">:startposition</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:tag">:tag</a></td></tr>
 </table>
@@ -2725,6 +2740,12 @@ Schuffle-Schach-Position ist, oder eine der unterstützen FICS-Varianten.
 Siehe auch:
 <cql>match:ischess960</cql>,
 <cql>match:isshufflechess</cql>.
+</p>
+
+<h3 id="match:positionnumber">:positionnumber<extension/></h3>
+
+<p>
+Gleichbedeutend mit <cql>match:startposition</cql>.
 </p>
 
 <h3 id="match:tag">:tag<extension/>&emsp;<n>(Kennzeichen)</n></h3>

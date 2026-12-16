@@ -360,22 +360,10 @@ dark-squared bishop, but not both.
 <table style="white-space:nowrap">
   <tr>
     <td>      &#x2022;</td><td><a href="#position:blackcannotwin">:blackcannotwin</a></td>
-    <td></td><td></td>
-  </tr>
-  <tr>
-    <td>      &#x2022;</td><td><a href="#position:btm">:btm</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:losing">:losing</a></td>
-  </tr>
-  <tr>
-    <td>      &#x2022;</td><td><a href="#position:castling">:castling</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:mate">:mate</a></td>
-  </tr>
-  <tr>
-    <td>      &#x2022;</td><td><a href="#position:check">:check</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:matingmaterial">:matingmaterial</a></td>
   </tr>
   <tr>
-    <td>      &#x2022;</td><td><a href="#position:contactcheck">:contactcheck</a></td>
+    <td>      &#x2022;</td><td><a href="#position:btm">:btm</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:mustcapture">:mustcapture</a></td>
   </tr>
   <tr>
@@ -383,36 +371,63 @@ dark-squared bishop, but not both.
     <td>&emsp;&#x2022;</td><td><a href="#position:nocheck">:nocheck</a></td>
   </tr>
   <tr>
+    <td>      &#x2022;</td><td><a href="#position:castling">:castling</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:nocontactcheck">:nocontactcheck</a></td>
+  </tr>
+  <tr>
+    <td>      &#x2022;</td><td><a href="#position:check">:check</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:nodoublecheck">:nodoublecheck</a></td>
+  </tr>
+  <tr>
+    <td>      &#x2022;</td><td><a href="#position:contactcheck">:contactcheck</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:noendgame">:noendgame</a></td>
+  </tr>
+  <tr>
     <td>      &#x2022;</td><td><a href="#position:doublecheck">:doublecheck</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:stalemate">:stalemate</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:nomate">:nomate</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:endgame">:endgame</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:terminal">:terminal</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:nomatingmaterial">:nomatingmaterial</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:fen">:fen</a></td>
-    <td></td><td></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:nostalemate">:nostalemate</a></td>
+  </tr>
+  <tr>
+    <td>      &#x2022;</td><td><a href="#position:fiftymoverule">:fiftymoverule</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:repetition">:repetition</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:fivefoldrepetition">:fivefoldrepetition</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:threefoldrepetition">:threefoldrepetition</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:stalemate">:stalemate</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:gameisover">:gameisover</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:variations">:variations</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:terminal">:terminal</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:halfmoveclock">:halfmoveclock</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:variationsonly">:variationsonly</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:threefoldrepetition">:threefoldrepetition</a></td>
+  </tr>
+  <tr>
+    <td>      &#x2022;</td><td><a href="#position:halfmoveclocklimit">:halfmoveclocklimit</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:variations">:variations</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:initial">:initial</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:whitecannotwin">:whitecannotwin</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:variationsonly">:variationsonly</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:insidevariation">:insidevariation</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:whitecannotwin">:whitecannotwin</a></td>
+  </tr>
+  <tr>
+    <td>      &#x2022;</td><td><a href="#position:losing">:losing</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:wtm">:wtm</a></td>
+  </tr>
+  <tr>
+    <td>      &#x2022;</td><td><a href="#position:mate">:mate</a></td>
   </tr>
 </table>
 
@@ -718,6 +733,32 @@ position will be achieved with the line 1.e4 e6 2.d4 d5.
 See also: <cql>position:line*</cql>.
 </p>
 
+<h3 id="position:fiftymoverule">:fiftymoverule<extension/></h3>
+
+<p>
+Match a position in which a draw can be claimed under the fifty-move rule:
+no capture has been made and no pawn has been moved in the last fifty moves
+of each side. This keyword is an abbreviation for
+<expr>:halfmoveclock &gt;=100</expr>.
+</p>
+
+<p>
+Example:
+</p>
+
+<verb>
+(position <keyword>position:fiftymoverule</keyword> !<cql>position:terminal</cql>)
+</verb>
+
+<p>
+A draw could have been claimed under the fifty-move rule, but the game was
+continued.
+</p>
+
+<p>
+See also: <cql>position:halfmoveclock</cql>, <cql>position:halfmoveclocklimit</cql>.
+</p>
+
 <h3 id="position:fivefoldrepetition">:fivefoldrepetition<extension/></h3>
 
 <p>
@@ -826,6 +867,32 @@ moved since more than thirty halfmoves (15 moves by each side).
 First position in game where no capture has been made and no pawn has been
 moved in previous fifty consecutive moves, and the side to move didn't claim
 a draw.
+</p>
+
+<h3 id="position:halfmoveclocklimit">:halfmoveclocklimit<extension/></h3>
+
+<p>
+Takes a positive number N. Match a position whose halfmove clock is at most N,
+this means a capture has been made or a pawn has been moved within the last N
+halfmoves (or the game has started from this position). This keyword is an
+abbreviation for <expr>:halfmoveclock &lt;=N</expr>; zero is not allowed.
+</p>
+
+<p>
+Example:
+</p>
+
+<verb>
+(position <keyword>position:halfmoveclocklimit</keyword> 10 <cql>position:terminal</cql>)
+</verb>
+
+<p>
+Games whose final position has been reached at most ten halfmoves after the
+last capture or pawn move.
+</p>
+
+<p>
+See also: <cql>position:halfmoveclock</cql>, <cql>position:fiftymoverule</cql>.
 </p>
 
 <h3 id="position:initial">:initial</h3>
@@ -1019,6 +1086,54 @@ supported only for compatibility reasons, ans has the same meaning as
 the expression <cql>!position:check</cql>.
 </p>
 
+<h3 id="position:nocontactcheck">:nocontactcheck<extension/></h3>
+
+<p>
+The position is not a contact check (but possibly still a check).
+This keyword has the same meaning as <cql>!position:contactcheck</cql>.
+</p>
+
+<h3 id="position:nodoublecheck">:nodoublecheck<extension/></h3>
+
+<p>
+The position is not a double check (but possibly still a check).
+This keyword has the same meaning as <cql>!position:doublecheck</cql>.
+</p>
+
+<h3 id="position:noendgame">:noendgame<extension/></h3>
+
+<p>
+The position is not an endgame position (<see/> <cql>position:endgame</cql>).
+This keyword has the same meaning as <cql>!position:endgame</cql>.
+</p>
+
+<h3 id="position:nomate">:nomate<extension/></h3>
+
+<p>
+The position is not a mate.
+This keyword has the same meaning as <cql>!position:mate</cql>.
+</p>
+
+<h3 id="position:nomatingmaterial">:nomatingmaterial<extension/></h3>
+
+<p>
+Neither player has mating material (<see/> <cql>position:matingmaterial</cql>).
+This keyword has the same meaning as <cql>!position:matingmaterial</cql>.
+</p>
+
+<h3 id="position:nostalemate">:nostalemate<extension/></h3>
+
+<p>
+The position is not a stalemate.
+This keyword has the same meaning as <cql>!position:stalemate</cql>.
+</p>
+
+<h3 id="position:repetition">:repetition<extension/></h3>
+
+<p>
+Same as <cql>position:threefoldrepetition</cql>.
+</p>
+
 <h3 id="position:stalemate">:stalemate</h3>
 
 <p>
@@ -1174,6 +1289,7 @@ Match only if white is to move.
   <tr><td>&#x2022;</td><td><a href="#position:flipdiagonal">:flipdiagonal</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:flipdihedral">:flipdihedral</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:fliphorizontal">:fliphorizontal</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#position:flipoffdiagonal">:flipoffdiagonal</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:flipvertical">:flipvertical</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:inside">:inside</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:shift">:shift</a></td></tr>
@@ -1225,6 +1341,13 @@ All dihedral transformations (<see/>
 
 <p>
 The horizontal flip transformation (<see/>
+<a href="CQL-Transformations.html">Transformations</a>).
+</p>
+
+<h3 id="position:flipoffdiagonal">:flipoffdiagonal</h3>
+
+<p>
+The flip transformation about the off-diagonal a8-h1 (<see/>
 <a href="CQL-Transformations.html">Transformations</a>).
 </p>
 
@@ -2617,7 +2740,9 @@ capture is <expr>.e4</expr>.
   <tr><td>&#x2022;</td><td><a href="#position:movefrom">:movefrom</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:movenumber">:movenumber</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:moveto">:moveto</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#position:nocastling">:nocastling</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:noenpassant">:noenpassant</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#position:piecedrop">:piecedrop</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:promote">:promote</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:takeslastpiece">:takeslastpiece</a></td></tr>
 </table>
@@ -3215,6 +3340,17 @@ See also: <cql>position:line</cql>, <cql>position:movefrom</cql>,
 <cql>position:isnull</cql>, <cql>position:promote</cql>.
 </p>
 
+<h3 id="position:nocastling">:nocastling<extension/></h3>
+
+<p>
+The next move is not a castling move. This keyword has the same meaning as
+<cql>!position:iscastling</cql>.
+</p>
+
+<p>
+See also: <cql>position:iscastling</cql>, <cql>position:castling</cql>.
+</p>
+
 <h3 id="position:noenpassant">:noenpassant</h3>
 
 <p>
@@ -3223,6 +3359,48 @@ The next move is not an en-passant capture.
 
 <p>
 See also: <cql>position:enpassant</cql>.
+</p>
+
+<h3 id="position:piecedrop">:piecedrop<extension/></h3>
+
+<p>
+Takes a piece designator. This keyword is only useful in the chess variants
+%::mc::VariantName(DropChess)% and %::mc::VariantName(Bughouse)%: it matches
+a position if the next move drops a piece from the holding, and the dropped
+piece together with its destination square matches the designator.
+</p>
+
+<p>
+Examples:
+</p>
+
+<verb>
+(position <keyword>position:piecedrop</keyword> &P;)
+</verb>
+
+<p>
+White drops a pawn.
+</p>
+
+<verb>
+(position <keyword>position:piecedrop</keyword> &p;e4)
+</verb>
+
+<p>
+Black drops a pawn on e4.
+</p>
+
+<verb>
+(position <keyword>position:piecedrop</keyword> &U;)
+</verb>
+
+<p>
+Any piece is dropped, by either side.
+</p>
+
+<p>
+See also: <cql>position:movefrom</cql> (a designator for the holding, for
+example <expr>&Q;[+]</expr>, matches a drop, too).
 </p>
 
 <h3 id="position:promote">:promote</h3>
@@ -3723,7 +3901,9 @@ them. these are:
 <table style="white-space:nowrap">
   <tr><td>&#x2022;</td><td><a href="#position:elo">:elo</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:whiteelo">:whiteelo</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#position:whiterating">:whiterating</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:blackelo">:blackelo</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#position:blackrating">:blackrating</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:result">:result</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:variant">:variant</a></td></tr>
 </table>
@@ -3746,6 +3926,21 @@ In this case all games will match whose black player does not have an ELO rating
 <p>
 See also: <cql>position:whiteelo</cql>, <cql>match:blackrating</cql>,
 <cql>match:whiterating</cql>.
+</p>
+
+<h3 id="position:blackrating">:blackrating<extension/></h3>
+
+<p>
+Same as <cql>match:blackrating</cql>, but used in a position list, so that
+<cql>position:flipcolor</cql> can be applied to it. Example:
+</p>
+
+<verb>
+(position <keyword>position:blackrating</keyword> Elo 2300 2500)
+</verb>
+
+<p>
+The black player has an Elo rating between 2300 and 2500.
 </p>
 
 <h3 id="position:elo">:elo</h3>
@@ -3815,6 +4010,21 @@ In this case all games will match whose white player does not have an ELO rating
 <p>
 See also: <cql>position:blackelo</cql>, <cql>match:blackrating</cql>,
 <cql>match:whiterating</cql>.
+</p>
+
+<h3 id="position:whiterating">:whiterating<extension/></h3>
+
+<p>
+Same as <cql>match:whiterating</cql>, but used in a position list, so that
+<cql>position:flipcolor</cql> can be applied to it. Example:
+</p>
+
+<verb>
+(position <keyword>position:whiterating</keyword> Elo 2300 2500)
+</verb>
+
+<p>
+The white player has an Elo rating between 2300 and 2500.
 </p>
 
 <!-- ############################################################################## -->
@@ -4595,6 +4805,7 @@ form.
 <table style="white-space:nowrap">
   <tr><td>&#x2022;</td><td><a href="#position:cut">:cut</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:exclude">:exclude</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#position:preceding">:preceding</a></td></tr>
 </table>
 
 <h3 id="position:cut">:cut<extension/></h3>
@@ -4614,7 +4825,8 @@ position matches. This means that a position is matching if all other
 position lists are matching this position, independent from the result of the
 <cql>:cut</cql>. If the search should always end with a negative result as soon
 as the <cql>:cut</cql> condition applies, use keyword
-<cql>position:exclude</cql> instead.
+<cql>position:exclude</cql> instead, or <cql>position:preceding</cql> inside
+the sub-position list.
 </p>
 
 <note>
@@ -4696,6 +4908,48 @@ without the use of keyword <cql>:exclude</cql>, in the following way:
 
 <p>
 But the use of keyword <cql>:exclude</cql> is simpler and clearer.
+</p>
+
+<h3 id="position:preceding">:preceding<extension/></h3>
+
+<p>
+This keyword is only allowed inside the sub-position list of
+<cql>position:cut</cql>. Normally <cql>:cut</cql> has lower precedence than all
+other position matches. With <cql>:preceding</cql> the sub-position list will
+be tested before all other conditions: as soon as it matches, the search of
+this game ends with a negative result &ndash; even in the position where the
+other conditions are matching. Outside of <cql>:cut</cql> this keyword is
+rejected.
+</p>
+
+<p>
+Examples:
+</p>
+
+<verbatim>
+(match
+  (position
+    <cql>position:terminal</cql>
+    <cql>position:cut</cql> (position <keyword>position:preceding</keyword> <cql>position:check</cql>)))
+</verbatim>
+
+<p>
+Search for games without any check. Without <cql>:preceding</cql> every game
+would match, because the final position is matching before the
+<cql>:cut</cql> takes effect. This search has the same result as
+<cql>position:exclude</cql> (position <cql>position:check</cql>).
+</p>
+
+<verbatim>
+(match
+  (position
+    <cql>position:iscastling</cql>
+    <cql>position:cut</cql> (position <keyword>position:preceding</keyword> <cql>position:movefrom</cql> &K;)))
+</verbatim>
+
+<p>
+This search never matches: the castling move is itself a king move, so the
+<cql>:cut</cql> applies in the same position, and it is tested first.
 </p>
 
 <!-- ############################################################################## -->

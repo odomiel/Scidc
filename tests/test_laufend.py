@@ -7366,3 +7366,217 @@ class TestListenAusrichtung(unittest.TestCase):
                     "[::table::linespace [winfo parent %s]]" % (t, t, t, t, t)).split()
                 self.assertLessEqual(int(frei), 2,
                                      "%s px frei bei %s px Zeilenhoehe" % (frei, zeile))
+
+
+class TestCqlNachgetragen(unittest.TestCase):
+    """Die Schluesselwoerter, die bis 26.12.16-b5 keinen Hilfeabschnitt
+    hatten, seit 26.12.16-b6 -- gemessen, bevor sie beschrieben wurden.
+
+    Dabei fielen vier Fehler auf, die hier mit festgehalten sind:
+    - Eine Stellungsliste nur aus Woertern, die Match::Section_Positions
+      nicht setzten (:contactcheck, die aus der Suchliste uebernommenen
+      :whiterating/:blackrating/:result u.a.), wurde nie ausgewertet und
+      traf jede Partie (5 statt 1).
+    - :matingmaterial war vertauscht: es traf die Stellungen, in denen
+      KEINER Mattmaterial hat, :nomatingmaterial die uebrigen.
+    - :gameisover verlangte Matt, Patt, Verlust, drei Schach und fehlendes
+      Mattmaterial zugleich und traf nie (0 statt 2).
+    - :piecedrop las die eingesetzte Figur aus dem Schlagfeld des Zugs, das
+      bei einem Einsetzen leer ist, und traf nie.
+    """
+
+    PGN = """[Event "Matt"]
+[White "A"]
+[Black "B"]
+[Result "1-0"]
+[WhiteElo "2400"]
+[BlackElo "2200"]
+
+1. e4 e5 2. Bc4 Nc6 3. Qh5 Nf6 4. Qxf7# 1-0
+
+[Event "Rochade"]
+[White "C"]
+[Black "D"]
+[Result "*"]
+[WhiteElo "2000"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bc4 Bc5 4. O-O Nf6 *
+
+[Event "Wiederholung"]
+[White "E"]
+[Black "F"]
+[Result "1/2-1/2"]
+
+1. Nf3 Nf6 2. Ng1 Ng8 3. Nf3 Nf6 4. Ng1 Ng8 5. Nf3 Nf6 1/2-1/2
+
+[Event "KK"]
+[White "G"]
+[Black "H"]
+[Result "1/2-1/2"]
+[SetUp "1"]
+[FEN "8/8/8/4k3/8/8/3r4/4K3 w - - 98 80"]
+
+80. Kxd2 Ke4 1/2-1/2
+
+[Event "Fuenfzig"]
+[White "I"]
+[Black "J"]
+[Result "1/2-1/2"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/8/R3K3 w - - 98 80"]
+
+80. Ra2 Kd8 81. Ra3 Ke8 1/2-1/2
+"""
+
+    RESERVE = """[Event "ZH"]
+[White "K"]
+[Black "L"]
+[Result "*"]
+[Variant "crazyhouse"]
+
+1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. P@d5 P@e4 5. Nf3 *
+"""
+
+    FAELLE = [
+        # Stellungslisten werden immer ausgewertet
+        ("(match (position :contactcheck))", "1"),
+        ("(match (position :whiterating Elo 2300 2500))", "1"),
+        ("(match (position :blackrating Elo 2100 2300))", "1"),
+        ("(match (position :result 1-0))", "1"),
+        ("(match :whiterating Elo 2300 2500)", "1"),
+        # Mattmaterial, Spielende
+        ("(match (position :matingmaterial))", "5"),
+        ("(match (position !:matingmaterial))", "1"),
+        ("(match (position :nomatingmaterial))", "1"),
+        ("(match (position :gameisover))", "2"),
+        ("(match (position :gameisover :check))", "1"),
+        # die Verneinungen
+        ("(match (position :terminal :nomate))", "4"),
+        ("(match (position :terminal !:mate))", "4"),
+        ("(match (position :terminal :nostalemate))", "5"),
+        ("(match (position :check :nocontactcheck))", "0"),
+        ("(match (position :check :nodoublecheck))", "1"),
+        ("(match (position :terminal :noendgame))", "3"),
+        ("(match (position :terminal :endgame))", "2"),
+        ("(match (position :nocastling :movefrom K))", "1"),
+        ("(match (position :iscastling))", "1"),
+        # Zaehler und Wiederholung
+        ("(match (position :fiftymoverule))", "1"),
+        ("(match (position :halfmoveclock >=100))", "1"),
+        ("(match (position :halfmoveclocklimit 2 :terminal))", "2"),
+        ("(match (position :repetition))", "1"),
+        ("(match (position :threefoldrepetition))", "1"),
+        # Suchliste: gleichbedeutende Namen, Durchschnitt beider Wertungen
+        ("(match :averagerating Elo 1900 2100)", "1"),
+        ("(match :averagerating* Elo 1900 2100)", "0"),
+        ("(match :hasmarkers)", "0"),
+        ("(match :hasspecialmarkers)", "0"),
+        ("(match :positionnumber 518)", "3"),
+        ("(match :startposition 518)", "3"),
+        ("(match :positionnumber 0)", "2"),
+        # Transformation an der Gegendiagonale: Lc4 -> e6
+        ("(match (position Be6 :flipoffdiagonal))", "2"),
+        ("(match (position Be6))", "0"),
+        # :preceding: die :cut-Teilliste zuerst
+        ("(match (position :terminal :cut (position :check)))", "5"),
+        ("(match (position :terminal :cut (position :preceding :check)))", "4"),
+        ("(match (position :terminal :exclude (position :check)))", "4"),
+        ("(match (position :iscastling :cut (position :preceding :movefrom K)))", "0"),
+        ("(match (position :iscastling :cut (position :movefrom K)))", "1"),
+    ]
+
+    FAELLE_RESERVE = [
+        ("(match (position :piecedrop P))", "1"),
+        ("(match (position :piecedrop p))", "1"),
+        ("(match (position :piecedrop Pd5))", "1"),
+        ("(match (position :piecedrop Pe5))", "0"),
+        ("(match (position :piecedrop pe4))", "1"),
+        ("(match (position :piecedrop N))", "0"),
+        ("(match (position :piecedrop U))", "1"),
+    ]
+
+    ABSAGEN = [
+        ("(match (position :halfmoveclocklimit 0))", "Integer_Out_Of_Range"),
+        ("(match (position :preceding :check))", "Keyword_Not_Implemented"),
+        ("(match :language de)", "Keyword_Not_Implemented"),
+        ("(match (position :endmost))", "Keyword_Not_Implemented"),
+        ("(match (position :following))", "Keyword_Not_Implemented"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        cls.ziele = {}
+        for name, text, art in (("nachgetragen", cls.PGN, "Normal"),
+                                ("einsetzen", cls.RESERVE, "Crazyhouse")):
+            pgn = os.path.join(INSTANZ.heim, name + ".pgn")
+            with open(pgn, "w", encoding="utf-8") as f:
+                f.write(text)
+            ziel = os.path.join(INSTANZ.heim, name + ".sci")
+            INSTANZ.frage("::scidc::db::new {%s} %s 0" % (ziel, art))
+            INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (ziel, ziel))
+            INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                          % (ziel, pgn))
+            cls.ziele[name] = (ziel, art)
+
+    @classmethod
+    def tearDownClass(cls):
+        for ziel, art in cls.ziele.values():
+            INSTANZ.roh("::scidc::db::close {%s}" % ziel)
+
+    def cql(self, name, abfrage):
+        ziel, art = self.ziele[name]
+        return INSTANZ.roh("::scidc::view::cql {%s} %s 0 {%s}" % (ziel, art, abfrage))
+
+    def test_abfragen(self):
+        for abfrage, erwartet in self.FAELLE:
+            with self.subTest(abfrage=abfrage):
+                self.assertEqual(self.cql("nachgetragen", abfrage), (True, erwartet))
+
+    def test_einsetzen(self):
+        for abfrage, erwartet in self.FAELLE_RESERVE:
+            with self.subTest(abfrage=abfrage):
+                self.assertEqual(self.cql("einsetzen", abfrage), (True, erwartet))
+
+    def test_absagen(self):
+        for abfrage, fehler in self.ABSAGEN:
+            with self.subTest(abfrage=abfrage):
+                ok, text = self.cql("nachgetragen", abfrage)
+                self.assertFalse(ok, text)
+                self.assertIn("CQL " + fehler, text)
+
+
+class TestEinfuegenAuswahl(unittest.TestCase):
+    """Der Dialog "Partie einfuegen" liest beim Oeffnen die Auswahl des
+    Desktops (PRIMARY, sonst CLIPBOARD) und wandelt sie in
+    ::import::ConvertPastedText um. Tk liefert sie aber schon als Unicode;
+    unter Tcl 9 brach "encoding convertfrom" an jedem Umlaut mit
+    "unexpected byte sequence" ab -- bis 26.12.16-b5. Weil die Auswahl dem
+    Benutzer gehoert, schlug TestDialoge nur zeitweise fehl (je nachdem, was
+    gerade markiert war: '\\xE4', '\\xFC'). Hier wird die Umwandlung direkt
+    gefragt, ohne die Zwischenablage des Benutzers anzufassen.
+    """
+
+    def setUp(self):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        INSTANZ.frage("proc ::probeFig {args} { return $::encoding::mc::AutoDetect }; "
+                      "set ::import::Priv(probe:figurines) ::probeFig")
+
+    def tearDown(self):
+        INSTANZ.roh("array unset ::import::Priv probe:*")
+
+    def umwandeln(self, text):
+        return INSTANZ.roh("set ::import::Priv(probe:encoding) $::encoding::autoEncoding; "
+                           "::import::ConvertPastedText probe {} \"%s\"" % text)
+
+    def test_unicode_bleibt(self):
+        self.assertEqual(self.umwandeln("1. e4 {M\\u00fcller}"), (True, "1. e4 {Müller}"))
+        self.assertEqual(self.umwandeln("1. e4 {\\u20ac \\u2654}"), (True, "1. e4 {€ ♔}"))
+
+    def test_bytes_werden_umgewandelt(self):
+        # UTF-8 als Latin-1 gelesen ("MÃ¼ller"): wird weiterhin repariert
+        self.assertEqual(self.umwandeln("1. e4 {M\\u00c3\\u00bcller}"), (True, "1. e4 {Müller}"))

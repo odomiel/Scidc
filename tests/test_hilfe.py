@@ -469,6 +469,32 @@ class TestCqlSchluesselwoerter(unittest.TestCase):
                     with self.subTest(datei=name, wort=wort):
                         self.assertIn(wort.rstrip("_"), woerter)
 
+    #: Woerter der Parser-Tabellen ohne eigenen Abschnitt, mit Grund. Seit
+    #: 26.12.16-b6 hat jedes andere einen -- bis dahin fehlten 25, darunter
+    #: alle ":no..."-Formen, :piecedrop, :fiftymoverule und :preceding.
+    OHNE_ABSCHNITT = {
+        "match:position",       # die Stellungsliste selbst: eigene Seite
+        "match:language",       # Keyword_Not_Implemented
+        "position:endmost",     # Keyword_Not_Implemented
+        "position:following",   # Keyword_Not_Implemented
+        # umgesetzt seit 26.12.15, der Abschnitt steht aber in EXCLUDE: sein
+        # Beispiel (Tripelbauern) trifft am Programm auch einen Doppelbauern
+        # (gemessen 26.12.17: 3 statt 2 Partien)
+        "position:reset",
+    }
+
+    def test_jedes_wort_beschrieben(self):
+        for art, quelle in self.LISTEN:
+            code = lies_bytes(os.path.join("src/db/cql", quelle)).decode("utf-8", "replace")
+            woerter = {w.replace("*", "_") for w in re.findall(r'Pair\("([^"]+)"', code)}
+            for sprache in SPRACHEN:
+                name = "%s/CQL-%s-List.txt" % (sprache, art.capitalize())
+                text = AUSSCHLUSS.sub(" ", KOMMENTAR.sub(" ", hilfetext(name)))
+                ids = set(re.findall(r'<h3 id="%s:([^"]+)"' % art, text))
+                for wort in sorted(woerter - ids):
+                    with self.subTest(datei=name, wort=wort):
+                        self.assertIn("%s:%s" % (art, wort), self.OHNE_ABSCHNITT)
+
 
 class TestNurDeutschUndEnglisch(unittest.TestCase):
     """Die Hilfe gibt es nur auf Deutsch und Englisch -- festgelegt am

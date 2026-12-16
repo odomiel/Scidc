@@ -368,22 +368,10 @@ einen schwarzfeldrigen Läufer hat, aber nicht beides.
 <table style="white-space:nowrap">
   <tr>
     <td>      &#x2022;</td><td><a href="#position:blackcannotwin">:blackcannotwin</a></td>
-    <td></td><td></td>
-  </tr>
-  <tr>
-    <td>      &#x2022;</td><td><a href="#position:btm">:btm</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:losing">:losing</a></td>
-  </tr>
-  <tr>
-    <td>      &#x2022;</td><td><a href="#position:castling">:castling</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:mate">:mate</a></td>
-  </tr>
-  <tr>
-    <td>      &#x2022;</td><td><a href="#position:check">:check</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:matingmaterial">:matingmaterial</a></td>
   </tr>
   <tr>
-    <td>      &#x2022;</td><td><a href="#position:contactcheck">:contactcheck</a></td>
+    <td>      &#x2022;</td><td><a href="#position:btm">:btm</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:mustcapture">:mustcapture</a></td>
   </tr>
   <tr>
@@ -391,36 +379,63 @@ einen schwarzfeldrigen Läufer hat, aber nicht beides.
     <td>&emsp;&#x2022;</td><td><a href="#position:nocheck">:nocheck</a></td>
   </tr>
   <tr>
+    <td>      &#x2022;</td><td><a href="#position:castling">:castling</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:nocontactcheck">:nocontactcheck</a></td>
+  </tr>
+  <tr>
+    <td>      &#x2022;</td><td><a href="#position:check">:check</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:nodoublecheck">:nodoublecheck</a></td>
+  </tr>
+  <tr>
+    <td>      &#x2022;</td><td><a href="#position:contactcheck">:contactcheck</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:noendgame">:noendgame</a></td>
+  </tr>
+  <tr>
     <td>      &#x2022;</td><td><a href="#position:doublecheck">:doublecheck</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:stalemate">:stalemate</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:nomate">:nomate</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:endgame">:endgame</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:terminal">:terminal</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:nomatingmaterial">:nomatingmaterial</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:fen">:fen</a></td>
-    <td></td><td></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:nostalemate">:nostalemate</a></td>
+  </tr>
+  <tr>
+    <td>      &#x2022;</td><td><a href="#position:fiftymoverule">:fiftymoverule</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:repetition">:repetition</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:fivefoldrepetition">:fivefoldrepetition</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:threefoldrepetition">:threefoldrepetition</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:stalemate">:stalemate</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:gameisover">:gameisover</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:variations">:variations</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:terminal">:terminal</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:halfmoveclock">:halfmoveclock</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:variationsonly">:variationsonly</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:threefoldrepetition">:threefoldrepetition</a></td>
+  </tr>
+  <tr>
+    <td>      &#x2022;</td><td><a href="#position:halfmoveclocklimit">:halfmoveclocklimit</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:variations">:variations</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:initial">:initial</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:whitecannotwin">:whitecannotwin</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:variationsonly">:variationsonly</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:insidevariation">:insidevariation</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:whitecannotwin">:whitecannotwin</a></td>
+  </tr>
+  <tr>
+    <td>      &#x2022;</td><td><a href="#position:losing">:losing</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:wtm">:wtm</a></td>
+  </tr>
+  <tr>
+    <td>      &#x2022;</td><td><a href="#position:mate">:mate</a></td>
   </tr>
 </table>
 
@@ -758,6 +773,32 @@ mit der Zugfolge 1.e4 e6 2.d4 d5 erreicht wird.
 Siehe auch: <cql>position:line*</cql>.
 </p>
 
+<h3 id="position:fiftymoverule">:fiftymoverule<extension/>&emsp;<n>(Fünfzig-Züge-Regel)</n></h3>
+
+<p>
+Trifft eine Stellung, in der nach der Fünfzig-Züge-Regel Remis beansprucht
+werden kann: in den letzten fünfzig Zügen beider Seiten wurde weder geschlagen
+noch ein Bauer gezogen. Das Schlüsselwort ist eine Abkürzung für
+<expr>:halfmoveclock &gt;=100</expr>.
+</p>
+
+<p>
+Beispiel:
+</p>
+
+<verb>
+(position <keyword>position:fiftymoverule</keyword> !<cql>position:terminal</cql>)
+</verb>
+
+<p>
+Remis hätte nach der Fünfzig-Züge-Regel beansprucht werden können, die Partie
+wurde aber fortgesetzt.
+</p>
+
+<p>
+Siehe auch: <cql>position:halfmoveclock</cql>, <cql>position:halfmoveclocklimit</cql>.
+</p>
+
 <h3 id="position:fivefoldrepetition">:fivefoldrepetition<extension/>&emsp;<n>(Fünffache Stellungswiederholung)</n></h3>
 
 <p>
@@ -877,6 +918,33 @@ wurde.
 <p>
 Finde alle Positionen in denen die Seite am Zug aufgrund der 50-Züge-Regel Remis
 hätte reklamieren könnte, es aber nicht tat.
+</p>
+
+<h3 id="position:halfmoveclocklimit">:halfmoveclocklimit<extension/>&emsp;<n>(Halbzugzähler höchstens)</n></h3>
+
+<p>
+Erwartet eine positive Zahl N. Trifft eine Stellung, deren Halbzugzähler
+höchstens N beträgt, d.h. innerhalb der letzten N Halbzüge wurde geschlagen
+oder ein Bauer gezogen (oder die Partie hat mit dieser Stellung begonnen). Das
+Schlüsselwort ist eine Abkürzung für <expr>:halfmoveclock &lt;=N</expr>; null
+ist nicht zulässig.
+</p>
+
+<p>
+Beispiel:
+</p>
+
+<verb>
+(position <keyword>position:halfmoveclocklimit</keyword> 10 <cql>position:terminal</cql>)
+</verb>
+
+<p>
+Partien, deren Endstellung höchstens zehn Halbzüge nach dem letzten Schlag
+oder Bauernzug erreicht wurde.
+</p>
+
+<p>
+Siehe auch: <cql>position:halfmoveclock</cql>, <cql>position:fiftymoverule</cql>.
 </p>
 
 <h3 id="position:initial">:initial&emsp;<n>(Startposition)</n></h3>
@@ -1072,6 +1140,54 @@ nur aus Kompatibilitätsgründen zu CQL unterstützt. Es hat die gleiche Bedeutung
 wie <cql>!position:check</cql>.
 </p>
 
+<h3 id="position:nocontactcheck">:nocontactcheck<extension/>&emsp;<n>(Kein Kontaktschach)</n></h3>
+
+<p>
+Die Stellung ist kein Kontaktschach (möglicherweise aber ein Schach).
+Das Schlüsselwort hat die gleiche Bedeutung wie <cql>!position:contactcheck</cql>.
+</p>
+
+<h3 id="position:nodoublecheck">:nodoublecheck<extension/>&emsp;<n>(Kein Doppelschach)</n></h3>
+
+<p>
+Die Stellung ist kein Doppelschach (möglicherweise aber ein Schach).
+Das Schlüsselwort hat die gleiche Bedeutung wie <cql>!position:doublecheck</cql>.
+</p>
+
+<h3 id="position:noendgame">:noendgame<extension/>&emsp;<n>(Kein Endspiel)</n></h3>
+
+<p>
+Die Stellung ist keine Endspielstellung (<see/> <cql>position:endgame</cql>).
+Das Schlüsselwort hat die gleiche Bedeutung wie <cql>!position:endgame</cql>.
+</p>
+
+<h3 id="position:nomate">:nomate<extension/>&emsp;<n>(Kein Matt)</n></h3>
+
+<p>
+Die Stellung ist kein Matt.
+Das Schlüsselwort hat die gleiche Bedeutung wie <cql>!position:mate</cql>.
+</p>
+
+<h3 id="position:nomatingmaterial">:nomatingmaterial<extension/>&emsp;<n>(Kein Mattmaterial)</n></h3>
+
+<p>
+Keine Seite hat Mattmaterial (<see/> <cql>position:matingmaterial</cql>).
+Das Schlüsselwort hat die gleiche Bedeutung wie <cql>!position:matingmaterial</cql>.
+</p>
+
+<h3 id="position:nostalemate">:nostalemate<extension/>&emsp;<n>(Kein Patt)</n></h3>
+
+<p>
+Die Stellung ist kein Patt.
+Das Schlüsselwort hat die gleiche Bedeutung wie <cql>!position:stalemate</cql>.
+</p>
+
+<h3 id="position:repetition">:repetition<extension/>&emsp;<n>(Wiederholung)</n></h3>
+
+<p>
+Gleichbedeutend mit <cql>position:threefoldrepetition</cql>.
+</p>
+
 <h3 id="position:stalemate">:stalemate&emsp;<n>(Patt)</n></h3>
 
 <p>
@@ -1231,6 +1347,7 @@ Filtert nur wenn Weiß am Zug ist.
   <tr><td>&#x2022;</td><td><a href="#position:flipdiagonal">:flipdiagonal</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:flipdihedral">:flipdihedral</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:fliphorizontal">:fliphorizontal</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#position:flipoffdiagonal">:flipoffdiagonal</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:flipvertical">:flipvertical</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:inside">:inside</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:shift">:shift</a></td></tr>
@@ -1281,6 +1398,13 @@ Die diedrische Transformation (<see/>
 
 <p>
 Die horizontale Spiegelungstransformation (<see/>
+<a href="CQL-Transformations.html">Transformationen</a>).
+</p>
+
+<h3 id="position:flipoffdiagonal">:flipoffdiagonal&emsp;<n>(Spiegelung an der Gegendiagonale)</n></h3>
+
+<p>
+Die Spiegelung an der Diagonale a8-h1 (<see/>
 <a href="CQL-Transformations.html">Transformationen</a>).
 </p>
 
@@ -2761,7 +2885,9 @@ ersparen.
   <tr><td>&#x2022;</td><td><a href="#position:movefrom">:movefrom</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:movenumber">:movenumber</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:moveto">:moveto</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#position:nocastling">:nocastling</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:noenpassant">:noenpassant</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#position:piecedrop">:piecedrop</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:promote">:promote</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:takeslastpiece">:takeslastpiece</a></td></tr>
 </table>
@@ -3394,12 +3520,66 @@ Siehe auch:
 <cql>position:promote</cql>.
 </p>
 
+<h3 id="position:nocastling">:nocastling<extension/>&emsp;<n>(Keine Rochade)</n></h3>
+
+<p>
+Der nächste Zug ist keine Rochade. Das Schlüsselwort hat die gleiche Bedeutung
+wie <cql>!position:iscastling</cql>.
+</p>
+
+<p>
+Siehe auch: <cql>position:iscastling</cql>, <cql>position:castling</cql>.
+</p>
+
 <h3 id="position:noenpassant">:noenpassant&emsp;<n>(Kein en-passant)</n></h3>
 
 <p>
 Dieses Schlüsselwort ist veraltet und sollte nicht mehr verwendet werden, es wird
 nur aus Kompatibilitätsgründen zu CQL unterstützt. Es hat die gleiche Bedeutung
 wie <cql>!:enpassant</cql>.
+</p>
+
+<h3 id="position:piecedrop">:piecedrop<extension/>&emsp;<n>(Einsetzen)</n></h3>
+
+<p>
+Erwartet einen Figurenbezeichner. Das Schlüsselwort ist nur in den
+Schachvarianten %::mc::VariantName(DropChess)% und
+%::mc::VariantName(Bughouse)% sinnvoll: es trifft eine Stellung, wenn der
+nächste Zug eine Figur aus der Reserve einsetzt und die eingesetzte Figur
+samt Zielfeld zum Bezeichner passt.
+</p>
+
+<p>
+Beispiele:
+</p>
+
+<verb>
+(position <keyword>position:piecedrop</keyword> &P;)
+</verb>
+
+<p>
+Weiß setzt einen Bauern ein.
+</p>
+
+<verb>
+(position <keyword>position:piecedrop</keyword> &p;e4)
+</verb>
+
+<p>
+Schwarz setzt einen Bauern auf e4 ein.
+</p>
+
+<verb>
+(position <keyword>position:piecedrop</keyword> &U;)
+</verb>
+
+<p>
+Eine beliebige Figur wird eingesetzt, von welcher Seite auch immer.
+</p>
+
+<p>
+Siehe auch: <cql>position:movefrom</cql> (ein Bezeichner für die Reserve,
+etwa <expr>&Q;[+]</expr>, trifft ebenfalls ein Einsetzen).
 </p>
 
 <h3 id="position:promote">:promote&emsp;<n>(Bauernumwandlung)</n></h3>
@@ -4521,7 +4701,9 @@ Standard-CQL zu sein, und sollten nicht mehr in Positionslisten verwendet werden
 <table style="white-space:nowrap">
   <tr><td>&#x2022;</td><td><a href="#position:elo">:elo</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:whiteelo">:whiteelo</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#position:whiterating">:whiterating</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:blackelo">:blackelo</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#position:blackrating">:blackrating</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:result">:result</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:variant">:variant</a></td></tr>
 </table>
@@ -4533,6 +4715,22 @@ Dieses Schlüsselwort wird nur unterstützt, um kompatibel mit dem CQL-Standard
 zu sein. Es wird zur Verwendung des gleichnamigen Schlüsselworts
 <cql>match:blackelo</cql> in der Suchliste geraten. Dort wird es auch genauer
 beschrieben.
+</p>
+
+<h3 id="position:blackrating">:blackrating<extension/>&emsp;<n>(Wertung Schwarz)</n></h3>
+
+<p>
+Gleichbedeutend mit <cql>match:blackrating</cql>, aber in einer Stellungsliste
+verwendbar, so dass <cql>position:flipcolor</cql> darauf angewendet werden
+kann. Beispiel:
+</p>
+
+<verb>
+(position <keyword>position:blackrating</keyword> Elo 2300 2500)
+</verb>
+
+<p>
+Der Schwarzspieler hat eine Elo-Wertung zwischen 2300 und 2500.
 </p>
 
 <h3 id="position:elo">:elo</h3>
@@ -4575,6 +4773,22 @@ Dieses Schlüsselwort wird nur unterstützt, um kompatibel mit dem CQL-Standard
 zu sein. Es wird zur Verwendung des gleichnamigen Schlüsselworts
 <cql>match:whiteelo</cql> in der Suchliste geraten. Dort wird es auch genauer
 beschrieben.
+</p>
+
+<h3 id="position:whiterating">:whiterating<extension/>&emsp;<n>(Wertung Weiß)</n></h3>
+
+<p>
+Gleichbedeutend mit <cql>match:whiterating</cql>, aber in einer Stellungsliste
+verwendbar, so dass <cql>position:flipcolor</cql> darauf angewendet werden
+kann. Beispiel:
+</p>
+
+<verb>
+(position <keyword>position:whiterating</keyword> Elo 2300 2500)
+</verb>
+
+<p>
+Der Weißspieler hat eine Elo-Wertung zwischen 2300 und 2500.
 </p>
 
 <!-- ############################################################################## -->
@@ -5572,6 +5786,7 @@ bzw. das Suchergebnis.
 <table style="white-space:nowrap">
   <tr><td>&#x2022;</td><td><a href="#position:cut">:cut</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:exclude">:exclude</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#position:preceding">:preceding</a></td></tr>
 </table>
 
 <h3 id="position:cut">:cut<extension/>&emsp;<n>(Beschneiden)</n></h3>
@@ -5593,7 +5808,8 @@ Das heißt, daß eine Position gefiltert wird, wenn alle anderen Filter diese
 Position akzeptieren, unabhängig vom Resultat des <cql>:cut</cql>-Filters.
 Soll die Suche aber immer mit einem negativen Resultat abschliessen, wenn
 die <cql>:cut</cql>-Bedingung zutrifft, dann wird stattdessen das Schlüsselwort
-<cql>position:exclude</cql> verwendet.
+<cql>position:exclude</cql> verwendet, oder <cql>position:preceding</cql> in der
+Teilliste.
 </p>
 
 <note>
@@ -5731,6 +5947,48 @@ wurde, so geschieht dies mit:
     (position &lt;A&gt;)
     (position <keyword>position:exclude</keyword> &lt;B&gt;)))
 </verbatim>
+
+<h3 id="position:preceding">:preceding<extension/>&emsp;<n>(Vorrangig)</n></h3>
+
+<p>
+Dieses Schlüsselwort ist nur in der Teilliste von <cql>position:cut</cql>
+zulässig. Normalerweise hat <cql>:cut</cql> geringeren Vorrang als alle
+anderen Stellungsbedingungen. Mit <cql>:preceding</cql> wird die Teilliste vor
+allen anderen Bedingungen geprüft: sobald sie trifft, endet die Suche in dieser
+Partie mit negativem Ergebnis &ndash; auch in der Stellung, in der die übrigen
+Bedingungen zutreffen. Außerhalb von <cql>:cut</cql> wird das Schlüsselwort
+abgewiesen.
+</p>
+
+<p>
+Beispiele:
+</p>
+
+<verbatim>
+(match
+  (position
+    <cql>position:terminal</cql>
+    <cql>position:cut</cql> (position <keyword>position:preceding</keyword> <cql>position:check</cql>)))
+</verbatim>
+
+<p>
+Sucht Partien ohne jedes Schachgebot. Ohne <cql>:preceding</cql> träfe jede
+Partie, weil die Endstellung trifft, bevor <cql>:cut</cql> greift. Diese Suche
+hat dasselbe Ergebnis wie <cql>position:exclude</cql>
+(position <cql>position:check</cql>).
+</p>
+
+<verbatim>
+(match
+  (position
+    <cql>position:iscastling</cql>
+    <cql>position:cut</cql> (position <keyword>position:preceding</keyword> <cql>position:movefrom</cql> &K;)))
+</verbatim>
+
+<p>
+Diese Suche trifft nie: die Rochade ist selbst ein Königszug, also greift
+<cql>:cut</cql> in derselben Stellung, und es wird zuerst geprüft.
+</p>
 
 <!-- ############################################################################## -->
 <h2 id="meaningless">Bedeutungslose Schlüsselwörter</h2>

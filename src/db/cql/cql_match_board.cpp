@@ -1228,7 +1228,9 @@ GappedSequence::match(GameInfo const& info, Board const& board, Variant variant,
 bool
 MatingMaterial::match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
 {
-	return board.neitherPlayerHasMatingMaterial(variant) == !m_negate;
+	// m_negate: ":nomatingmaterial". Bis 26.12.16-b5 "== !m_negate" -- damit
+	// traf ":matingmaterial" die Stellungen, in denen KEINER Mattmaterial hat
+	return board.neitherPlayerHasMatingMaterial(variant) == m_negate;
 }
 
 

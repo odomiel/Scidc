@@ -297,7 +297,10 @@ PieceDrop::match(Board const& board, Move const& move, Variant variant)
 		uint64_t		position	= set1Bit(move.to());
 		color::ID	color		= board.sideToMove();
 
-		switch (move.capturedOrDropped())
+		// die eingesetzte Figur steht im Umwandlungsfeld (Move::genPieceDrop);
+		// bis 26.12.16-b5 "capturedOrDropped()" -- das ist bei einem Einsetzen
+		// immer None, ":piecedrop" traf nie
+		switch (move.dropped())
 		{
 			case db::piece::King:	return bool(position & m_designator.kings(color));
 			case db::piece::Queen:	return bool(position & m_designator.queens(color));

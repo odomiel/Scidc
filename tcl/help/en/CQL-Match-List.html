@@ -131,7 +131,9 @@ part of the CQL standard.
   <tr><td>      &#x2022;</td><td><a href="#match:hasannotation">:hasannotation</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:hascomments">:hascomments</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:hasmarker">:hasmarker</a></td></tr>
+  <tr><td>      &#x2022;</td><td><a href="#match:hasmarkers">:hasmarkers</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:hasspecialmarker">:hasspecialmarker</a></td></tr>
+  <tr><td>      &#x2022;</td><td><a href="#match:hasspecialmarkers">:hasspecialmarkers</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:hasvariations">:hasvariations</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:ischess960">:ischess960</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:iscomputer">:iscomputer</a></td>
@@ -149,6 +151,7 @@ part of the CQL standard.
       <td>&emsp;&#x2022;</td><td><a href="#match:whiteplayer">:whiteplayer</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:blackplayer">:blackplayer</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:plycount">:plycount</a></td></tr>
+  <tr><td>      &#x2022;</td><td><a href="#match:positionnumber">:positionnumber</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:rating">:rating</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:whiterating">:whiterating</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:blackrating">:blackrating</a></td></tr>
@@ -1713,7 +1716,9 @@ See also:
   <tr><td>&#x2022;</td><td><a href="#match:eco">:eco</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:gamenumber">:gamenumber</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:hasmarker">:hasmarker</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#match:hasmarkers">:hasmarkers</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:hasspecialmarker">:hasspecialmarker</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#match:hasspecialmarkers">:hasspecialmarkers</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:plycount">:plycount</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:result">:result</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:termination">:termination</a></td></tr>
@@ -2165,6 +2170,12 @@ Search for games with any marker set; this means games without any
 game marker are excluded.
 </p>
 
+<h3 id="match:hasmarkers">:hasmarkers&ensp;<img src="../images/ft-scidb-tiny.png" alt="" /></h3>
+
+<p>
+Same as <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:hasmarker">:hasmarker</a></span>.
+</p>
+
 <h3 id="match:hasspecialmarker">:hasspecialmarker&ensp;<img src="../images/ft-scidb-tiny.png" alt="" /></h3>
 
 <p>
@@ -2222,6 +2233,12 @@ Example:
 <p>
 Search for games without invalid moves, but illegal moves (like
 illegal castling) are allowed.
+</p>
+
+<h3 id="match:hasspecialmarkers">:hasspecialmarkers&ensp;<img src="../images/ft-scidb-tiny.png" alt="" /></h3>
+
+<p>
+Same as <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:hasspecialmarker">:hasspecialmarker</a></span>.
 </p>
 
 <h3 id="match:plycount">:plycount&ensp;<img src="../images/ft-scidb-tiny.png" alt="" /></h3>
@@ -2490,6 +2507,7 @@ See also: <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:d
   <tr><td>&#x2022;</td><td><a href="#match:hasvariations">:hasvariations</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:ischess960">:ischess960</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:isshufflechess">:isshufflechess</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#match:positionnumber">:positionnumber</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:startposition">:startposition</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:tag">:tag</a></td></tr>
 </table>
@@ -2880,6 +2898,12 @@ Shuffle Chess position, or a (supported) FICS variant.
 See also:
 <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:ischess960">:ischess960</a></span>,
 <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:isshufflechess">:isshufflechess</a></span>.
+</p>
+
+<h3 id="match:positionnumber">:positionnumber&ensp;<img src="../images/ft-scidb-tiny.png" alt="" /></h3>
+
+<p>
+Same as <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:startposition">:startposition</a></span>.
 </p>
 
 <h3 id="match:tag">:tag&ensp;<img src="../images/ft-scidb-tiny.png" alt="" /></h3>

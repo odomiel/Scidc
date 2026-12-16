@@ -524,6 +524,12 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.17-b1: TestCqlSchluesselwoerter prueft auch die Gegenrichtung --
+jedes Wort der Parser-Tabellen hat einen Abschnitt, Ausnahmen benannt in
+OHNE_ABSCHNITT (am Vorstand 38 rot). Lage 3: TestCqlNachgetragen misst die
+neu beschriebenen Woerter samt vier behobenen Fehlern, TestEinfuegenAuswahl
+die Umwandlung der Auswahl im Einfuegen-Dialog (am Vorstand 15 rot).
+
 Seit 26.12.16-b5: TestAnker ohne Ausnahme (ECO-Code behoben, am Vorstand
 90 rot); TestNurDeutschUndEnglisch prueft, dass tcl/help, AppDir und
 make_html.tcl nur de und en fuehren.

@@ -762,7 +762,15 @@ proc ConvertPastedText {position w str} {
 		}
 	}
 
-	return [encoding convertfrom $encoding $str]
+	# Tk liefert die Auswahl schon als Unicode. Umgewandelt wird nur Text, der
+	# noch als Bytes vorliegt (etwa "M\u00c3\u00bcller" aus einer STRING-Auswahl);
+	# laesst er sich nicht umwandeln, bleibt er, wie er ist. Bis 26.12.16-b5
+	# ohne Absicherung: unter Tcl 9 brach jedes "\u00fc" in der Auswahl das
+	# Oeffnen des Dialogs ab ("unexpected byte sequence").
+	if {[catch {encoding convertfrom -profile strict $encoding $str} result]} {
+		return $str
+	}
+	return $result
 }
 
 

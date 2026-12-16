@@ -817,6 +817,12 @@ void
 Match::addPosition(Position* position)
 {
 	m_matchPositionList.push_back(position);
+	// Jede Stellungsliste wird ausgewertet. Bis 26.12.16-b5 setzten das die
+	// einzelnen Schluesselwoerter, und manche vergassen es (:contactcheck,
+	// :blacktomove, die aus der Suchliste uebernommenen wie :whiterating oder
+	// :result): eine Liste nur aus solchen traf dann jede Partie, ohne dass
+	// eine Stellung angesehen wurde.
+	m_sections |= Section_Positions;
 }
 
 
@@ -1784,7 +1790,7 @@ Match::parseNot(char const* s, Error& error)
 		if (error == No_Error)
 		{
 			pos->toggleNot();
-			m_matchPositionList.push_back(pos.release());
+			addPosition(pos.release());
 		}
 
 		return s;

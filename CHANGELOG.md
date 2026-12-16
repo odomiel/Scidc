@@ -6,6 +6,26 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 > mit der neuen Versionsnummer ergänzen – analog zum Versions-Bump in den drei Versionsdateien.
 > Reine Housekeeping-Commits ohne `bN` müssen nicht eingetragen werden.
 
+## 26.12.17
+
+- **b1** – **CQL: Hilfe für jedes Schlüsselwort, vier Fehler der Suche behoben.** 25 Wörter, die der Parser kennt,
+  hatten keinen Abschnitt; jetzt beschrieben (de/en, mit Gruppentabellen und Index): `:fiftymoverule`,
+  `:halfmoveclocklimit`, `:repetition`, `:nocastling`, `:nocontactcheck`, `:nodoublecheck`, `:noendgame`, `:nomate`,
+  `:nomatingmaterial`, `:nostalemate`, `:piecedrop`, `:flipoffdiagonal`, `:whiterating`/`:blackrating` in
+  Stellungslisten, `:preceding`; in der Suchliste `:hasmarkers`, `:hasspecialmarkers`, `:positionnumber`. Ohne
+  Abschnitt bleiben benannt: `match:position` (eigene Seite), `:language`/`:endmost`/`:following` (nicht umgesetzt) und
+  `:reset` (Abschnitt in `EXCLUDE`, sein Beispiel trifft auch einen Doppelbauern). Jedes Wort wurde vorher am
+  Programm gemessen; dabei fielen auf und sind behoben: **(1)** eine Stellungsliste nur aus Wörtern, die
+  `Section_Positions` nicht setzten (`:contactcheck`, aus der Suchliste übernommene wie `:whiterating`, `:result`),
+  wurde nie ausgewertet und traf jede Partie – jetzt setzt `Match::addPosition` den Abschnitt für jede Liste;
+  **(2)** `:matingmaterial`/`:nomatingmaterial` waren vertauscht; **(3)** `:gameisover` verlangte alle Endzustände
+  zugleich und traf nie (jetzt eine eigene Prüfung, `m_state` bleibt unberührt); **(4)** `:piecedrop` las die
+  Figur aus dem Schlagfeld statt aus `Move::dropped()` und traf nie. Dazu **Einfügen-Dialog**: `ConvertPastedText`
+  wandelte die schon dekodierte Auswahl unter Tcl 9 erneut um und brach an jedem Umlaut ab („unexpected byte
+  sequence“) – das war der zeitweise Lage-3-Fehler mit `'\xE4'`/`'\xFC'`, abhängig davon, was auf dem Bildschirm
+  markiert war. Lage 1: `TestCqlSchluesselwoerter.test_jedes_wort_beschrieben` (am Vorstand 38 rot). Lage 3:
+  `TestCqlNachgetragen`, `TestEinfuegenAuswahl` (am Vorstand 15 rot).
+
 ## 26.12.16
 
 - **b5** – **Hilfe: keine toten Verweise mehr, nur Deutsch und Englisch.** Die Bändelisten in `ECO-Codes.txt`

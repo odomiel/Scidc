@@ -91,6 +91,21 @@ struct Adaptor : public cql::board::Match
 	cql::info::Match* m_match;
 };
 
+
+// ":gameisover": eine der Bedingungen genuegt (Hilfe: ":or" ueber Matt, Patt,
+// verloren, drei Schach, kein Mattmaterial). Bis 26.12.16-b5 trug das
+// Schluesselwort alle Zustaende in m_state ein, und State verlangt jeden davon
+// -- dazu kam ":matingmaterial" mit vertauschter Bedeutung. Getroffen wurde
+// nie etwas, und ein ":check" in derselben Liste erbte die Bedingungen.
+struct GameIsOver : public cql::board::Match
+{
+	bool match(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
+	{
+		return (board.checkState(variant) & Board::CannotMove)
+			 || board.neitherPlayerHasMatingMaterial(variant);
+	}
+};
+
 } // namespace
 
 
@@ -1577,14 +1592,7 @@ Position::parseFollowing(Match& match, char const* s, Error& error)
 char const*
 Position::parseGameIsOver(Match& match, char const* s, Error& error)
 {
-	if (m_state == 0)
-	{
-		m_state = new cql::board::State;
-		m_boardMatchList.push_back(m_state);
-	}
-
-	m_state->add(Board::Checkmate | Board::ThreeChecks | Board::Stalemate | Board::Losing);
-	m_boardMatchList.push_back(new cql::board::MatingMaterial(true));
+	m_boardMatchList.push_back(new GameIsOver);
 	match.m_isStandard = false;
 	match.m_sections |= Match::Section_Positions;
 	return s;

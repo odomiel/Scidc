@@ -54,7 +54,9 @@ BEGIN
   <tr><td>      &#x2022;</td><td><a href="#match:hasannotation">:hasannotation</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:hascomments">:hascomments</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:hasmarker">:hasmarker</a></td></tr>
+  <tr><td>      &#x2022;</td><td><a href="#match:hasmarkers">:hasmarkers</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:hasspecialmarker">:hasspecialmarker</a></td></tr>
+  <tr><td>      &#x2022;</td><td><a href="#match:hasspecialmarkers">:hasspecialmarkers</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:hasvariations">:hasvariations</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:ischess960">:ischess960</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:iscomputer">:iscomputer</a></td>
@@ -72,6 +74,7 @@ BEGIN
       <td>&emsp;&#x2022;</td><td><a href="#match:whiteplayer">:whiteplayer</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:blackplayer">:blackplayer</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:plycount">:plycount</a></td></tr>
+  <tr><td>      &#x2022;</td><td><a href="#match:positionnumber">:positionnumber</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:rating">:rating</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:whiterating">:whiterating</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:blackrating">:blackrating</a></td></tr>
