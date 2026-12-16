@@ -385,19 +385,15 @@ class TestEnglischOhneDeutsch(unittest.TestCase):
                     self.assertNotIn("<n>(", zeile)
 
 
-#: Seiten mit toten inneren Verweisen, die bekannt und nicht behoben sind:
-#: das Inhaltsverzeichnis von ECO-Code verweist je Sprache 45-mal auf
-#: Anker, die die Seite nicht (mehr) fuehrt. Eine eigene Aufgabe.
-TOTE_ANKER_AUSNAHMEN = {"de/ECO-Code.html", "en/ECO-Code.html"}
-
-
 class TestAnker(unittest.TestCase):
     """Jeder Verweis auf einen Anker einer Hilfeseite trifft, seit 26.12.16-b4.
 
-    Am Vorstand waren es 137 tote Anker, 47 davon ausserhalb von ECO-Code:
-    Tippfehler (catureforced, pieccount, "ratingdifference:"), falsche
-    Praefixe (#match:markall in der Stellungsliste) und Verweise auf
-    Abschnitte zu Schluesselwoertern, die es nicht gibt.
+    Am Vorstand waren es 137 tote Anker: Tippfehler (catureforced,
+    pieccount, "ratingdifference:"), falsche Praefixe (#match:markall in der
+    Stellungsliste), Verweise auf Abschnitte zu Schluesselwoertern, die es
+    nicht gibt, und seit 26.12.16-b5 auch die 90 aus ECO-Code: die Baende-
+    listen in ECO-Codes.txt (seit dem Scidb-Import) verwiesen auf "A11-A19",
+    "A22-A09" usw., die Abschnitte heissen "A10-A19", "A20-A29".
     """
 
     def test_innere_verweise(self):
@@ -408,8 +404,6 @@ class TestAnker(unittest.TestCase):
                     text = lies_bytes(os.path.join("tcl/help", sprache, name)).decode("utf-8")
                     anker["%s/%s" % (sprache, name)] = (text, set(re.findall(r'id="([^"]+)"', text)))
         for datei, (text, _) in sorted(anker.items()):
-            if datei in TOTE_ANKER_AUSNAHMEN:
-                continue
             sprache = datei.split("/")[0]
             for ziel in re.findall(r'href="([^"]+)"', text):
                 if ziel.startswith(("http", "mailto", "../")) or "#" not in ziel:
@@ -474,3 +468,26 @@ class TestCqlSchluesselwoerter(unittest.TestCase):
                 for wort in re.findall(r'<h3 id="%s:([^"]+)"' % art, text):
                     with self.subTest(datei=name, wort=wort):
                         self.assertIn(wort.rstrip("_"), woerter)
+
+
+class TestNurDeutschUndEnglisch(unittest.TestCase):
+    """Die Hilfe gibt es nur auf Deutsch und Englisch -- festgelegt am
+    16.12.2026 (26.12.16-b5). Die Verzeichnisse es/it/hu/sv sind seit
+    26.12.05-b9 entfernt; bis b5 fuehrte make_html.tcl noch ihre
+    Figurenbuchstaben, und tcl/help/README beschrieb, wie man eine weitere
+    Sprache anlegt.
+    """
+
+    def test_sprachverzeichnisse(self):
+        ordner = sorted(n for n in os.listdir(hilfepfad())
+                        if os.path.isdir(hilfepfad(n)) and len(n) == 2)
+        self.assertEqual(ordner, list(SPRACHEN))
+        appdir = pfad("AppDir", "usr", "share", "scidc-beta", "help")
+        if os.path.isdir(appdir):
+            self.assertEqual(sorted(n for n in os.listdir(appdir) if len(n) == 2), list(SPRACHEN))
+
+    def test_generator(self):
+        text = lies_bytes("tcl/help/make_html.tcl").decode("utf-8")
+        block = text[text.index("array set Pieces {"):]
+        block = block[:block.index("}\n}") + 1]
+        self.assertEqual(sorted(re.findall(r"^\t([a-z]{2}) \{", block, re.M)), list(SPRACHEN))

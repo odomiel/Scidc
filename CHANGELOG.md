@@ -8,6 +8,13 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.16
 
+- **b5** – **Hilfe: keine toten Verweise mehr, nur Deutsch und Englisch.** Die Bändelisten in `ECO-Codes.txt`
+  (gemeinsam für beide Sprachen, unverändert seit dem Scidb-Import) verwiesen auf `A11-A19`, `A22-A09` …, die
+  Abschnitte heißen `A10-A19`, `A20-A29` – 45 tote Anker je Sprache, jetzt 0 in der ganzen Hilfe; die Ausnahme
+  in `TestAnker` ist gestrichen (Gegenprobe 90 rot). `make_html.tcl` führt die Figurenbuchstaben nur noch für
+  de/en (Erzeugnis für beide unverändert, nachgemessen), `tcl/help/README` ist statt der svn-Übersetzungsanleitung
+  eine Pflegeanleitung für die zwei Sprachen. Neue Lage-1-Prüfung `TestNurDeutschUndEnglisch` (Verzeichnisse in
+  `tcl/help` und AppDir, Generator). Festgelegt: die Hilfe wird bei jeder Änderung im selben Commit nachgezogen.
 - **b4** – **Hilfe: englische Fassung vollständig englisch, Beschreibung an das Programm angeglichen.**
   `en/CQL-Position-List` trug gut 300 deutsche Zeilen in 18 Abschnitten (`:pawncount` fast ganz,
   `:pawncountdifference`, `:captureforced`, `:forced`, die `:is…`-Gruppe, `:takeslastpiece`, `:line*`,

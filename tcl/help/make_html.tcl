@@ -35,10 +35,6 @@ wm withdraw .
 array set Pieces {
 	de {K D T L S B}
 	en {K Q R B N P}
-	es {R D T A C P}
-	it {R D T A C P}
-	hu {K V B F H G}
-	sv {K D T L S B}
 }
 
 set HtmlDocType {<?xml version="1.0" encoding="utf-8"?>
