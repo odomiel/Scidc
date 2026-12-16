@@ -62,9 +62,34 @@ Auf der Kommandozeile stehen folgende Optionen bei Programmstart zur Verfügung:
   </tr>
   <tr>
     <td class="standard" style="white-space:nowrap;" valign="top">
+        <code>--version</code>
+    </td>
+    <td class="standard-justification">
+      Anzeige der Programmversion und sofortiges Programmende.
+    </td>
+  </tr>
+  <tr>
+    <td class="standard" style="white-space:nowrap;" valign="top">
         <code>--show-board</code>
     </td>
     <td class="standard">Zur Brettregisterkarte wechseln sofort nach Programmstart.</td>
+  </tr>
+  <tr>
+    <td class="standard" style="white-space:nowrap;" valign="top">
+        <code>--full-screen</code>
+    </td>
+    <td class="standard-justification">
+      Das Programm im Vollbildmodus starten.
+    </td>
+  </tr>
+  <tr>
+    <td class="standard" style="white-space:nowrap;" valign="top">
+        <code>--initial-layout</code>
+    </td>
+    <td class="standard-justification">
+      Das Programm mit der anf&auml;nglichen Fensteranordnung starten; die
+      gespeicherten Anordnungen werden verworfen.
+    </td>
   </tr>
   <tr>
     <td class="standard" style="white-space:nowrap;" valign="top">
@@ -99,6 +124,15 @@ Auf der Kommandozeile stehen folgende Optionen bei Programmstart zur Verfügung:
   </tr>
   <tr>
     <td class="standard" style="white-space:nowrap;" valign="top">
+        <code>--recover-options</code>
+    </td>
+    <td class="standard-justification">
+      Die Optionsdateien wiederherstellen, die beim letzten Aufruf mit
+      <nobr><code>--first-time</code></nobr> beiseitegelegt wurden.
+    </td>
+  </tr>
+  <tr>
+    <td class="standard" style="white-space:nowrap;" valign="top">
         <code>--elo-only</code>
     </td>
     <td class="standard">
@@ -122,25 +156,25 @@ Auf der Kommandozeile stehen folgende Optionen bei Programmstart zur Verfügung:
     </td>
     <td class="standard-justification">
       Die aus der letzten Sitzung existierenden Wiederherstellungsdateien,
-      die ungespeicherte Partien enthalten, löschen und das Prgramm terminieren.
+      die ungespeicherte Partien enthalten, löschen und das Programm terminieren.
       Es erfolgt keine physikalische Löschung, mit der Option
-      <span style='white-space:nowrap;'><code>--recover-old</code></span> können sie wiederbenutzt werden.
+      <span style='white-space:nowrap;'><code>--recover-old-files</code></span> können sie wiederbenutzt werden.
     </td>
   </tr>
   <tr>
     <td class="standard" style="white-space:nowrap;" valign="top">
-        <code>--dont-recover</code>
+        <code>--dont-recover-files</code>
     </td>
     <td class="standard-justification">
       Das Programm starten ohne Wiederherstellungsdateien, die ungespeicherte
       Partien enthalten, aus der letzten Sitzung zu laden. Diese Dateien werden
       nicht physikalisch gelöscht, mit der Option
-      <span style='white-space:nowrap;'><code>--recover-old</code></span> können sie wiederbenutzt werden.
+      <span style='white-space:nowrap;'><code>--recover-old-files</code></span> können sie wiederbenutzt werden.
     </td>
   </tr>
   <tr>
     <td class="standard" style="white-space:nowrap;" valign="top">
-        <code>--recover-old</code>
+        <code>--recover-old-files</code>
     </td>
     <td class="standard-justification">
       Ungespeicherte Partien aus älteren Sitzungen wiederherstellen. Die
@@ -163,6 +197,16 @@ Auf der Kommandozeile stehen folgende Optionen bei Programmstart zur Verfügung:
     </td>
     <td class="standard-justification">
       Alle Zeichensätze werden auf die Standardgröße zurückgesetzt.
+    </td>
+  </tr>
+  <tr>
+    <td class="standard" style="white-space:nowrap;" valign="top">
+        <code>--update-themes</code>
+    </td>
+    <td class="standard-justification">
+      Die Standard-Brettthemen erneut aus dem gemeinsamen Verzeichnis in das
+      Benutzerverzeichnis kopieren, auch die dort schon vorhandenen, und die Themen
+      aktualisieren.
     </td>
   </tr>
   <tr>

@@ -200,8 +200,8 @@ succeeding.
 <p>
 In fact the keyword <cql>:cond</cql> is not redundant, because the conversion
 with the use of keyword <cql>:or</cql> is not equivalent in all cases (the
-use of <cql>position:cut</cql>, <cql>position:exclude</cql>, or
-<cql>position:skip</cql> is breaking the equivalence). Moreover the order
+use of <cql>position:cut</cql> or <cql>position:exclude</cql> is breaking
+the equivalence). Moreover the order
 inside of <cql>:cond</cql> is significant.
 </p>
 
@@ -353,26 +353,6 @@ Match all position where either White has a light-squared bishop or a
 dark-squared bishop, but not both.
 </p>
 
-<h3 id="position:xor">:xor&emsp;<n>(Exklusives Oder)</n></h3>
-
-<p>
-Erwartet eine Liste von Positionslisten und filtert nur dann eine
-Position, wenn genau eine von ihnen diese Position filtert.
-</p>
-
-<p>
-Beispiel:
-</p>
-
-<verbatim>
-(position <keyword>position:xor</keyword> ((position &B;&D;?) (position &B;&L;?)))
-</verbatim>
-
-<p>
-Findet Positionen auf, in denen Weiß entweder einen weißfeldrigen Läufer, oder
-einen schwarzfeldrigen Läufer hat, aber nicht beides.
-</p>
-
 <!-- ############################################################################## -->
 <h2 id="simple">Simple keywords</h2>
 <!-- ############################################################################## -->
@@ -380,7 +360,7 @@ einen schwarzfeldrigen Läufer hat, aber nicht beides.
 <table style="white-space:nowrap">
   <tr>
     <td>      &#x2022;</td><td><a href="#position:blackcannotwin">:blackcannotwin</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:kingonthehill">:kingonthehill</a></td>
+    <td></td><td></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:btm">:btm</a></td>
@@ -399,7 +379,7 @@ einen schwarzfeldrigen Läufer hat, aber nicht beides.
     <td>&emsp;&#x2022;</td><td><a href="#position:mustcapture">:mustcapture</a></td>
   </tr>
   <tr>
-    <td>      &#x2022;</td><td><a href="#position:catureforced">:catureforced</a></td>
+    <td>      &#x2022;</td><td><a href="#position:captureforced">:captureforced</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:nocheck">:nocheck</a></td>
   </tr>
   <tr>
@@ -412,11 +392,11 @@ einen schwarzfeldrigen Läufer hat, aber nicht beides.
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:fen">:fen</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:threechecks">:threechecks</a></td>
+    <td></td><td></td>
   </tr>
   <tr>
-    <td>      &#x2022;</td><td><a href="#position:fivefoldrepetition">:fen</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:threefoldrepetition">:threechecks</a></td>
+    <td>      &#x2022;</td><td><a href="#position:fivefoldrepetition">:fivefoldrepetition</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:threefoldrepetition">:threefoldrepetition</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:gameisover">:gameisover</a></td>
@@ -433,9 +413,6 @@ einen schwarzfeldrigen Läufer hat, aber nicht beides.
   <tr>
     <td>      &#x2022;</td><td><a href="#position:insidevariation">:insidevariation</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:wtm">:wtm</a></td>
-  </tr>
-  <tr>
-    <td>      &#x2022;</td><td><a href="#position:ispromotedpiece">:ispromotedpiece</a></td>
   </tr>
 </table>
 
@@ -784,8 +761,8 @@ This is an abbreviation for:
     (position <cql>position:mate</cql>)
     (position <cql>position:stalemate</cql>)
     (position <cql>position:losing</cql>)
-    (position <cql>position:checkcount 3</cql>)
-    (position <cql>position:nomatingmaterial</cql>))
+    (position <cql>position:checkcount</cql> 3)
+    (position <cql>!position:matingmaterial</cql>))
 </verbatim>
 
 <p>
@@ -967,8 +944,7 @@ See also: <cql>position:ismate</cql>.
 <h3 id="position:matingmaterial">:matingmaterial<extension/></h3>
 
 <p>
-Match a position if either player has mating material (<see/>
-<cql>position:nomatingmaterial</cql>). In chess variant
+Match a position if either player has mating material. In chess variant
 %::mc::VariantName(ThreeCheck)% this search cannot match as
 soon as only kings are on board. In all other chess variants
 (except %::mc::VariantName(ThreeCheck)%, and %::mc::VariantName(Normal)%)
@@ -1350,7 +1326,6 @@ The vertical shift transformations (<see/>
   <tr><td>&#x2022;</td><td><a href="#position:pawncount">:pawncount</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:pawncountdifference">:pawncountdifference</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:piececount">:piececount</a></td></tr>
-  <tr><td>&#x2022;</td><td><a href="#position:piececountdifference">:piececountdifference</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:power">:power</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:powerdifference">:powerdifference</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:ray">:ray</a></td></tr>
@@ -1643,191 +1618,181 @@ The supported pawn structures and pawn attributes are:
     </tr>
     <tr>
       <td class="l" valign="top"><expr>quart(n)</expr></td>
-      <td class="r">Bauern verbunden in einer Reihe: es werden alle verbundenen Bauern
-                    auf einer Reihe gezählt, wenn mindestens n Bauern zu diesem Verbund
-                    gehören.</td>
+      <td class="r">Pawns connected on a rank: count all connected pawns
+                    on a rank if at least n pawns belong to this group.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>quart!(n)</expr></td>
-      <td class="r">Bauern verbunden in einer Reihe (exakt): es werden alle
-                    verbundenen Bauern auf einer Reihe gezählt, wenn genau n
-                    Bauern zu diesem Verbund gehören.</td>
+      <td class="r">Pawns connected on a rank (exact): count all connected
+                    pawns on a rank if exactly n pawns belong to this
+                    group.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>connected</expr></td>
-      <td class="r">Verbundene Bauern: es werden alle Bauern gezählt, die einen
-                    Bauern der gleichen Farbe auf einer benachbarten Linie haben.</td>
+      <td class="r">Connected pawns: count all pawns which have a pawn of the
+                    same color on an adjacent file.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>integrated</expr></td>
-      <td class="r">Integrierte Bauern: es werden alle Bauern gezählt, die
-                    auf allen Nachbarslinien Bauern der gleichen Farbe
-                    haben.</td>
+      <td class="r">Integrated pawns: count all pawns which have pawns of the
+                    same color on all adjacent files.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>isolated</expr></td>
-      <td class="r">Isolierte Bauern (Isolani): es werden alle Bauern gezählt,
-                    die keinen Bauern gleicher Farbe auf einer benachbarten
-                    Linie haben.</td>
+      <td class="r">Isolated pawns (isolani): count all pawns which have no
+                    pawn of the same color on an adjacent file.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>halfisolated</expr></td>
-      <td class="r">Halb-isolierte Bauern: es werden alle Bauern gezählt,
-                    die auf einer benachbarten Linie mindstens einen
-                    gleichfarbigen Bauern haben, aber keinen auf der anderen
-                    benachbarten Linie. Ein Randbauer kann niemals
-                    halb-isoliert sein.</td>
+      <td class="r">Half-isolated pawns: count all pawns which have at least
+                    one pawn of the same color on one adjacent file, but none
+                    on the other adjacent file. A rook pawn can never be
+                    half-isolated.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>defended</expr></td>
-      <td class="r">Verteidigte Bauern: es werden alle Bauern gezählt, die von
-                    einem Bauern der gleichen Farbe gedeckt werden (auch wenn
-                    sie nicht angegriffen sind).</td>
+      <td class="r">Defended pawns: count all pawns which are protected by a
+                    pawn of the same color (even if they are not
+                    attacked).</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>defender</expr></td>
-      <td class="r">Verteidigende Bauern: es werden alle Bauern gezählt, die
-                    einen Bauern der gleichen Farbe decken (auch wenn der
-                    gedeckte Bauer nicht angegriffen ist).</td>
+      <td class="r">Defending pawns: count all pawns which protect a pawn of
+                    the same color (even if the protected pawn is not
+                    attacked).</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>chained</expr></td>
-      <td class="r">Bauernkette: es werden alle Bauern gezählt, die sich mit
-                    gleichfarbigen Bauern auf einer Schräge befinden (sie
-                    sind verbunden, und bis auf den hintersten sind alle
-                    gedeckt).</td>
+      <td class="r">Pawn chain: count all pawns which stand on a diagonal
+                    together with pawns of the same color (they are
+                    connected, and all except the rearmost are
+                    protected).</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>chained(n)</expr></td>
-      <td class="r">Bauernkette: es werden alle Bauern gezählt, die sich mit
-                    gleichfarbigen Bauern auf einer Schräge befinden (sie
-                    sind verbunden, und bis auf den hintersten sind alle
-                    gedeckt), aber nur wenn sich in diesem Verbund mindestens
-                    n Bauern befinden.</td>
+      <td class="r">Pawn chain: count all pawns which stand on a diagonal
+                    together with pawns of the same color (they are
+                    connected, and all except the rearmost are protected),
+                    but only if at least n pawns belong to this chain.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>chained!(n)</expr></td>
-      <td class="r">Bauernkette: es werden alle Bauern gezählt, die sich mit
-                    gleichfarbigen Bauern auf einer Schräge befinden (sie
-                    sind verbunden, und bis auf den hintersten sind alle
-                    gedeckt), aber  nur wenn sich in diesem Verbund genau
-                    n Bauern befinden.</td>
+      <td class="r">Pawn chain: count all pawns which stand on a diagonal
+                    together with pawns of the same color (they are
+                    connected, and all except the rearmost are protected),
+                    but only if exactly n pawns belong to this chain.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>passed</expr></td>
-      <td class="r">Freibauern: es werden alle Bauern gezählt, die keinen
-                    gegnerischen Bauer auf der gleichen Linie haben, und
-                    von keinem gegnerischen Bauern auf einer benachbarten
-                    Linie gestoppt werden können.</td>
+      <td class="r">Passed pawns: count all pawns which have no opposing pawn
+                    on the same file, and which cannot be stopped by an
+                    opposing pawn on an adjacent file.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>candidate</expr></td>
-      <td class="r">Kandidaten: es werden alle Bauern gezählt, die keinen
-                    gegnerischen Bauer auf der gleichen Linie vor sich haben,
-                    und wenn die Anzahl der gleichfarbigen Bauern seitlich
-                    des Bauern bzw. hinter dem Bauern auf benachbarten Linien
-                    mindestens so groß ist wie die Anzahl der andersfarbigen
-                    Bauern auf den benachbarten Linien in der Vowärtsrichtung
-                    (somit ein Kanditat für einen Freibauern). Freibauern
-                    (d.h. Bauern die keinen andersfarbigen Bauern auf den
-                    Nachbarslinien begegnen) werden auch als Kandidat gezählt.</td>
+      <td class="r">Candidates: count all pawns which have no opposing pawn
+                    in front of them on the same file, provided that the
+                    number of pawns of the same color beside or behind the
+                    pawn on adjacent files is at least as large as the
+                    number of opposing pawns on the adjacent files in front
+                    of it (thus a candidate for a passed pawn). Passed pawns
+                    (i.e. pawns which meet no opposing pawns on the adjacent
+                    files) are counted as candidates, too.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>candidate!</expr></td>
-      <td class="r">Kandidaten: Ein Kandidat für einen Freibauern, der jedoch
-                    noch kein Freibauer ist.</td>
+      <td class="r">Candidates: a candidate for a passed pawn which is not
+                    yet a passed pawn.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>blocked</expr></td>
-      <td class="r">Blockierte Bauern: zählt alle Bauern, denen auf der gleichen
-                    Linie ein gegnerischer Bauer gegenübersteht.</td>
+      <td class="r">Blocked pawns: count all pawns which face an opposing
+                    pawn on the same file.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>blocked!</expr></td>
-      <td class="r">Blockierte Bauern (unmittelbar): zählt alle Bauern, denen
-                    unmittelbar ein Bauer gegenübersteht.</td>
+      <td class="r">Blocked pawns (immediately): count all pawns which
+                    directly face a pawn.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>behind</expr></td>
-      <td class="r">Bauern hinter dem Feind: zählt alle Bauern, die hinter
-                    dem hintersten gegenerischen Bauer auf der gleichen Linie
-                    stehen.  Z.B. kann ein weißer Bauer c7 hinter einem schwarzen
-                    Bauer c5 stehen, wenn auch entfernt.</td>
+      <td class="r">Pawns behind the enemy: count all pawns which stand behind
+                    the rearmost opposing pawn on the same file. For example a
+                    white pawn on c7 stands behind a black pawn on c5, even if
+                    at a distance.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>behind!</expr></td>
-      <td class="r">Bauern unmittelbar hinter dem Feind: zählt alle Bauern, die
-                    unmittelbar hinter dem hintersten gegenerischen Bauer auf der
-                    gleichen Linie stehen. Z.B. kann ein weißer Bauer c7 unmittelbar
-                    hinter einem schwarzen Bauer c6 stehen.</td>
+      <td class="r">Pawns immediately behind the enemy: count all pawns which
+                    stand immediately behind the rearmost opposing pawn on the
+                    same file. For example a white pawn on c7 stands
+                    immediately behind a black pawn on c6.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>stoppable</expr></td>
-      <td class="r">Stoppbare Bauern: alle Bauern, die am Weiterrücken bis
-                    zur gegnerischen Grundreihe von einem gegnerischen Bauern
-                    in einer benachbarten Linie gehindert werden.</td>
+      <td class="r">Stoppable pawns: all pawns which are prevented from
+                    advancing to the opponent's back rank by an opposing pawn
+                    on an adjacent file.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>stopped</expr></td>
-      <td class="r">Gestoppte Bauern: alle Bauern, die am Weiterrücken von
-                    einem gegnerischen Bauern, der in einer benachbarten Reihe
-                    einer benachbarten Linie steht, gehindert werden.</td>
+      <td class="r">Stopped pawns: all pawns which are prevented from
+                    advancing by an opposing pawn standing on an adjacent rank
+                    of an adjacent file.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>backward</expr></td>
-      <td class="r">Rückständige Bauern: alle Bauern, deren benachbarte Bauern
-                    gleicher Farbe zu weit vorgerückt sind, um ihn decken zu
-                    können. Isolierte Bauern sind niemals rückständig.</td>
+      <td class="r">Backward pawns: all pawns whose neighboring pawns of the
+                    same color are too far advanced to protect them. Isolated
+                    pawns are never backward.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>advanced</expr></td>
-      <td class="r">Vorgerückte Bauern: alle Bauern, die bereits in der gegnerischen
-                    Hälfte stehen.</td>
+      <td class="r">Advanced pawns: all pawns which already stand in the
+                    opponent's half of the board.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>consecutive</expr></td>
-      <td class="r">Hintereinanderstehende Bauern: alle Bauern gleicher
-                    Farbe, die auf einer Linie direkt hintereinander stehen,
-                    werden gezählt.</td>
+      <td class="r">Consecutive pawns: all pawns of the same color which stand
+                    directly behind each other on a file are counted.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>consecutive(n)</expr></td>
-      <td class="r">Hintereinanderstehende Bauern: mindestens n Bauern gleicher
-                    Farbe, die auf einer Linie direkt hintereinander stehen,
-                    werden gezählt.</td>
+      <td class="r">Consecutive pawns: at least n pawns of the same color
+                    which stand directly behind each other on a file are
+                    counted.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>consecutive!(n)</expr></td>
-      <td class="r">Hintereinanderstehende Bauern: genau n Bauern gleicher
-                    Farbe, die auf einer Linie direkt hintereinander stehen,
-                    werden gezählt.</td>
+      <td class="r">Consecutive pawns: exactly n pawns of the same color
+                    which stand directly behind each other on a file are
+                    counted.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>inside</expr></td>
-      <td class="r">Einholbare Bauern: zählt die Bauern, die sich noch innerhalb
-                    der Reichweite des gegnerischen Königs befinden.</td>
+      <td class="r">Catchable pawns: count the pawns which are still within
+                    reach of the opposing king.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>symmetrical</expr></td>
-      <td class="r">Symmetrische Bauernstruktur: zählt die Bauern, auf deren Linie
-                    sich die gleiche Anzahl gegnerischer Bauern befindet.</td>
+      <td class="r">Symmetrical pawn structure: count the pawns on whose file
+                    the same number of opposing pawns stands.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>mirrored</expr></td>
-      <td class="r">Gespiegelte Bauernstruktur: zählt alle Bauern,
-                    auf deren Linie alle gegnerischen Bauern auf horizontal
-                    gespiegelten Feldern stehen.</td>
+      <td class="r">Mirrored pawn structure: count all pawns on whose file all
+                    opposing pawns stand on horizontally mirrored squares.</td>
     </tr>
   </table>
 </box>
 
 <p>
-Es muss mindestens eine dieser Bauerneigenschaften verwendet werden.
+At least one of these pawn properties must be used.
 </p>
 
 <p>
-Alle Bauerneigenschaften können auch mit einem vorangestellten Ausrufungszeichen
-negiert werden, dazu Beispiele:
+All pawn properties can also be negated with a leading exclamation mark,
+for example:
 </p>
 
 <verb>
@@ -1835,8 +1800,7 @@ negiert werden, dazu Beispiele:
 </verb>
 
 <p>
-Mehr als 50% der weißen Bauern stehen keine gegnerischen Bauern auf der gleichen Linie
-gegenüber.
+More than 50% of the white pawns do not face an opposing pawn on the same file.
 </p>
 
 <verb>
@@ -1844,8 +1808,8 @@ gegenüber.
 </verb>
 
 <p>
-Mehr als 50% der weißen Bauern stehen keine gegnerischen Bauern auf der gleichen Linie
-unmittelbar gegenüber.
+More than 50% of the white pawns do not directly face an opposing pawn on the
+same file.
 </p>
 
 <verb>
@@ -1853,12 +1817,11 @@ unmittelbar gegenüber.
 </verb>
 
 <p>
-Mindestens ein Freibauer ist nicht mehr innerhalb der Reichweite des gegnerischen
-Königs.
+At least one passed pawn is no longer within reach of the opposing king.
 </p>
 
 <p>
-Bemerkung: Das Attribut <expr>passed</expr> ist nur eine Kurzschreibweise:
+Note: the attribute <expr>passed</expr> is only a shorthand:
 </p>
 
 <dir>
@@ -1872,11 +1835,11 @@ Bemerkung: Das Attribut <expr>passed</expr> ist nur eine Kurzschreibweise:
 </dir>
 
 <p>
-Jedoch ist <expr>!passed</expr> keine Kurzschreibweise.
+However, <expr>!passed</expr> is not a shorthand.
 </p>
 
 <p>
-Bemerkung: Das Attribut <expr>candidate!</expr> ist nur eine Kurzschreibweise:
+Note: the attribute <expr>candidate!</expr> is only a shorthand:
 </p>
 
 <dir>
@@ -1890,29 +1853,29 @@ Bemerkung: Das Attribut <expr>candidate!</expr> ist nur eine Kurzschreibweise:
 </dir>
 
 <p>
-Die folgenden Attribute, die ebenfalls mit einem vorangestellten Ausrufungszeichen
-negiert werden können, schränken die Sichtweise auf die Bauern ein:
+The following attributes, which can also be negated with a leading exclamation
+mark, restrict the view on the pawns:
 </p>
 
 <box>
   <table style="margin-top:5px;margin-bottom:5px">
     <tr>
       <td class="l" valign="top"><expr>forefront</expr></td>
-      <td class="r">Vorhut: nur die vordersten Bauern auf einer Linie
-                    werden untersucht.</td>
+      <td class="r">Vanguard: only the foremost pawns on a file
+                    are examined.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>rear</expr></td>
-      <td class="r">Nachhut: nur die hintersten Bauern auf einer Linie
-                    werden untersucht.</td>
+      <td class="r">Rearguard: only the rearmost pawns on a file
+                    are examined.</td>
     </tr>
   </table>
 </box>
 
 <p>
-Die Position von <expr>forefront</expr> bzw. <expr>rear</expr> innerhalb der
-Liste der Eigenschaften beeinflußt, für welche Attribute die Sichtweise
-eingeschränkt wird. Beispiel:
+The position of <expr>forefront</expr> or <expr>rear</expr> within the list
+of properties determines for which attributes the view is restricted.
+Example:
 </p>
 
 <verb>
@@ -1920,136 +1883,133 @@ eingeschränkt wird. Beispiel:
 </verb>
 
 <p>
-Dies findet nebeneinanderstehende Doppelbauern gleicher Farbe auf, wobei sie
-auf den gleichen Reihen stehen müssen. <expr>forefront</expr> muß nach
-<expr>double!</expr> verwendet werden, ansonsten ist kein Doppelbauer
-auffindbar (tatsächlich meldet die Applikation dann einen Fehler). Die
-Reihenfolge zu <expr>duo</expr> spielt hier keine Rolle.
+This finds adjacent doubled pawns of the same color which have to stand on the
+same ranks. <expr>forefront</expr> must be used after <expr>double!</expr>,
+otherwise no doubled pawn can be found (in fact the application reports an
+error in this case). The order relative to <expr>duo</expr> does not matter
+here.
 </p>
 
 <p>
-Die unterstützen Attribute für die Modifikation der Zählweise sind:
+The supported attributes for modifying the way of counting are:
 </p>
 
 <box>
   <table style="margin-top:5px;margin-bottom:5px">
     <tr>
       <td class="l" valign="top"><expr>islands</expr></td>
-      <td class="r">Bauerninseln: zähle alle Bauerninseln (nicht die Anzahl der
-                    Bauern, die zu den Inseln gehören). Eine Bauerninsel besteht
-                    aus einem Bauernverbund gleicher Farbe, die jeweils alle auf
-                    benachbarten Linien stehen. Zwischen gleichfarbigen Inseln
-                    kann sich also kein Bauer gleicher Farbe befinden.</td>
+      <td class="r">Pawn islands: count all pawn islands (not the number of
+                    pawns belonging to the islands). A pawn island consists
+                    of a group of pawns of the same color which all stand on
+                    adjacent files. So no pawn of the same color can stand
+                    between islands of the same color.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>islands(n)</expr></td>
-      <td class="r">Bauerninseln: zähle alle Bauerninseln (nicht die Anzahl der
-                    Bauern, die zu den Inseln gehören). Eine Bauerninsel besteht
-                    aus einem Bauernverbund gleicher Farbe, die jeweils alle auf
-                    benachbarten Linien stehen. Zwischen gleichfarbigen Inseln
-                    kann sich also kein Bauer gleicher Farbe befinden. Es werden
-                    jedoch nur die Inseln gezählt, zu denen jeweils mindestens
-                    n Bauern gehören.</td>
+      <td class="r">Pawn islands: count all pawn islands (not the number of
+                    pawns belonging to the islands). A pawn island consists
+                    of a group of pawns of the same color which all stand on
+                    adjacent files. So no pawn of the same color can stand
+                    between islands of the same color. Only islands with at
+                    least n pawns each are counted.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>islands!(n)</expr></td>
-      <td class="r">Bauerninseln: zähle alle Bauerninseln (nicht die Anzahl der
-                    Bauern, die zu den Inseln gehören). Eine Bauerninsel besteht
-                    aus einem Bauernverbund gleicher Farbe, die jeweils alle auf
-                    benachbarten Linien stehen. Zwischen gleichfarbigen Inseln
-                    kann sich also kein Bauer gleicher Farbe befinden. Es werden
-                    jedoch nur die Inseln gezählt, zu denen jeweils genau
-                    n Bauern gehören.</td>
+      <td class="r">Pawn islands: count all pawn islands (not the number of
+                    pawns belonging to the islands). A pawn island consists
+                    of a group of pawns of the same color which all stand on
+                    adjacent files. So no pawn of the same color can stand
+                    between islands of the same color. Only islands with
+                    exactly n pawns each are counted.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>compounds</expr></td>
-      <td class="r">Bauernverbünde: zähle alle Bauernverbünde (nicht die Anzahl der
-                    Bauern, die zu dem Verbund gehören). Eine Bauernverbund besteht
-                    aus Bauern gleicher Farbe, die jeweils alle auf benachbarten Reihen
-                    stehen. Zwischen gleichfarbigen Verbünden kann sich also kein Bauer
-                    gleicher Farbe befinden.</td>
+      <td class="r">Pawn groups: count all pawn groups (not the number of
+                    pawns belonging to the group). A pawn group consists of
+                    pawns of the same color which all stand on adjacent
+                    ranks. So no pawn of the same color can stand between
+                    groups of the same color.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>compounds(n)</expr></td>
-      <td class="r">Bauernverbünde: zähle alle Bauernverbünde (nicht die Anzahl der
-                    Bauern, die zu dem Verbund gehören). Eine Bauernverbund besteht
-                    aus Bauern gleicher Farbe, die jeweils alle auf benachbarten Reihen
-                    stehen. Zwischen gleichfarbigen Verbünden kann sich also kein Bauer
-                    gleicher Farbe befinden. Es werden jedoch nur die Verbünde gezählt,
-                    zu denen jeweils mindestens n Bauern gehören</td>
+      <td class="r">Pawn groups: count all pawn groups (not the number of
+                    pawns belonging to the group). A pawn group consists of
+                    pawns of the same color which all stand on adjacent
+                    ranks. So no pawn of the same color can stand between
+                    groups of the same color. Only groups with at least n
+                    pawns each are counted.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>compounds!(n)</expr></td>
-      <td class="r">Bauernverbünde: zähle alle Bauernverbünde (nicht die Anzahl der
-                    Bauern, die zu dem Verbund gehören). Eine Bauernverbund besteht
-                    aus Bauern gleicher Farbe, die jeweils alle auf benachbarten Reihen
-                    stehen. Zwischen gleichfarbigen Verbünden kann sich also kein Bauer
-                    gleicher Farbe befinden. Es werden jedoch nur die Verbünde gezählt,
-                    zu denen jeweils genau n Bauern gehören</td>
+      <td class="r">Pawn groups: count all pawn groups (not the number of
+                    pawns belonging to the group). A pawn group consists of
+                    pawns of the same color which all stand on adjacent
+                    ranks. So no pawn of the same color can stand between
+                    groups of the same color. Only groups with exactly n
+                    pawns each are counted.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>files</expr></td>
-      <td class="r">Bauer pro Linie: zähle alle Linien (nicht die Bauern auf den
-                    Linien), auf denen sich Bauern mit den genannten Eigenschaften
-                    befinden.</td>
+      <td class="r">Pawns per file: count all files (not the pawns on the
+                    files) on which pawns with the given properties
+                    stand.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>files(n)</expr></td>
-      <td class="r">Bauer pro Linie: zähle alle Linien (nicht die Bauern auf den
-                    Linien), auf denen sich mindestens n Bauern mit den genannten
-                    Eigenschaften befinden.</td>
+      <td class="r">Pawns per file: count all files (not the pawns on the
+                    files) on which at least n pawns with the given
+                    properties stand.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>files!(n)</expr></td>
-      <td class="r">Bauer pro Linie: zähle alle Linien (nicht die Bauern auf den
-                    Linien), auf denen sich genau n Bauern mit den genannten
-                    Eigenschaften befinden.</td>
+      <td class="r">Pawns per file: count all files (not the pawns on the
+                    files) on which exactly n pawns with the given properties
+                    stand.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>ranks</expr></td>
-      <td class="r">Bauer pro Reihe: zähle alle Reihen (nicht die Bauern auf den
-                    Linien), auf denen sich Bauern mit den genannten Eigenschaften
-                    befinden.</td>
+      <td class="r">Pawns per rank: count all ranks (not the pawns on the
+                    ranks) on which pawns with the given properties
+                    stand.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>ranks(n)</expr></td>
-      <td class="r">Bauer pro Reihe: zähle alle Reihen (nicht die Bauern auf den
-                    Linien), auf denen sich mindestens n Bauern mit den genannten
-                    Eigenschaften befinden.</td>
+      <td class="r">Pawns per rank: count all ranks (not the pawns on the
+                    ranks) on which at least n pawns with the given
+                    properties stand.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>ranks!(n)</expr></td>
-      <td class="r">Bauer pro Reihe: zähle alle Reihen (nicht die Bauern auf den
-                    Linien), auf denen sich genau n Bauern mit den genannten
-                    Eigenschaften befinden.</td>
+      <td class="r">Pawns per rank: count all ranks (not the pawns on the
+                    ranks) on which exactly n pawns with the given properties
+                    stand.</td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>bothsides</expr></td>
-      <td class="r">Beide Flügel: das Resultat der Zählung ist das Minimum der
-                    Bauernzahl auf dem Damenflügel (a-d) und der Bauernzahl auf dem
-                    Königsflügel <nobr>(e-h).</nobr></td>
+      <td class="r">Both wings: the result of the count is the minimum of the
+                    number of pawns on the queenside (a-d) and the number of
+                    pawns on the kingside <nobr>(e-h).</nobr></td>
     </tr>
     <tr>
       <td class="l" valign="top"><expr>oneside</expr></td>
-      <td class="r">Ein Flügel: entweder wird Null gezählt, wenn kein Bauer vorhanden
-                    ist, bzw. wenn mindestens ein Bauer sowohl auf dem Dameflügel
-                    <nobr>(a-d)</nobr> als auch auf dem Königsflügel <nobr>(e-h)</nobr>
-                    vorhanden ist, ansonsten wird die Gesamtzahl der Bauern gezählt.</td>
+      <td class="r">One wing: zero is counted if there is no pawn, or if at
+                    least one pawn stands on the queenside <nobr>(a-d)</nobr>
+                    as well as on the kingside <nobr>(e-h)</nobr>; otherwise
+                    the total number of pawns is counted.</td>
     </tr>
   </table>
 </box>
 
 <p>
-Eine Zählung erfolgt immer am Schluß, nachdem aller Bauern mit den gewünschten
-Eigenschaften aufgefunden wurden. Damit dies klarer beim Lesen des Ausdrucks
-wird, dürfen Attribute für die Zählung nur am Ende einer Attributliste
-verwendet werden.
+The counting is always done at the end, after all pawns with the requested
+properties have been found. To make this clearer when reading the expression,
+counting attributes may only be used at the end of an attribute list.
 </p>
 
 <p>
-Die Attribute für die Zählweise haben keinen Einfluß auf die Auswahl der gezählten
-Bauern. Sobald beispielsweise <expr>islands</expr> in einer Verknüpfung verwendet wird,
-werden immer die Anzahl der Insel gezählt. Dazu Beispiele:
+The counting attributes do not influence the selection of the counted pawns.
+As soon as <expr>islands</expr> is used in a combination, for example, the
+number of islands is always counted. Examples:
 </p>
 
 <verb>
@@ -2057,8 +2017,8 @@ werden immer die Anzahl der Insel gezählt. Dazu Beispiele:
 </verb>
 
 <p>
-Nun wird die Anzahl aller Bauerntrios gezählt, nicht mehr die Anzahl der beteiligten
-Bauern.
+Now the number of pawn trios is counted, no longer the number of pawns
+involved.
 </p>
 
 <verb>
@@ -2066,12 +2026,12 @@ Bauern.
 </verb>
 
 <p>
-Die Anzahl der Bauernketten wird gezählt, nicht die Anzahl der beteiligten Bauern.
+The number of pawn chains is counted, not the number of pawns involved.
 </p>
 
 <p>
-Manche dieser Attribute können ein Zähler als Argument haben. Der Zähler muß den
-Wertebereich einhalten:
+Some of these attributes can take a counter as argument. The counter must lie
+within this range:
 </p>
 
 <box>
@@ -2104,35 +2064,33 @@ Wertebereich einhalten:
 </box>
 
 <p>
-Grundsätzlich können alle Attribute miteinander verknüpft werden,
-jedoch sind nicht alle Verknüpfungen sinnvoll. Es erfolgt eine Fehlermeldung,
-wenn sich in einer Verknüpfung Attribute widersprechen (wie z.B. bei
-<expr>chained-isolated</expr>, oder <expr>mirrored-unblocked</expr>).
+In principle all attributes can be combined with each other, but not all
+combinations make sense. An error is reported if attributes in a combination
+contradict each other (for example <expr>chained-isolated</expr>, or
+<expr>mirrored-unblocked</expr>).
 </p>
 
 <p>
-Die Attribute wirken als Filter, d.h. jedes Attribut filtert die Bauern mit
-der spezifizierten Eigenschaft, und das nachfolgende Attribut filtert dann
-die verbliebenen Bauern aus der vorhergehenden Zählung. Daraus resultiert,
-daß die Reihenfolge der verknüpften Attribute generell eine Rolle spielt,
-so sind die folgenden Beispiele nicht äquivalent:
+The attributes act as filters, i.e. each attribute filters the pawns with the
+specified property, and the following attribute then filters the pawns that
+remained from the preceding step. As a consequence the order of the combined
+attributes generally matters, so the following examples are not equivalent:
 </p>
 
 <verb><keyword>position:pawncount</keyword> single-behind &gt;0</verb>
 <verb><keyword>position:pawncount</keyword> behind-single &gt;0</verb>
 
 <p>
-Im ersten Fall können tatsächlich nur dann Bauern auf einer Linie gezählt
-werden, wenn es keinen weiteren der gleichen Farbe auf dieser Linie gibt,
-aber im zweiten Fall würde <expr>behind</expr> evt. nur Bauern zurücklassen
-(filtern), die dann ganz alleine auf der Linie sind (gegnerische Bauern
-werden nicht berücksichtigt), und diese werden dann alle als Einzelbauern
-gezählt. Diese Methodik mit der Filterung erlaubt mehr Einflußmöglichkeiten
-auf die Zählung als eine einfache Und-Verknüpfung.
+In the first case pawns on a file can only be counted if there is no other
+pawn of the same color on this file, but in the second case
+<expr>behind</expr> may leave (filter) only pawns which are then completely
+alone on the file (opposing pawns are not considered), and these are all
+counted as single pawns. This filtering approach allows more control over the
+counting than a simple conjunction.
 </p>
 
 <p>
-Weitere Beispiele:
+More examples:
 </p>
 
 <verb>
@@ -2140,8 +2098,8 @@ Weitere Beispiele:
 </verb>
 
 <p>
-Alle weißen Bauern sind blockiert, d.h. jedem weißen Bauern steht ein schwarzer
-Bauer (möglicherweise entfernt) gegenüber.
+All white pawns are blocked, i.e. every white pawn faces a black pawn
+(possibly at a distance).
 </p>
 
 <verb>
@@ -2149,8 +2107,8 @@ Bauer (möglicherweise entfernt) gegenüber.
 </verb>
 
 <p>
-Alle Bauern auf dem Damenflügel sind blockiert, d.h. jedem Bauern auf dem Damenflügel
-steht ein gegnerischer Bauer (möglicherweise entfernt) gegenüber.
+All pawns on the queenside are blocked, i.e. every pawn on the queenside faces
+an opposing pawn (possibly at a distance).
 </p>
 
 <verb>
@@ -2158,9 +2116,8 @@ steht ein gegnerischer Bauer (möglicherweise entfernt) gegenüber.
 </verb>
 
 <p>
-Mindestens der Hälfte der weißen Bauern auf dem Damenflügel steht ein schwarzer
-Bauer direkt gegenüber (dies kann niemals zutreffen, wenn es keine weißen Bauern
-auf dem Damenflügel gibt).
+At least half of the white pawns on the queenside directly face a black pawn
+(this can never be true if there are no white pawns on the queenside).
 </p>
 
 <verbatim>
@@ -2170,8 +2127,8 @@ auf dem Damenflügel gibt).
 </verbatim>
 
 <p>
-Einer der Parteien hat mindestens zwei Doppelbauern, wobei keiner
-der betroffenen Bauern in der gegnerischen Hälfte steht.
+One of the sides has at least two doubled pawns, none of the pawns involved
+standing in the opponent's half.
 </p>
 
 <verb>
@@ -2179,8 +2136,8 @@ der betroffenen Bauern in der gegnerischen Hälfte steht.
 </verb>
 
 <p>
-Findet isolierte Trippelbauern auf verbundenen Feldern, wie in folgender
-Stellung:
+Finds isolated tripled pawns on connected squares, as in the following
+position:
 </p>
 
 <div id="tooltip1" style="margin-top:-8px">
@@ -2189,7 +2146,7 @@ Stellung:
 </div>
 
 <p>
-Die Alternative
+The alternative
 </p>
 
 <verb>
@@ -2197,9 +2154,9 @@ Die Alternative
 </verb>
 
 <p>
-wäre hier nicht das gewünschte, denn in diesem Fall werden beispielsweise auch
-Trippelbauern gezählt, die nicht allesamt miteinander verbunden sind,
-beispielsweise zwei isolierte Doppelbauern auf einer Linie. Wird jedoch
+would not be what is wanted here, because in this case tripled pawns are
+counted as well which are not all connected with each other, for example two
+isolated doubled pawns on one file. If however
 </p>
 
 <verb>
@@ -2207,10 +2164,10 @@ beispielsweise zwei isolierte Doppelbauern auf einer Linie. Wird jedoch
 </verb>
 
 <p>
-verwendet, dann werden zwar wieder hintereinanderstehende isolierte Trippelbauern
-gefunden, aber keine Stellungen mit mehr als drei hintereinanderstehenden isolierten
-Bauern. Aber in diesem speziellen Beispiel ist die folgende alternative Formulierung
-äquivalent zu <expr>isolated-consecutive(3)</expr>:
+is used, consecutive isolated tripled pawns are found again, but no positions
+with more than three consecutive isolated pawns. In this particular example the
+following alternative formulation is equivalent to
+<expr>isolated-consecutive(3)</expr>:
 </p>
 
 <verb>
@@ -2218,8 +2175,8 @@ Bauern. Aber in diesem speziellen Beispiel ist die folgende alternative Formulie
 </verb>
 
 <p>
-Hier ist das Attribut <expr>triple</expr> redundant, macht aber die Sache einfacher
-lesbar.
+Here the attribute <expr>triple</expr> is redundant, but makes the expression
+easier to read.
 </p>
 
 <verb>
@@ -2227,9 +2184,9 @@ lesbar.
 </verb>
 
 <p>
-Einer der Parteien hat mindestens einen rückständigen Bauern, der keinen gegnerischen
-Bauern auf der gleichen Linie vor ihm hat, aber von einem gegnerischen Bauer auf einer
-benachbarten Linie in direkter Weise am Vorücken gehindert wird.
+One of the sides has at least one backward pawn which has no opposing pawn in
+front of it on the same file, but is directly prevented from advancing by an
+opposing pawn on an adjacent file.
 </p>
 
 <verb>
@@ -2237,9 +2194,9 @@ benachbarten Linie in direkter Weise am Vorücken gehindert wird.
 </verb>
 
 <p>
-Weiß hat hängende Bauern auf der vierten Reihe: ein Bauerduo (zwei Bauern nebeneinander
-auf einer Reihe), die sich auf halboffenen Linien befinden (d.h. sie sind nicht
-blockiert, aber auch keine Freibauern).
+White has hanging pawns on the fourth rank: a pawn duo (two pawns side by side
+on a rank) standing on half-open files (i.e. they are not blocked, but are not
+passed pawns either).
 </p>
 
 <verb>
@@ -2247,7 +2204,7 @@ blockiert, aber auch keine Freibauern).
 </verb>
 
 <p>
-Schwarz hat nicht mehr auf beiden Flügeln Bauern aufzuweisen.
+Black no longer has pawns on both wings.
 </p>
 
 <verb>
@@ -2255,46 +2212,43 @@ Schwarz hat nicht mehr auf beiden Flügeln Bauern aufzuweisen.
 </verb>
 
 <p>
-Schwarz hat alle seine Bauern entweder auf dem Damenflügel oder auf
-dem Königsflügel, aber nicht auf beiden Flügeln.
+Black has all pawns either on the queenside or on the kingside, but not on
+both wings.
 </p>
 
 <p>
-Siehe bei <a href="CQL-Examples.html#pawnending">CQL-Beispiele</a> für weiter Beispiele.
+See <a href="CQL-Examples.html#pawnending">CQL Examples</a> for more examples.
 </p>
 
 <p>
 See also:
 <cql>position:piececount</cql>,
-<cql>position:pawncountdifference</cql>,
-<cql>position:piececountdifference</cql>.
+<cql>position:pawncountdifference</cql>.
 </p>
 
 <h3 id="position:pawncountdifference">:pawncountdifference<extension/></h3>
 
 <p>
-<cql>:pawncountdifference</cql> filtert Positionen, wenn die Differenz
-der Zählung von Bauern mit den spezifizierten Eigenschaften oder Strukturen
-innerhalb der gegebenen Bereichsangabe liegt. Dieses Schlüsselwort kann
-ein oder zwei Figurenbezeichner, die nur Bauern enthalten dürfen, als Argumente
-erhalten, gefolgt von einer bindestrich-separarierten Aufzählung von Eigenschaften,
-und als letztes Argument wird eine
-<a href="CQL-Range-Specifiers.html">Bereichsangabe</a> erwartet. Ist nur ein
-Figurenbezeichner gegeben, dann wird die Differenz des Resultats der Zählung der
-weißen Figuren im Figurenbezeichner minus dem Resultat der Zählung der schwarzen
-Figuren im Figurenbezeichner ermittelt. Bei der Angabe von zwei Figurenbezeichnern
-wird die Differenz des Resultats der Zählung des ersten Figurenbezeichners minus
-dem Resultat der Zählung des zweiten Figurenbezeichners ermittelt. Diese Differenz
-muß innerhalb der Bereichsangabe liegen, damit eine Position gefiltert wird.
+<cql>:pawncountdifference</cql> matches positions if the difference of the
+counts of pawns with the specified properties or structures lies within the
+given range. This keyword takes one or two piece designators, which may only
+contain pawns, as arguments, followed by a hyphen-separated list of
+properties, and a <a href="CQL-Range-Specifiers.html">range specifier</a> as
+the last argument. If only one piece designator is given, the difference is
+the count of the white pieces in the piece designator minus the count of the
+black pieces in the piece designator. If two piece designators are given, the
+difference is the count of the first piece designator minus the count of the
+second piece designator. This difference must lie within the range for a
+position to match.
 </p>
 
 <p>
-Die unterstützen Bauerneigenschaften bzw. Bauernstruktureigenschaften sind
-die gleichen wie unter <cql>position:pawncount</cql>.
+The supported pawn properties and pawn structure properties are the same as
+for <cql>position:pawncount</cql>.
 </p>
 
 <p>
-Beispiele:
+Examples:
 </p>
 
 <verbatim>
@@ -2303,17 +2257,15 @@ Beispiele:
 </verbatim>
 
 <p>
-Weiß hat mehr Freibauern, die in der gegnerischen Hälfte stehen, als Schwarz. Es
-werden hier jedoch für jede Farbe nur ein Freibauer pro Linie gezählt (in diesem
-speziellen Fall könnte statt <expr>files</expr> auch <expr>forefront</expr>
-verwendet werden).
+White has more passed pawns standing in the opponent's half than Black. Only
+one passed pawn per file is counted for each color, though (in this particular
+case <expr>forefront</expr> could be used instead of <expr>files</expr>).
 </p>
 
 <p>
 See also:
 <cql>position:pawncount</cql>,
-<cql>position:piececount</cql>,
-<cql>position:piececountdifference</cql>.
+<cql>position:piececount</cql>.
 </p>
 
 <h3 id="position:piececount">:piececount</h3>
@@ -2473,7 +2425,7 @@ least 9 pawns down in material for at least 12 moves, and finally wins.
 </p>
 
 <p>
-See also: <cql>position:powerdifference*</cql>.
+See also: <cql>position:powerdifference</cql>.
 </p>
 
 <h3 id="position:ray">:ray</h3>
@@ -2670,17 +2622,17 @@ capture is <expr>.e4</expr>.
   <tr><td>&#x2022;</td><td><a href="#position:takeslastpiece">:takeslastpiece</a></td></tr>
 </table>
 
-<h3 id="position:captureforced">:captureforced<extension/>&emsp;<n>(Schlagen ist erzwungen)</n></h3>
+<h3 id="position:captureforced">:captureforced<extension/></h3>
 
 <p>
-Der nächste Zug ist verpflichtet eine Figur zu schlagen. Dieses Schlüsselwort
-hat nur in der Schachform %::mc::VariantName(Antichess)% eine Bedeutung und wird in
-anderen Schachformen niemals erfüllt.
+The next move is obliged to capture a piece. This keyword is only meaningful
+in the chess variant %::mc::VariantName(Antichess)% and never matches in
+other variants.
 </p>
 
 <p>
-Dieses Schlüsselwort kann auch in negierter Form &ndash; mit einem vorangestellten
-Ausrufungszeichen &ndash; verwendet werden. Beispiel:
+This keyword can also be used in negated form &ndash; with a leading
+exclamation mark. Example:
 </p>
 
 <verb>
@@ -2688,33 +2640,33 @@ Ausrufungszeichen &ndash; verwendet werden. Beispiel:
 </verb>
 
 <p>
-Der nächste Zug ist nicht verpflichtet eine Figur zu schlagen, dies
-heißt das in dieser Stellung auch keine Figur geschlagen werden kann.
-Dies gilt jedoch nur für die Schachform %::mc::VariantName(Antichess)%,
-in allen anderen Schachformen wird diese Bedingung immer erfüllt.
+The next move is not obliged to capture a piece, which means that no piece
+can be captured in this position. This applies only to the variant
+%::mc::VariantName(Antichess)%; in all other variants this condition always
+matches.
 </p>
 
 <p>
-Siehe auch: <cql>position:mustcapture</cql>.
+See also: <cql>position:mustcapture</cql>.
 </p>
 
-<h3 id="position:forced">:forced<extension/>&emsp;<n>(Forciert)</n></h3>
+<h3 id="position:forced">:forced<extension/></h3>
 
 <p>
-Der nächste Zug ist erzwungen, kein anderer Zug ist möglich.
+The next move is forced, no other move is possible.
 </p>
 
 <p>
-Dieses Schlüsselwort kann auch in negierter Form &ndash; mit einem vorangestellten
-Ausrufungszeichen &ndash; verwendet werden. Beispiel:
+This keyword can also be used in negated form &ndash; with a leading
+exclamation mark. Example:
 </p>
 
 <verb>(position <keyword>!position:forced</keyword>)
 </verb>
 
 <p>
-Der nächste Zug ist nicht erzwungen, es gibt auch andere Züge (auch wenn sie nicht
-gut sein sollten).
+The next move is not forced, there are other moves as well (even if they
+might not be good).
 </p>
 
 <h3 id="position:enpassant">:enpassant</h3>
@@ -2826,24 +2778,23 @@ Examples:
 </verb>
 
 <p>
-See also: <cql>position:castling</cql>, <cql>position:nocastling</cql>.
+See also: <cql>position:castling</cql>.
 </p>
 
-<h3 id="position:ischeck">:ischeck<extension/>&emsp;<n>(Schachgebot?)</n></h3>
+<h3 id="position:ischeck">:ischeck<extension/></h3>
 
 <p>
-Filtert eine Position, wenn der nächste Zug ein Schachgebot ist. Ist als Argument
-eine <a href="CQL-Range-Specifiers.html">Bereichsangabe</a> vorhanden, dann wird
-eine Position gefiltert, wenn der nächste Zug ein Schachgebot ist, und die Anzahl
-der Schachgebote, die die Seite am Zug dem Gegner bot, einschließlich des
-nächsten Zugs, innerhalb dieser Bereichsangabe liegt. Die untere Schranke dieser
-Bereichsangabe kann nicht kleiner als 1 sein.
+Matches a position if the next move gives check. If a
+<a href="CQL-Range-Specifiers.html">range specifier</a> is given as argument,
+a position matches if the next move gives check and the number of checks the
+side to move has given the opponent, including the next move, lies within this
+range. The lower bound of this range cannot be less than 1.
 </p>
 
 <note>
-<cql>:ischeck</cql> mit nachfolgender Bereichsangabe ist in erster Linie nützlich
-in der Schachform %::mc::VariantName(ThreeCheck)%. Das nachfolgende Beispiel gilt
-für diese Schachform.
+<cql>:ischeck</cql> followed by a range specifier is mainly useful in the
+chess variant %::mc::VariantName(ThreeCheck)%. The following example applies
+to this variant.
 </note>
 
 <verb>
@@ -2851,8 +2802,8 @@ für diese Schachform.
 </verb>
 
 <p>
-Die Seite am Zug bietet nun zum dritten Mal in der Partie dem Gegner
-Schach. Dies kann nur eine Endstellung sein (in %::mc::VariantName(ThreeCheck)%).
+The side to move now gives check to the opponent for the third time in the
+game. This can only be a final position (in %::mc::VariantName(ThreeCheck)%).
 </p>
 
 <verb>
@@ -2862,12 +2813,12 @@ Schach. Dies kann nur eine Endstellung sein (in %::mc::VariantName(ThreeCheck)%)
 </verb>
 
 <p>
-Das einzige Schachgebot in der Partie überhaupt.
+The only check in the whole game.
 </p>
 
 <p>
-Dieses Schlüsselwort kann auch in negierter Form &ndash; mit einem vorangestellten
-Ausrufungszeichen &ndash; verwendet werden. Beispiel:
+This keyword can also be used in negated form &ndash; with a leading
+exclamation mark. Example:
 </p>
 
 <verb>
@@ -2875,22 +2826,22 @@ Ausrufungszeichen &ndash; verwendet werden. Beispiel:
 </verb>
 
 <p>
-Der nächste Zug ist kein Schachgebot.
+The next move does not give check.
 </p>
 
 <p>
-Siehe auch: <cql>position:checkcount</cql>,
+See also: <cql>position:checkcount</cql>.
 </p>
 
-<h3 id="position:iscontactcheck">:iscontactcheck<extension/>&emsp;<n>(Kontaktschachgebot?)</n></h3>
+<h3 id="position:iscontactcheck">:iscontactcheck<extension/></h3>
 
 <p>
-Der nächste Zug ist ein Kontaktschachgebot.
+The next move gives a contact check.
 </p>
 
 <p>
-Dieses Schlüsselwort kann auch in negierter Form &ndash; mit einem vorangestellten
-Ausrufungszeichen &ndash; verwendet werden. Beispiel:
+This keyword can also be used in negated form &ndash; with a leading
+exclamation mark. Example:
 </p>
 
 <verb>
@@ -2898,23 +2849,22 @@ Ausrufungszeichen &ndash; verwendet werden. Beispiel:
 </verb>
 
 <p>
-Der nächste Zug ist kein Kontaktschachgebot (aber trotzdem möglicherweise
-ein Schachgebot).
+The next move does not give a contact check (but possibly still a check).
 </p>
 
 <p>
-Siehe auch: <cql>position:contactcheck</cql>,
+See also: <cql>position:contactcheck</cql>.
 </p>
 
-<h3 id="position:isdoublecheck">:isdoublecheck<extension/>&emsp;<n>(Doppelschachgebot?)</n></h3>
+<h3 id="position:isdoublecheck">:isdoublecheck<extension/></h3>
 
 <p>
-Der nächste Zug ist ein Doppelschachgebot.
+The next move gives a double check.
 </p>
 
 <p>
-Dieses Schlüsselwort kann auch in negierter Form &ndash; mit einem vorangestellten
-Ausrufungszeichen &ndash; verwendet werden. Beispiel:
+This keyword can also be used in negated form &ndash; with a leading
+exclamation mark. Example:
 </p>
 
 <verb>
@@ -2922,24 +2872,23 @@ Ausrufungszeichen &ndash; verwendet werden. Beispiel:
 </verb>
 
 <p>
-Der nächste Zug ist kein Doppelschachgebot (aber trotzdem möglicherweise
-ein Schachgebot).
+The next move does not give a double check (but possibly still a check).
 </p>
 
 <p>
-Siehe auch: <cql>position:doublecheck</cql>,
+See also: <cql>position:doublecheck</cql>.
 </p>
 
-<h3 id="position:isillegal">:isillegal<extension/>&emsp;<n>(Regelwidrig?)</n></h3>
+<h3 id="position:isillegal">:isillegal<extension/></h3>
 
 <p>
-Der nächste Zug ist ein regelwidriger Zug, beispielsweise eine Rochade, obwohl der
-König im Schach steht.
+The next move is an illegal move, for example castling although the king is
+in check.
 </p>
 
 <p>
-Dieses Schlüsselwort kann auch in negierter Form &ndash; mit einem vorangestellten
-Ausrufungszeichen &ndash; verwendet werden. Beispiel:
+This keyword can also be used in negated form &ndash; with a leading
+exclamation mark. Example:
 </p>
 
 <verb>
@@ -2947,20 +2896,20 @@ Ausrufungszeichen &ndash; verwendet werden. Beispiel:
 </verb>
 
 <p>
-Der nächste ZUg ist kein regelwidriger Zug.
+The next move is not an illegal move.
 </p>
 
-<h3 id="position:isinvalid">:isinvalid<extension/>&emsp;<n>(Unerlaubt?)</n></h3>
+<h3 id="position:isinvalid">:isinvalid<extension/></h3>
 
 <p>
-Der nächste Zug ist ein unerlaubter Zug, beispielsweise ein Läuferzug, der auf einem
-schwarzen Feld beginnt, aber auf einem weißen Feld endet (dies unterstützt den
-Kinderschachmodus).
+The next move is an invalid move, for example a bishop move which starts on a
+dark square but ends on a light square (this supports the children's chess
+mode).
 </p>
 
 <p>
-Dieses Schlüsselwort kann auch in negierter Form &ndash; mit einem vorangestellten
-Ausrufungszeichen &ndash; verwendet werden. Beispiel:
+This keyword can also be used in negated form &ndash; with a leading
+exclamation mark. Example:
 </p>
 
 <verb>
@@ -2968,18 +2917,18 @@ Ausrufungszeichen &ndash; verwendet werden. Beispiel:
 </verb>
 
 <p>
-Der nächste ZUg ist kein unerlaubter Zug.
+The next move is not an invalid move.
 </p>
 
-<h3 id="position:ismate">:ismate<extension/>&emsp;<n>(Mattgebot?)</n></h3>
+<h3 id="position:ismate">:ismate<extension/></h3>
 
 <p>
-Der nächste Zug ist ein Mattgebot.
+The next move gives mate.
 </p>
 
 <p>
-Dieses Schlüsselwort kann auch in negierter Form &ndash; mit einem vorangestellten
-Ausrufungszeichen &ndash; verwendet werden. Beispiel:
+This keyword can also be used in negated form &ndash; with a leading
+exclamation mark. Example:
 </p>
 
 <verb>
@@ -2987,17 +2936,17 @@ Ausrufungszeichen &ndash; verwendet werden. Beispiel:
 </verb>
 
 <p>
-Der nächste Zug ist kein Mattgebot.
+The next move does not give mate.
 </p>
 
 <p>
-Siehe auch: <cql>position:mate</cql>,
+See also: <cql>position:mate</cql>.
 </p>
 
-<h3 id="position:isnull">:isnull<extension/>&emsp;<n>(Nullzug?)</n></h3>
+<h3 id="position:isnull">:isnull<extension/></h3>
 
 <p>
-Der nächste Zug ist ein Nullzug.
+The next move is a null move.
 </p>
 
 <verb>
@@ -3005,12 +2954,12 @@ Der nächste Zug ist ein Nullzug.
 </verb>
 
 <p>
-Suche nach Partien die einen Nullzug enthalten.
+Search for games containing a null move.
 </p>
 
 <p>
-Dieses Schlüsselwort kann auch in negierter Form &ndash; mit einem vorangestellten
-Ausrufungszeichen &ndash; verwendet werden. Beispiel:
+This keyword can also be used in negated form &ndash; with a leading
+exclamation mark. Example:
 </p>
 
 <verb>
@@ -3018,18 +2967,18 @@ Ausrufungszeichen &ndash; verwendet werden. Beispiel:
 </verb>
 
 <p>
-Filtere alle Positionen, in denen kein Nullzug erfolgt.
+Matches all positions in which no null move is played.
 </p>
 
-<h3 id="position:isstalemate">:isstalemate&emsp;<n>(Pattgebot?)</n></h3>
+<h3 id="position:isstalemate">:isstalemate</h3>
 
 <p>
-Der nächste Zug ist ein Pattgebot.
+The next move gives stalemate.
 </p>
 
 <p>
-Dieses Schlüsselwort kann auch in negierter Form &ndash; mit einem vorangestellten
-Ausrufungszeichen &ndash; verwendet werden. Beispiel:
+This keyword can also be used in negated form &ndash; with a leading
+exclamation mark. Example:
 </p>
 
 <verb>
@@ -3037,11 +2986,11 @@ Ausrufungszeichen &ndash; verwendet werden. Beispiel:
 </verb>
 
 <p>
-Der nächste Zug ist kein Pattgebot.
+The next move does not give stalemate.
 </p>
 
 <p>
-Siehe auch: <cql>position:stalemate</cql>,
+See also: <cql>position:stalemate</cql>.
 </p>
 
 <h3 id="position:movefrom">:movefrom</h3>
@@ -3101,7 +3050,7 @@ will not match.
 
 <p>
 See also: <cql>position:line</cql>, <cql>position:moveto</cql>,
-<cql>position:null</cql>, <cql>position:promote</cql>.
+<cql>position:isnull</cql>, <cql>position:promote</cql>.
 </p>
 
 <h3 id="position:movenumber">:movenumber</h3>
@@ -3263,7 +3212,7 @@ A pawn on e5 will be captured en passant.
 
 <p>
 See also: <cql>position:line</cql>, <cql>position:movefrom</cql>,
-<cql>position:null</cql>, <cql>position:promote</cql>.
+<cql>position:isnull</cql>, <cql>position:promote</cql>.
 </p>
 
 <h3 id="position:noenpassant">:noenpassant</h3>
@@ -3324,20 +3273,20 @@ piecetype designator is empty).
 
 <p>
 See also: <cql>position:line</cql>, <cql>position:movefrom</cql>,
-<cql>position:moveto</cql>, <cql>position:null</cql>.
+<cql>position:moveto</cql>, <cql>position:isnull</cql>.
 </p>
 
-<h3 id="position:takeslastpiece">:takeslastpiece<extension/>&emsp;<n>(Schlägt die letzte Figur)</n></h3>
+<h3 id="position:takeslastpiece">:takeslastpiece<extension/></h3>
 
 <p>
-Dieses Schlüsselwort hat nur in der Schachform %::mc::VariantName(Antichess)% eine Bedeutung,
-und kann in anderen Schachformen niemals erfüllt werden. Es wird erfüllt, wenn im nächsten
-Zug die letzte gegnerische Figur geschlagen wird.
+This keyword is only meaningful in the chess variant
+%::mc::VariantName(Antichess)%, and can never match in other variants. It
+matches if the last opposing piece is captured with the next move.
 </p>
 
 <p>
-Dieses Schlüsselwort kann auch in negierter Form &ndash; mit einem vorangestellten
-Ausrufungszeichen &ndash; verwendet werden. Beispiel:
+This keyword can also be used in negated form &ndash; with a leading
+exclamation mark. Example:
 </p>
 
 <verb>
@@ -3345,13 +3294,13 @@ Ausrufungszeichen &ndash; verwendet werden. Beispiel:
 </verb>
 
 <p>
-In der Schachformen %::mc::VariantName(Antichess)% wird es erfüllt, wenn im nächsten
-Zug nicht die letzte gegnerische Figur geschlagen wird. In anderen Schachformen
-wird diese Bedingung immer erfüllt.
+In the variant %::mc::VariantName(Antichess)% it matches if the next move does
+not capture the last opposing piece. In other variants this condition always
+matches.
 </p>
 
 <p>
-Siehe auch: <cql>position:losing</cql>,
+See also: <cql>position:losing</cql>.
 </p>
 
 <!-- ############################################################################## -->
@@ -3362,7 +3311,6 @@ Siehe auch: <cql>position:losing</cql>,
   <tr><td>&#x2022;</td><td><a href="#position:gappedsequence">:gappedsequence</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:line">:line</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:line_">:line*</a></td></tr>
-  <tr><td>&#x2022;</td><td><a href="#position:match">:match</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:matchconsecutive">:matchconsecutive</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:sequence">:sequence</a></td></tr>
 </table>
@@ -3547,79 +3495,77 @@ following query has to be used:
 See also: <cql>position:fen</cql>, <cql>position:sequence</cql>.
 </p>
 
-<h3 id="position:line_">:line*<extension/>&emsp;<n>(Transpositionsinvariante Zugfolge)</n></h3>
+<h3 id="position:line_">:line*<extension/></h3>
 
 <p>
-Diese Version von <cql>position:line</cql> prüft Zugsequenzen
-transpositionsinvariant, und die Suche beginnt deshalb immer mit dem ersten
-Zug in der vorliegenden Grundstellung. Es können optional Zugnummern verwendet
-werden, sie sind jedoch hier nicht erforderlich.  Eine transpositionsinvariante
-Suche ist jedoch nur möglich wenn alle Züge eindeutig bestimmt sind (eindeutiges
-Herkunftsfeld, eindeutiges Zielfeld, eindeutige Figuren, eindeutige
-Bauernumwandlung). Dies ist erforderlich damit beispielsweise auch
-Schach-960-Positionen korrekt geprüft werden. Weiterhin wird bei der
-transpositionsinvarianten Suche ein mögliches en-passant-Recht ignoriert.
-Transformierende Schlüsselwörter (<cql>position:flip</cql>,
-<cql>position:flipcolor</cql>, &hellip;) sind in Verbindung mit
-Transpositionsinvarianz nicht erlaubt.
+This version of <cql>position:line</cql> checks move sequences independently
+of transpositions, and therefore the search always starts with the first move
+in the given start position. Move numbers may optionally be used, but are not
+required here. A transposition-invariant search is only possible if all moves
+are uniquely determined (unique origin square, unique destination square,
+unique pieces, unique promotion). This is required so that, for example,
+Chess 960 positions are checked correctly as well. Furthermore a possible
+en passant right is ignored in a transposition-invariant search.
+Transforming keywords (<cql>position:flip</cql>,
+<cql>position:flipcolor</cql>, &hellip;) are not allowed in combination with
+transposition invariance.
 </p>
 
 <p>
-Auch sind bei einer transpositionsinvarianten Suche die Angaben von Schach,
-Doppelschach und Kontaktschach nicht erlaubt, außer im letzten Halbzug.
-Solche Angaben im letzten Zug schränken im allgemeinen die möglichen
-Transpositionen ein.
+In a transposition-invariant search check, double check and contact check
+designations are not allowed either, except in the last half move. Such
+designations in the last move generally restrict the possible transpositions.
 </p>
 
 <p>
-Potentielle Zugfolgen wie bei <cql>:line</cql> sind hier nicht erlaubt.
+Potential move sequences as with <cql>:line</cql> are not allowed here.
 </p>
 
 <p>
-Beispiele:
+Examples:
 </p>
 
 <box>
   <dl>
     <dt><expr>(e2-e4 d7-d5)</expr></dt>
     <dd>
-      Dies ist eine fehlerhafter Ausdruck, die Figuren sind nicht eindeutig
-      bestimmt.
+      This is an erroneous expression, the pieces are not uniquely
+      determined.
     </dd>
     <dt style="margin-top:10px"><expr>(&P;e2-e4 &P;d7-d5)</expr></dt>
     <dd>
-      Dies ist eine korrekter Ausdruck (die Figurenfarbe wird durch die
-      Halbzugposition eindeutig bestimmt).
+      This is a correct expression (the piece color is uniquely determined
+      by the position of the half move).
     </dd>
     <dt style="margin-top:10px"><expr>(&P;e2-e4 &p;d7-d5)</expr></dt>
     <dd>
-      Ebenfalls ein korrekter Ausdruck.
+      Also a correct expression.
     </dd>
     <dt style="margin-top:10px"><expr>(&P;e2-e4 &p;d7-d5 &P;e4xd5)</expr></dt>
     <dd>
-      Inkorrekt, denn die geschlagene Figur ist nicht eindeutig.
+      Incorrect, because the captured piece is not unique.
     </dd>
     <dt style="margin-top:10px"><expr>(&P;e2-e4 &p;d7-d5 &P;e4x&P;d5)</expr></dt>
     <dd>
-      Korrekt, alles ist eindeutig bestimmt.
+      Correct, everything is uniquely determined.
     </dd>
     <dt style="margin-top:10px"><expr>(&P;e2-e?)</expr></dt>
     <dd>
-      Inkorrekt, denn das Zielfeld ist nicht eindeutig.
+      Incorrect, because the destination square is not unique.
     </dd>
     <dt style="margin-top:10px"><expr>(&P;e2-e4 &P;f7-f6 &Q;d1-h5+ &P;g7-g6)</expr></dt>
     <dd>
-      Inkorrekt, denn ein Schachgebot darf hier nicht notiert werden.
+      Incorrect, because a check must not be designated here.
     </dd>
     <dt style="margin-top:10px"><expr>(&P;e2-e4 &P;f7-f6 &Q;d1-h5+)</expr></dt>
     <dd>
-      Korrekt, ein Schachgebot im letzten Halbzug ist zulässig,
+      Correct, a check in the last half move is permitted.
     </dd>
   </dl>
 </box>
 
 <p>
-Weitere Beispiele:
+More examples:
 </p>
 
 <verbatim>
@@ -3627,9 +3573,9 @@ Weitere Beispiele:
 </verbatim>
 
 <p>
-Filtere alle Stellungen die mit Französisch beginnen, inklusive Zugumstellungen
-wie 1.d4 d5 2.e4 e6. Dies ist äquivalent zur folgenden
-Abfrage:
+Matches all positions which start with the French Defence, including
+transpositions like 1.d4 d5 2.e4 e6. This is equivalent to the following
+query:
 </p>
 
 <verbatim>
@@ -3638,8 +3584,7 @@ Abfrage:
 </verbatim>
 
 <p>
-Wird die exakte Eröffnungszugfolge 1.e4 e6 2.d4 d5 gesucht,
-so geschieht dies mit:
+To search for the exact opening sequence 1.e4 e6 2.d4 d5, use:
 </p>
 
 <verbatim>
@@ -3647,42 +3592,21 @@ so geschieht dies mit:
 </verbatim>
 
 <p>
-Siehe auch:
+See also:
 <cql>position:fen</cql>,
-<cql>position:line</cql>,
+<cql>position:line</cql>.
 </p>
 
-<h3 id="position:match">:match<extension/>&emsp;<n>(Suchfolge)</n></h3>
+<h3 id="position:matchconsecutive">:matchconsecutive<extension/></h3>
 
 <p>
-Dies entspricht genau dem Verhalten der Suchliste <expr>(match</expr>
-<expr>...)</expr>, nur daß hier ausnahmslos Positionslisten als Argumente
-erwartet werden. Somit wird dieses Schlüsselwort normalerweise nicht
-benötigt, es kann jedoch von Nutzen sein, wenn es als Argument für eines der
-logischen Schlüsselwörter dient. Ein formales Beispiel:
-</p>
-
-<verbatim>
-(match
-  (position
-    <cql>position:and</cql> (
-      (position ...)
-      (position <cql>position:match</cql> (
-        (position ...)
-        (position ...)
-        ...
-        (position ...))))))
-</verbatim>
-
-<h3 id="position:matchconsecutive">:matchconsecutive<extension/>&emsp;<n>(Sukzessive Suchfolge)</n></h3>
-
-<p>
-Diese Variante der Suchfolge filtert genau dann eine Partie, wenn alle Positionen
-dieser Suchfolge nacheinander aufgefunden werden, jedoch unabhängig von der Reihenfolge.
+This variant of the match sequence matches a game if and only if all positions
+of this sequence are found one after the other, but independently of their
+order.
 </p>
 
 <p>
-Beispiel:
+Example:
 </p>
 
 <verbatim>
@@ -3696,8 +3620,8 @@ Beispiel:
 </verbatim>
 
 <p>
-Filtert alle Partien, in denen nacheinander eine der Parteien eine
-Bauernumwandlung in zwei verschiedene Leichtfiguren ausführt.
+Matches all games in which one of the sides promotes a pawn to two different
+minor pieces in succession.
 </p>
 
 <h3 id="position:sequence">:sequence</h3>
@@ -3800,10 +3724,7 @@ them. these are:
   <tr><td>&#x2022;</td><td><a href="#position:elo">:elo</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:whiteelo">:whiteelo</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:blackelo">:blackelo</a></td></tr>
-  <tr><td>&#x2022;</td><td><a href="#position:ischess960">:ischess960</a></td></tr>
-  <tr><td>&#x2022;</td><td><a href="#position:isshufflechess">:isshufflechess</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:result">:result</a></td></tr>
-  <tr><td>&#x2022;</td><td><a href="#position:startposition">:startposition</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:variant">:variant</a></td></tr>
 </table>
 
@@ -3823,8 +3744,8 @@ In this case all games will match whose black player does not have an ELO rating
 </p>
 
 <p>
-See also: <cql>position:whiteelo</cql>, <cql>position:blackrating</cql>,
-<cql>position:whiterating</cql>.
+See also: <cql>position:whiteelo</cql>, <cql>match:blackrating</cql>,
+<cql>match:whiterating</cql>.
 </p>
 
 <h3 id="position:elo">:elo</h3>
@@ -3834,28 +3755,6 @@ This keyword is supported only due to compatibility reasons with the CQL standar
 It is recommended to use instead the identically named keyword
 <cql>match:elo</cql> in the match list. For a description also see
 <cql>match:elo</cql>.
-</p>
-
-<h3 id="match:ischess960">:ischess960<extension/></h3>
-
-<p>
-Matches all games starting with a Chess960 Position. This includes the standard start
-position 518.
-</p>
-
-<p>
-See also: <cql>match:ischess960</cql>, <cql>position:isshufflechess</cql>.
-</p>
-
-<h3 id="match:isshufflechess">:isshufflechess<extension/></h3>
-
-<p>
-Matches all games starting with a Shuffle Chess Position. This includes all Chess960
-positions.
-</p>
-
-<p>
-See also: <cql>match:isshufflechess</cql>, <cql>position:ischess960</cql>.
 </p>
 
 <h3 id="position:result">:result</h3>
@@ -3890,18 +3789,6 @@ Searches for games in which a 2300 player or below defeated a 2600 player
 or above.
 </p>
 
-<h3 id="match:startposition">:startposition<extension/></h3>
-
-<p>
-This will take a comma-separated list of start positions. A start
-position is either a position number, or a FICS variant identifier.
-For a detailed description see <cql>match:startposition</cql>.
-</p>
-
-<p>
-See also: <cql>position:ischess960</cql>, <cql>position:isshufflechess</cql>.
-</p>
-
 <h3 id="position:variant">:variant</h3>
 
 <p>
@@ -3926,8 +3813,8 @@ In this case all games will match whose white player does not have an ELO rating
 </p>
 
 <p>
-See also: <cql>position:blackelo</cql>, <cql>position:blackrating</cql>,
-<cql>position:whiterating</cql>.
+See also: <cql>position:blackelo</cql>, <cql>match:blackrating</cql>,
+<cql>match:whiterating</cql>.
 </p>
 
 <!-- ############################################################################## -->
@@ -4109,17 +3996,17 @@ square. Were the <cql>:pretransformmatchcount</cql> replaced by
 at least 12 captures occurred anywhere on board.
 </p>
 
-<h3 id="position:pretransformrepetitioncount">:pretransformrepetitioncount<extension/>&emsp;<n>(Prä-Transformation-Wiederholungszähler)</n></h3>
+<h3 id="position:pretransformrepetitioncount">:pretransformrepetitioncount<extension/></h3>
 
 <p>
-Dieses Schlüsselwort hat die gleiche Syntax wie <cql>position:repetitioncount</cql>,
-und ist so zu verstehen wie das ähnliche Schlüsselwort
-<cql>position:pretransformmatchcount</cql>, nur daß <cql>:repetitioncount</cql>
-aufeinanderfolgende Positionsmerkmale zählt.
+This keyword has the same syntax as <cql>position:repetitioncount</cql>, and is
+to be understood like the similar keyword
+<cql>position:pretransformmatchcount</cql>, except that
+<cql>:repetitioncount</cql> counts consecutive position features.
 </p>
 
 <p>
-Beispiel:
+Example:
 </p>
 
 <verbatim>
@@ -4130,20 +4017,20 @@ Beispiel:
 </verbatim>
 
 <p>
-Dies würde jede Partie finden in der mindestens sechs Figuren aufeinanderfolgend
-auf dem gleichen Feld geschlagen wurden.
+This would find any game in which at least six pieces were captured
+consecutively on the same square.
 </p>
 
-<h3 id="position:repetitioncount">:repetitioncount<extension/>&emsp;<n>(Wiederholungszähler)</n></h3>
+<h3 id="position:repetitioncount">:repetitioncount<extension/></h3>
 
 <p>
-Filtert eine Position, wenn sich die Positionsmerkmale aufeinanderfolgend wiederholen,
-wobei die Anzahl der Wiederholungen durch eine
-<a href="CQL-Range-Specifiers.html">Bereichsangabe</a> spezifiziert wird.
+Matches a position if the position features repeat consecutively, where the
+number of repetitions is specified by a
+<a href="CQL-Range-Specifiers.html">range specifier</a>.
 </p>
 
 <p>
-Beispiele:
+Examples:
 </p>
 
 <verb>
@@ -4151,7 +4038,7 @@ Beispiele:
 </verb>
 
 <p>
-Filtert jede Position, in der aufeinanderfolgend mindestens zehn Figuren geschlagen werden.
+Matches any position in which at least ten pieces are captured consecutively.
 </p>
 
 <verb>
@@ -4159,8 +4046,8 @@ Filtert jede Position, in der aufeinanderfolgend mindestens zehn Figuren geschla
 </verb>
 
 <p>
-Filtert jede Partie, in der niemals eine Figur geschlagen wird. Jedoch ist es günstiger,
-dies so zu formulieren:
+Matches any game in which no piece is ever captured. It is cheaper, however,
+to formulate this as:
 </p>
 
 <verb>
@@ -4188,47 +4075,46 @@ quite faster, although fairly time consuming.
   <tr><td>&#x2022;</td><td><a href="#position:moveevaluation">:moveevaluation</a></td></tr>
 </table>
 
-<h3 id="position:endgameevaluation">:endgameevaluation<extension/>&emsp;<n>(Endspielbewertung)</n></h3>
+<h3 id="position:endgameevaluation">:endgameevaluation<extension/></h3>
 
 <p>
-Dieses Schlüsselwort bewertet die aktuelle Endspielposition mit Hilfe von
-Endspieltabellen (Tablebases). Dieses Schlüsselwort kann nur dann erfüllt
-werden, wenn die entsprechenden Endspieltabellen lokal vorliegen (es erfolgt
-keine Online-Abfrage).
+This keyword evaluates the current endgame position with the help of endgame
+tablebases. This keyword can only match if the corresponding tablebases are
+available locally (there is no online query).
 </p>
 
 <p>
-Als erstes Argument wird spezifiziert, welches Ergebnis laut Endspieltabellen
-bei bestem Spiel erzielt wird:
+The first argument specifies which result is achieved with best play according
+to the tablebases:
 </p>
 
 <box>
   <table>
     <tr>
-      <td class="l"><expr>remis</expr></td><td class="r">Das Endspiel ist remis.</td>
+      <td class="l"><expr>remis</expr></td><td class="r">The endgame is a draw.</td>
     </tr>
     <tr>
-      <td class="l"><expr>mate</expr></td><td class="r">Die Seite am Zug kann gewinnen.</td>
+      <td class="l"><expr>mate</expr></td><td class="r">The side to move can win.</td>
     </tr>
     <tr>
-      <td class="l"><expr>*mate</expr></td><td class="r">Einer der Parteien kann gewinnen.</td>
+      <td class="l"><expr>*mate</expr></td><td class="r">One of the sides can win.</td>
     </tr>
     <tr>
-      <td class="l"><expr>+mate</expr></td><td class="r">Weiß kann gewinnen.</td>
+      <td class="l"><expr>+mate</expr></td><td class="r">White can win.</td>
     </tr>
     <tr>
-      <td class="l"><expr>-mate</expr></td><td class="r">Schwarz kann gewinnen.</td>
+      <td class="l"><expr>-mate</expr></td><td class="r">Black can win.</td>
     </tr>
   </table>
 </box>
 
 <p>
-Das optionale zweite Argument gibt an, wieviele Halbzüge minimal und maximal
-bei beidseitig bestem Spiel erforderlich sind, um Matt zu setzen.
+The optional second argument specifies the minimum and maximum number of half
+moves required to mate with best play by both sides.
 </p>
 
 <p>
-Beispiele:
+Examples:
 </p>
 
 <verbatim>
@@ -4240,8 +4126,9 @@ Beispiele:
 </verbatim>
 
 <p>
-Filtert alle Positionen mit einem Endspiel <expr>&K;+&P;+&P;</expr> gegen
-<expr>&K;+&P;+&P;</expr>, in dem einer der Parteien laut Endspieltabelle gewinnen kann.
+Matches all positions with an endgame <expr>&K;+&P;+&P;</expr> versus
+<expr>&K;+&P;+&P;</expr> in which one of the sides can win according to the
+tablebase.
 </p>
 
 <verbatim>
@@ -4253,18 +4140,18 @@ Filtert alle Positionen mit einem Endspiel <expr>&K;+&P;+&P;</expr> gegen
 </verbatim>
 
 <p>
-Filtert alle Positionen mit einem Endspiel <expr>&K;+&P;+&P;</expr> gegen
-<expr>&K;+&P;+&P;</expr>, in dem die Seite am Zug laut Endspieltabelle gewinnen
-kann, aber dafür bei beidseitig bestem Spiel mindestens 40 Halbzüge zum Matt
-benötigt.
+Matches all positions with an endgame <expr>&K;+&P;+&P;</expr> versus
+<expr>&K;+&P;+&P;</expr> in which the side to move can win according to the
+tablebase, but needs at least 40 half moves to mate with best play by both
+sides.
 </p>
 
-<h3 id="position:endgameevaluation_">:endgameevaluation*<extension/>&emsp;<n>(Endspielbewertung)</n></h3>
+<h3 id="position:endgameevaluation_">:endgameevaluation*<extension/></h3>
 
 <p>
-Diese Version von <cql>position:endgameevaluation</cql> untersucht nur die Positionen,
-in denen die spezifizierte Figurenkonstellation zum ersten Mal in der Partie erfüllt wird.
-Somit ist diese Version unter Umständen erheblich schneller in der Suche.
+This version of <cql>position:endgameevaluation</cql> examines only the
+positions in which the specified piece constellation is fulfilled for the first
+time in the game. So this version may be considerably faster in searching.
 </p>
 
 <h3 id="position:evaluation">:evaluation<extension/></h3>
@@ -4547,7 +4434,7 @@ Only capture moves were evaluated.
 (match
   (position <keyword>position:moveevaluation</keyword> [&P;&p;] ?[?1,?8]
              &lt;=0.0 movetime 5000 absolute)
-  (position <cql>position:promotion</cql> &U; <cql>position:cut</cql>))
+  (position <cql>position:promote</cql> &U; <cql>position:cut</cql>))
 </verbatim>
 
 <p>
@@ -4607,7 +4494,7 @@ counted separately.
 </p>
 
 <p>
-For an example see: <a href="CQL-Examples.html#accumulator#passed-pawn"
+For an example see: <a href="CQL-Examples.html#accumulator:passed-pawn"
 >Using accumulators to count passed pawns</a>.
 </p>
 
@@ -4708,7 +4595,6 @@ form.
 <table style="white-space:nowrap">
   <tr><td>&#x2022;</td><td><a href="#position:cut">:cut</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:exclude">:exclude</a></td></tr>
-  <tr><td>&#x2022;</td><td><a href="#position:skip">:skip</a></td></tr>
 </table>
 
 <h3 id="position:cut">:cut<extension/></h3>
@@ -4724,31 +4610,16 @@ other words: it is not influencing the result of all other matches.
 
 <p>
 The <cql>:cut</cql> position match has lower precedence than all other
-position matches.  This means that a position is matching, if all other
+position matches. This means that a position is matching if all other
 position lists are matching this position, independent from the result of the
-<cql>:cut</cql>. If the <cql>:cut</cql> position match should have highest
-precedende, use keyword <cql>position:preceding</cql>. In this case the search
-will stop with a negative result, independent from all other matches.
-Consider the following examples:
+<cql>:cut</cql>. If the search should always end with a negative result as soon
+as the <cql>:cut</cql> condition applies, use keyword
+<cql>position:exclude</cql> instead.
 </p>
 
-<verb>
-(match (position &lt;A&gt; <keyword>position:cut</keyword> (position &lt;B&gt;)))
-</verb>
-
-<p>
-Suppose &lt;A&gt; and &lt;B&gt; is matching a position, either the first time. In
-this case the match of this game succeeds.
-</p>
-
-<verb>
-(match (position &lt;A&gt; <keyword>position:cut</keyword> (position <cql>position:preceding</cql>  &lt;B&gt;)))
-</verb>
-
-<p>
-Suppose &lt;A&gt; and &lt;B&gt; is matching a position, either the first time. In
-this case the match of this game fails.
-</p>
+<note>
+<cql>:cut</cql> has lower precedence than <cql>position:exclude</cql>.
+</note>
 
 <p>
 Examples:
@@ -4827,22 +4698,13 @@ without the use of keyword <cql>:exclude</cql>, in the following way:
 But the use of keyword <cql>:exclude</cql> is simpler and clearer.
 </p>
 
-<h3 id="position:skip">:skip<extension/></h3>
-
-<p>
-With the help of this keyword a matching position can be skipped. This could be
-expressed without the use of this keyword, but the formulation of the position
-list with the help of this keyword is sometimes less complicated, and this results
-often in a faster search.
-</p>
-
 <!-- ############################################################################## -->
 <h2 id="meaningless">Meaningless keywords</h2>
 <!-- ############################################################################## -->
 
 <table style="white-space:nowrap">
-  <tr><td>&#x2022;</td><td><a href="#match:markall">:markall</a></td></tr>
-  <tr><td>&#x2022;</td><td><a href="#match:noannotate">:noannotate</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#position:markall">:markall</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#position:noannotate">:noannotate</a></td></tr>
 </table>
 
 <h3 id="position:markall">:markall</h3>

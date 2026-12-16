@@ -217,7 +217,7 @@ four corners of the board:
 </verbatim>
 
 <p>
-Here, the <cql>position:forany</cql> keyword in the match list introduces a tag named
+Here, the <cql>match:forany</cql> keyword in the match list introduces a tag named
 "rook" which is constrained to range over white or black rooks, or over pawns that
 eventually promote to one of those.
 </p>
@@ -227,7 +227,7 @@ The first position list matches games in which there is a position such that the
 tag "rook" represents a rook on a1. The next position list matches games in which
 there is a position such that the tag represents a rook on h1. The tag represents
 the same mark, that is, the same piece, between the position lists. The
-<cql>position:forany</cql> keyword will sequentially bind the tag to each allowed mark.
+<cql>match:forany</cql> keyword will sequentially bind the tag to each allowed mark.
 </p>
 
 <p>

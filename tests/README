@@ -524,6 +524,14 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.16-b4: vier weitere Pruefungen in test_hilfe, alle ohne
+laufendes Programm: TestEnglischOhneDeutsch (keine deutschen Zeilen in
+en/*.txt, CQL-Kommentare und "#"-Zeilen ausgenommen), TestAnker (jeder
+innere Verweis trifft; ECO-Code ist benannte Ausnahme), TestKommandozeile
+(Command-Line-Options nennt genau die ProgramOptions aus exec.tcl) und
+TestCqlSchluesselwoerter (jeder Abschnitt der CQL-Listen steht in der
+Pair-Tabelle des Parsers). Am Vorstand 403 rot.
+
 Seit 26.12.16-b3: test_hilfe.TestCqlBeispiele prueft ohne laufendes
 Programm, dass jedes CQL-Hilfebeispiel mit "(" beginnt und ausgeglichene
 Klammern hat (am Vorstand 5 rot). Der Sammler cql_hilfebeispiele setzt keine

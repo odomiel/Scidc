@@ -133,7 +133,7 @@ This keyword takes the same parameters as does the <cql>position:piececount</cql
 keyword in a position list: a pieced designator followed by a range. A new piece
 is a piece that occurs in P2 on a square that is empty on P1. P2 matches if the
 number of these new pieces lies within the range specifier. Unlike the case of
-the <cql>position:pieccount</cql> keyowrd, at most one <cql>:newpiececount</cql>
+the <cql>position:piececount</cql> keyword, at most one <cql>:newpiececount</cql>
 specifier can occur. No shift or flip transformation specifiers in the
 containing position list affect the piece designator in this keyword.
 </p>

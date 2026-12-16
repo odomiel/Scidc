@@ -343,3 +343,134 @@ class TestCqlBeispiele(unittest.TestCase):
                     tiefe += {"(": 1, ")": -1}.get(c, 0)
                     self.assertGreaterEqual(tiefe, 0, "schliessende Klammer zu viel")
                 self.assertEqual(tiefe, 0, "Klammern nicht ausgeglichen")
+
+
+#: Funktionswoerter, an denen ein deutscher Absatz zu erkennen ist. Ein
+#: einzelnes Wort reicht nicht ("die" ist auch englisch, "Partie" steht in
+#: manchem Beispielkommentar) -- verdaechtig ist erst eine Zeile mit
+#: mindestens zwei davon und mehr deutschen als englischen.
+DEUTSCH = set("""und der die das nicht wird werden eine einer einen ist sind
+mit fuer auf oder auch wenn dass nur sich diese dieser dieses bei zum zur
+kann wurde siehe alle wie ein im den dem des von""".split()) | {"für", "daß", "können", "Züge"}
+ENGLISCH = set("the is of and a to in for with be this that are or".split())
+WORT = re.compile(r"[A-Za-zÄÖÜäöüß]+")
+
+
+class TestEnglischOhneDeutsch(unittest.TestCase):
+    """Die englische Hilfe enthaelt keine deutschen Absaetze, seit 26.12.16-b4.
+
+    Bis dahin standen in en/CQL-Position-List gut 300 deutsche Zeilen (18
+    Abschnitte, darunter :pawncount fast ganz), dazu Reste in
+    CQL-Piece-Designators, CQL-Match-List und CQL-Percentage-Specifiers und
+    deutsche Zusaetze in den Ueberschriften ("<n>(Schachgebot?)</n>").
+    Auskommentierte Zeilen (Tip-of-the-Day fuehrt deutsche Tipps mit "#"),
+    Kommentarbloecke und CQL-Kommentare (";") zaehlen nicht -- das
+    Beispielskript in CQL-File-Format zeigt ausdruecklich eine deutsche
+    Beschreibung ("; Description (de): ...").
+    """
+
+    def test_keine_deutschen_zeilen(self):
+        for name in txt_dateien():
+            if not name.startswith("en/"):
+                continue
+            text = KOMMENTAR.sub(" ", hilfetext(name))
+            for nr, zeile in enumerate(text.split("\n"), 1):
+                if zeile.startswith("#") or zeile.lstrip().startswith(";"):
+                    continue
+                woerter = WORT.findall(MARKUP.sub(" ", zeile))
+                de = sum(1 for w in woerter if w in DEUTSCH)
+                en = sum(1 for w in woerter if w in ENGLISCH)
+                with self.subTest(datei=name, zeile=nr):
+                    self.assertFalse(de >= 2 and de > en, zeile.strip()[:80])
+                    self.assertNotIn("<n>(", zeile)
+
+
+#: Seiten mit toten inneren Verweisen, die bekannt und nicht behoben sind:
+#: das Inhaltsverzeichnis von ECO-Code verweist je Sprache 45-mal auf
+#: Anker, die die Seite nicht (mehr) fuehrt. Eine eigene Aufgabe.
+TOTE_ANKER_AUSNAHMEN = {"de/ECO-Code.html", "en/ECO-Code.html"}
+
+
+class TestAnker(unittest.TestCase):
+    """Jeder Verweis auf einen Anker einer Hilfeseite trifft, seit 26.12.16-b4.
+
+    Am Vorstand waren es 137 tote Anker, 47 davon ausserhalb von ECO-Code:
+    Tippfehler (catureforced, pieccount, "ratingdifference:"), falsche
+    Praefixe (#match:markall in der Stellungsliste) und Verweise auf
+    Abschnitte zu Schluesselwoertern, die es nicht gibt.
+    """
+
+    def test_innere_verweise(self):
+        anker = {}
+        for sprache in SPRACHEN:
+            for name in os.listdir(hilfepfad(sprache)):
+                if name.endswith(".html"):
+                    text = lies_bytes(os.path.join("tcl/help", sprache, name)).decode("utf-8")
+                    anker["%s/%s" % (sprache, name)] = (text, set(re.findall(r'id="([^"]+)"', text)))
+        for datei, (text, _) in sorted(anker.items()):
+            if datei in TOTE_ANKER_AUSNAHMEN:
+                continue
+            sprache = datei.split("/")[0]
+            for ziel in re.findall(r'href="([^"]+)"', text):
+                if ziel.startswith(("http", "mailto", "../")) or "#" not in ziel:
+                    continue
+                seite, marke = ziel.split("#", 1)
+                schluessel = datei if not seite else "%s/%s" % (sprache, seite)
+                if schluessel not in anker:
+                    continue
+                with self.subTest(datei=datei, ziel=ziel):
+                    self.assertIn(marke, anker[schluessel][1])
+
+
+class TestKommandozeile(unittest.TestCase):
+    """Command-Line-Options nennt genau die Optionen aus exec.tcl, seit 26.12.16-b4.
+
+    Bis dahin hiessen zwei Optionen in der Hilfe anders als im Programm
+    (--dont-recover, --recover-old: das Programm meldet "Unrecognized
+    option" und tut nichts), die deutsche Hilfe beschrieb ein nicht
+    vorhandenes --update-player-photos, und fuenf Optionen fehlten.
+    --session-id gehoert nicht dazu: es steht nicht in ProgramOptions,
+    sondern wird vom Sitzungsverwalter uebergeben und still uebersprungen.
+    """
+
+    def test_optionen(self):
+        exec_tcl = lies_bytes("tcl/exec.tcl").decode("utf-8")
+        block = exec_tcl[exec_tcl.index("set ProgramOptions"):exec_tcl.index("array set Options")]
+        programm = set(re.findall(r'\[list "(--[a-z-]*)"', block))
+        self.assertIn("--dont-recover-files", programm)
+        for sprache in SPRACHEN:
+            hilfe = set(re.findall(r"<code>(--[a-z-]*)</code>",
+                                   hilfetext("%s/Command-Line-Options.txt" % sprache)))
+            with self.subTest(sprache=sprache):
+                self.assertEqual(hilfe, programm)
+
+
+class TestCqlSchluesselwoerter(unittest.TestCase):
+    """Jedes beschriebene CQL-Schluesselwort steht in der Tabelle des Parsers,
+    seit 26.12.16-b4.
+
+    Gemessen am Programm lehnte die Suche bis dahin 17 beschriebene Woerter
+    mit "Invalid_Keyword" ab: :error (dessen Fehlercodes ChessBase-Formate
+    betrafen), :match und :skip in Stellungslisten, im Deutschen ausserdem
+    :blackid/:whiteid/:playerid, :comment*, :eco*, :kingonthehill,
+    :threechecks, :perpendicular, :piececountdifference, und
+    :ischess960/:isshufflechess/:startposition als Stellungs- statt
+    Suchlistenwort. Ein "*" im Namen (Anker "_") ist eine Lesart des
+    Grundworts und steht nicht eigens in der Tabelle.
+    """
+
+    LISTEN = (("match", "cql_match.cpp"),
+              ("position", "cql_position.cpp"),
+              ("relation", "cql_relation.cpp"))
+
+    def test_abschnitte_gegen_parser(self):
+        for art, quelle in self.LISTEN:
+            code = lies_bytes(os.path.join("src/db/cql", quelle)).decode("utf-8", "replace")
+            woerter = set(re.findall(r'Pair\("([^"]+)"', code))
+            self.assertTrue(woerter)
+            for sprache in SPRACHEN:
+                name = "%s/CQL-%s-List.txt" % (sprache, art.capitalize())
+                text = AUSSCHLUSS.sub(" ", KOMMENTAR.sub(" ", hilfetext(name)))
+                for wort in re.findall(r'<h3 id="%s:([^"]+)"' % art, text):
+                    with self.subTest(datei=name, wort=wort):
+                        self.assertIn(wort.rstrip("_"), woerter)

@@ -50,7 +50,7 @@ On the command line the following options are available at program start:
         <code>--</code>
     </td>
     <td class="standard-justification">
-      After this option all arguments wil be interpreted as file names. This permits
+      After this option all arguments will be interpreted as file names. This permits
       that file names may start with a hyphen.
     </td>
   </tr>
@@ -62,16 +62,41 @@ On the command line the following options are available at program start:
   </tr>
   <tr>
     <td class="standard" style="white-space:nowrap;" valign="top">
+        <code>--version</code>
+    </td>
+    <td class="standard-justification">
+      Display the program version and terminate.
+    </td>
+  </tr>
+  <tr>
+    <td class="standard" style="white-space:nowrap;" valign="top">
         <code>--show-board</code>
     </td>
     <td class="standard-justification">Change to board tab after initialization.</td>
   </tr>
   <tr>
     <td class="standard" style="white-space:nowrap;" valign="top">
+        <code>--full-screen</code>
+    </td>
+    <td class="standard-justification">
+      Start the program in full-screen mode.
+    </td>
+  </tr>
+  <tr>
+    <td class="standard" style="white-space:nowrap;" valign="top">
+        <code>--initial-layout</code>
+    </td>
+    <td class="standard-justification">
+      Start the program with the initial window layout; the saved layouts are
+      discarded.
+    </td>
+  </tr>
+  <tr>
+    <td class="standard" style="white-space:nowrap;" valign="top">
         <code>--re-open</code>
     </td>
     <td class="standard-justification">
-      Open all databases immediately after initialization which where open at the end
+      Open all databases immediately after initialization which were open at the end
       of the last session.
     </td>
   </tr>
@@ -97,6 +122,15 @@ On the command line the following options are available at program start:
   </tr>
   <tr>
     <td class="standard" style="white-space:nowrap;" valign="top">
+        <code>--recover-options</code>
+    </td>
+    <td class="standard-justification">
+      Restore the option files which were set aside by the last call with
+      <code>--first-time</code>.
+    </td>
+  </tr>
+  <tr>
+    <td class="standard" style="white-space:nowrap;" valign="top">
         <code>--elo-only</code>
     </td>
     <td class="standard-justification">
@@ -109,7 +143,7 @@ On the command line the following options are available at program start:
         <code>--print-recovery-files</code>
     </td>
     <td class="standard-justification">
-      Show all recovery files which where generated at the end of last session due
+      Show all recovery files which were generated at the end of last session due
       to unsaved modifications, and terminate. The output is empty if no recovery
       file exists.
     </td>
@@ -120,23 +154,23 @@ On the command line the following options are available at program start:
     </td>
     <td class="standard-justification">
       Delete all recovery files from last session and terminate the program.
-      It is not a phyisical removal, with option
-      <code>--recover-old</code> it is possible to reuse these files.
+      It is not a physical removal, with option
+      <code>--recover-old-files</code> it is possible to reuse these files.
     </td>
   </tr>
   <tr>
     <td class="standard" style="white-space:nowrap;" valign="top">
-        <code>--dont-recover</code>
+        <code>--dont-recover-files</code>
     </td>
     <td class="standard-justification">
-      Start the program without using the recovery files (which contains
+      Start the program without using the recovery files (which contain
       unsaved modified games from last session). The removal is not physical,
-      with option <code>--recover-old</code> it is possible to reuse these files.
+      with option <code>--recover-old-files</code> it is possible to reuse these files.
     </td>
   </tr>
   <tr>
     <td class="standard" style="white-space:nowrap;" valign="top">
-        <code>--recover-old</code>
+        <code>--recover-old-files</code>
     </td>
     <td class="standard-justification">
       Recover unsaved games from older sessions. Unsaved games from last session
@@ -148,7 +182,7 @@ On the command line the following options are available at program start:
         <code>--single-process</code>
     </td>
     <td class="standard-justification">
-      Force another instance of Scidc. This option is intented only for testing.
+      Force another instance of Scidc. This option is intended only for testing.
     </td>
   </tr>
   <tr>
@@ -156,7 +190,16 @@ On the command line the following options are available at program start:
         <code>--reset-fonts</code>
     </td>
     <td class="standard-justification">
-      All font sizes will be resetted to default size.
+      All font sizes will be reset to default size.
+    </td>
+  </tr>
+  <tr>
+    <td class="standard" style="white-space:nowrap;" valign="top">
+        <code>--update-themes</code>
+    </td>
+    <td class="standard-justification">
+      Copy the standard board themes from the shared directory into the user
+      directory again, also those which already exist there, and update the themes.
     </td>
   </tr>
   <tr>
@@ -164,8 +207,8 @@ On the command line the following options are available at program start:
         <code>--force-grab</code>
     </td>
     <td class="standard-justification">
-      The program is supressing grabs automaticaly if started inside a debugger,
-      because gras may lead to frozen screens. With this option grabbing
+      The program suppresses grabs automatically if started inside a debugger,
+      because grabs may lead to frozen screens. With this option grabbing
       the screen will be allowed also in debug mode.
     </td>
   </tr>

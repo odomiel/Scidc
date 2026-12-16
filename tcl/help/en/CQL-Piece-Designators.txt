@@ -111,37 +111,37 @@ These are the allowed piecetype designators:
 <h2 id="promoted">Promoted pieces</h2>
 
 <p>
-Des weiteren gibt es noch eine Kennzeichnung von Figuren, die aus einer Bauernumwandlung
-hervorgingen: <expr>[&Q;~&q;~]</expr> kennzeichnet eine weiße oder schwarze Dame, die aus
-einer Bauernumwandlung hervorging. Es kann auch explizit spezifiziert werden, daß eine
-Figur nicht aus einer Bauerumwandlung hervorging, in diesem Fall wird
-<expr>[&Q;~~&q;~~]</expr> verwendet. (Die Kennzeichnung von verwandelten Figuren ist
-insbesondere für die Schachformen %::mc::VariantName(DropChess)% und %::mc::VariantName(Bughouse)%
-interessant, aber auch für alle anderen Schachformen verwendbar.)
+Furthermore pieces which emerged from a pawn promotion can be designated:
+<expr>[&Q;~&q;~]</expr> designates a white or black queen which emerged from a
+pawn promotion. It can also be specified explicitly that a piece did not emerge
+from a pawn promotion, in this case <expr>[&Q;~~&q;~~]</expr> is used. (The
+designation of promoted pieces is especially interesting for the chess variants
+%::mc::VariantName(DropChess)% and %::mc::VariantName(Bughouse)%, but can be used
+for all other variants as well.)
 </p>
 
-<h3>Beispiele</h3>
+<h3>Examples</h3>
 
 <table class="stripes">
   <tr valign="top" class="stripes">
     <td class="left"><expr>&U;~</expr></td>
-     <td class="right">kennzeichnet eine beliebige, aus einer Bauerumwandlung
-        hervorgegangene Figur</td>
+     <td class="right">designates any piece which emerged from a pawn
+        promotion</td>
   </tr>
   <tr valign="top">
     <td class="left"><expr>[&Q;~&q;~][a1,h1,a8,h8]</expr></td>
-     <td class="right">kennzeichnet eine Dame auf einem Eckfeld, die aus einer
-        Bauernumwandlung hervorging,</td>
+     <td class="right">designates a queen on a corner square which emerged from
+        a pawn promotion</td>
   </tr>
   <tr valign="top" class="stripes">
     <td class="left"><expr>&U;~~</expr></td>
-     <td class="right">kennzeichnet eine beliebige Figur, die nicht aus einer
-     Bauernumwandlung hervorgegangen ist</td>
+     <td class="right">designates any piece which did not emerge from a pawn
+     promotion</td>
   </tr>
   <tr valign="top">
     <td class="left"><expr>[&Q;~~&q;~~][a1,h1,a8,h8]</expr></td>
-     <td class="right">kennzeichnet eine Dame auf einem Eckfeld, die nicht aus einer
-        Bauernumwandlung hervorging,</td>
+     <td class="right">designates a queen on a corner square which did not emerge
+        from a pawn promotion</td>
   </tr>
 </table>
 

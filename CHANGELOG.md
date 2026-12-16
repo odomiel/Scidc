@@ -8,6 +8,24 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.16
 
+- **b4** – **Hilfe: englische Fassung vollständig englisch, Beschreibung an das Programm angeglichen.**
+  `en/CQL-Position-List` trug gut 300 deutsche Zeilen in 18 Abschnitten (`:pawncount` fast ganz,
+  `:pawncountdifference`, `:captureforced`, `:forced`, die `:is…`-Gruppe, `:takeslastpiece`, `:line*`,
+  `:matchconsecutive`, die Wiederholungszähler, `:endgameevaluation`) und einen doppelten `:xor`-Abschnitt; dazu
+  Reste in `CQL-Piece-Designators` (umgewandelte Figuren), `CQL-Match-List`, `CQL-Percentage-Specifiers` – alles
+  übersetzt. Am Programm gemessen und **entfernt**, weil die Suche sie mit `Invalid_Keyword` ablehnt: `:error`
+  (Fehlercodes für ChessBase-Formate), `:match`/`:skip` in Stellungslisten, im Deutschen `:blackid`/`:whiteid`/
+  `:playerid`, `:comment*`, `:eco*`, `:kingonthehill`, `:threechecks`, `:perpendicular`,
+  `:piececountdifference`, `:ischess960`/`:isshufflechess`/`:startposition` als Stellungswort (als Suchlistenwort
+  beschrieben und vorhanden); `:preceding` (nicht umgesetzt) im englischen `:cut` durch `:exclude` ersetzt wie im
+  Deutschen, `:promotion` → `:promote`. `Game-Flags`: Absatz über das Lesen von ChessBase-Datenbanken entfernt.
+  **Kommandozeilenoptionen**: `--dont-recover`/`--recover-old` heißen `--dont-recover-files`/`--recover-old-files`
+  (die alten Namen meldet das Programm als „Unrecognized option“), `--update-player-photos` gibt es nicht,
+  `--version`, `--full-screen`, `--initial-layout`, `--recover-options`, `--update-themes` fehlten. Tote Anker
+  137 → 96 (übrig nur `ECO-Code`, benannte Ausnahme); der Index der Stellungsliste ist neu angeordnet. HTML der
+  generatorgleichen Seiten aus `make_html.tcl` neu erzeugt, die übrigen von Hand. Lage 1: vier neue Prüfungen in
+  `test_hilfe` (`TestEnglischOhneDeutsch`, `TestAnker`, `TestKommandozeile`, `TestCqlSchluesselwoerter`),
+  Gegenprobe 403 rot; Lage 3: Hilfebeispiele mit Trefferzahl 304 → 303 (das doppelte `:xor` zählte zweimal).
 - **b3** – **CQL-Hilfe: Tippfehler in den Beispielen.** `CQL-Position-List`: `:sequence … :terminal` (Klammer
   fehlte), `(match (` vor einer Stellungsliste (Klammer zu viel), `:pretransformmatchcount … :shift))`, der
   `:moveevaluation`-Fall (verwaiste Zeile `(position :preceding)`, jetzt wie in der deutschen Fassung) und im

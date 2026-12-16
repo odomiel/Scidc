@@ -35,7 +35,7 @@ range, with a lower and an upper bound.
 
 <p>
 The percentage value is a positive integer between zero and 100
-(inclusive). This value must be suffixed with a percentage symboi.
+(inclusive). This value must be suffixed with a percentage symbol.
 </p>
 
 <p>
@@ -51,7 +51,7 @@ These are the permissible comparative operators:
 </table>
 </box>
 
-<h2>Beispiele</h2>
+<h2>Examples</h2>
 
 <p>
 The following examples are percentage ranges for counting connected

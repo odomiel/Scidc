@@ -56,16 +56,8 @@ Both markers will be lost as soon as the database is closed.
 <p>
 When editing games from Scid databases (.si4) Scidc is supporting the six special
 user defined markers (1..6). But it is recommended not to use these markers, because
-unsolvable problems will ocurr when copying games to other databases; even the
+unsolvable problems will occur when copying games to other databases; even the
 application Scid cannot solve these problems.
-</p>
-
-<p>
-When reading ChessBase databases both markers
-<em>%::gametable::mc::GameFlags(s)%</em> and
-<em>%::gametable::mc::GameFlags(t)%</em>
-will be mapped to the common marker <em>%::gametable::mc::GameFlags(?)%</em>.
-Scidc does not distinguish between these two characteristics.
 </p>
 
 END

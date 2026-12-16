@@ -819,13 +819,10 @@ Suche nach Blitz- bzw. Bullet-Partien.
   <tr><td>      &#x2022;</td><td><a href="#match:player">:player</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:whiteplayer">:whiteplayer</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:blackplayer">:blackplayer</a></td></tr>
-  <tr><td>      &#x2022;</td><td><a href="#match:playerid">:playerid</a></td>
-      <td>&emsp;&#x2022;</td><td><a href="#match:whiteid">:whiteid</a></td>
-      <td>&emsp;&#x2022;</td><td><a href="#match:blackid">:blackid</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:rating">:rating</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:whiterating">:whiterating</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:blackrating">:blackrating</a></td></tr>
-  <tr><td>      &#x2022;</td><td><a href="#match:ratingdifference:">:ratingdifference</a></td></tr>
+  <tr><td>      &#x2022;</td><td><a href="#match:ratingdifference">:ratingdifference</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:title">:title</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:whitetitle">:whitetitle</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:blacktitle">:blacktitle</a></td></tr>
@@ -1029,14 +1026,6 @@ Suche nach Partien, in denen bei einem Spieler das Geschlecht nicht bekannt ist.
 Siehe auch:
 <cql>match:whitegender</cql>,
 <cql>match:gender</cql>.
-</p>
-
-<h3 id="match:blackid">:blackid<extension/>&emsp;<n>(Spielerkennung &ndash; schwarzer Spieler)</n></h3>
-
-<p>
-Suche nach Partien, in denen die schwarze Spielerkennung (ID) mit dem gegebenen Argumenten
-übereinstimmt. Für eine nähere Beschreibung siehe <cql>match:playerid</cql>, nur das
-hier ausschliesslich nach Spielern mit der schwarzen Figurenfarbe gesucht wird.
 </p>
 
 <h3 id="match:blackiscomputer">:blackiscomputer<extension/>&emsp;<n>(Computer? &ndash; schwarzer Spieler)</n></h3>
@@ -1360,149 +1349,6 @@ Siehe auch:
 <cql>match:blackplayer</cql>.
 </p>
 
-<h3 id="match:playerid">:playerid<extension/>&emsp;<n>(Spielerkennung)</n></h3>
-
-<p>
-Suche nach Partien, in denen einer der Spielerkennungen (ID) mit dem gegebenen Argumenten
-übereinstimmt.
-</p>
-
-<p>
-Dieses Schlüsselwort erwartet zwei Argumente: das erste bezeichnet die Organization,
-die die im zweiten Argument angegebene Kennung vergibt. Die Kennung kann auch
-als <a href="Pattern-Matching.html">Suchmuster</a> spezifiziert werden.
-</p>
-
-<p>
-Folgende Organizationen werden erkannt:
-</p>
-
-<box>
-	<table>
-		<tr>
-			<td class="l">ACF</td>
-      <td class="r">Australischer Schachbund</td>
-		</tr>
-		<tr>
-			<td class="l">BdF</td>
-      <td class="r">Bund deutscher Fernschachfreunde</td>
-		</tr>
-		<tr>
-			<td class="l">CCRL</td>
-      <td class="r">
-        Computerschachwertungsliste
-        (<a href="http://www.computerchess.org.uk">http://www.computerchess.org.uk</a>)
-      </td>
-		</tr>
-		<tr>
-			<td class="l">CFC</td>
-      <td class="r">Schachbund von Kanada</td>
-		</tr>
-		<tr>
-			<td class="l">DSB</td>
-      <td class="r">Deutscher Schachbund</td>
-		</tr>
-		<tr>
-			<td class="l">ECF</td>
-      <td class="r">Englischer Schachverband</td>
-		</tr>
-		<tr>
-			<td class="l">EHCR</td>
-      <td class="r">
-        Edo - Historische Schachwertungszahlen
-        (<a href="http://www.edochess.ca">http://www.edochess.ca</a>)
-      </td>
-		</tr>
-		<tr>
-			<td class="l">FICGS</td>
-      <td class="r">
-        Freier Internet-Korrespondenzschach-Server
-        (<a href="http://www.ficgs.com/">http://www.ficgs.com/</a>)
-       </td>
-		</tr>
-		<tr>
-			<td class="l">FICS</td>
-      <td class="r">
-        Freier Internet-Schachserver
-        (<a href="http://www.freechess.org">http://www.freechess.org"</a>)
-      </td>
-		</tr>
-		<tr>
-			<td class="l">FIDE</td>
-      <td class="r">Weltschachbund</td>
-		</tr>
-		<tr>
-			<td class="l">ICC</td>
-      <td class="r">Internet-Schachklub</td>
-		</tr>
-		<tr>
-			<td class="l">ICCF</td>
-      <td class="r">Internationaler Korrespondenzschachbund</td>
-		</tr>
-		<tr>
-			<td class="l">Lichess</td>
-      <td class="r">
-        Internet-Schachserver
-        (<a href="lichess.org">lichess.org</a>)
-      </td>
-		</tr>
-		<tr>
-			<td class="l">NZCF</td>
-      <td class="r">Neuseeländischer Schachbund</td>
-		</tr>
-		<tr>
-			<td class="l">Playchess</td>
-      <td class="r">
-        Internet-Schachserver von ChessBase
-        (<a href="playchess.com">playchess.com</a>)
-      </td>
-		</tr>
-		<tr>
-			<td class="l">SchemingMind</td>
-      <td class="r">
-        Internationaler Korrespondenzschachklub
-        (<a href="www.schemingmind.com">www.schemingmind.com</a>)
-      </td>
-		</tr>
-		<tr>
-			<td class="l">USCF</td>
-      <td class="r">Schachbund der Vereinigten Staaten</td>
-		</tr>
-		<tr>
-			<td class="l">WNCA</td>
-      <td class="r">Neuer Weltschachverband</td>
-		</tr>
-	</table>
-</box>
-
-<p>
-Die Groß- und Kleinschreibung spielt keine Rolle, so wird das Argument "schemingmind"
-als <i>SchemingMind</i> erkannt.
-</p>
-
-<p>
-Beispiele:
-</p>
-
-<verb>
-(match <keyword>match:playerid</keyword> FIDE 4100018)
-</verb>
-
-<p>
-Dies sollte alle Partien auffinden die von Ksparov gespielt wurden, sofern diesen
-Partien eine FIDE-Kennung zugeordnet wurde.
-</p>
-
-<verb>
-(match <keyword>match:playerid</keyword> DSB 55039-*)
-</verb>
-
-<p>
-Finde alle Partien, an denen ein Spieler beteiligt ist, der dem Verband mit dem ZPS-Code
-55039 ("Chess Tigers Schach-Förderverein") angehört, sofern diesen Partien eine
-DSB-Kennung zugeordnet wurde.
-</p>
-
 <h3 id="match:rating">:rating<extension/>&emsp;<n>(Wertungszahl)</n></h3>
 
 <p>
@@ -1759,14 +1605,6 @@ Siehe auch:
 <cql>match:blackiscomputer</cql>.
 </p>
 
-<h3 id="match:whiteid">:whiteid<extension/>&emsp;<n>(Spielerkennung &ndash; weißer Spieler)</n></h3>
-
-<p>
-Suche nach Partien, in denen die weiße Spielerkennung (ID) mit dem gegebenen Argumenten
-übereinstimmt. Für eine nähere Beschreibung siehe <cql>match:playerid</cql>, nur das
-hier ausschliesslich nach Spielern mit der weißen Figurenfarbe gesucht wird.
-</p>
-
 <h3 id="match:whiteishuman">:whiteishuman<extension/>&emsp;<n>(Menschlich? &ndash; weißer Spieler)</n></h3>
 
 <p>
@@ -1851,7 +1689,6 @@ Siehe auch:
   <tr><td>&#x2022;</td><td><a href="#match:annotator">:annotator</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:date">:date</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:eco">:eco</a></td></tr>
-  <tr><td>&#x2022;</td><td><a href="#match:eco_">:eco*</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:gamenumber">:gamenumber</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:hasmarker">:hasmarker</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:hasspecialmarker">:hasspecialmarker</a></td></tr>
@@ -2141,22 +1978,6 @@ Suche nur nach Partien mit einem ECO-Code zwischen B00 und B99
 <p>
 Suche nach allen Partien mit einem zugewiesenen ECO-Code, d.h. Partien ohne
 ECO-Codes sind ausgeschlossen.
-</p>
-
-<p>
-Siehe auch: <cql>match:eco*</cql>.
-</p>
-
-<h3 id="match:eco_">:eco*<extension/></h3>
-
-<p>
-Diese Variante entspricht in der Handhabung dem Schlüsselwort <cql>match:elo</cql>.
-Jedoch wird zum Abgleich nur der automatisch ermittelte ECO-Code verwendet,
-ein vom Benutzer zugewiesener ECO-Code wird nicht berücksichtigt.
-</p>
-
-<p>
-Siehe auch: <cql>match:eco</cql>.
 </p>
 
 <h3 id="match:gamenumber">:gamenumber&emsp;<n>(Partiennummer)</n></h3>
@@ -2503,8 +2324,6 @@ Siehe auch: <cql>match:date</cql>.
 
 <table style="white-space:nowrap">
   <tr><td>&#x2022;</td><td><a href="#match:comment">:comment</a></td></tr>
-  <tr><td>&#x2022;</td><td><a href="#match:comment_">:comment*</a></td></tr>
-  <tr><td>&#x2022;</td><td><a href="#match:error">:error</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:goodgame">:goodgame</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:hasannotation">:hasannotation</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:hascomments">:hascomments</a></td></tr>
@@ -2560,87 +2379,8 @@ Die Kommentarsuche wird auf Deutsch und "Sprachenunabhängig" eingeschränkt.
 </p>
 
 <p>
-Siehe auch: 
-<cql>match:comment*</cql>.
-<cql>match:hascomments</cql>,
+Siehe auch: <cql>match:hascomments</cql>.
 </p>
-
-<h3 id="match:comment_">:comment*<extension/>&emsp;<n>(Kommentar)</n></h3>
-
-<p>
-Dieses Schlüsselwort enspricht dem Schlüsselwort <cql>match:comment</cql>, nur
-wird hier nicht nach einer Teilzeichenkette gesucht, sondern der Kommentar muß
-vollständig vom Suchmuster ersetzt werden, damit die Partie gefiltert wird.
-</p>
-
-<p>
-Siehe auch: 
-<cql>match:comment</cql>.
-<cql>match:hascomments</cql>,
-</p>
-
-<h3 id="match:error">:error<extension/>&emsp;<n>(Fehler)</n></h3>
-
-<p>
-Suche nach Datenfehlern, die beim Importieren von Partien einer Scid- oder
-ChessBase-Datenbank auftraten.
-</p>
-
-<div class="dir">
-  <table>
-    <tr>
-      <td class="l" valign="top" style="white-space:nowrap">None</td>
-      <td class="r" valign="top">
-        Es lag kein Fehler beim Dekodieren dieser Partie vor.
-      </td>
-    </tr>
-    <tr>
-      <td class="l" valign="top" style="white-space:nowrap">DecodingFailed</td>
-      <td class="r" valign="top">
-        Dieses Problem kann bei ChessBase-Datenbanken auftreten, in seltenen Fällen
-        ist eine Dekodierung der Partiezüge nicht möglich.
-      </td>
-    </tr>
-    <tr>
-      <td class="l" valign="top" style="white-space:nowrap">GameDataCorrupted</td>
-      <td class="r" valign="top">
-        Es lag (wahrscheinlich) ein Datenfehler in der Datenbank vor.
-      </td>
-    </tr>
-    <tr>
-      <td class="l" valign="top" style="white-space:nowrap">ChecksumError</td>
-      <td class="r" valign="top">
-        Es lag ein Datenfehler beim Dekodieren einer ChessBase-Datenbank im alten
-        DOS-Format vor, die Prüfsumme stimmte nicht.
-      </td>
-    </tr>
-    <tr>
-      <td class="l" valign="top" style="white-space:nowrap">IllegalStartPosition</td>
-      <td class="r" valign="top">
-        Dieses Problem könnte auftreten wenn eine ungültige Startposition vorliegt.
-        Allerdings ist ein Auftreten dieses Problems bisher noch nicht bekannt.
-      </td>
-    </tr>
-    <tr>
-      <td class="l" valign="top" style="white-space:nowrap">CannotDecodeMove</td>
-      <td class="r" valign="top">
-        Beim Dekodieren der Partiedaten trat eine unerwartete Datensequenz auf.
-      </td>
-    </tr>
-    <tr>
-      <td class="l" valign="top" style="white-space:nowrap">UnexpectedEndOfStream</td>
-      <td class="r" valign="top">
-        Es trat ein unerwartetes Dateiende auf.
-      </td>
-    </tr>
-  </table>
-</div>
-
-<note>
-Dieses Schlüsselwort ist privat, es ist nicht Bestandteil des <nobr>CQL-S</nobr>-Standards,
-und sollte auch niemals zum <nobr>CQL-S-Standard</nobr> gehören. Dies erlaubt jeder
-Applikation eine private Definition zur Suche nach Datenbankfehlern.
-</note>
 
 <h3 id="match:goodgame">:goodgame<extension/>&emsp;<n>(Gute Partie)</n></h3>
 

@@ -218,7 +218,7 @@ alle vier Ecken des Bretts besucht:
 </verbatim>
 
 <p>
-In diesem Beipiel definiert das Schlüsselwort <cql>position:forany</cql> eine
+In diesem Beipiel definiert das Schlüsselwort <cql>match:forany</cql> eine
 Markierung mit dem Namen "turm", die an weiße oder schwarze Türme gebunden wird,
 (die auch aus einer Bauernumwandlung enstanden sein konnten).
 </p>
@@ -228,7 +228,7 @@ Die erste Positionsliste findet Partien in denen eine Position vorliegt, in der
 die Markierung "turm" einen Turm auf a1 repräsentiert. Die nächste Positionsliste
 findet Partien in denen eine Position vorliegt, in der die Markierung "turm"
 einen Turm auf h1 repräsentiert. Die Markierung repräsentiert die gleiche Figur
-zwischen den Positionslisten. Das Schlüsselwort <cql>position:forany</cql>
+zwischen den Positionslisten. Das Schlüsselwort <cql>match:forany</cql>
 bindet nacheinander die Markierung an alle erlaubten Figuren.
 </p>
 

@@ -104,7 +104,6 @@ part of the CQL standard.
       <td>&emsp;&#x2022;</td><td><a href="#match:blackbirthyear">:blackbirthyear</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:cond">:cond</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:comment">:comment</a></td></tr>
-  <tr><td>      &#x2022;</td><td><a href="#match:comment_">:comment*</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:country">:country</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:whitecountry">:whitecountry</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:blackcountry">:blackcountry</a></td></tr>
@@ -113,12 +112,10 @@ part of the CQL standard.
       <td>&emsp;&#x2022;</td><td><a href="#match:whitedeathyear">:whitedeathyear</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:blackdeathyear">:blackdeathyear</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:eco">:eco</a></td></tr>
-  <tr><td>      &#x2022;</td><td><a href="#match:eco_">:eco*</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:eithercolor">:eithercolor</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:elo">:elo</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:whiteelo">:whiteelo</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:blackelo">:blackelo</a></td></tr>
-  <tr><td>      &#x2022;</td><td><a href="#match:error">:error</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:event">:event</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:eventcategory">:eventcategory</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:eventcountry">:eventcountry</a></td></tr>
@@ -151,9 +148,6 @@ part of the CQL standard.
   <tr><td>      &#x2022;</td><td><a href="#match:player">:player</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:whiteplayer">:whiteplayer</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:blackplayer">:blackplayer</a></td></tr>
-  <tr><td>      &#x2022;</td><td><a href="#match:playerid">:playerid</a></td>
-      <td>&emsp;&#x2022;</td><td><a href="#match:whiteid">:whiteid</a></td>
-      <td>&emsp;&#x2022;</td><td><a href="#match:blackid">:blackid</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:plycount">:plycount</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:rating">:rating</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:whiterating">:whiterating</a></td>
@@ -849,20 +843,18 @@ Search for blitz and bullet games.
       <td>&emsp;&#x2022;</td><td><a href="#match:whitegender">:whitegender</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:blackgender">:blackgender</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:iscomputer">:iscomputer</a></td>
-      <td>&emsp;&#x2022;</td><td><a href="#match:whiteid">:whiteid</a></td>
-      <td>&emsp;&#x2022;</td><td><a href="#match:blackid">:blackid</a></td></tr>
-  <tr><td>      &#x2022;</td><td><a href="#match:ishuman">:ishuman</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:whiteiscomputer">:whiteiscomputer</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:blackiscomputer">:blackiscomputer</a></td></tr>
-  <tr><td>      &#x2022;</td><td><a href="#match:player">:player</a></td>
+  <tr><td>      &#x2022;</td><td><a href="#match:ishuman">:ishuman</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:whiteishuman">:whiteishuman</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:blackishuman">:blackishuman</a></td></tr>
-  <tr><td>      &#x2022;</td><td><a href="#match:rating">:rating</a></td>
+  <tr><td>      &#x2022;</td><td><a href="#match:player">:player</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:whiteplayer">:whiteplayer</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:blackplayer">:blackplayer</a></td></tr>
-  <tr><td>      &#x2022;</td><td><a href="#match:ratingdifference">:ratingdifference</a></td>
+  <tr><td>      &#x2022;</td><td><a href="#match:rating">:rating</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:whiterating">:whiterating</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:blackrating">:blackrating</a></td></tr>
+  <tr><td>      &#x2022;</td><td><a href="#match:ratingdifference">:ratingdifference</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:title">:title</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:whitetitle">:whitetitle</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:blacktitle">:blacktitle</a></td></tr>
@@ -2492,7 +2484,6 @@ See also: <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:d
 
 <table style="white-space:nowrap">
   <tr><td>&#x2022;</td><td><a href="#match:comment">:comment</a></td></tr>
-  <tr><td>&#x2022;</td><td><a href="#match:error">:error</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:goodgame">:goodgame</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:hasannotation">:hasannotation</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:hascomments">:hascomments</a></td></tr>
@@ -2513,7 +2504,7 @@ The pattern must be enclosed in double quotes.
 </p>
 
 <p>
-Beispiel:
+Example:
 </p>
 
 <div class='verb'><code>
@@ -2522,67 +2513,7 @@ Beispiel:
 
 <p>
 This will find a game, for example, which contains the commentary
-"This decisive game started with a suprise.".
-</p>
-
-<h3 id="match:error">:error&ensp;<img src="../images/ft-scidb-tiny.png" alt="" />&emsp;<span class='normal'>(Fehler)</span></h3>
-
-<p>
-Locate issues that occured while importing games from Scid or ChessBase databases.
-</p>
-
-<div class="dir">
-  <table>
-    <tr>
-      <td class="l" valign="top" style="white-space:nowrap">None</td>
-      <td class="r" valign="top">
-        No data error has occured while decoding this game.
-      </td>
-    </tr>
-    <tr>
-      <td class="l" valign="top" style="white-space:nowrap">DecodingFailed</td>
-      <td class="r" valign="top">
-        In seldom cases this problem can happen because the decoding in a
-        ChessBase databases was not possible.</td>
-    </tr>
-    <tr>
-      <td class="l" valign="top" style="white-space:nowrap">GameDataCorrupted</td>
-      <td class="r" valign="top">
-        Possibly a data error inside the database has occurred.
-      </td>
-    </tr>
-    <tr>
-      <td class="l" valign="top" style="white-space:nowrap">ChecksumError</td>
-      <td class="r" valign="top">
-        A checksum error has occurred while decoding a ChessBase database in old DOS format.
-      </td>
-    </tr>
-    <tr>
-      <td class="l" valign="top" style="white-space:nowrap">IllegalStartPosition</td>
-      <td class="r" valign="top">
-        This problem could happen in case of an invalid start position. But an occurrence
-        of this problem is not yet known.
-      </td>
-    </tr>
-    <tr>
-      <td class="l" valign="top" style="white-space:nowrap">CannotDecodeMove</td>
-      <td class="r" valign="top">
-        An unexpected data sequence has occured while decoding the game data.
-      </td>
-    </tr>
-    <tr>
-      <td class="l" valign="top" style="white-space:nowrap">UnexpectedEndOfStream</td>
-      <td class="r" valign="top">
-        An unexpected end of file has occured.
-      </td>
-    </tr>
-  </table>
-</div>
-
-<p><img src='../images/note.png' alt='note' /> 
-This keyword is private, it is not part of the <span style='white-space:nowrap;'>CQL-S</span> standard, and should
-never be part of the <span style='white-space:nowrap;'>CQL-S</span> standard. This allows each application a private
-definition for the search of defects in databases.
+"This decisive game started with a surprise.".
 </p>
 
 <h3 id="match:goodgame">:goodgame&ensp;<img src="../images/ft-scidb-tiny.png" alt="" /></h3>

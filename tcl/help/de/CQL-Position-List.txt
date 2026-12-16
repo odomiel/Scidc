@@ -198,8 +198,8 @@ gewertet, wenn alle zuvorigen Klauseln nicht erfüllt werden.
 <p>
 Tatsächlich ist das Schlüsselwort <cql>:cond</cql> nicht redundant, denn
 die folgende Umformumg mit <cql>:or</cql> ist nicht in allen Fällen äquivalent
-(die Verwendung von <cql>position:cut</cql>, <cql>position:exclude</cql>
-oder <cql>position:skip</cql> durchbricht die Äquivalenz):
+(die Verwendung von <cql>position:cut</cql> oder <cql>position:exclude</cql>
+durchbricht die Äquivalenz):
 </p>
 
 <verbatim>
@@ -368,7 +368,7 @@ einen schwarzfeldrigen Läufer hat, aber nicht beides.
 <table style="white-space:nowrap">
   <tr>
     <td>      &#x2022;</td><td><a href="#position:blackcannotwin">:blackcannotwin</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:kingonthehill">:kingonthehill</a></td>
+    <td></td><td></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:btm">:btm</a></td>
@@ -387,7 +387,7 @@ einen schwarzfeldrigen Läufer hat, aber nicht beides.
     <td>&emsp;&#x2022;</td><td><a href="#position:mustcapture">:mustcapture</a></td>
   </tr>
   <tr>
-    <td>      &#x2022;</td><td><a href="#position:catureforced">:catureforced</a></td>
+    <td>      &#x2022;</td><td><a href="#position:captureforced">:captureforced</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:nocheck">:nocheck</a></td>
   </tr>
   <tr>
@@ -400,11 +400,11 @@ einen schwarzfeldrigen Läufer hat, aber nicht beides.
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:fen">:fen</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:threechecks">:threechecks</a></td>
+    <td></td><td></td>
   </tr>
   <tr>
-    <td>      &#x2022;</td><td><a href="#position:fivefoldrepetition">:fen</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:threefoldrepetition">:threechecks</a></td>
+    <td>      &#x2022;</td><td><a href="#position:fivefoldrepetition">:fivefoldrepetition</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:threefoldrepetition">:threefoldrepetition</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:gameisover">:gameisover</a></td>
@@ -421,9 +421,6 @@ einen schwarzfeldrigen Läufer hat, aber nicht beides.
   <tr>
     <td>      &#x2022;</td><td><a href="#position:insidevariation">:insidevariation</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:wtm">:wtm</a></td>
-  </tr>
-  <tr>
-    <td>      &#x2022;</td><td><a href="#position:ispromotedpiece">:ispromotedpiece</a></td>
   </tr>
 </table>
 
@@ -808,8 +805,7 @@ Dies ist eine Kurzschreibweise für:
     (position <cql>position:mate</cql>)
     (position <cql>position:stalemate</cql>)
     (position <cql>position:losing</cql>)           <comment>; %::mc::VariantName(Antichess)%</comment>
-    (position <cql>position:threechecks</cql>)      <comment>; %::mc::VariantName(ThreeCheck)%</comment>
-    (position <cql>position:kingonthehill</cql>)    <comment>; %::mc::VariantName(KingOfTheHill)%</comment>
+    (position <cql>position:checkcount</cql> 3)     <comment>; %::mc::VariantName(ThreeCheck)%</comment>
     (position <cql>!position:matingmaterial</cql>))
 </verbatim>
 
@@ -934,26 +930,6 @@ Diese Position wird nicht in einer Untervariante vorgefunden.
 
 <p>
 Siehe auch: <cql>position:variations</cql>.
-</p>
-
-<h3 id="position:kingonthehill">:kingonthehill<extension/>&emsp;<n>(König auf dem Hügel)</n></h3>
-
-<p>
-Dieses Schlüsselwort hat nur in der Schachform %::mc::VariantName(KingOfTheHill)% eine
-Bedeutung und filtert alle Endstellungen, in denen ein König eines der Zentralfelder
-<nobr>(d4,e4,d5,e5)</nobr> erreicht hat. In allen anderen Schachformen wird dieses Schlüsselwort
-niemals erfüllt.
-</p>
-
-<p>
-Dieses Schlüsselwort kann auch in negierter Form &ndash; mit einem vorangestellten
-Ausrufungszeichen &ndash; verwendet werden.
-</p>
-
-<p>
-Anmerkung: Der offizielle Name dieser Schachform (im Englischen) ist zwar King-of-the-Hill,
-nach Ansicht des Autors sollte sie aber King-on-the-Hill benannt werden, denn das Spiel endet
-sobald eben ein König den Hügel erreichte.
 </p>
 
 <h3 id="position:losing">:losing<extension/>&emsp;<n>(Verlust)</n></h3>
@@ -1183,28 +1159,6 @@ dreifache Zugwiederholung stattgefunden hat, so wird dies mit
 (position <keyword>position:threefoldrepetition</keyword> <cql>position:cut</cql>)
 </verb>
 
-<h3 id="position:threechecks">:threechecks<extension/>&emsp;<n>(Drittes Schach)</n></h3>
-
-<p>
-Dieses Schlüsselwort hat nur in der Schachform %::mc::VariantName(ThreeCheck)% eine
-Bedutung und filtert alle Endstellungen, in denen einem König zum dritten Mal Schach
-geboten wurde. In allen anderen Schachformen wird dieses Schlüsselwort niemals erfüllt.
-Somit ist dieses Schlüsselwort nicht identisch zu
-</p>
-
-<verb>
-<cql>position:checkcount</cql> 3 : &lt;=2 <cql>position:flipcolor</cql>
-</verb>
-
-<p>
-denn obiger Ausdruck kann auch in anderen Schachformen erfüllt werden.
-</p>
-
-<p>
-Dieses Schlüsselwort kann auch in negierter Form &ndash; mit einem vorangestellten
-Ausrufungszeichen &ndash; verwendet werden.
-</p>
-
 <h3 id="position:variations">:variations&emsp;<n>(Varianten)</n></h3>
 
 <p>
@@ -1429,9 +1383,7 @@ Die vertikale Translation (<see/>
   <tr><td>&#x2022;</td><td><a href="#position:opposition">:opposition</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:pawncount">:pawncount</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:pawncountdifference">:pawncountdifference</a></td></tr>
-  <tr><td>&#x2022;</td><td><a href="#position:perpendicular">:perpendicular</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:piececount">:piececount</a></td></tr>
-  <tr><td>&#x2022;</td><td><a href="#position:piececountdifference">:piececountdifference</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:power">:power</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:powerdifference">:powerdifference</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:ray">:ray</a></td></tr>
@@ -2379,8 +2331,7 @@ Siehe bei <a href="CQL-Examples.html#pawnending">CQL-Beispiele</a> für weiter Be
 <p>
 Siehe auch:
 <cql>position:piececount</cql>,
-<cql>position:pawncountdifference</cql>,
-<cql>position:piececountdifference</cql>.
+<cql>position:pawncountdifference</cql>.
 </p>
 
 <h3 id="position:pawncountdifference">:pawncountdifference<extension/>&emsp;<n>(Bauerndifferenz)</n></h3>
@@ -2425,19 +2376,7 @@ verwendet werden).
 <p>
 Siehe auch:
 <cql>position:pawncount</cql>,
-<cql>position:piececount</cql>,
-<cql>position:piececountdifference</cql>.
-</p>
-
-<h3 id="position:perpendicular">:perpendicular<extension/>&emsp;<n>(senkrecht verlaufend zu)</n></h3>
-
-<p>
-<cql>:perpendicular</cql> erwartet als Argument zwei Figurenbezeichner. Eine Stellung
-wird gefiltert, wenn die potentiell möglichen Züge (.d.h. alle Zugmöglichkeiten auf
-einem leeren Brett) des ersten Figurenbezeichners senkrecht zu den potentiell möglichen
-Zügen des zweiten Figurenbezeichners verlaufen, oder anders ausgedrückt, wenn die
-potentiellen Zugmöglichkeiten sich kreuzen. Dies kann nur von Langschrittlern erfüllt
-werden (im Standardschach sind dies Dame, Turm, und Läufer). Beispiele:
+<cql>position:piececount</cql>.
 </p>
 
 <h3 id="position:piececount">:piececount&emsp;<n>(Materialzählung)</n></h3>
@@ -2485,66 +2424,6 @@ Schreibweise dieser Abfrage ist:
 <p>
 Siehe auch:
 <cql>position:pawncountdifference</cql>,
-<cql>position:piececountdifference</cql>,
-<cql>position:powerdifference</cql>.
-</p>
-
-<h3 id="position:piececountdifference">:piececountdifference<extension/>&emsp;<n>(Materialdifferenz)</n></h3>
-
-<p>
-Dieses Schlüsselwort erwartet als Argumente zuerst entweder ein oder zwei
-Figurenbezeichner, gefolgt von einer
-<a href="CQL-Range-Specifiers.html">Bereichsangabe</a>. Es filtert Positionen
-in denen die Differenz der Figurenzählung, die von den Figurenbezeichnern
-spezifiziert werden, innerhalb der gegebenen Bereichsangabe liegt. Ist nur
-ein Figurenbezeichner gegeben, dann muß die Differenz der Zählung der weißen
-Figuren im Figurenbezeichner minus der Zählung der schwarzen Figuren im
-Figurenbezeichner innerhalb der Bereichsangabe liegen. Bei zwei Figurenbezeichnern
-muß die Differenz der Zählung aller bezeichneten Figuren im ersten
-Figurenbezeichner minus der Zählung aller bezeichneten Figuren im zweiten
-Figurenzähler innerhalb der Bereichsangabe liegen.
-</p>
-
-<p>
-Beispiele:
-</p>
-
-<verbatim>
-(position
-  <keyword>position:piececountdifference</keyword> [&R;&r;][a1,a8,h1,h8] 1)
-</verbatim>
-
-<p>
-Weiß hat genau einen Turm mehr als Schwarz auf den Eckfeldern stehen.
-</p>
-
-<verbatim>
-(position
-  <keyword>position:piececountdifference</keyword> [&B;][b2,g2] [&b;][b7,g7] &gt;0)
-</verbatim>
-
-<p>
-Weiß hat mehr fianchettierte Läufer als Schwarz.
-</p>
-
-<verbatim>
-(position
-  <cql>position:flipcolor</cql>
-  <keyword>position:piececountdifference</keyword> &q; &Q; 1
-  <keyword>position:piececountdifference</keyword> &I; &i; 1
-  <keyword>position:piececountdifference</keyword> &P; &p; 1 2)
-</verbatim>
-
-<p>
-Finde alle Positionen, in denen eine der Parteien genau eine Dame weniger
-hat, und als Ausgleich genau einen Turm, genau eine Leichtfigur, und ein oder
-zwei Bauern mehr hat.
-</p>
-
-<p>
-Siehe auch:
-<cql>position:piececount</cql>,
-<cql>position:pawndifference</cql>,
 <cql>position:powerdifference</cql>.
 </p>
 
@@ -2676,7 +2555,6 @@ Materialnachteil, um letztendlich zu gewinnen.
 <p>
 Siehe auch:
 <cql>position:pawncountdifference</cql>,
-<cql>position:piececountdifference</cql>,
 <cql>position:power</cql>.
 </p>
 
@@ -3632,7 +3510,6 @@ geschachtelten Sequenzen mit logischen Kontrollwörtern (<cql>:and</cql>, <cql>:o
   <tr><td>&#x2022;</td><td><a href="#position:gappedsequence">:gappedsequence</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:line">:line</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:line_">:line*</a></td></tr>
-  <tr><td>&#x2022;</td><td><a href="#position:match">:match</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:matchconsecutive">:matchconsecutive</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:sequence">:sequence</a></td></tr>
 </table>
@@ -3701,10 +3578,6 @@ steht in irgendeiner Partiestellung, aber nach der gefundenen Position:
     (position)
     (position &N;d4)))
 </verbatim>
-
-<p>
-Siehe auch: <cql>position:match</cql>.
-</p>
 
 <h3 id="position:line">:line<extension/>&emsp;<n>(Zugfolge)</n></h3>
 
@@ -4513,28 +4386,6 @@ Siehe auch:
 <cql>position:line</cql>,
 </p>
 
-<h3 id="position:match">:match<extension/>&emsp;<n>(Suchfolge)</n></h3>
-
-<p>
-Dies entspricht genau dem Verhalten der Suchliste <expr>(match</expr>
-<expr>...)</expr>, nur daß hier ausnahmslos Positionslisten als Argumente
-erwartet werden. Somit wird dieses Schlüsselwort normalerweise nicht
-benötigt, es kann jedoch von Nutzen sein, wenn es als Argument für eines der
-logischen Schlüsselwörter dient. Ein formales Beispiel:
-</p>
-
-<verbatim>
-(match
-  (position
-    <cql>position:and</cql> (
-      (position ...)
-      (position <cql>position:match</cql> (
-        (position ...)
-        (position ...)
-        ...
-        (position ...))))))
-</verbatim>
-
 <h3 id="position:matchconsecutive">:matchconsecutive<extension/>&emsp;<n>(Sukzessive Suchfolge)</n></h3>
 
 <p>
@@ -4671,10 +4522,7 @@ Standard-CQL zu sein, und sollten nicht mehr in Positionslisten verwendet werden
   <tr><td>&#x2022;</td><td><a href="#position:elo">:elo</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:whiteelo">:whiteelo</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:blackelo">:blackelo</a></td></tr>
-  <tr><td>&#x2022;</td><td><a href="#position:ischess960">:ischess960</a></td></tr>
-  <tr><td>&#x2022;</td><td><a href="#position:isshufflechess">:isshufflechess</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:result">:result</a></td></tr>
-  <tr><td>&#x2022;</td><td><a href="#position:startposition">:startposition</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:variant">:variant</a></td></tr>
 </table>
 
@@ -4696,62 +4544,6 @@ zu sein. Es wird zur Verwendung des gleichnamigen Schlüsselworts
 beschrieben.
 </p>
 
-<h3 id="position:ischess960">:ischess960<extension/>&emsp;<n>(Schach-960?)</n></h3>
-
-<p>
-Filtert Partien, die mit einer Schach-960-Position beginnen. Dies beeinhaltet
-die Standardstartposition 518. Diese Schlüsselwort ist eine Kurzschreibweise für:
-</p>
-
-<verb>
-<cql>position:startposition</cql> 1-960
-</verb>
-
-<p>
-Dieses Schlüsselwort kann auch in negierter Form &ndash; mit einem vorangestellten
-Ausrufungszeichen &ndash; verwendet werden. Beispiel:
-</p>
-
-<verb>
-(position <keyword>!position:ischess960</keyword>)
-</verb>
-
-<p>
-Filtert Partien, die nicht mit einer Schach-960-Position beginnen.
-</p>
-
-<p>
-Siehe auch: <cql>position:isshufflechess</cql>.
-</p>
-
-<h3 id="position:isshufflechess">:isshufflechess<extension/>&emsp;<n>(Shuffle-Schach?)</n></h3>
-
-<p>
-Filtert Partien, die mit einer Schuffle-Schach-Position beginnen. Dies beinhaltet
-Schach-960-Positionen. Diese Schlüsselwort ist eine Kurzschreibweise für:
-</p>
-
-<verb>
-<cql>match:startposition</cql> 1-3840
-</verb>
-
-<p>
-Dieses Schlüsselwort kann auch in negierter Form &ndash; mit einem vorangestellten
-Ausrufungszeichen &ndash; verwendet werden. Beispiel:
-</p>
-
-<verb>
-(position <keyword>!position:isshufflechess</keyword>)
-</verb>
-
-<p>
-Filtert Partien, die nicht mit einer Schuffle-Schach-Position beginnen.
-</p>
-
-<p>
-Siehe auch: <cql>position:ischess960</cql>.
-</p>
-
 <h3 id="position:result">:result&emsp;<n>(Ergebnis)</n></h3>
 
 <p>
@@ -4764,21 +4556,6 @@ bietet <cql>match:eithercolor</cql> als Erweiterung zu
 <p>
 Dieses Schlüsselwort erwartet das gleiche Argument wie das Schlüsselwort
 <cql>match:result</cql> in der Suchliste.
-</p>
-
-<h3 id="position:startposition">:startposition<extension/></h3>
-
-<p>
-Erwartet eine kommaseparierte Liste von Startpositionsbereichen. Eine Startposition
-ist entweder eine Positionsnummer, oder eine FICS-Variantenbezeichnung. Ein
-Startpositionsbereich ist eine Folge von Startpositionen.
-Für eine genauere Beschreibung siehe bei <cql>match:startposition</cql>.
-</p>
-
-<p>
-Siehe auch:
-<cql>position:ischess960</cql>,
-<cql>position:isshufflechess</cql>.
 </p>
 
 <h3 id="position:variant">:variant</h3>
@@ -5475,7 +5252,7 @@ weiße Zug (wahrscheinlich) ein Patzer war. Nur Schlagzüge werden bewertet.
 (match
   (position <keyword>position:moveevaluation</keyword> [&P;&p;] ?[?1,?8]
              &lt;=0.0 movetime 5000 absolute)
-  (position <cql>position:promotion</cql> &U; <cql>position:cut</cql>))
+  (position <cql>position:promote</cql> &U; <cql>position:cut</cql>))
 </verbatim>
 
 <p>
@@ -5699,7 +5476,7 @@ getrennte Zählung möglich.
 </p>
 
 <p>
-Für ein Beispiel siehe: <a href="CQL-Examples.html#accumulator#passed-pawn"
+Für ein Beispiel siehe: <a href="CQL-Examples.html#accumulator:passed-pawn"
 >Benutzung von Akkumulatoren zur Zählung von Freibauern</a>.
 </p>
 
@@ -5795,7 +5572,6 @@ bzw. das Suchergebnis.
 <table style="white-space:nowrap">
   <tr><td>&#x2022;</td><td><a href="#position:cut">:cut</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:exclude">:exclude</a></td></tr>
-  <tr><td>&#x2022;</td><td><a href="#position:skip">:skip</a></td></tr>
 </table>
 
 <h3 id="position:cut">:cut<extension/>&emsp;<n>(Beschneiden)</n></h3>
@@ -5956,22 +5732,13 @@ wurde, so geschieht dies mit:
     (position <keyword>position:exclude</keyword> &lt;B&gt;)))
 </verbatim>
 
-<h3 id="position:skip">:skip<extension/>&emsp;<n>(Überspringen)</n></h3>
-
-<p>
-Mit Hilfe dieses Schlüsselwortes kann eine gefundene Stellung übersprungen werden.
-Dies kann auch ohne die Verwendung dieses Schlüsselwortes formuliert werden, jedoch
-ist die Formulierung der Positionsliste mit Hilfe dieses Schlüsselwortes manchmal
-unkomplizierter, und dies resultiert oft in eine schnellere Suche.
-</p>
-
 <!-- ############################################################################## -->
 <h2 id="meaningless">Bedeutungslose Schlüsselwörter</h2>
 <!-- ############################################################################## -->
 
 <table style="white-space:nowrap">
-  <tr><td>&#x2022;</td><td><a href="#match:markall">:markall</a></td></tr>
-  <tr><td>&#x2022;</td><td><a href="#match:noannotate">:noannotate</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#position:markall">:markall</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#position:noannotate">:noannotate</a></td></tr>
 </table>
 
 <h3 id="position:markall">:markall&emsp;<n>(Alles markieren)</n></h3>
