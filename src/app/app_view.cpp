@@ -537,9 +537,9 @@ struct MainlineReader
 
 	// false: der volle Pfad muss es tun (Fehler, leere oder ueberlange
 	// Hauptlinie -- 0 ist beim Decoder zugleich die Fehlermeldung)
-	bool load(unsigned index, Board& start, unsigned& length)
+	bool load(unsigned index, Board& start, unsigned& length, variant::Type& variant)
 	{
-		length = m_db.loadMainline(index, m_line.begin(), Capacity, start);
+		length = m_db.loadMainline(index, m_line.begin(), Capacity, start, variant);
 		return 0 < length && length < Capacity;
 	}
 
@@ -552,7 +552,7 @@ struct MainlineReader
 
 // Die Abfrage braucht nur Brett und Zuege der Hauptlinie
 static bool
-fitsMainlineReader(cql::Match const& match, Database const& db)
+fitsMainlineReader(cql::Match const& match)
 {
 	unsigned sections = match.sections();
 
@@ -565,16 +565,9 @@ fitsMainlineReader(cql::Match const& match, Database const& db)
 		return false;
 	}
 
-	if (match.countTags() > 0)
-		return false;
-
-	// Dreischach steht in Scid-Datenbanken nur im Tag "Variant", den liest
-	// erst der volle Pfad (Database::loadGame); das Brett zaehlt die Schachs
-	// dann anders
-	if (format::isScidFormat(db.sourceFormat()))
-		return false;
-
-	return true;
+	// Dreischach in Scid-Datenbanken (Tag "Variant") meldet loadMainline
+	// seit 26.12.19-b4 mit; bis dahin gingen alle Scid-Formate den vollen Pfad
+	return match.countTags() == 0;
 }
 
 
@@ -589,8 +582,9 @@ matchMainlineCql(	cql::Match& match,
 {
 	Board board;
 	unsigned length;
+	variant::Type boardVariant;	// wie Game: Dreischach (Scid), Antichess-Art
 
-	if (!reader.load(index, board, length))
+	if (!reader.load(index, board, length, boardVariant))
 		return -1;
 
 	unsigned sections = match.sections();
@@ -634,7 +628,7 @@ matchMainlineCql(	cql::Match& match,
 		if (atEnd || !match.proceed())
 			return found && !match.excluded();
 
-		board.doMove(next, variant);
+		board.doMove(next, boardVariant);
 		flags = 0;
 	}
 
@@ -924,7 +918,7 @@ View::searchGames(cql::Match& match)
 
 	mstl::auto_ptr<MainlineReader> reader;
 
-	if (fitsMainlineReader(match, db))
+	if (fitsMainlineReader(match))
 		reader.reset(new MainlineReader(db));
 
 	for (unsigned i = 0, n = db.countGames(); i < n; ++i)

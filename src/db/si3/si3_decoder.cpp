@@ -96,6 +96,7 @@ Decoder::Decoder(ByteStream& strm, sys::utf8::Codec& codec)
 	,m_codec(&codec)
 	,m_currentNode(nullptr)
 	,m_hasVariantTag(false)
+	,m_isThreeCheck(false)
 {
 }
 
@@ -464,6 +465,45 @@ Decoder::skipTags()
 		{
 			if (b <= ::Max_Tag_Length)
 				m_strm.skip(b);
+			m_strm.skip(m_strm.get());
+		}
+	}
+}
+
+
+// Wie skipTags, merkt sich aber, ob das Tag "Variant" Dreischach nennt. Die
+// Datenbank selbst ist dann "Normal"; Database::loadGame stellt die Partie
+// erst nach dem Lesen der Tags um. Die CQL-Suche ueber die Zeile braucht
+// das, damit das Brett die Schachs zaehlt (seit 26.12.19-b4).
+void
+Decoder::skipTagsCheckVariant()
+{
+	Byte b;
+
+	m_isThreeCheck = false;
+
+	while ((b = m_strm.get()))
+	{
+		if (__builtin_expect(b == 255, 0))
+		{
+			m_strm.skip(3);
+		}
+		else if (b <= ::Max_Tag_Length)
+		{
+			char const* name = reinterpret_cast<char const*>(m_strm.data());
+			m_strm.skip(b);
+			Byte len = m_strm.get();
+
+			if (tag::fromName(name, b) == tag::Variant)
+			{
+				mstl::string value(reinterpret_cast<char const*>(m_strm.data()), len);
+				m_isThreeCheck = variant::fromString(value) == variant::ThreeCheck;
+			}
+
+			m_strm.skip(len);
+		}
+		else
+		{
 			m_strm.skip(m_strm.get());
 		}
 	}
@@ -912,7 +952,7 @@ Decoder::checkVariant(TagSet& tags)
 unsigned
 Decoder::doDecoding(uint16_t* line, unsigned length, Board& startBoard, bool useStartBoard)
 {
-	skipTags();
+	skipTagsCheckVariant();
 
 	if (m_strm.get() & flags::Non_Standard_Start)
 	{

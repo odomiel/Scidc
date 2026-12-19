@@ -64,7 +64,7 @@ or fixed since the fork:</p>
   <li class="space">CQL search: transformations such as <code>:flip</code> and <code>:flipcolor</code> now also apply to the squares of <code>$name[...]</code>; tags together with <code>:relation</code> are rejected with a message.</li>
   <li class="space">CQL search: <code>:fen</code> now also works with transformations such as <code>:flipcolor</code> or <code>:shift</code>; <code>:iscastling</code> honours the colour flip.</li>
   <li class="space">CQL search completed: <code>:exclude</code>, <code>:preceding</code> and <code>:reset</code> work, <code>~</code> also applies to attacks and <code>:power</code>, and rays (<code>:ray</code> etc.) now match correctly &ndash; before, they found practically nothing. Engine evaluations are rejected cleanly without an engine.</li>
-  <li class="space">CQL search: position searches in Scidb databases (<abbr>.sci</abbr>) and PGN files are about six times faster; only the main line is read instead of the whole game. Queries on tags, comments or invalid moves, and Scid databases, use the full path as before.</li>
+  <li class="space">CQL search: position searches are about six times faster in all database formats; only the main line is read instead of the whole game. Queries on tags, comments or invalid moves use the full path as before.</li>
   <li class="space">CQL search: <code>:rating</code>, <code>:averagerating</code>, <code>:ratingdifference</code> and <code>:goodgame</code> now only use the requested rating system &ndash; before, the Elo was used when an ECF, DWZ or USCF rating was missing.</li>
   <li class="space">CQL help: six examples with wrong parentheses or square designators corrected; they can now be pasted into the search unchanged.</li>
   <li class="space">Help: the English CQL help is now fully translated; keywords the search does not know have been removed from the description; the page &ldquo;Command line options&rdquo; now lists the options as the program understands them (e.g. <code>--dont-recover-files</code> instead of <code>--dont-recover</code>).</li>
@@ -119,6 +119,7 @@ or fixed since the fork:</p>
 <h3>Bug Fixes</h3>
 
 <ul style="padding: 5px;">
+  <li class="space">Exporting a Three-check database to the Scid format (<abbr>.si4</abbr>, <abbr>.si5</abbr>), as offered by the export dialog, stopped with an internal error. Fixed.</li>
   <li class="space">An undocked window appeared lower than its docked position by the height of the title bar, and after loading a layout floating windows were a few pixels off their saved position. Fixed.</li>
   <li class="space">With two monitors, dialogs without a parent window appeared across the seam between the monitors, and tooltips and drop-down lists extended onto the other monitor. Dialogs centered over their parent window were shifted slightly to the lower right. Fixed.</li>
   <li class="space">With two monitors, full screen mode could only be left with a second click, and the menu showed it as switched off. Fixed.</li>

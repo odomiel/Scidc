@@ -7081,6 +7081,61 @@ class TestCqlSchnellerPfad(unittest.TestCase):
         INSTANZ.roh("::scidc::db::close {%s}" % ziel)
 
 
+class TestDreischachNachScid(unittest.TestCase):
+    """Dreischach in Scid-Datenbanken, seit 26.12.19-b4.
+
+    Scid fuehrt Dreischach als "Normal" mit dem Tag "Variant". Der Export
+    einer Dreischach-Datenbank nach SI4, den der Dialog anbietet, endete in
+    einer Zusicherung (Database::exportGames fragte das Format der Quelle
+    statt des Ziels). Seit b4 geht auch die CQL-Suche in Scid-Formaten den
+    schnellen Lesepfad; der si3-Decoder meldet dafuer das Tag mit, sonst
+    zaehlte das Brett die Schachs nicht (":ischeck 2 2" ergab dann 0).
+    """
+
+    PGN = """[Event "Drei"]
+[Variant "Three-check"]
+[Result "*"]
+
+1. e4 f5 2. Qh5+ g6 3. Qxg6+ hxg6 *
+
+"""
+
+    def test_export_und_suche(self):
+        if INSTANZ is None:
+            self.skipTest(GRUND or "keine Instanz")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        pgn = os.path.join(INSTANZ.heim, "drei.pgn")
+        with open(pgn, "w", encoding="utf-8") as f:
+            f.write(self.PGN)
+        quelle = os.path.join(INSTANZ.heim, "drei.sci")
+        INSTANZ.frage("::scidc::db::new {%s} ThreeCheck 0" % quelle)
+        INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (quelle, quelle))
+        INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                      % (quelle, pgn))
+        INSTANZ.frage("::scidc::db::close {%s}" % quelle)
+        INSTANZ.frage("::application::database::openBase .application {%s} no" % quelle)
+        try:
+            for endung in ("si4", "si5"):
+                with self.subTest(endung=endung):
+                    ziel = os.path.join(INSTANZ.heim, "drei." + endung)
+                    self.assertEqual(INSTANZ.roh(
+                        "::scidc::view::export {%s} ThreeCheck 0 {%s} 0 0 utf-8 0 {} {} "
+                        "::probeProgress {} ::probeLog {}" % (quelle, ziel)), (True, "1 0"))
+                    INSTANZ.frage("::scidc::db::load {%s} ::probeProgress {} -readonly 1" % ziel)
+                    try:
+                        for abfrage, erwartet in (("(match (position :ischeck 2 2))", "1"),
+                                                  ("(match (position :ischeck 3 3))", "0"),
+                                                  ("(match (position :movefrom Q :ischeck 1 1))", "1")):
+                            self.assertEqual(INSTANZ.roh(
+                                "::scidc::view::cql {%s} Normal 0 {%s}" % (ziel, abfrage)),
+                                (True, erwartet), abfrage)
+                    finally:
+                        INSTANZ.roh("::scidc::db::close {%s}" % ziel)
+        finally:
+            INSTANZ.roh("::application::database::closeBase .application {%s}" % quelle)
+
+
 class TestCqlHilfe(unittest.TestCase):
     """Jedes Beispiel der CQL-Hilfe endet geordnet, seit 26.12.12-b3.
 

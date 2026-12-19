@@ -8,6 +8,18 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.19
 
+- **b4** – **CQL-Suche: Scid-Formate auf dem schnellen Lesepfad; Export Dreischach → Scid repariert.** Die Scid-Formate
+  gingen in b3 noch den vollen Pfad, weil Dreischach dort nur im Tag `Variant` steht. Der si3-Zeilen-Decoder liest die
+  Tags jetzt beim Überspringen mit (`skipTagsCheckVariant`), der Codec meldet die Variante (`DatabaseCodec::
+  lineVariant`), und `Database::loadMainline` gibt sie zurück wie `loadGame` – auch die Antichess-Art nach dem Index.
+  Die Suche zieht das Brett mit dieser Variante (vorher in b3 bei Antichess mit der Datenbankvariante). si4, 20 000
+  Lichess-Partien: `Qd1` 13,4 → 2,3 s, `:mate` 15,5 → 4,3 s; si5 ebenso. Gegenprobe: 31 Abfragen auf si4 und si5,
+  alter und neuer Bau gleich; ohne die Variantenmeldung trifft `:ischeck 2 2` in einer Dreischach-Partie nicht mehr.
+  Beim Bauen des Prüffalls gefunden: **der Export einer Dreischach-Datenbank nach SI4/SI5**, den der Dialog anbietet,
+  endete in einer Zusicherung – `Database::exportGames`/`exportGame` fragten das Format der Quelle statt des Ziels;
+  jetzt `variantsFit` (beide Richtungen). Lage 3: `TestDreischachNachScid` (am Vorstand rot: Export scheiterte).
+  Keine Hilfeseite betroffen außer „Was ist neu“.
+
 - **b3** – **CQL-Suche gut sechsmal schneller (SCI, PGN).** Messlauf mit der Lichess-Monatsdatei 2013-12 (578 262
   Partien, CC0): Öffnen samt Statistik 1,0 s, Import 107 s, eine Suche nur über Indexdaten 1,6 s – aber jede
   Stellungssuche kostete 0,63 ms je Partie, gleich welche Abfrage (`(position Qd1)`, trifft in der Ausgangsstellung,

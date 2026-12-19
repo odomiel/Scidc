@@ -942,21 +942,39 @@ Database::loadGame(	::util::BlockFileReader* asyncReader,
 
 
 unsigned
-Database::loadMainline(unsigned index, uint16_t* line, unsigned length, Board& startBoard)
+Database::loadMainline(	unsigned index,
+								uint16_t* line,
+								unsigned length,
+								Board& startBoard,
+								variant::Type& variant)
 {
 	M_REQUIRE(isOpen());
 	M_REQUIRE(index < countGames());
 
 	m_codec->reset();
 
+	// wie loadGame: Antichess nach dem Index, Dreischach (Scid) nach dem Tag
+	if (m_variant == variant::Antichess)
+		variant = m_gameInfoList[index].isGiveaway() ? variant::Giveaway : variant::Suicide;
+	else
+		variant = m_variant;
+
 	try
 	{
-		return m_codec->decodeGame(0, m_gameInfoList[index], line, length, startBoard, false);
+		length = m_codec->decodeGame(0, m_gameInfoList[index], line, length, startBoard, false);
 	}
 	catch (...)
 	{
 		return 0;
 	}
+
+	if (	m_codec->lineVariant() == variant::ThreeCheck
+		&& format::isScidFormat(sourceFormat()))
+	{
+		variant = variant::ThreeCheck;
+	}
+
+	return length;
 }
 
 
@@ -1304,13 +1322,30 @@ Database::updateCharacteristics(unsigned index, TagSet const& tags)
 }
 
 
+// Darf eine Partie dieser Datenbank in ein Ziel dieser Variante? Gleiche
+// Variante immer; Scid fuehrt Dreischach als "Normal" mit Tag "Variant",
+// also in beide Richtungen. Bis 26.12.19-b4 fehlte die Richtung
+// Dreischach -> Scid (gefragt wurde das Format der Quelle statt des Ziels):
+// der Export, den der Dialog anbietet, endete in einer Zusicherung.
+static bool
+variantsFit(Database const& source, variant::Type variant, format::Type format)
+{
+	if (variant == source.variant())
+		return true;
+	if (format::isScidFormat(source.format()) && variant == variant::ThreeCheck)
+		return true;
+	return	source.variant() == variant::ThreeCheck
+			&& variant == variant::Normal
+			&& format::isScidFormat(format);
+}
+
+
 save::State
 Database::exportGame(unsigned index, Consumer& consumer) const
 {
 	M_REQUIRE(isOpen());
 	M_REQUIRE(index < countGames());
-	M_REQUIRE(	consumer.variant() == variant()
-				|| (isScidFormat(format()) && consumer.variant() == variant::ThreeCheck));
+	M_REQUIRE(::variantsFit(*this, consumer.variant(), consumer.format()));
 
 	GameInfo const&	info = m_gameInfoList[index];
 	TagSet				tags;
@@ -1561,8 +1596,7 @@ Database::exportGames(	Destination& destination,
 								util::Progress& progress) const
 {
 	M_REQUIRE(gameFilter.size() == size());
-	M_REQUIRE(	destination.variant() == variant()
-				|| (isScidFormat(format()) && destination.variant() == variant::ThreeCheck));
+	M_REQUIRE(::variantsFit(*this, destination.variant(), destination.format()));
 	// Hier steht bewusst *keine* Bedingung ueber illegalRejected. Diese
 	// Funktion ist der gemeinsame Arbeiter zweier Pfade und kommt mit beiden
 	// Faellen zurecht: die Schleife unten schreibt

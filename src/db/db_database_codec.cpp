@@ -296,7 +296,13 @@ DatabaseCodec::CustomFlags::set(unsigned n, mstl::string const& text)
 }
 
 
-DatabaseCodec::DatabaseCodec() : m_db(nullptr), m_customFlags(nullptr), m_storedInfo(new GameInfo) {}
+DatabaseCodec::DatabaseCodec()
+	:m_lineVariant(variant::Undetermined)
+	,m_db(nullptr)
+	,m_customFlags(nullptr)
+	,m_storedInfo(new GameInfo)
+{
+}
 
 DatabaseCodec* DatabaseCodec::makeCodec()	{ return new sci::Codec; }
 
@@ -873,6 +879,7 @@ DatabaseCodec::decodeGame(	::util::BlockFileReader* asyncReader,
 									bool useStartBoard)
 {
 	M_REQUIRE(isOpen());
+	m_lineVariant = variant::Undetermined;
 	return doDecoding(asyncReader, info, line, length, startBoard, useStartBoard);
 }
 

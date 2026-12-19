@@ -66,6 +66,8 @@ public:
 	unsigned doDecoding(GameData& data);
 	save::State doDecoding(db::Consumer& consumer, TagSet& tags);
 	unsigned doDecoding(uint16_t* line, unsigned length, Board& startBoard, bool useStartBoard);
+	/// Nach doDecoding(line, ...): Tag "Variant" nennt Dreischach
+	bool isThreeCheck() const { return m_isThreeCheck; }
 
 	static type::ID decodeType(unsigned type);
 
@@ -79,6 +81,7 @@ private:
 	void decodeComments(MoveNode* node, Consumer* consumer = 0);
 	void decodeTags(TagSet& tags);
 	void skipTags();
+	void skipTagsCheckVariant();
 
 	void decodeKing(sq::ID from, Byte nybble);
 	void decodeQueen(sq::ID from, Byte nybble);
@@ -106,6 +109,7 @@ private:
 	MoveNode*			m_currentNode;
 	Move					m_move;
 	bool					m_hasVariantTag;
+	bool					m_isThreeCheck;
 	EngineList			m_engines;
 
 #ifdef DEBUG_SI4

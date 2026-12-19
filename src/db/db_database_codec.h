@@ -176,6 +176,10 @@ public:
 								Board& startBoard,
 								bool useStartBoard);
 	void decodeGame(GameData& data, GameInfo& info, unsigned gameIndex, mstl::string* encoding = 0);
+	/// Variante der zuletzt als Zeile gelesenen Partie, soweit sie von der
+	/// Datenbank abweicht (Scid: Dreischach im Tag "Variant"), sonst
+	/// variant::Undetermined -- seit 26.12.19-b4 fuer die CQL-Suche
+	variant::Type lineVariant() const { return m_lineVariant; }
 	void encodeGame(	util::ByteStream& strm,
 							GameData const& data,
 							Signature const& signature,
@@ -305,6 +309,8 @@ protected:
 						unsigned mode = 0);
 
 	static void getGameRecord(GameInfo const& info, util::BlockFileReader& reader, util::ByteStream& src);
+
+	variant::Type		m_lineVariant;		// siehe lineVariant()
 
 private:
 

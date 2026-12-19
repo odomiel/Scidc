@@ -503,7 +503,12 @@ Codec::doDecoding(::util::BlockFileReader* asyncReader,
 	ByteStream strm;
 	getGameRecord(info, asyncReader ? *asyncReader : m_gameData->reader(), strm);
 	Decoder decoder(strm, *m_codec);
-	return decoder.doDecoding(line, length, startBoard, useStartBoard);
+	unsigned n = decoder.doDecoding(line, length, startBoard, useStartBoard);
+
+	if (decoder.isThreeCheck())
+		m_lineVariant = variant::ThreeCheck;
+
+	return n;
 }
 
 
