@@ -2857,6 +2857,17 @@ Match::parse(char const* s, Error& error)
 		return s;
 	}
 
+	// Folgen sehen die Stellungen einer Linie vorab (GameLine); durch Varianten
+	// fuehrt dieser Weg nicht. Abgewiesen statt still nur in der Hauptlinie
+	// gesucht (seit 26.12.19-b18)
+	if (	error == No_Error
+		&& (m_sections & Section_Variations)
+		&& (m_sections & Section_Sequence))
+	{
+		error = Keyword_Not_Implemented;
+		return s;
+	}
+
 	if (error == No_Error)
 	{
 		s = ::skipSpaces(s);
@@ -3144,8 +3155,20 @@ Match::match(GameInfo const& info, db::Board const& board, variant::Type variant
 
 	bool all = true;
 
+	bool inside = (flags & flags::IsInsideVariation) != 0;
+
 	for (unsigned k = 0; i != e; ++i, ++k)
 	{
+		// ":variations"/":variationsonly" (seit 26.12.19-b18): eine Liste
+		// ohne sieht keine Variantenstellung, eine mit ":variationsonly"
+		// keine der Hauptlinie -- sie bleibt dort unausgewertet
+		if (inside ? !(*i)->variations() : (*i)->variationsOnly())
+		{
+			if (!m_positionFound[k])
+				all = false;
+			continue;
+		}
+
 		if ((*i)->match(info, board, variant, flags))
 			m_positionFound[k] = true;
 		else if (!m_positionFound[k])

@@ -8023,10 +8023,10 @@ class TestCqlNachgetragen(unittest.TestCase):
         ("(match :language de)", "Keyword_Not_Implemented"),
         ("(match (position :endmost))", "Keyword_Not_Implemented"),
         ("(match (position :following))", "Keyword_Not_Implemented"),
-        # bis 26.12.19-b13 still uebergangen (Feld gesetzt, nie gelesen):
-        # :variationsonly suchte trotzdem in der Hauptvariante
-        ("(match (position :variations :check))", "Keyword_Not_Implemented"),
-        ("(match (position :variationsonly :check))", "Keyword_Not_Implemented"),
+        # :variations/:variationsonly: bis b13 still uebergangen, bis b17
+        # abgewiesen, seit b18 umgesetzt (TestCqlVarianten); abgewiesen wird
+        # nur noch die Verbindung mit einer Folge
+        ("(match (position :variations :sequence ((position :check))))", "Keyword_Not_Implemented"),
     ]
 
     @classmethod
@@ -8181,3 +8181,106 @@ class TestPartietextScrollen(unittest.TestCase):
         stetig = rueck[30:-4]
         self.assertEqual(len(set(stetig)), 1, "rueckwaerts wandert der Zug: %s" % rueck)
         self.assertGreaterEqual(stetig[0], 3 * zeile, "keine drei Zeilen Rueckschau: %s" % rueck)
+
+
+class TestCqlVarianten(unittest.TestCase):
+    """":variations" und ":variationsonly" (seit 26.12.19-b18).
+
+    Bis b13 setzten beide Schluessel ein Feld, das niemand las, bis b17
+    wurden sie abgewiesen; der Treiber suchte nur in der Hauptlinie. Jetzt
+    laeuft er durch alle Varianten (Tiefe zuerst), und jede aeussere
+    Stellungsliste entscheidet selbst: ohne Schluessel sieht sie keine
+    Variantenstellung, mit ":variationsonly" keine der Hauptlinie. Die
+    Ausgangsstellung einer Variante zaehlt mit deren erstem Zug zur Variante,
+    damit Zugbedingungen auch den ersten Variantenzug sehen. Folgen gehen
+    diesen Weg nicht und werden mit Varianten abgewiesen.
+    """
+
+    PGN = """[Event "Var"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+
+1. e4 e5 (1... c5 2. Nf3 d6) 2. Nf3 Nc6 (2... Nf6 3. Nxe5 (3. Nc3 Nc6)) 3. Bb5 *
+
+[Event "Haupt"]
+[White "C"]
+[Black "D"]
+[Result "*"]
+
+1. d4 d5 2. c4 c6 *
+
+[Event "Tiefe"]
+[White "E"]
+[Black "F"]
+[Result "*"]
+
+1. e4 (1. d4 d5 (1... Nf6 2. c4 g6 (2... e6 3. Nf3 b6))) 1... e5 *
+"""
+
+    FAELLE = [
+        # ohne Schluessel: nur die Hauptlinie (wie bisher)
+        ("(match (position pc5))", "0"),
+        ("(match (position pb6))", "0"),
+        ("(match (position pc6))", "1"),
+        # mit :variations: Hauptlinie und alle Ebenen
+        ("(match (position pc5 :variations))", "1"),
+        ("(match (position pb6 :variations))", "1"),
+        ("(match (position Nc3 :variations))", "1"),
+        ("(match (position pc6 :variations))", "1"),
+        # :variationsonly: c6 steht nur in einer Hauptlinie
+        ("(match (position pc5 :variationsonly))", "1"),
+        ("(match (position pc6 :variationsonly))", "0"),
+        ("(match (position :initial :variationsonly))", "0"),
+        ("(match (position :terminal :variationsonly))", "0"),
+        # :insidevariation war ohne Variantensuche nie erreichbar
+        ("(match (position :insidevariation))", "0"),
+        ("(match (position :insidevariation :variations))", "2"),
+        # Zugbedingungen in Varianten, auch der erste Variantenzug
+        ("(match (position :movefrom Nf3 :variationsonly))", "1"),
+        ("(match (position :movefrom pc7 :variationsonly))", "1"),
+        ("(match (position :movefrom pc7))", "1"),
+        ("(match (position :movefrom pg7 :variationsonly))", "1"),
+        ("(match (position :movefrom pg7))", "0"),
+        # jede Liste fuer sich: c6-Bauer in der Hauptlinie, b6 in einer Variante
+        ("(match (position pc6) (position pb6 :variationsonly))", "0"),
+        ("(match (position pe5) (position pb6 :variationsonly))", "1"),
+        # die Liste ohne Schluessel sieht die Variante nicht, auch wenn eine
+        # andere Liste der Abfrage die Variantensuche einschaltet
+        ("(match (position pc5) (position Nc3 :variations))", "0"),
+        ("(match (position pc5 :variations) (position Nc3 :variations))", "1"),
+        # Tagging folgt den Figuren auch in die Varianten: der Springer g1
+        # steht nur in einer Variante auf c3 (Marken je Linie kopiert)
+        ("(match :forany x N (position $x[c3] :variations))", "1"),
+        ("(match :forany x N (position $x[c3]))", "0"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        pgn = os.path.join(INSTANZ.heim, "varianten.pgn")
+        with open(pgn, "w", encoding="utf-8") as f:
+            f.write(cls.PGN)
+        cls.ziel = os.path.join(INSTANZ.heim, "varianten.sci")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        INSTANZ.frage("::scidc::db::new {%s} Normal 0" % cls.ziel)
+        INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (cls.ziel, cls.ziel))
+        INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                      % (cls.ziel, pgn))
+
+    @classmethod
+    def tearDownClass(cls):
+        INSTANZ.roh("::scidc::db::close {%s}" % cls.ziel)
+
+    def test_abfragen(self):
+        for abfrage, erwartet in self.FAELLE:
+            with self.subTest(abfrage=abfrage):
+                self.assertEqual(INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}"
+                                             % (self.ziel, abfrage)), (True, erwartet))
+
+    def test_folge_mit_varianten_wird_abgewiesen(self):
+        gut, text = INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}" % (
+            self.ziel, "(match (position :variations :sequence ((position Pe4) (position pe5))))"))
+        self.assertFalse(gut, text)

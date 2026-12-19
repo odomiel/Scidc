@@ -870,7 +870,11 @@ proc DrawGradient {which} {
 proc RefreshGradient {which self canv x y rad min max} {
 	variable style
 
-	# TODO: the current algorithm is dissatisfying
+	# Die Griffe stehen fuer x1/y1/x2/y2 des Verlaufs. Der SVG-Renderer nimmt daraus
+	# nur den Winkel (prepare_linear_gradient); computeStartOffset/computeStopOffset
+	# bilden die Griffpositionen ueber die Stop-Versaetze nach, genau nur auf der
+	# Diagonale. Eine genaue Formel verschoebe bestehende Figurenstile (bis 8,6
+	# Prozentpunkte) -- am 19.12.2026 entschieden: bleibt so.
 	set ax [Clip $x $min $max]
 	set ay [Clip $y $min $max]
 

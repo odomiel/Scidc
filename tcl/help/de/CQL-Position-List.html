@@ -1487,8 +1487,13 @@ Suche nur in den Untervarianten, nicht in der Hauptvariante.
 </p>
 
 <p>
-In Scidc sind beide Schlüsselwörter noch nicht umgesetzt: die Suche betrachtet nur die
-Hauptvariante, und eine Abfrage mit einem der beiden wird mit einer Meldung abgewiesen.
+In Scidc wirken beide Schlüsselwörter an der Positionsliste, in der sie stehen:
+eine Liste ohne sie sieht keine Stellung einer Variante, auch wenn eine andere Liste
+derselben Abfrage die Varianten einschließt. Gesucht wird in allen Ebenen. Die
+Ausgangsstellung einer Variante zählt mit deren erstem Zug zur Variante, so dass
+Zugbedingungen auch den ersten Zug einer Variante sehen. Zusammen mit
+<span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:sequence">:sequence</a></span> werden Varianten noch nicht unterstützt; eine solche
+Abfrage wird mit einer Meldung abgewiesen.
 </p>
 
 <h3 id="position:whitecannotwin">:whitecannotwin&ensp;<img src="../images/ft-scidb-tiny.png" alt="" />&emsp;<span class='normal'>(Weiß kann nicht gewinnen)</span></h3>

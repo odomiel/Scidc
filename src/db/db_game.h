@@ -279,6 +279,8 @@ public:
 	Board board(mstl::string const& key) const;
 	/// Return start position of game
 	Board const& startBoard() const;
+	/// Return start node of the mainline, read-only (CQL-Suche in Varianten, seit 26.12.19-b18)
+	MoveNode const* startNode() const;
 	/// Return current move
 	Move const& currentMove() const;
 	/// Return next move (empty if none available)

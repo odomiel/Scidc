@@ -8,6 +8,17 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.19
 
+- **b18** – **CQL: Suche in Varianten** (TODO-Liste Abschnitt 3). `:variations` und `:variationsonly` wurden bis b17
+  abgewiesen (bis b13 setzten sie ein Feld, das niemand las). Jetzt läuft der Treiber (`app_view.cpp`, `walkLine`) durch
+  Hauptlinie und alle Varianten, Tiefe zuerst, mit eigener Brett- und Markenkopie je Linie; `Game::startNode()` gibt
+  den Zugbaum lesend frei. Jede äußere Stellungsliste entscheidet in `Match::match` selbst: ohne Schlüssel sieht sie
+  keine Variantenstellung, mit `:variationsonly` keine der Hauptlinie. Die Ausgangsstellung einer Variante wird mit
+  deren erstem Zug als Variantenstellung ausgewertet – sonst sähe keine Zugbedingung den ersten Variantenzug.
+  `:terminal` bleibt das Ende der Partie. Mit `:sequence` zusammen abgewiesen (`Match::parse`), der schnelle
+  Lesepfad wird umgangen. Damit ist auch `:insidevariation` erreichbar. Neuer Lage-3-Fall `TestCqlVarianten`
+  (24 Abfragen, drei Partien, Tagging durch Varianten); zwei Gegenproben: ohne die Prüfung je Liste fünf Fälle rot,
+  ohne die Ausgangsstellung der erste Variantenzug. Hilfe: CQL-Positionsliste und „Was ist neu?“ (de/en). Dazu die
+  `TODO`-Marke beim Farbverlauf-Griff (`board-piece.tcl`) als Erklärung – die Näherung bleibt, entschieden 19.12.2026.
 - **b17** – **Partietext folgt dem Zug ohne Springen** (TODO-Liste Abschnitt 2, `app-pgn.tcl`). `See` rechnete die
   Vorausschau in logischen Zeilen und Zeichen (`CharLimit` 250); der Text bricht aber wortweise um, ein kommentierter
   Absatz ist eine einzige logische Zeile. Gemessen an einer Partie mit 85 Halbzügen: der Zug lief beim Vorwärtsschalten

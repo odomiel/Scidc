@@ -506,6 +506,8 @@ Position::Position()
 	,m_finalState(0)
 	,m_not(false)
 	,m_preceding(false)
+	,m_variations(false)
+	,m_variationsOnly(false)
 	,m_cutSelf(false)
 	,m_excludeSelf(false)
 	,m_resetAccumulator(-1)
@@ -4000,10 +4002,12 @@ Position::parseVariant(Match& match, char const* s, Error& error)
 char const*
 Position::parseVariations(Match& match, char const* s, Error& error)
 {
-	// Der Treiber sucht nur in der Hauptvariante. Bis 26.12.19-b13 setzten
-	// beide Schluessel ein Feld, das niemand las: ":variations" blieb
-	// wirkungslos, ":variationsonly" suchte trotzdem in der Hauptvariante.
-	error = Keyword_Not_Implemented;
+	// Seit 26.12.19-b18 laeuft der Treiber dann auch durch die Varianten
+	// (Section_Variations); jede aeussere Stellungsliste entscheidet in
+	// Match::match selbst, ob sie eine Variantenstellung sieht. Bis b13 setzten
+	// beide Schluessel ein Feld, das niemand las, bis b17 wurden sie abgewiesen.
+	m_variations = true;
+	match.m_sections |= Match::Section_Variations;
 	return s;
 }
 
@@ -4011,7 +4015,8 @@ Position::parseVariations(Match& match, char const* s, Error& error)
 char const*
 Position::parseVariationsOnly(Match& match, char const* s, Error& error)
 {
-	error = Keyword_Not_Implemented;	// siehe parseVariations
+	m_variationsOnly = true;	// siehe parseVariations
+	match.m_sections |= Match::Section_Variations;
 	return s;
 }
 

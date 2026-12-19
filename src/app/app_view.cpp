@@ -31,6 +31,7 @@
 #include "db_database.h"
 #include "db_filter.h"
 #include "db_game.h"
+#include "db_move_node.h"
 #include "db_pgn_writer.h"
 #include "db_log.h"
 #include "db_exception.h"
@@ -621,6 +622,7 @@ fitsMainlineReader(cql::Match const& match, Database const& db)
 	unsigned sections = match.sections();
 
 	if (sections & (	cql::Match::Section_Tags
+						 | cql::Match::Section_Variations
 						 | cql::Match::Section_Comments
 						 | cql::Match::Section_Invalid
 						 | cql::Match::Section_Legality
@@ -736,6 +738,90 @@ matchMainlineCql(	cql::Match& match,
 } // namespace
 
 
+// Varianten (seit 26.12.19-b18, ":variations"/":variationsonly"): Hauptlinie
+// und alle Varianten, Tiefe zuerst -- an jeder Verzweigung erst die
+// Varianten, dann weiter in der Linie. Die Ausgangsstellung einer Variante
+// (die Stellung der Elternlinie) wird fuer jede Variante noch einmal
+// ausgewertet, mit deren erstem Zug als naechstem Zug und als
+// Variantenstellung gekennzeichnet -- sonst saehe keine Zugbedingung den
+// ersten Zug einer Variante. Folgen (GameLine) gehen diesen Weg nicht,
+// Match::parse weist die Verbindung ab.
+namespace {
+
+struct VariationWalk
+{
+	cql::Match&			match;
+	GameInfo const&	info;
+	variant::Type		variant;
+	int const*			binding;
+	bool					found;
+	bool					stop;
+};
+
+} // namespace
+
+
+static void
+walkLine(VariationWalk& w, MoveNode const* node, Board board, Marks marks, unsigned flags, bool inside)
+{
+	for (;;)
+	{
+		MoveNode const* next = node->next();
+		bool atEnd = !next || next->atLineEnd();
+
+		{
+			unsigned f = flags;
+
+			if (inside)
+				f |= cql::flags::IsInsideVariation;
+			else if (atEnd)
+				f |= cql::flags::IsFinalPosition;	// ":terminal": Ende der Partie, nicht einer Variante
+
+			cql::Match::setNextMove(atEnd ? 0 : &next->move());
+			if (w.binding)
+				cql::Designator::setTagState(marks.sq, &board, w.binding);
+			bool hit = w.match.match(w.info, board, w.variant, f);
+			cql::Match::setNextMove(0);
+
+			if (hit)
+			{
+				w.found = true;
+
+				if (!w.match.hasExclude())
+				{
+					w.stop = true;
+					return;
+				}
+			}
+
+			if (!w.match.proceed())	// ":cut", ":exclude"
+			{
+				w.stop = true;
+				return;
+			}
+		}
+
+		if (atEnd)
+			return;
+
+		for (unsigned i = 0; i < next->variationCount(); ++i)
+		{
+			walkLine(w, next->variation(i), board, marks, 0, true);
+
+			if (w.stop)
+				return;
+		}
+
+		if (w.binding)
+			marks.apply(next->move());
+
+		board.doMove(next->move(), w.variant);
+		node = next;
+		flags = 0;
+	}
+}
+
+
 static bool
 matchGameCql(	cql::Match& match,
 					Database& db,
@@ -822,6 +908,14 @@ matchGameCql(	cql::Match& match,
 	// "end-N" (seit 26.12.12) zaehlt von der Endstellung der Hauptlinie
 	if (sections & cql::Match::Section_GameEnd)
 		cql::Match::setEndPly(game.currentBoard().plyNumber() + game.countHalfMoves());
+
+	if (sections & cql::Match::Section_Variations)
+	{
+		VariationWalk w = { match, info, variant, binding, false, false };
+
+		walkLine(w, game.startNode(), game.startBoard(), marks, cql::flags::IsInitialPosition, false);
+		return w.found && !match.excluded();
+	}
 
 	// Jede Stellung der Hauptlinie wird einmal ausgewertet, Brett- und
 	// Zugbedingungen zusammen; Zugbedingungen gelten dem naechsten Zug (wie in

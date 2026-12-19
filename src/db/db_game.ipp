@@ -29,6 +29,7 @@ namespace db {
 inline unsigned Game::id() const							{ return m_id; }
 inline Board const& Game::currentBoard() const		{ return m_currentBoard; }
 inline Board const& Game::startBoard() const			{ return m_startBoard; }
+inline MoveNode const* Game::startNode() const			{ return m_startNode; }
 inline Line const& Game::openingLine() const			{ return m_line; }
 inline Eco const& Game::ecoCode() const				{ return m_eco; }
 inline uint32_t Game::gameFlags() const				{ return m_flags; }

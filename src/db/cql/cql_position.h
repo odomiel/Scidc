@@ -75,6 +75,10 @@ public:
 	void finish(Match& match);
 	void toggleNot();
 
+	/// ":variations"/":variationsonly" (seit 26.12.19-b18); wirken an der aeusseren Stellungsliste
+	bool variations() const				{ return m_variations || m_variationsOnly; }
+	bool variationsOnly() const		{ return m_variationsOnly; }
+
 	static Position* makeLogicalAnd(Match& match, char const*& s, Error& error);
 	static Position* makeLogicalOr(Match& match, char const*& s, Error& error);
 
@@ -252,6 +256,8 @@ private:
 	board::State*			m_finalState;
 	bool						m_not;
 	bool						m_preceding;
+	bool						m_variations;
+	bool						m_variationsOnly;
 	CutFunc					m_cutFunc;
 	CutFunc					m_excludeFunc;
 	bool						m_cutSelf;			// ":cut" ohne Teilliste: trifft die Liste, endet die Suche

@@ -531,6 +531,13 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.19-b18: TestCqlVarianten prueft :variations/:variationsonly an drei
+Partien (Varianten in mehreren Ebenen, eine ohne Varianten): je Stellungsliste
+eigene Sicht, erster Variantenzug fuer Zugbedingungen, :insidevariation,
+Tagging durch Varianten, Abweisung zusammen mit :sequence. Gegenproben: ohne
+die Pruefung je Liste in Match::match fuenf Faelle rot, ohne Auswertung der
+Ausgangsstellung einer Variante der Fall ":movefrom pc7 :variationsonly".
+
 Seit 26.12.19-b17: TestPartietextScrollen schaltet eine Partie mit 85
 Halbzuegen und langen Kommentaren vor und zurueck und misst die Hoehe des
 aktuellen Zugs (bbox) im Partietext: im gleichmaessigen Abschnitt genau eine

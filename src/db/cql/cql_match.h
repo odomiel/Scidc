@@ -67,6 +67,7 @@ public:
 		Section_Sequence	= 1 << 8,	///< Folgen: Stellungen vorab anlegen (GameLine), seit 26.12.15
 		Section_Legality	= 1 << 9,	///< Zulaessigkeit der Zuege (:isillegal/:isinvalid), seit 26.12.19
 		Section_PlayerData = 1 << 10,	///< Titel, Verband, Wertung ausser Elo: in Scid-Formaten nur in den Tags, seit 26.12.19-b8
+		Section_Variations = 1 << 11,	///< auch in Varianten suchen (:variations/:variationsonly), seit 26.12.19-b18
 	};
 
 	typedef mstl::pair<char const*, char const*> Range;
