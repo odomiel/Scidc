@@ -7033,6 +7033,54 @@ class TestAbmeldung(unittest.TestCase):
         self.assertNotIn("-background", rumpf)
 
 
+class TestCqlSchnellerPfad(unittest.TestCase):
+    """Schneller Lesepfad der CQL-Suche, seit 26.12.19-b3.
+
+    Braucht eine Abfrage nur Stellungen und Zuege der Hauptlinie, liest die
+    Suche die Zuege als Zugnummern (Database::loadMainline) statt jede
+    Partie als Game. Ein erster Anlauf nahm dafuer den asynchronen Leser der
+    Zugliste: der liest von der Platte, sah die frisch importierten Partien
+    nicht ("read error") und hinterliess den Blockspeicher so, dass die
+    Datenbank sich nicht mehr schliessen liess. Die Gleichheit der Treffer
+    pruefen die uebrigen CQL-Faelle, die fast alle hier durchlaufen.
+    """
+
+    PGN = """[Event "A"]
+[Result "1-0"]
+
+1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0
+
+[Event "B"]
+[Result "*"]
+
+1. d4 d5 2. c4 *
+
+"""
+
+    def test_suchen_schliessen_neu_anlegen(self):
+        if INSTANZ is None:
+            self.skipTest(GRUND or "keine Instanz")
+        pgn = os.path.join(INSTANZ.heim, "schnell.pgn")
+        with open(pgn, "w", encoding="utf-8") as f:
+            f.write(self.PGN)
+        ziel = os.path.join(INSTANZ.heim, "schnell.sci")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        INSTANZ.frage("::scidc::db::new {%s} Normal 0" % ziel)
+        INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (ziel, ziel))
+        INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                      % (ziel, pgn))
+        for abfrage, erwartet in (("(match (position :mate))", "1"),
+                                  ("(match (position :movefrom P :moveto .c4))", "1"),
+                                  ("(match (position :terminal :piececount [Pp] 16 16))", "1")):
+            self.assertEqual(INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}"
+                                         % (ziel, abfrage)), (True, erwartet), abfrage)
+        self.assertEqual(INSTANZ.roh("::scidc::db::close {%s}" % ziel), (True, ""))
+        # wirklich geschlossen: sonst meldet new "already exists"
+        self.assertEqual(INSTANZ.roh("::scidc::db::new {%s} Normal 0" % ziel), (True, ""))
+        INSTANZ.roh("::scidc::db::close {%s}" % ziel)
+
+
 class TestCqlHilfe(unittest.TestCase):
     """Jedes Beispiel der CQL-Hilfe endet geordnet, seit 26.12.12-b3.
 

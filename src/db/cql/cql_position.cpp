@@ -2535,6 +2535,8 @@ Position::parseIsNull(Match& match, char const* s, Error& error)
 char const*
 Position::parseIsIllegal(Match& match, char const* s, Error& error)
 {
+	// die Markierung steht nur in den vollstaendigen Partiedaten (NAG 0)
+	match.m_sections |= Match::Section_Legality;
 	return addMoveMatch(match, s, new cql::move::IsIllegal);
 }
 
@@ -2542,6 +2544,7 @@ Position::parseIsIllegal(Match& match, char const* s, Error& error)
 char const*
 Position::parseIsInvalid(Match& match, char const* s, Error& error)
 {
+	match.m_sections |= Match::Section_Legality;
 	return addMoveMatch(match, s, new cql::move::IsInvalid);
 }
 

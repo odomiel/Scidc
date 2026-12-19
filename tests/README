@@ -524,6 +524,12 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.19-b3: TestCqlSchnellerPfad sucht auf einer frisch importierten
+Datenbank ueber den schnellen Lesepfad (Database::loadMainline), schliesst
+sie und legt sie neu an -- ein erster Anlauf ueber den asynchronen Leser
+liess sie offen. Die Gleichheit der Treffer belegen die uebrigen CQL-Faelle
+und ein Vergleich von 31 Abfragen auf 20 000 Lichess-Partien (alt = neu).
+
 Seit 26.12.19-b2: TestAbmeldung ruft SmInteractRequest ohne laufendes
 Schreiben auf (Zustimmung) und prueft, dass ::scidc::app::writing keine
 Option "-background" mehr annimmt (am Vorstand 1 rot).

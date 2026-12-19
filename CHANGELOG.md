@@ -8,6 +8,23 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.19
 
+- **b3** – **CQL-Suche gut sechsmal schneller (SCI, PGN).** Messlauf mit der Lichess-Monatsdatei 2013-12 (578 262
+  Partien, CC0): Öffnen samt Statistik 1,0 s, Import 107 s, eine Suche nur über Indexdaten 1,6 s – aber jede
+  Stellungssuche kostete 0,63 ms je Partie, gleich welche Abfrage (`(position Qd1)`, trifft in der Ausgangsstellung,
+  20 000 Partien 12,7 s). Die Zeit ging in das vollständige Laden jeder Partie als `Game` (Baum, Kommentare, Tags).
+  Braucht eine Abfrage nur Stellungen und Züge der Hauptlinie, liest die Suche jetzt die Zugnummern wie die Zugliste
+  (`Database::loadMainline`, neu; `MainlineReader`/`matchMainlineCql` in `app_view.cpp`) und spielt sie auf einem
+  Brett nach – Rückzug, Farbe und Zulässigkeit wie im Decoder. 20 000 Partien: `Qd1` 12,7 → 2,0 s, `:movefrom K`
+  12,9 → 2,2 s, `:mate` 14,9 → 4,1 s; volle Datei `Qd1` 59 s statt rund 365 s. Weiter über den vollen Pfad:
+  Abfragen mit Tags, Kommentaren, ungültigen Zügen, Folgen, Tagging, `:isillegal`/`:isinvalid` (neu
+  `Section_Legality`; die Markierung steht nur als NAG 0 in den vollen Partiedaten) und **alle Scid-Formate** –
+  dort steht Dreischach nur im Tag `Variant`, das Brett zählte die Schachs sonst anders. Beim ersten Anlauf über den
+  asynchronen Leser der Zugliste sah die Suche frisch importierte Partien nicht („read error“) und die Datenbank
+  ließ sich danach nicht mehr schließen (Zusicherung `!m_stream || !m_isDirty`); jetzt nehmen die vier
+  Zeilen-Decoder (`sci`, `v91`, `v92`, `si3`) ohne eigenen Leser den der Datenbank. Gegenprobe: 31 Abfragen auf
+  20 000 Partien, alter und neuer Bau gleich; Lage 3 komplett grün; neu `TestCqlSchnellerPfad` (Suchen, Schließen,
+  neu Anlegen; Absicherung, am Vorstand grün). Keine Hilfeseite betroffen außer „Was ist neu“.
+
 - **b2** – **Abmeldung: toter Zweig für Schreiben im Hintergrund entfernt.** `SmInteractRequest` (Sitzungsverwalter,
   X11) fragte nach dem Vordergrund noch `::scidc::app::writing -background yes` ab und benutzte dort `$parent`, das nur
   im anderen Zweig gesetzt wird. Erreicht wurde das nie: Schreiben im Hintergrund gibt es nicht, und die Brücke gab mit

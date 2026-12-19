@@ -941,6 +941,25 @@ Database::loadGame(	::util::BlockFileReader* asyncReader,
 }
 
 
+unsigned
+Database::loadMainline(unsigned index, uint16_t* line, unsigned length, Board& startBoard)
+{
+	M_REQUIRE(isOpen());
+	M_REQUIRE(index < countGames());
+
+	m_codec->reset();
+
+	try
+	{
+		return m_codec->decodeGame(0, m_gameInfoList[index], line, length, startBoard, false);
+	}
+	catch (...)
+	{
+		return 0;
+	}
+}
+
+
 load::State
 Database::loadGame(unsigned index, Game& game, mstl::string* encoding, mstl::string const* fen)
 {

@@ -230,6 +230,9 @@ public:
 							unsigned length,
 							Board& startBoard,
 							bool useStartBoard);
+	/// Hauptlinie als Zugnummern ueber den Leser der Datenbank (CQL-Suche);
+	/// 0 bei Fehler oder leerer Hauptlinie
+	unsigned loadMainline(unsigned index, uint16_t* line, unsigned length, Board& startBoard);
 	/// Saves a game at the given position.
 	void replaceGame(unsigned index, Game const& game);
 	/// Adds a game to the database.

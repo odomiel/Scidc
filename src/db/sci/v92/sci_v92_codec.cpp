@@ -819,8 +819,10 @@ Codec::doDecoding(::util::BlockFileReader* reader,
 						Board& startBoard,
 						bool useStartBoard)
 {
+	// ohne eigenen Leser der der Datenbank (seit 26.12.19-b3, CQL-Suche):
+	// er sieht auch noch nicht geschriebene Bloecke
 	ByteStream strm;
-	getGameRecord(info, *reader, strm);
+	getGameRecord(info, reader ? *reader : m_gameData->reader(), strm);
 	Decoder decoder(strm);
 	return decoder.doDecoding(line, length, startBoard, useStartBoard);
 }

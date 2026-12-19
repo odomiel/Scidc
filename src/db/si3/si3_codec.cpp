@@ -498,10 +498,10 @@ Codec::doDecoding(::util::BlockFileReader* asyncReader,
 						Board& startBoard,
 						bool useStartBoard)
 {
-	M_ASSERT(asyncReader);
-
+	// ohne eigenen Leser der der Datenbank (seit 26.12.19-b3, CQL-Suche):
+	// er sieht auch noch nicht geschriebene Bloecke
 	ByteStream strm;
-	getGameRecord(info, *asyncReader, strm);
+	getGameRecord(info, asyncReader ? *asyncReader : m_gameData->reader(), strm);
 	Decoder decoder(strm, *m_codec);
 	return decoder.doDecoding(line, length, startBoard, useStartBoard);
 }
