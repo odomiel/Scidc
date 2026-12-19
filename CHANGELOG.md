@@ -8,6 +8,14 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.19
 
+- **b2** – **Abmeldung: toter Zweig für Schreiben im Hintergrund entfernt.** `SmInteractRequest` (Sitzungsverwalter,
+  X11) fragte nach dem Vordergrund noch `::scidc::app::writing -background yes` ab und benutzte dort `$parent`, das nur
+  im anderen Zweig gesetzt wird. Erreicht wurde das nie: Schreiben im Hintergrund gibt es nicht, und die Brücke gab mit
+  `-background` dieselbe Antwort wie ohne – war sie leer, endete der Zweig sofort. Zweig entfernt, ohne laufendes
+  Schreiben stimmt die Anwendung der Abmeldung zu; die Brücke nimmt keine Option mehr an (`cmdWriting`, die
+  TODO-Marke `tcl_application.cpp:478` entfällt). Keine Hilfeseite betroffen. Lage 3: `TestAbmeldung`, 2 Fälle,
+  Gegenprobe 1 rot (der andere sichert das Verhalten ohne Schreiben ab).
+
 - **b1** – **CQL: `:reset` mit Transformationen, Hilfeabschnitt eingeblendet.** `:reset` leerte den Zähler nur einmal je
   Stellung, und `:sumrange` sah die Summe über alle Transformationen – das Tripelbauern-Beispiel der Hilfe zählte damit
   alle Bauern einer Farbe und traf auch Doppelbauer plus dritten Bauern (3 statt 2 Partien). Jetzt zählt eine Liste mit

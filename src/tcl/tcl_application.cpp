@@ -463,19 +463,15 @@ cmdActiveVariants(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 static int
 cmdWriting(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 {
-	bool background __attribute__((unused)) = false;
-
-	for (Tcl_Size i = 1; i < objc; i += 2)
+	// Datenbank, in die gerade geschrieben wird (leer: keine). Schreiben im
+	// Hintergrund gibt es nicht; die Option "-background" lieferte bis
+	// 26.12.19-b2 dieselbe Antwort und ist entfallen.
+	if (objc != 1)
 	{
-		char const* option = stringFromObj(objc, objv, i);
-
-		if (strcmp(option, "-background") == 0)
-			background = boolFromObj(objc, objv, i + 1);
-		else
-			return error(CmdWriting, 0, 0, "unknown option '%s'", option);
+		Tcl_WrongNumArgs(ti, 1, objv, "");
+		return TCL_ERROR;
 	}
 
-	// TODO: background write operations not exisiting yes
 	setResult(Scidb->currentlyWriting());
 	return TCL_OK;
 }

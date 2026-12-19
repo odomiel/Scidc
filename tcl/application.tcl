@@ -823,7 +823,7 @@ proc SmSaveYourself {shutdown} {
 
 
 proc SmInteractRequest {shutdown} {
-	set base [::scidc::app::writing -background no]
+	set base [::scidc::app::writing]
 
 	## Handle foreground process ####################################
 	if {[string length $base]} {
@@ -856,22 +856,9 @@ proc SmInteractRequest {shutdown} {
 		return 0
 	}
 
-	## Handle background process - always interruptable #############
-	set base [::scidc::app::writing -background yes]
-	if {[string length $base] == 0} { return 1 }
-	set base [::util::databaseName $base]
-	set msg [format $mc::WriteOperationInProgress $base]
-	set buttons [list [list cancel $mc::CancelLogout] [list abort $mc::AbortWriteOperation]]
-
-	set reply [::dialog::warning -parent $parent \
-		-message $msg \
-		-buttons $buttons \
-		-topmost yes \
-		-centeronscreen yes \
-	]
-	if {$reply eq "cancel"} { return 0 }
-	::log::suppress yes
-	::scidc::progress::interrupt -wait yes
+	# Schreiben im Hintergrund gibt es nicht; bis 26.12.19-b2 stand hier ein
+	# Zweig dafuer, der $parent benutzte, ohne es zu setzen (nie erreicht:
+	# "-background yes" lieferte dieselbe Antwort wie oben)
 	return 1
 }
 

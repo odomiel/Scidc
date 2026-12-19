@@ -524,6 +524,10 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.19-b2: TestAbmeldung ruft SmInteractRequest ohne laufendes
+Schreiben auf (Zustimmung) und prueft, dass ::scidc::app::writing keine
+Option "-background" mehr annimmt (am Vorstand 1 rot).
+
 Seit 26.12.19-b1: TestCqlReset misst :reset mit Transformationen am
 Tripelbauern-Beispiel der Hilfe (je Linie und Farbe gezaehlt; am Vorstand
 2 rot), dazu die empfohlenen Fassungen mit :piececount und :pawncount.

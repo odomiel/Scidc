@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.19 b1 Beta"
+	set version "26.12.19 b2 Beta"
 }
 
 
@@ -102008,7 +102008,7 @@ proc SmSaveYourself {shutdown} {
 
 
 proc SmInteractRequest {shutdown} {
-	set base [::scidc::app::writing -background no]
+	set base [::scidc::app::writing]
 
 	## Handle foreground process ####################################
 	if {[string length $base]} {
@@ -102041,22 +102041,6 @@ proc SmInteractRequest {shutdown} {
 		return 0
 	}
 
-	## Handle background process - always interruptable #############
-	set base [::scidc::app::writing -background yes]
-	if {[string length $base] == 0} { return 1 }
-	set base [::util::databaseName $base]
-	set msg [format $mc::WriteOperationInProgress $base]
-	set buttons [list [list cancel $mc::CancelLogout] [list abort $mc::AbortWriteOperation]]
-
-	set reply [::dialog::warning -parent $parent \
-		-message $msg \
-		-buttons $buttons \
-		-topmost yes \
-		-centeronscreen yes \
-	]
-	if {$reply eq "cancel"} { return 0 }
-	::log::suppress yes
-	::scidc::progress::interrupt -wait yes
 	return 1
 }
 

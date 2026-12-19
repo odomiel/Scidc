@@ -7007,6 +7007,32 @@ class TestCqlReset(TestCqlAbschluss):
     ]
 
 
+class TestAbmeldung(unittest.TestCase):
+    """Abmeldung ueber den Sitzungsverwalter, seit 26.12.19-b2.
+
+    SmInteractRequest hatte einen Zweig fuer das Schreiben im Hintergrund,
+    das es nicht gibt; er benutzte $parent, ohne es zu setzen. Die Bruecke
+    nahm "-background" an und gab dieselbe Antwort wie ohne. Beides ist
+    entfallen; ohne laufendes Schreiben stimmt die Anwendung der Abmeldung zu.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+
+    def test_ohne_schreiben(self):
+        self.assertEqual(INSTANZ.roh("::scidc::app::writing"), (True, ""))
+        self.assertEqual(INSTANZ.roh("::application::SmInteractRequest 0"), (True, "1"))
+
+    def test_keine_hintergrund_option(self):
+        ok, antwort = INSTANZ.roh("::scidc::app::writing -background yes")
+        self.assertFalse(ok, antwort)
+        ok, rumpf = INSTANZ.roh("info body ::application::SmInteractRequest")
+        self.assertTrue(ok)
+        self.assertNotIn("-background", rumpf)
+
+
 class TestCqlHilfe(unittest.TestCase):
     """Jedes Beispiel der CQL-Hilfe endet geordnet, seit 26.12.12-b3.
 
