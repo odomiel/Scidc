@@ -488,6 +488,10 @@ chunk_vector<T,Chunk_Shift>::chunk_vector(chunk_vector&& v)
 	,m_size(v.m_size)
 	,m_capacity(v.m_capacity)
 {
+	// Bis 26.12.19-b11 behielt die Quelle Groesse und Kapazitaet ohne Bloecke,
+	// und die Zuweisung verlor die Bloecke des Ziels (m_index haelt nur Zeiger).
+	v.m_size = 0;
+	v.m_capacity = 0;
 }
 
 
@@ -495,9 +499,12 @@ template <typename T, unsigned Chunk_Shift>
 chunk_vector<T,Chunk_Shift>&
 chunk_vector<T,Chunk_Shift>::operator=(chunk_vector&& v)
 {
-	m_index = mstl::move(v.m_index);
-	m_size = v.m_size;
-	m_capacity = v.m_capacity;
+	if (this != &v)
+	{
+		chunk_vector tmp(mstl::move(v));
+		swap(tmp);
+	}
+
 	return *this;
 }
 

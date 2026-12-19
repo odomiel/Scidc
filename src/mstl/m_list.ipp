@@ -785,8 +785,34 @@ inline
 void
 list<T>::swap(list& v)
 {
-	m_node.swap(v.m_node);
-	swap(m_size, v.m_size);
+	// Bis 26.12.19-b11 tauschte das nur die Zeiger der beiden Waechter: die
+	// Nachbarn zeigten danach weiter auf den alten Waechter, eine leere Liste
+	// auf den der anderen (und mstl::swap war vom Element verdeckt, also nicht
+	// uebersetzbar). Jetzt wird neu eingehaengt.
+	mstl::swap(m_node.m_next, v.m_node.m_next);
+	mstl::swap(m_node.m_prev, v.m_node.m_prev);
+	mstl::swap(m_size, v.m_size);
+
+	relink(v.m_node);
+	v.relink(m_node);
+}
+
+
+template <typename T>
+inline
+void
+list<T>::relink(bits::node_base& other)
+{
+	if (m_node.m_next == &other)
+	{
+		m_node.m_next = &m_node;
+		m_node.m_prev = &m_node;
+	}
+	else
+	{
+		m_node.m_next->m_prev = &m_node;
+		m_node.m_prev->m_next = &m_node;
+	}
 }
 
 
@@ -831,6 +857,16 @@ list<T>::operator+=(list const& v)
 }
 
 #if HAVE_C11_MOVE_CONSTRCUTOR_AND_ASSIGMENT_OPERATOR
+
+// Bis 26.12.19-b11 nur erklaert, nicht definiert.
+template <typename T>
+inline
+list<T>::list(list&& v)
+{
+	init();
+	swap(v);
+}
+
 
 template <typename T>
 inline

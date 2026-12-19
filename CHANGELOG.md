@@ -8,6 +8,21 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.19
 
+- **b11** – **mstl: Verschiebe-Operationen der übrigen Container.** In 26.12.12 waren `vector`, `stack`, `memblock`
+  und `hash` berichtigt worden, die anderen Container blieben ungeprüft. `string`, `bitset`, `byte_buf` und
+  `chunk_vector` ließen die Quelle mit ihrer alten Länge zurück, während der Speicher gewandert war: `string::clear()`
+  schrieb danach auf einen Nullzeiger, `byte_buf::clear()` ebenso. Die Zuweisung gab der Quelle bei `string` und
+  `bitset` den Speicher des Ziels mit fremder Länge; bei `bitset` mit unterschiedlicher Komprimierung zudem die
+  falsche Freigabeform. `chunk_vector` und `pvector` verloren bei der Zuweisung die Blöcke bzw. Objekte des Ziels.
+  `list`, `ring` und `pvector` hatten ihren Verschiebe-Konstruktor nur erklärt. `list::swap()` tauschte nur die
+  Wächterzeiger, ohne die Nachbarn umzuhängen, und übersetzte nicht, ebenso `ring::swap()`, `ring::back()` und
+  `pvector::swap()`. `ring::size()` lag um eins daneben (leer: −1), die Kopierzuweisung von `ring` setzte `m_last`
+  aus `m_last` statt aus `m_list`. Jetzt wird überall mit einem leeren Zwischenwert getauscht; die Quelle bleibt
+  leer und gültig. Im Programm war keine Wirkung messbar: `ring` und `pvector` benutzt derzeit niemand, und der
+  `list`-Konstruktor wird in CQL nur übersetzt und durch Kopierauslassung nie aufgerufen. Lage 2: `t_mstl_move.cpp`,
+  9 Fälle; am alten Stand 2 Abstürze, 3 Fälle rot, der Rest nicht übersetzbar. 31 Abfragen auf SCI, SI4 und SI5
+  wie vorher. Hilfe: nicht betroffen (keine sichtbare Änderung).
+
 - **b10** – **Scid-Formate verloren vier Tags beim Speichern.** Der si3-Encoder führte `WhiteCountry`, `BlackCountry`,
   `Annotator` und `EventDate` in seiner Ausschlussliste (`m_ignore`); seine Schlüssel 241–243/245, die auch Scid
   benutzt und der Decoder liest, waren unerreichbar. Ein Umlauf PGN → si4 → PGN verlor die vier Tags (eine

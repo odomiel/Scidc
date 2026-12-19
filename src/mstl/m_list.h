@@ -185,6 +185,7 @@ private:
 	};
 
 	void init();
+	void relink(bits::node_base& other);
 
 	node* create_node(T const& x);
 	void erase(bits::node_base* n);

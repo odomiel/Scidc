@@ -770,6 +770,11 @@ bitset::bitset(bitset&& bset)
 	,m_words(bset.m_words)
 	,m_bits(bset.m_bits)
 {
+	// Bis 26.12.19-b11 behielt die Quelle m_size und m_words; die Zuweisung
+	// gab ihr den Speicher des Ziels mit fremder Groesse -- und, wenn genau
+	// einer der beiden komprimiert war, die falsche Form fuer den Destruktor.
+	bset.m_size = 0;
+	bset.m_words = 0;
 	bset.m_bits = 0;
 }
 
@@ -780,9 +785,8 @@ bitset::operator=(bitset&& bset)
 {
 	if (this != &bset)
 	{
-		m_size = bset.m_size;
-		m_words = bset.m_words;
-		mstl::swap(m_bits, bset.m_bits);
+		bitset tmp(mstl::move(bset));
+		swap(tmp);
 	}
 
 	return *this;

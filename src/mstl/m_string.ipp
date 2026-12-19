@@ -773,13 +773,17 @@ swap(string::reference lhs, string::reference rhs)
 
 #if HAVE_C11_MOVE_CONSTRCUTOR_AND_ASSIGMENT_OPERATOR
 
+// Bis 26.12.19-b11 behielt die Quelle Laenge und Kapazitaet bei Nullzeiger
+// (clear() schrieb dann auf 0), und die Zuweisung gab ihr den Speicher des
+// Ziels mit ihrer eigenen Laenge. Jetzt bleibt sie als leere Zeichenkette
+// zurueck; der alte Inhalt des Ziels wird mit dem Zwischenwert abgebaut.
 inline
 string::string(string&& str)
-	:m_size(str.m_size)
-	,m_capacity(str.m_capacity)
-	,m_data(str.m_data)
+	:m_size(0)
+	,m_capacity(0)
+	,m_data(const_cast<char*>(m_empty))
 {
-	str.m_data = 0;
+	swap(str);
 }
 
 
@@ -788,9 +792,8 @@ string& string::operator=(string&& str)
 {
 	if (this != &str)
 	{
-		m_size = str.m_size;
-		mstl::swap(m_capacity, str.m_capacity);
-		mstl::swap(m_data, str.m_data);
+		string tmp(mstl::move(str));
+		swap(tmp);
 	}
 
 	return *this;

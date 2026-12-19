@@ -442,10 +442,12 @@ inline
 typename ring<T>::size_type
 ring<T>::size() const
 {
+	// Belegt ist [m_first, m_last). Bis 26.12.19-b11 stand hier je Zweig eine
+	// Rechnung, die um eins (bzw. um 2*m_last) daneben lag; leer ergab -1.
 	if (m_first->m_index <= m_last->m_index)
-		return m_last->m_index - m_first->m_index - 1;
-	
-	return m_list.size() - m_first->m_index - m_last->m_index - 1;
+		return m_last->m_index - m_first->m_index;
+
+	return m_list.size() - m_first->m_index + m_last->m_index;
 }
 
 
@@ -569,7 +571,7 @@ typename ring<T>::reference
 ring<T>::back()
 {
 	M_REQUIRE(!empty());
-	return (node*)m_last->m_prev->m_data;
+	return ((node*)m_last->m_prev)->m_data;
 }
 
 
@@ -579,7 +581,7 @@ typename ring<T>::const_reference
 ring<T>::back() const
 {
 	M_REQUIRE(!empty());
-	return (node const*)m_last->m_prev->m_data;
+	return ((node const*)m_last->m_prev)->m_data;
 }
 
 
@@ -668,8 +670,8 @@ void
 ring<T>::swap(ring& v)
 {
 	m_list.swap(v.m_list);
-	swap(m_first, v.m_first);
-	swap(m_last, v.m_last);
+	mstl::swap(m_first, v.m_first);
+	mstl::swap(m_last, v.m_last);
 }
 
 
@@ -683,7 +685,7 @@ ring<T>::operator=(ring const& v)
 		m_list = v.m_list;
 		prepare(0);
 		m_first = &m_list[v.m_first->m_index];
-		m_last = &m_last[v.m_last->m_index];
+		m_last = &m_list[v.m_last->m_index];
 	}
 
 	return *this;
@@ -691,6 +693,16 @@ ring<T>::operator=(ring const& v)
 
 
 #if HAVE_C11_MOVE_CONSTRCUTOR_AND_ASSIGMENT_OPERATOR
+
+// Bis 26.12.19-b11 nur erklaert, nicht definiert.
+template <typename T>
+inline
+ring<T>::ring(ring&& v)
+{
+	init(0);
+	swap(v);
+}
+
 
 template <typename T>
 inline

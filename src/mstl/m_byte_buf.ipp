@@ -60,6 +60,7 @@ byte_buf::byte_buf(byte_buf&& buf)
 	,m_size(buf.m_size)
 {
 	buf.m_data = 0;
+	buf.m_size = 0;	// bis 26.12.19-b11 nicht: clear() setzte auf 0 mit alter Laenge
 }
 
 
@@ -69,8 +70,11 @@ byte_buf::operator=(byte_buf&& buf)
 {
 	if (this != &buf)
 	{
-		swap(m_data, buf.m_data);
+		delete [] m_data;
+		m_data = buf.m_data;
 		m_size = buf.m_size;
+		buf.m_data = 0;
+		buf.m_size = 0;
 	}
 
 	return *this;

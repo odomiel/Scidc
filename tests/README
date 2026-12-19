@@ -202,6 +202,13 @@ den Laeufer. Gebunden wird gegen dieselben .a wie cdb2sci.
                       Bereichs bei freier Kapazitaet (Anhaengen und Mitte).
                       Am alten Stand Speicherzugriffsfehler bzw. free():
                       invalid pointer
+  t_mstl_move.cpp     mstl-Container (seit 26.12.19-b11): Verschieben von
+                      string, bitset, byte_buf, chunk_vector, list, ring und
+                      pvector -- die Quelle muss leer und benutzbar bleiben
+                      (clear(), erneutes Anhaengen); dazu ring::size(),
+                      back(), Kopie und swap. Am alten Stand 2 Abstuerze
+                      (string, byte_buf), 3 Faelle rot, list/ring/pvector
+                      nicht uebersetzbar
   t_transform.cpp     cql::transform (seit 26.12.12-b5): die Beispiele der
                       Hilfe zu Spiegelung, Verschiebung (Randregel) und
                       Farbwechsel, die Groesse der Transformationsmengen je
@@ -523,6 +530,10 @@ ASan (LD_PRELOAD=.../libasan.so, ASAN_OPTIONS=detect_leaks=0:
 verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
+
+Seit 26.12.19-b11: t_mstl_move.cpp (Lage 2) prueft die Verschiebe-Operationen
+der mstl-Container, die 26.12.12 ausgelassen hatte; list::swap haengt die
+Waechter jetzt um.
 
 Seit 26.12.19-b10: TestScidTagUmlauf schreibt WhiteCountry, BlackCountry,
 Annotator und eine nahe und eine ferne EventDate nach si4/si5 und liest sie

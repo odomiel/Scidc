@@ -345,7 +345,7 @@ inline
 void
 pvector<T>::swap(pvector& v)
 {
-	m_swap(v.m_vec);
+	m_vec.swap(v.m_vec);
 }
 
 
@@ -378,8 +378,11 @@ pvector<T>::base()
 
 #if HAVE_C11_MOVE_CONSTRCUTOR_AND_ASSIGMENT_OPERATOR
 
-//template <typename T>
-//inline pvector<T>::pvector(pvector&& v) : mstl::move(m_vec) {}
+// Bis 26.12.19-b11 war der Konstruktor auskommentiert (und so nicht
+// uebersetzbar), und die Zuweisung verlor die Objekte des Ziels: m_vec haelt
+// nur Zeiger, der Abbau des verschobenen Vektors loescht sie nicht.
+template <typename T>
+inline pvector<T>::pvector(pvector&& v) : m_vec(mstl::move(v.m_vec)) {}
 
 
 template <typename T>
@@ -387,7 +390,12 @@ inline
 pvector<T>&
 pvector<T>::operator=(pvector&& v)
 {
-	m_vec = mstl::move(v.m_vec);
+	if (this != &v)
+	{
+		pvector tmp(mstl::move(v));
+		swap(tmp);
+	}
+
 	return *this;
 }
 
