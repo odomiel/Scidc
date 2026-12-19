@@ -50,7 +50,7 @@ Consumer::Consumer(	format::Type srcFormat,
 							bool allowExtraTags,
 							LanguageList const* languages,
 							unsigned significantLanguages)
-	:Encoder(m_stream, codec.codec())
+	:Encoder(m_stream, codec.codec(), codec.format() != format::Scid5)
 	,db::Consumer(srcFormat, encoding, allowedTags, allowExtraTags, languages, significantLanguages)
 	,m_stream(m_buffer, codec.blockSize())
 	,m_codec(codec)

@@ -54,7 +54,9 @@ class Encoder
 {
 public:
 
-	Encoder(util::ByteStream& strm, sys::utf8::Codec& codec);
+	// eventDateInIndex: si3/si4 fuehren eine EventDate bis drei Jahre vom
+	// Datum im Index, der si5-Index fuehrt keine (seit 26.12.19-b10)
+	Encoder(util::ByteStream& strm, sys::utf8::Codec& codec, bool eventDateInIndex);
 
 	void doEncoding(	Signature const& signature,
 							unsigned langFlags,
@@ -93,6 +95,7 @@ protected:
 	util::ByteStream&	m_strm;
 	sys::utf8::Codec&	m_codec;
 	Position				m_position;
+	bool					m_eventDateInIndex;
 };
 
 

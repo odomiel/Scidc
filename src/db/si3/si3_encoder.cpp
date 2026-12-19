@@ -77,18 +77,18 @@ struct TagLookup
 		m_info.set(tag::WhiteElo);
 		m_info.set(tag::BlackElo);
 
+		// WhiteCountry, BlackCountry, Annotator und EventDate standen bis
+		// 26.12.19-b10 ebenfalls hier; ihre Schluessel 241-243/245 unten
+		// waren dadurch unerreichbar, und ein Umlauf ueber si3/si4/si5
+		// verlor sie (der Decoder liest sie, Scid schreibt sie auch).
 		m_ignore = m_info;
 		m_ignore.set(tag::Fen);
 		m_ignore.set(tag::Idn);
-		m_ignore.set(tag::WhiteCountry);
-		m_ignore.set(tag::BlackCountry);
-		m_ignore.set(tag::Annotator);
 		m_ignore.set(tag::PlyCount);
 //		m_ignore.set(tag::Opening);
 //		m_ignore.set(tag::Variation);
 //		m_ignore.set(tag::Source);
 		m_ignore.set(tag::SetUp);
-		m_ignore.set(tag::EventDate);
 	}
 
 	static db::tag::TagSet m_info;
@@ -111,9 +111,10 @@ initialize()
 } // namespace
 
 
-Encoder::Encoder(ByteStream& strm, sys::utf8::Codec& codec)
+Encoder::Encoder(ByteStream& strm, sys::utf8::Codec& codec, bool eventDateInIndex)
 	:m_strm(strm)
 	,m_codec(codec)
+	,m_eventDateInIndex(eventDateInIndex)
 {
 	static_assert(int(tag::ExtraTag) <= int(tag::TagSetSize), "BitField size exceeded");
 }
@@ -243,7 +244,11 @@ Encoder::encodeTags(TagSet const& tags, db::Consumer::TagBits allowedTags, bool 
 
 				// special case
 				case tag::EventDate:
-					if (tags.contains(tag::Date))
+					if (!m_eventDateInIndex)
+					{
+						key = 245;
+					}
+					else if (tags.contains(tag::Date))
 					{
 						Date date(tags.value(tag::Date));
 						Date eventDate(tags.value(tag::EventDate));
@@ -268,7 +273,7 @@ Encoder::encodeTags(TagSet const& tags, db::Consumer::TagBits allowedTags, bool 
 					break;
 			}
 
-			if (key && tags.isUserSupplied(tag))
+			if (key && allowedTags.test(tag) && tags.isUserSupplied(tag))
 			{
 				mstl::string value;
 

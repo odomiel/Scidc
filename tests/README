@@ -524,6 +524,11 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.19-b10: TestScidTagUmlauf schreibt WhiteCountry, BlackCountry,
+Annotator und eine nahe und eine ferne EventDate nach si4/si5 und liest sie
+per PGN-Export zurueck; dazu ein Export mit Tag-Auswahl. Vorher verlor der
+si3-Encoder die vier Tags, si5 jede EventDate.
+
 Seit 26.12.19-b8: TestCqlSpielerangabenScid oeffnet eine si4- und eine
 si5-Datenbank neu und sucht Titel und DWZ -- die stehen dort nur in den
 Tags der Partie; vorher fand ":title GM" nichts. Der letzte Fall haelt

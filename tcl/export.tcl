@@ -98,9 +98,15 @@ set Option(pgn,use_utf8_encoding)						"Use UTF-8 encoding"
 } ;# namespace mc
 
 namespace eval si3 {
+	# Annotator, EventDate und White/BlackCountry seit 26.12.19-b10: der
+	# si3-Encoder liess sie bis dahin stets weg, sie standen hier nicht zur Wahl.
+	# Neue Schluessel muessen in die Vorgabe, sonst setzt BuildFrame sie bei
+	# gespeicherter Auswahl auf 0.
 	array set DefaultTags {
+		Annotator			1
 		Board					1
 		EventCountry		1
+		EventDate			1
 		EventType			1
 		FICSGamesDBGameNo	1
 		Mode					1
@@ -111,6 +117,7 @@ namespace eval si3 {
 		Variant				1
 		Termination			1
 		White/BlackClock	1
+		White/BlackCountry	1
 		White/BlackFideId	1
 		White/BlackTitle	1
 	}

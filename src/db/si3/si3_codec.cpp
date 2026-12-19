@@ -403,6 +403,11 @@ Codec::tagFilter(Section section, TagSet const& tags) const
 {
 	tag::TagSet infoTags = Encoder::infoTags();
 
+	// der si5-Index fuehrt keine EventDate, sie steht dort immer in den
+	// Partiedaten (bis 26.12.19-b10 ging eine nahe EventDate verloren)
+	if (m_isVersion5)
+		return infoTags;
+
 	infoTags.set(tag::EventDate);
 
 	if (section == GameTags && tags.contains(tag::Date) && tags.contains(tag::EventDate))
@@ -2631,7 +2636,7 @@ Codec::doEncoding(util::ByteStream& strm,
 	M_ASSERT(namebase(Namebase::Site).size() <= maxSiteCount());
 	M_ASSERT(namebase(Namebase::Round).size() <= ::MaxRoundCount);
 
-	Encoder encoder(strm, *m_codec);
+	Encoder encoder(strm, *m_codec, !m_isVersion5);
 	encoder.doEncoding(signature, langFlags, data, allowedTags, allowExtraTags);
 }
 

@@ -7152,9 +7152,8 @@ class TestCqlSpielerangabenScid(unittest.TestCase):
     nicht; nach dem Wiederoeffnen stehen Titel und Wertungen nur noch in den
     Tags der Partie. ":title GM" oder ":rating DWZ" fanden dann nichts --
     direkt nach dem Import (Angaben noch im Speicher) und in SCI dagegen
-    schon. Den Verband schreibt der si3-Encoder gar nicht (m_ignore); er
-    bleibt nach dem Wiederoeffnen unauffindbar, das haelt der letzte Fall
-    fest. (":goodgame" liest Titel und Wertungen ebenso, verlangt aber den
+    schon. Den Verband schrieb der si3-Encoder bis 26.12.19-b10 gar nicht
+    (m_ignore, siehe TestScidTagUmlauf); seither trifft auch der letzte Fall. (":goodgame" liest Titel und Wertungen ebenso, verlangt aber den
     Zeitmodus, den der Scid-Index auch nicht fuehrt.)
     """
 
@@ -7189,7 +7188,8 @@ class TestCqlSpielerangabenScid(unittest.TestCase):
                 ("(match :rating DWZ 2100 2300)", "1"),
                 ("(match :averagerating DWZ 2250 2350)", "1"),
                 ("(match :elo 2400 2600)", "1"),
-                ("(match :whitecountry GER)", "0"))
+                ("(match :whitecountry GER)", "1"),
+                ("(match :blackcountry GER)", "0"))
 
     def test_nach_dem_wiederoeffnen(self):
         if INSTANZ is None:
@@ -7214,6 +7214,89 @@ class TestCqlSpielerangabenScid(unittest.TestCase):
                                                      % (ziel, abfrage)), (True, erwartet))
             finally:
                 INSTANZ.roh("::scidc::db::close {%s}" % ziel)
+
+
+class TestScidTagUmlauf(unittest.TestCase):
+    """Annotator, Spielerland und ferne EventDate in si4/si5, seit 26.12.19-b10.
+
+    Der si3-Encoder fuehrte WhiteCountry, BlackCountry, Annotator und
+    EventDate in seiner Ausschlussliste; die Schluessel 241-243/245, die er
+    (wie Scid) dafuer hat, waren unerreichbar. Ein Umlauf PGN -> si4 -> PGN
+    verlor die vier Tags, in SCI blieben sie. Die ferne EventDate (mehr als
+    drei Jahre vom Datum) braucht den Schluessel 245; eine nahe steht im
+    Index und lief schon vorher. Der zweite Teil prueft, dass die Tag-Auswahl
+    des Exports fuer diese Schluessel gilt wie bei SCI.
+    """
+
+    PGN = """[Event "E"]
+[Site "Berlin GER"]
+[Date "2000.01.01"]
+[White "Weiss, A"]
+[Black "Schwarz, B"]
+[Result "1-0"]
+[WhiteCountry "GER"]
+[BlackCountry "FRA"]
+[Annotator "Kommentator, K"]
+[EventDate "1990.05.05"]
+
+1. e4 e5 1-0
+
+[Event "F"]
+[Date "2000.01.01"]
+[White "C"]
+[Black "D"]
+[Result "*"]
+[EventDate "1999.12.30"]
+
+1. d4 d5 *
+
+"""
+
+    ERWARTET = ('[WhiteCountry "GER"]', '[BlackCountry "FRA"]',
+                '[Annotator "Kommentator, K"]', '[EventDate "1990.05.05"]',
+                '[EventDate "1999.12.30"]')
+
+    def exportiere(self, quelle, ziel, tags="{}"):
+        INSTANZ.frage("::scidc::db::load {%s} ::probeProgress {} -readonly 1" % quelle)
+        try:
+            self.assertEqual(INSTANZ.roh("::scidc::view::export {%s} Normal 0 {%s} 0 0 utf-8 0 %s {}"
+                                         " ::probeProgress {} ::probeLog {}" % (quelle, ziel, tags)),
+                             (True, "2 0"))
+        finally:
+            INSTANZ.roh("::scidc::db::close {%s}" % quelle)
+
+    def test_umlauf(self):
+        if INSTANZ is None:
+            self.skipTest(GRUND or "keine Instanz")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        pgn = os.path.join(INSTANZ.heim, "umlauf.pgn")
+        with open(pgn, "w", encoding="utf-8") as f:
+            f.write(self.PGN)
+        for endung in ("si4", "si5"):
+            db = os.path.join(INSTANZ.heim, "umlauf." + endung)
+            INSTANZ.frage("::scidc::db::new {%s} Normal 0" % db)
+            INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (db, db))
+            INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}" % (db, pgn))
+            INSTANZ.frage("::scidc::db::close {%s}" % db)
+            aus = os.path.join(INSTANZ.heim, "umlauf-%s.pgn" % endung)
+            self.exportiere(db, aus)
+            with open(aus, encoding="utf-8") as f:
+                text = f.read()
+            for zeile in self.ERWARTET:
+                with self.subTest(endung=endung, zeile=zeile):
+                    self.assertIn(zeile, text)
+
+            # Auswahl: nur die Laender, Annotator bleibt weg
+            teil = os.path.join(INSTANZ.heim, "teil." + endung)
+            self.exportiere(db, teil, "{WhiteCountry BlackCountry}")
+            aus2 = os.path.join(INSTANZ.heim, "teil-%s.pgn" % endung)
+            self.exportiere(teil, aus2)
+            with open(aus2, encoding="utf-8") as f:
+                text = f.read()
+            with self.subTest(endung=endung, auswahl=True):
+                self.assertIn('[WhiteCountry "GER"]', text)
+                self.assertNotIn("Annotator", text)
 
 
 class TestDreischachNachScid(unittest.TestCase):

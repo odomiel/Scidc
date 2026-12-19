@@ -8,6 +8,17 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.19
 
+- **b10** – **Scid-Formate verloren vier Tags beim Speichern.** Der si3-Encoder führte `WhiteCountry`, `BlackCountry`,
+  `Annotator` und `EventDate` in seiner Ausschlussliste (`m_ignore`); seine Schlüssel 241–243/245, die auch Scid
+  benutzt und der Decoder liest, waren unerreichbar. Ein Umlauf PGN → si4 → PGN verlor die vier Tags (eine
+  `EventDate` bis drei Jahre vom Datum stand im si3/si4-Index und blieb). Der si5-Index führt **keine** `EventDate`:
+  dort ging jede verloren – der Encoder schreibt sie bei si5 jetzt immer (`eventDateInIndex`), `tagFilter` führt sie
+  dort nicht mehr als Indexangabe. Die Schlüssel folgen nun wie bei SCI der Tag-Auswahl des Exports; der
+  Exportdialog bietet die vier für Scid an (Vorgabe an, damit gespeicherte Auswahlen sie nicht abschalten). Damit
+  findet `:country` in neu geschriebenen Scid-Datenbanken (b8 nahm den Verband noch als verloren an). Lage 3:
+  `TestScidTagUmlauf`, `TestCqlSpielerangabenScid` erweitert; am Vorstand 13 Fälle rot. 31 Abfragen auf SI4 wie
+  vorher. Hilfe: „CQL-Match-List“ (Spielersuche) berichtigt, „Was ist neu“.
+
 - **b9** – **Abgeschaltete Engine-Blöcke entfernt, Plattform-Marken.** `app_uci_engine.cpp`: das `#if 0`-`pause()`/
   `resume()` über „stop“/„go infinite“ (galt nur im Analysemodus) – pausiert wird weiter über `app::Engine::pause`, das
   den Engine-Prozess anhält. `app_winboard_engine.cpp`: ein `#if 0`-Block schickte einer WinBoard-Engine UCI-Syntax
