@@ -148,6 +148,7 @@ Decoder::Decoder(ByteStream& strm, variant::Type variant)
 	:m_strm(strm)
 	,m_currentNode(0)
 	,m_variant(variant)
+	,m_lineRun(0)
 {
 }
 
@@ -1108,6 +1109,69 @@ Decoder::doDecoding(uint16_t* line, unsigned length, Board& startBoard, bool use
 	}
 
 	return index; // never reached
+}
+
+
+// Wie doDecoding mit Zeile (ohne Suche nach einer Startstellung), nur in
+// Teilen: der Zustand steckt in Strom, Stellung und m_lineRun.
+void
+Decoder::beginLine(Board& startBoard)
+{
+	uint16_t idn = m_strm.uint16() & 0x0fff;
+
+	if (idn)
+	{
+		m_position.setup(idn, m_variant);
+	}
+	else
+	{
+		mstl::string fen;
+		m_strm.get(fen);
+		m_position.setup(fen, m_variant);
+	}
+
+	startBoard = m_position.board();
+	m_strm.skip(3); // skip offset to text section
+	m_lineRun = m_strm.uint16();
+}
+
+
+unsigned
+Decoder::nextLine(uint16_t* line, unsigned length)
+{
+	unsigned	index = 0;
+	Move		move;
+
+	for ( ; m_lineRun > 0 && index < length; --m_lineRun)
+	{
+		// unsafeGet() is ok because the block file is buffered with doubled size
+		m_position.doMove(move, decodeMove(m_strm.unsafeGet(), move));
+		line[index++] = move.index();
+	}
+
+	if (m_lineRun > 0)
+		return index;
+
+	while (index < length)
+	{
+		Byte b = m_strm.get();
+
+		if (b >= token::Special_Move)
+		{
+			m_position.doMove(move, decodeMove(b, move));
+			line[index++] = move.index();
+		}
+		else if (b == token::Start_Marker)
+		{
+			skipVariations();
+		}
+		else if (b == token::End_Marker)
+		{
+			return index;	// weniger als verlangt: der Aufrufer fragt nicht weiter
+		}
+	}
+
+	return index;
 }
 
 

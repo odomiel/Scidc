@@ -69,6 +69,10 @@ public:
 	/// Nach doDecoding(line, ...): Tag "Variant" nennt Dreischach
 	bool isThreeCheck() const { return m_isThreeCheck; }
 
+	// Hauptlinie in Teilen (DatabaseCodec::LineCursor, seit 26.12.19-b6)
+	void beginLine(Board& startBoard);
+	unsigned nextLine(uint16_t* line, unsigned length);
+
 	static type::ID decodeType(unsigned type);
 
 private:

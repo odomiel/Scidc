@@ -870,6 +870,21 @@ DatabaseCodec::sync()
 }
 
 
+db::LineCursor*
+DatabaseCodec::doOpenLine(GameInfo const&, Board&)
+{
+	return 0;
+}
+
+
+db::LineCursor*
+DatabaseCodec::openLine(GameInfo const& info, Board& startBoard)
+{
+	m_lineVariant = variant::Undetermined;
+	return doOpenLine(info, startBoard);
+}
+
+
 unsigned
 DatabaseCodec::decodeGame(	::util::BlockFileReader* asyncReader,
 									GameInfo const& info,

@@ -143,6 +143,7 @@ public:
 								unsigned length,
 								Board& startBoard,
 								bool useStartBoard) override;
+	LineCursor* doOpenLine(GameInfo const& info, Board& startBoard) override;
 
 	void doEncoding(	util::ByteStream& strm,
 							GameData const& data,

@@ -49,6 +49,7 @@ namespace db {
 
 class Board;
 class Game;
+class LineCursor;
 class GameInfo;
 class TagSet;
 class DatabaseCodec;
@@ -233,6 +234,11 @@ public:
 	/// Hauptlinie als Zugnummern ueber den Leser der Datenbank (CQL-Suche);
 	/// 0 bei Fehler oder leerer Hauptlinie. "variant" ist die Variante, mit
 	/// der Database::loadGame die Partie fuehren wuerde (Scid: Dreischach).
+	/// Hauptlinie Zug fuer Zug (seit 26.12.19-b6); 0, wenn der Codec es
+	/// nicht kann oder die Partie nicht zu oeffnen ist. "variant" wie bei
+	/// loadMainline. Der Cursor gilt bis zum Lesen der naechsten Partie.
+	db::LineCursor* openMainline(unsigned index, Board& startBoard, variant::Type& variant);
+
 	unsigned loadMainline(	unsigned index,
 									uint16_t* line,
 									unsigned length,

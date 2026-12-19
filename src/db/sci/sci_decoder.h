@@ -71,6 +71,10 @@ public:
 	save::State doDecoding(db::Consumer& consumer, TagSet& tags);
 	unsigned doDecoding(uint16_t* line, unsigned length, Board& startBoard, bool useStartBoard);
 
+	// Hauptlinie in Teilen (DatabaseCodec::LineCursor, seit 26.12.19-b6)
+	void beginLine(Board& startBoard);
+	unsigned nextLine(uint16_t* line, unsigned length);
+
 	bool stripMoveInformation(unsigned halfMoveCount, unsigned types);
 	bool stripTags(TagMap const& tags);
 
@@ -122,6 +126,7 @@ private:
 	decoder::Position	m_position;
 	MoveNode*			m_currentNode;
 	variant::Type		m_variant;
+	unsigned				m_lineRun;		// noch offene Zuege des ersten Laufs
 };
 
 } // namespace sci

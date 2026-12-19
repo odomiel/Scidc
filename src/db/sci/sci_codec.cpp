@@ -913,6 +913,34 @@ Codec::doDecoding(::util::BlockFileReader* asyncReader,
 }
 
 
+namespace {
+
+struct CodecLineCursor : public db::LineCursor
+{
+	CodecLineCursor(variant::Type variant) :m_decoder(m_strm, variant) {}
+
+	unsigned next(uint16_t* line, unsigned length) override
+	{
+		return m_decoder.nextLine(line, length);
+	}
+
+	ByteStream	m_strm;		// vor m_decoder: der haelt eine Referenz
+	Decoder		m_decoder;
+};
+
+} // namespace
+
+
+db::LineCursor*
+Codec::doOpenLine(GameInfo const& info, Board& startBoard)
+{
+	mstl::auto_ptr< ::CodecLineCursor> cursor(new ::CodecLineCursor(variant()));
+	getGameRecord(info, m_gameData->reader(), cursor->m_strm);
+	cursor->m_decoder.beginLine(startBoard);
+	return cursor.release();
+}
+
+
 save::State
 Codec::doDecoding(db::Consumer& consumer, TagSet& tags, GameInfo const& info, unsigned gameIndex)
 {

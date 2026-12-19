@@ -71,6 +71,20 @@ class NamebaseEntry;
 class Signature;
 class Time;
 
+/// Hauptlinie einer Partie Zug fuer Zug (CQL-Suche, seit 26.12.19-b6):
+/// next() liefert hoechstens "length" weitere Zugnummern; weniger heisst
+/// Ende der Hauptlinie. Fehler in den Partiedaten werfen. Der Datensatz
+/// liegt im Puffer des Lesers der Datenbank -- der Cursor gilt nur, bis die
+/// naechste Partie gelesen wird.
+class LineCursor
+{
+public:
+
+	virtual ~LineCursor() {}
+	virtual unsigned next(uint16_t* line, unsigned length) = 0;
+};
+
+
 class DatabaseCodec
 {
 public:
@@ -169,6 +183,9 @@ public:
 
 	unsigned importGames(Producer& producer, util::Progress& progress, int startIndex = -1);
 
+	/// 0: dieser Codec kann es nicht (dann decodeGame mit Zeile)
+	LineCursor* openLine(GameInfo const& info, Board& startBoard);
+
 	unsigned decodeGame(	::util::BlockFileReader* asyncReader,
 								GameInfo const& info,
 								uint16_t* line,
@@ -266,6 +283,7 @@ protected:
 									GameInfo& info,
 									unsigned gameIndex,
 									mstl::string* encoding) = 0;
+	virtual LineCursor* doOpenLine(GameInfo const& info, Board& startBoard);
 	virtual save::State doDecoding(Consumer& consumer, util::ByteStream& strm, TagSet& tags);
 	virtual save::State doDecoding(	Consumer& consumer,
 												TagSet& tags,

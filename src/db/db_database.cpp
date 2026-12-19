@@ -941,6 +941,41 @@ Database::loadGame(	::util::BlockFileReader* asyncReader,
 }
 
 
+db::LineCursor*
+Database::openMainline(unsigned index, Board& startBoard, variant::Type& variant)
+{
+	M_REQUIRE(isOpen());
+	M_REQUIRE(index < countGames());
+
+	m_codec->reset();
+
+	if (m_variant == variant::Antichess)
+		variant = m_gameInfoList[index].isGiveaway() ? variant::Giveaway : variant::Suicide;
+	else
+		variant = m_variant;
+
+	db::LineCursor* cursor;
+
+	try
+	{
+		cursor = m_codec->openLine(m_gameInfoList[index], startBoard);
+	}
+	catch (...)
+	{
+		return 0;
+	}
+
+	if (	cursor
+		&& m_codec->lineVariant() == variant::ThreeCheck
+		&& format::isScidFormat(sourceFormat()))
+	{
+		variant = variant::ThreeCheck;
+	}
+
+	return cursor;
+}
+
+
 unsigned
 Database::loadMainline(	unsigned index,
 								uint16_t* line,

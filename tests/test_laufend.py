@@ -7082,19 +7082,18 @@ class TestCqlSchnellerPfad(unittest.TestCase):
 
 
 class TestCqlStufen(unittest.TestCase):
-    """Schneller Lesepfad in zwei Stufen, seit 26.12.19-b5.
+    """Schneller Lesepfad Zug fuer Zug, seit 26.12.19-b5/b6.
 
-    Die Suche dekodiert zuerst nur die ersten acht Halbzuege
-    (MainlineReader::FirstStage) und liest die Hauptlinie erst ganz, wenn
-    die Abfrage dann noch nicht entschieden ist. Die Grenze liegt genau auf
-    einer Partie: C hat acht Halbzuege, D neun. Wird die gekappte Zeile fuer
-    die ganze gehalten, steht D mit dem Koenig auf e1 am Ende und hat nie
-    rochiert -- alle Abfragen liefen dann falsch.
-
-    Die Stufe gilt nur, solange die Abfrage oft frueh entscheidet
-    (MainlineReader::useFirstStage). Die beiden kurzen Partien vorweg
-    entscheiden vor dem achten Halbzug und halten sie fuer C und D an.
+    b5 las zuerst acht Halbzuege und die Hauptlinie erst ganz, wenn die
+    Abfrage dann nicht entschieden war; seit b6 liest ein fortsetzbarer
+    Decoder (db::LineCursor) je vier Halbzuege nach. C hat acht Halbzuege
+    (genau zwei Teile, das Ende kommt erst mit dem dritten, leeren Aufruf),
+    D neun. Wird eine gekappte Zeile fuer die ganze gehalten, steht D mit
+    dem Koenig auf e1 am Ende und hat nie rochiert -- alle Abfragen liefen
+    dann falsch. Die beiden kurzen Partien vorweg enden mitten im ersten
+    Teil.
     """
+
 
     PGN = """[Event "K1"]
 [Result "*"]

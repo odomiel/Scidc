@@ -1014,6 +1014,67 @@ Decoder::doDecoding(uint16_t* line, unsigned length, Board& startBoard, bool use
 }
 
 
+// Wie doDecoding mit Zeile (ohne Suche nach einer Startstellung), nur in
+// Teilen: der Zustand steckt in Strom und Stellung.
+void
+Decoder::beginLine(Board& startBoard)
+{
+	skipTagsCheckVariant();
+
+	if (m_strm.get() & flags::Non_Standard_Start)
+	{
+		mstl::string fen;
+		m_strm.get(fen);
+		m_position.setup(fen);
+	}
+	else
+	{
+		m_position.setup();
+	}
+
+	startBoard = m_position.board();
+}
+
+
+unsigned
+Decoder::nextLine(uint16_t* line, unsigned length)
+{
+	unsigned index = 0;
+
+	while (index < length)
+	{
+		Byte b;
+
+		if (__m_likely((b = m_strm.get()) > token::Last) || b < token::First)
+		{
+			if (!m_position.doMove(m_move, decodeMove(b)))
+				handleInvalidMove(b);
+
+			line[index++] = m_move.index();
+		}
+		else
+		{
+			switch (b)
+			{
+				case token::End_Game:
+				case token::End_Marker:
+					return index;	// weniger als verlangt: der Aufrufer fragt nicht weiter
+
+				case token::Start_Marker:
+					skipVariation();
+					break;
+
+				case token::Nag:
+					m_strm.skip(1);
+					break;
+			}
+		}
+	}
+
+	return index;
+}
+
+
 save::State
 Decoder::doDecoding(db::Consumer& consumer, TagSet& tags)
 {

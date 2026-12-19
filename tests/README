@@ -524,6 +524,10 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.19-b6 liest die Suche Zug fuer Zug (db::LineCursor, je vier
+Halbzuege); TestCqlStufen prueft damit die Teilgrenze -- die Partie mit
+acht Halbzuegen endet erst mit dem dritten, leeren Aufruf.
+
 Seit 26.12.19-b5: TestCqlStufen legt Partien mit genau 8 und 9 Halbzuegen an
 -- die Grenze der ersten Lesestufe. Haelt die Suche die gekappte Zeile fuer
 die ganze, steht die 9-Halbzug-Partie ohne Rochade am Ende (8 von 8 Faellen

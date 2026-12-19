@@ -8,6 +8,16 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.19
 
+- **b6** – **CQL-Suche: fortsetzbarer Zeilen-Decoder statt zwei Stufen.** Neu `db::LineCursor`
+  (`DatabaseCodec::openLine`/`doOpenLine`, `Database::openMainline`): der Datensatz wird einmal geholt, danach liefert
+  `next()` je vier Halbzüge nach, bis die Abfrage entschieden ist. Umgesetzt für SCI (damit auch PGN) und si3/si4/si5
+  (`Decoder::beginLine`/`nextLine`, der SCI-Decoder merkt sich den Rest seines ersten Laufs in `m_lineRun`); die alten
+  SCI-Fassungen v91–v93 und `end-N` lesen weiter die ganze Linie. Die zwei Stufen samt Zählern aus b5 sind entfallen.
+  Der Cursor zeigt in den Puffer des Lesers der Datenbank und wird vor der nächsten Partie geschlossen. 578 262 Partien
+  (SCI): `:movefrom K` 62,5 → 26,5 s, `Qd1` 8,6 → 6,3 s, `:mate` 117,9 → 118,3 s. 31 Abfragen auf SCI, SI4 und SI5 wie
+  vorher; Lage 3 auch unter vorgeladenem ASan ohne Meldung. `TestCqlStufen` prüft jetzt die Teilgrenze (gegengeprobt:
+  hört der Leser nach dem ersten Teil auf, 8 von 8 Fällen rot). Hilfe: „Was ist neu“.
+
 - **b5** – **CQL-Suche: Hauptlinie in zwei Stufen lesen.** Gemessen war: fast die ganze Zeit des schnellen Pfads geht
   ins Dekodieren der Hauptlinie, nicht ins Lesen des Satzes (20 000 Partien, `Qd1` mit 2 Halbzügen 0,14 s, mit der
   ganzen Linie 2,0 s). `MainlineReader` dekodiert jetzt zuerst 8 Halbzüge (`FirstStage`) und liest die Linie erst ganz,
