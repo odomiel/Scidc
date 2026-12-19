@@ -438,8 +438,12 @@ AttackCount::AttackCount(Designator const& fst, Designator const& snd, unsigned 
 	,m_fst(fst)
 	,m_snd(snd)
 {
-	m_color[White] = bool(m_fst.pieces(White)) && bool(m_snd.pieces(Black));
-	m_color[Black] = bool(m_fst.pieces(Black)) && bool(m_snd.pieces(White));
+	// eine Angabe nur fuer die Reserve ("N[+]") hat keine Brettfelder
+	// leere Felder (".", "??8") gehoeren seit 26.12.20-b1 zum Ziel
+	m_color[White] =	(bool(m_fst.pieces(White)) || m_fst.hasHolding(White))
+						&& (bool(m_snd.pieces(Black)) || bool(m_snd.empty()));
+	m_color[Black] =	(bool(m_fst.pieces(Black)) || m_fst.hasHolding(Black))
+						&& (bool(m_snd.pieces(White)) || bool(m_snd.empty()));
 }
 
 
@@ -460,6 +464,26 @@ AttackCount::match(GameInfo const& info, Board const& board, Variant variant, un
 		color::ID attacker = color::ID(c);
 		uint64_t attackers	= m_fst.pieces(board, attacker);
 		uint64_t affected		= m_snd.pieces(board, color::opposite(attacker));
+		// Leere Felder der zweiten Angabe zaehlen mit (die Hilfe: "[Kk] . 0" --
+		// kein Koenig kann ziehen). Bis 26.12.19-b18 sah die Zaehlung nur
+		// gegnerische Figuren, und jedes Beispiel mit "." traf immer.
+		uint64_t free			= m_snd.empty() & board.empty();
+
+		// "[+]" (seit 26.12.20-b1): eine Figur in der Reserve greift jedes
+		// leere Feld an, auf das sie eingesetzt werden darf -- Bauern nicht
+		// auf die erste und achte Reihe; je Figurenart einmal gezaehlt. Bis
+		// dahin sah die Zaehlung die Reserve nicht, ":attackcount [Nn][+] . 0"
+		// ("kein Springer kann eingesetzt werden") traf immer.
+		if (unsigned types = m_fst.holdingTypes(board, attacker))
+		{
+			for (unsigned t = db::piece::Queen; t <= db::piece::Pawn; ++t)
+			{
+				if (types & (1u << t))
+					n += count(t == db::piece::Pawn ? free & ~UINT64_C(0xff000000000000ff) : free);
+			}
+		}
+
+		affected |= free;
 
 		while (affected)
 			n += count(board.attacks(attacker, Square(lsbClear(affected))) & attackers);

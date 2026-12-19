@@ -1963,7 +1963,7 @@ A special marker is one of:
       <td class="r">Game has been changed in this session.</td>
     </tr>
     <tr>
-      <td class="l"><expr>addedd</expr></td>
+      <td class="l"><expr>added</expr></td>
       <td class="m"><img src="../images/gameflag-Added.png"/></td>
       <td class="r">Game has been added in this session.</td>
     </tr>

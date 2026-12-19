@@ -96,6 +96,11 @@ public:
 	// "[+]"/"[*]" (seit 26.12.12-b14): Figuren in der Reserve (Crazyhouse,
 	// Bughouse). Wirkt in match/count und bei :movefrom (Einsetzen).
 	bool matchesHolding(db::color::ID color, db::piece::Type type) const;
+	/// Figurenarten (Bit je piece::Type), die die Angabe in der Reserve von "color"
+	/// meint und die dort tatsaechlich liegen (seit 26.12.20-b1, :attackcount)
+	unsigned holdingTypes(db::Board const& board, db::color::ID color) const;
+	/// Ob die Angabe Figuren in der Reserve von "color" meint ("[+]"/"[*]")
+	bool hasHolding(db::color::ID color) const { return m_holding[color] != 0; }
 
 	// Tagging (seit 26.12.15): "$name" oder "$name[felder]" steht fuer die
 	// eine Figur, an die das Tag gebunden ist. Der Treiber setzt Bindung und

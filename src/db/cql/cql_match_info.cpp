@@ -500,6 +500,7 @@ NoAnnotator::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 
 
 int SpecialGameMarkers::m_invalidMoves = -1;
+bool SpecialGameMarkers::m_added = false;
 
 
 void
@@ -509,10 +510,21 @@ SpecialGameMarkers::setInvalidMoves(int state)
 }
 
 
+// "added" (seit 26.12.20-b1): die Partieangaben wissen nicht, ob eine Partie
+// in dieser Sitzung angefuegt wurde -- das weiss nur die Datenbank, der
+// Treiber reicht es je Partie herein. Bis dahin traf "added" nie.
+void
+SpecialGameMarkers::setAdded(bool added)
+{
+	m_added = added;
+}
+
+
 bool
 SpecialGameMarkers::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 {
 	return	((m_flags & Flag_InvalidMove) && m_invalidMoves == 1)
+			|| ((m_flags & Flag_Added) && m_added)
 			|| ((m_flags & GameInfo::Flag_Deleted) && info.isDeleted())
 			|| ((m_flags & GameInfo::Flag_Changed) && info.isChanged())
 			|| ((m_flags & GameInfo::Flag_Illegal_Castling) && info.containsIllegalCastlings())

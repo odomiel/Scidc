@@ -1805,6 +1805,25 @@ countHolding(db::Board const& board, uint8_t const (&holding)[2])
 }
 
 
+unsigned
+Designator::holdingTypes(db::Board const& board, db::color::ID color) const
+{
+	if (!m_holding[color])
+		return 0;
+
+	db::Board::Material m = board.holding(color);
+	unsigned types = 0;
+
+	for (unsigned t = db::piece::Queen; t <= db::piece::Pawn; ++t)
+	{
+		if ((m_holding[color] & (1u << t)) && ::holdingCount(m, db::piece::Type(t)) > 0)
+			types |= 1u << t;
+	}
+
+	return types;
+}
+
+
 bool
 Designator::matchesHolding(db::color::ID color, db::piece::Type type) const
 {

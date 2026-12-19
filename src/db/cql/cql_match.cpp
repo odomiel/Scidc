@@ -807,6 +807,13 @@ Match::setInvalidMoves(int state)
 
 
 void
+Match::setAdded(bool added)
+{
+	info::SpecialGameMarkers::setAdded(added);
+}
+
+
+void
 Match::setEndPly(unsigned ply)
 {
 	board::NumberRange::setEndPly(ply);

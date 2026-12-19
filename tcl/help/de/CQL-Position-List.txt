@@ -1633,6 +1633,14 @@ In dieser Position kann kein Springer eingesetzt werden
 (%::mc::VariantName(DropChess)%, %::mc::VariantName(Bughouse)%).
 </p>
 
+<p>
+In Scidc darf die zweite Figurenangabe leere Felder enthalten (zum Beispiel
+<expr>.</expr>): ein Angriff auf ein leeres Feld der Angabe z&auml;hlt ebenfalls.
+Eine Figur in der R&uuml;ckhand (<expr>[+]</expr>) greift jedes leere Feld an, auf
+das sie eingesetzt werden darf, Bauern nicht auf die erste und achte Reihe; jede
+Figurenart z&auml;hlt einmal, gleich wie viele in der R&uuml;ckhand liegen.
+</p>
+
 <h3 id="position:goodbishop">:goodbishop<extension/>&emsp;<n>(Guter Läufer?)</n></h3>
 
 <p>

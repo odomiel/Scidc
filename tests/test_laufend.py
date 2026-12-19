@@ -7992,7 +7992,10 @@ class TestCqlNachgetragen(unittest.TestCase):
         ("(match :averagerating Elo 1900 2100)", "1"),
         ("(match :averagerating* Elo 1900 2100)", "0"),
         ("(match :hasmarkers)", "0"),
-        ("(match :hasspecialmarkers)", "0"),
+        # ohne Liste: jede Sondermarke -- seit 26.12.20-b1 zaehlt "added" mit, und
+        # die Partien sind in dieser Sitzung angefuegt
+        ("(match :hasspecialmarkers)", "5"),
+        ("(match :hasspecialmarkers deleted,changed)", "0"),
         ("(match :positionnumber 518)", "3"),
         ("(match :startposition 518)", "3"),
         ("(match :positionnumber 0)", "2"),
@@ -8284,3 +8287,118 @@ class TestCqlVarianten(unittest.TestCase):
         gut, text = INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}" % (
             self.ziel, "(match (position :variations :sequence ((position Pe4) (position pe5))))"))
         self.assertFalse(gut, text)
+
+
+class TestCqlReserveUndAngefuegt(unittest.TestCase):
+    """Zwei CQL-Grenzen aus der TODO-Liste (seit 26.12.20-b1).
+
+    :attackcount sah weder leere Felder der zweiten Angabe noch Figuren in
+    der Reserve ("[+]"): die Hilfebeispiele "[Kk] . 0" und "[Nn][+] . 0"
+    trafen in jeder Partie. Eine Figur in der Reserve greift jedes leere
+    Feld an, auf das sie eingesetzt werden darf (Bauern nicht auf die erste
+    und achte Reihe).
+
+    ":hasspecialmarker added" traf nie -- die Partieangaben wissen nicht,
+    ob eine Partie in dieser Sitzung angefuegt wurde.
+    """
+
+    SPRINGER = """[Event "ZH"]
+[Result "*"]
+[Variant "crazyhouse"]
+
+1. e4 d5 2. exd5 Nf6 3. Nc3 Nxd5 4. Nxd5 Qxd5 5. N@c3 *
+"""
+    BAUERN = """[Event "ZH2"]
+[Result "*"]
+[Variant "crazyhouse"]
+
+1. e4 d5 2. exd5 Qxd5 3. Nc3 Qa5 4. P@d5 P@e4 5. Nf3 *
+"""
+    NORMAL = """[Event "N"]
+[Result "*"]
+
+1. e4 *
+"""
+
+    RESERVE = [
+        # Springer in der Reserve nur in der ersten Partie
+        ("(match (position :attackcount N[+] . 1 100))", "1"),
+        ("(match (position :attackcount n[+] . 1 100))", "1"),
+        ("(match (position :attackcount [Nn][+] . 0))", "2"),
+        # nach 4. Nxd5: 29 Figuren, also 35 leere Felder
+        ("(match (position :attackcount N[+] . 35))", "1"),
+        # Bauern nie auf die erste und achte Reihe: hoechstens 33
+        ("(match (position :attackcount P[+] . 33))", "2"),
+        ("(match (position :attackcount P[+] . 34 100))", "0"),
+        ("(match (position :attackcount P[+] . 1 100))", "2"),
+    ]
+    LEER = [
+        # nach 1. e4 greift die Dame e2, f3, g4 und h5 an
+        ("(match (position :attackcount Q . 4))", "1"),
+        ("(match (position :attackcount Q . 5 100))", "0"),
+        ("(match (position :attackcount Q . 1 100))", "1"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        cls.ziele = {}
+        for name, text, art in (("reserve", cls.SPRINGER + "\n" + cls.BAUERN, "Crazyhouse"),
+                                ("leer", cls.NORMAL, "Normal")):
+            pgn = os.path.join(INSTANZ.heim, "ra-" + name + ".pgn")
+            with open(pgn, "w", encoding="utf-8") as f:
+                f.write(text)
+            ziel = os.path.join(INSTANZ.heim, "ra-" + name + ".sci")
+            INSTANZ.frage("::scidc::db::new {%s} %s 0" % (ziel, art))
+            INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (ziel, ziel))
+            INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                          % (ziel, pgn))
+            cls.ziele[name] = (ziel, art)
+
+    @classmethod
+    def tearDownClass(cls):
+        for ziel, art in cls.ziele.values():
+            INSTANZ.roh("::scidc::db::close {%s}" % ziel)
+
+    def cql(self, name, abfrage):
+        ziel, art = self.ziele[name]
+        return INSTANZ.roh("::scidc::view::cql {%s} %s 0 {%s}" % (ziel, art, abfrage))
+
+    def test_reserve(self):
+        for abfrage, erwartet in self.RESERVE:
+            with self.subTest(abfrage=abfrage):
+                self.assertEqual(self.cql("reserve", abfrage), (True, erwartet))
+
+    def test_leere_felder(self):
+        for abfrage, erwartet in self.LEER:
+            with self.subTest(abfrage=abfrage):
+                self.assertEqual(self.cql("leer", abfrage), (True, erwartet))
+
+    def test_angefuegt(self):
+        # angelegt und gefuellt: alle Partien sind in dieser Sitzung neu;
+        # wieder geoeffnet keine, nach einem weiteren Import genau eine
+        q = "(match :hasspecialmarker added)"
+        pgn1 = os.path.join(INSTANZ.heim, "ad-1.pgn")
+        pgn2 = os.path.join(INSTANZ.heim, "ad-2.pgn")
+        with open(pgn1, "w", encoding="utf-8") as f:
+            f.write('[Event "A"]\n[Result "*"]\n\n1. e4 *\n\n[Event "B"]\n[Result "*"]\n\n1. d4 *\n')
+        with open(pgn2, "w", encoding="utf-8") as f:
+            f.write('[Event "C"]\n[Result "*"]\n\n1. c4 *\n')
+        z = os.path.join(INSTANZ.heim, "angefuegt.sci")
+        INSTANZ.frage("::scidc::db::new {%s} Normal 0" % z)
+        INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (z, z))
+        try:
+            INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}" % (z, pgn1))
+            cql = lambda a: INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}" % (z, a))
+            self.assertEqual(cql(q), (True, "2"))
+            INSTANZ.frage("::scidc::db::close {%s}" % z)
+            INSTANZ.frage("::scidc::db::load {%s} ::probeProgress {} -readonly 0" % z)
+            self.assertEqual(cql(q), (True, "0"))
+            INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}" % (z, pgn2))
+            self.assertEqual(cql(q), (True, "1"))
+            self.assertEqual(cql("(match :not (match :hasspecialmarker added))"), (True, "2"))
+        finally:
+            INSTANZ.roh("::scidc::db::close {%s}" % z)

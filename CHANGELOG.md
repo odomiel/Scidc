@@ -6,6 +6,17 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 > mit der neuen Versionsnummer ergänzen – analog zum Versions-Bump in den drei Versionsdateien.
 > Reine Housekeeping-Commits ohne `bN` müssen nicht eingetragen werden.
 
+## 26.12.20
+
+- **b1** – **CQL: `:attackcount` mit leeren Feldern und Rückhand, `added`** (TODO-Liste Abschnitt 3). `AttackCount`
+  zählte nur Angriffe auf gegnerische Figuren und prüfte für das Ziel nur Brettfiguren: `[Kk] . 0` und
+  `[Nn][+] . 0` aus der Hilfe trafen in jeder Partie. Jetzt gehören leere Felder der zweiten Angabe zum Ziel, und
+  eine Figur in der Rückhand greift jedes leere Feld an, auf das sie eingesetzt werden darf (Bauern nicht auf
+  Reihe 1/8; je Figurenart einmal) – `Designator::holdingTypes`/`hasHolding`. `:hasspecialmarker added` traf nie
+  (`GameInfo` weiß nichts davon); der Treiber reicht `Database::isAdded` je Partie an `SpecialGameMarkers` durch.
+  Neuer Lage-3-Fall `TestCqlReserveUndAngefuegt`; Gegenprobe am alten Stand acht Fälle rot, ohne Reihensperre der
+  Bauern einer. Hilfe: CQL-Positionsliste, Tippfehler „addedd“ in der Match-Liste (en), „Was ist neu?“ (de/en).
+
 ## 26.12.19
 
 - **b18** – **CQL: Suche in Varianten** (TODO-Liste Abschnitt 3). `:variations` und `:variationsonly` wurden bis b17

@@ -875,8 +875,11 @@ matchGameCql(	cql::Match& match,
 
 	cql::Match::setComments((sections & cql::Match::Section_Comments) ? &comments : 0);
 
+	cql::Match::setAdded(db.isAdded(index));
+
 	// setzt auch den Zustand der Stellungslisten zurueck
 	bool matches = match.match(info, variant, index);
+	cql::Match::setAdded(false);
 	cql::Match::setTags(0);
 	cql::Match::setComments(0);
 	cql::Match::setInvalidMoves(-1);

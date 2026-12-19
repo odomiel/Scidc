@@ -564,12 +564,15 @@ public:
 
 	/// Ob die aktuelle Partie einen ungueltigen Zug enthaelt; -1 = unbekannt
 	static void setInvalidMoves(int state);
+	/// Ob die aktuelle Partie in dieser Sitzung angefuegt wurde (Database::isAdded); seit 26.12.20-b1
+	static void setAdded(bool added);
 
 private:
 
 	unsigned m_flags;
 
 	static int m_invalidMoves;
+	static bool m_added;
 };
 
 

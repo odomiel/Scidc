@@ -102,6 +102,8 @@ public:
 	/// Ob die aktuelle Partie einen ungueltigen Zug enthaelt (Section_Invalid;
 	/// -1 = unbekannt)
 	static void setInvalidMoves(int state);
+	/// Ob die aktuelle Partie in dieser Sitzung angefuegt wurde ("added")
+	static void setAdded(bool added);
 
 	/// Tags aus ":forany" (hoechstens zwei, nur in der obersten Liste; seit
 	/// 26.12.15). Der Treiber laeuft die Abfrage je Bindung einmal.

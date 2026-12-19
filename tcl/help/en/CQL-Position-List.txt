@@ -1570,6 +1570,14 @@ No knight can be dropped in this position
 (%::mc::VariantName(DropChess)%, %::mc::VariantName(Bughouse)%).
 </p>
 
+<p>
+In Scidc the second piece designator may contain empty squares (for example
+<expr>.</expr>): an attack on an empty square of the designator counts as well.
+A piece in the backhand (<expr>[+]</expr>) attacks every empty square on which
+it may be dropped, pawns not on the first and eighth rank; each kind of piece
+counts once, regardless of how many are in the backhand.
+</p>
+
 <h3 id="position:goodbishop">:goodbishop<extension/></h3>
 
 <p>
