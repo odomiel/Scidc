@@ -8,6 +8,17 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.19
 
+- **b17** – **Partietext folgt dem Zug ohne Springen** (TODO-Liste Abschnitt 2, `app-pgn.tcl`). `See` rechnete die
+  Vorausschau in logischen Zeilen und Zeichen (`CharLimit` 250); der Text bricht aber wortweise um, ein kommentierter
+  Absatz ist eine einzige logische Zeile. Gemessen an einer Partie mit 85 Halbzügen: der Zug lief beim Vorwärtsschalten
+  bis in die letzte sichtbare Zeile (y = 441 bei 458 px), nahm 29 verschiedene Höhen ein, gescrollt wurde um 1 bis 8
+  Zeilen. Jetzt in Anzeigezeilen: bis zu drei Zeilen Luft unter bzw. über dem Zug (höchstens ein Viertel des Fensters),
+  gescrollt wird nur so weit wie nötig, nach einem Sprung steht der Zug im oberen Drittel. `adjustLinePosition` entfällt
+  auf diesem Weg – seine Schätzung aus Anteilen ließ den Zug in kleinen Fenstern pixelweise wandern. Gemessen vorwärts,
+  rückwärts, mit Sprüngen und in einem halb so hohen Fenster; neuer Lage-3-Fall `TestPartietextScrollen`. Hilfe:
+  „Partietext-Fenster“ und „Was ist neu?“ (de/en). Der zweite Punkt aus Abschnitt 2 (Farbverlauf-Griff) ist vermessen,
+  aber offen: der SVG-Renderer nimmt aus `x1…y2` nur den Winkel, die Stop-Versätze bilden die Griffe nur auf der
+  Diagonale genau nach; eine genaue Formel verschöbe fünf mitgelieferte Verläufe um bis zu 8,6 Prozentpunkte.
 - **b16** – **Bau: Abhängigkeiten aus dem Compiler, `make -j` bindet zuverlässig** (TODO-Liste Abschnitt 5). Die zwölf
   eigenen Makefiles (`src/`, `app`, `db`, `mstl`, `sys`, `tcl`, `tk`, `tk/jpeg`, `tk/svg`, `util`, `util/libTeXt`,
   `util/universalchardet`) erzeugen ihre Abhängigkeiten jetzt mit `-MMD -MP`; die makedepend-Listen (rund 18 900 Zeilen)

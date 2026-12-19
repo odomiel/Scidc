@@ -103,7 +103,6 @@ set MoveInfo(video)					"Video Time"
 } ;# namespace mc
 
 variable Vars
-variable CharLimit 250
 variable CursorCounter 0
 variable EmoticonCounter 0
 
@@ -198,7 +197,6 @@ proc build {top width height} {
 	set Vars(games) $games
 	set Vars(logo) $logo
 	set Vars(panes) $panes
-	set Vars(charwidth) [font measure [$Vars(pgn:0) cget -font] "0"]
 	set Vars(diagram:show) 0
 	set Vars(diagram:state) 0
 	set Vars(diagram:caps) 0
@@ -367,8 +365,6 @@ proc refresh {{regardFontSize no}} {
 		::pgn::setup::configureText $Vars(frame:$i)
 		::scidc::game::refresh $i
 	}
-
-	set Vars(charwidth) [font measure [$Vars(pgn:0) cget -font] "0"]
 
 	if {$regardFontSize} {
 		if {$Vars(index) >= 0} { ::scidc::game::refresh $Vars(index) -immediate }
@@ -878,7 +874,6 @@ proc StateChanged {position modified} {
 
 proc See {position {key ""} {succKey ""}} {
 	variable Vars
-	variable CharLimit
 
 	if {!$Vars(see:$position)} { return }
 
@@ -899,36 +894,38 @@ proc See {position {key ""} {succKey ""}} {
 		return
 	}
 
-# TODO: rework the whole logic, it is jumping too much
-
-	set firstLine [$w index m-start]
+	# Gerechnet wird in Anzeigezeilen: der Text bricht wortweise um, ein Absatz
+	# mit Kommentar ist eine einzige logische Zeile. Bis 26.12.19-b17 zaehlte die
+	# Vorausschau logische Zeilen und Zeichen (CharLimit); sie griff darum kaum,
+	# der Zug lief beim Vorwaertsschalten bis in die letzte sichtbare Zeile, und
+	# gescrollt wurde mal um eine, mal um acht Zeilen. Jetzt bleiben ueber und
+	# unter dem Zug bis zu drei Zeilen sichtbar (hoechstens ein Viertel des
+	# Fensters), gescrollt wird nur so weit, wie diese Grenze es verlangt; liegt
+	# der Zug weit ausserhalb (Sprung), steht er danach im oberen Drittel.
 	set range [$w index $key]
-
-	if {[llength $range]} {
-		lassign [split [lindex $range 0] .] row col
-		if {![info exists Vars(lastrow:$position)]} { set Vars(lastrow:$position) [$w lineno end] }
-		set last [expr {min($row + 3, $Vars(lastrow:$position))}]
-		set rest [$w count -chars $row.$col $row.end]
-		set count $rest
-		set r $row
-		while {$r < $last} {
-			incr r
-			incr count [$w count -chars $r.begin $r.end]
-			if {$count > $CharLimit} {
-				incr r -1
-				break
-			}
-		}
-		if {$r > $row} { $w see $r.begin }
-		if {$rest < $CharLimit} {
-			set offs [expr {[winfo width $w]/$Vars(charwidth)}]
-			$w see $row.[expr {$col + min($CharLimit, 3*$offs)}]
-		}
-		$w see $row.$col
-	} else {
+	if {[llength $range] == 0} {
 		$w see $key
+		::pgn::setup::adjustLinePosition $w
+		return
 	}
-	::pgn::setup::adjustLinePosition $w
+	set idx [lindex $range 0]
+	set linespace [font metrics [$w cget -font] -linespace]
+	set inner [expr {[winfo height $w] - 2*([$w cget -borderwidth] + [$w cget -pady])}]
+	set visible [expr {max(1, $inner/$linespace)}]
+	set margin [expr {min(3, ($visible - 1)/4)}]
+	# Anzeigezeilen von der obersten sichtbaren bis zu der des Zuges (negativ: darueber)
+	set n [$w count -displaylines @0,0 $idx]
+	if {$n < -$visible || $n >= 2*$visible} {
+		$w yview $idx
+		$w yview scroll [expr {-($visible/3)}] units
+	} elseif {$n > $visible - 1 - $margin} {
+		$w yview scroll [expr {$n - ($visible - 1 - $margin)}] units
+	} elseif {$n < $margin} {
+		$w yview scroll [expr {$n - $margin}] units
+	}
+	# Kein adjustLinePosition: nach "scroll units" steht die Ansicht schon auf einer
+	# Zeilengrenze, und dessen Schaetzung aus Anteilen liess den Zug in kleinen
+	# Fenstern pixelweise wandern (gemessen).
 }
 
 

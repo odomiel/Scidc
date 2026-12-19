@@ -8106,3 +8106,78 @@ class TestEinfuegenAuswahl(unittest.TestCase):
     def test_bytes_werden_umgewandelt(self):
         # UTF-8 als Latin-1 gelesen ("MÃ¼ller"): wird weiterhin repariert
         self.assertEqual(self.umwandeln("1. e4 {M\\u00c3\\u00bcller}"), (True, "1. e4 {Müller}"))
+
+
+class TestPartietextScrollen(unittest.TestCase):
+    """Seit 26.12.19-b17 folgt der Partietext dem aktuellen Zug in
+    Anzeigezeilen (::application::pgn::See). Vorher zaehlte die Vorausschau
+    logische Zeilen und Zeichen; weil der Text wortweise umbricht, ist ein
+    kommentierter Absatz eine einzige Zeile, und die Vorausschau griff kaum:
+    der Zug lief beim Vorwaertsschalten bis in die letzte sichtbare Zeile
+    (y = 439 bei 458 px), gescrollt wurde mal um eine, mal um acht Zeilen.
+    Jetzt bleibt der Zug auf einer festen Hoehe stehen, mit Luft nach unten
+    bzw. oben. Am alten Stand nahm er im gemessenen Abschnitt 29 verschiedene
+    Hoehen ein (bis y = 441 bei 458 px, dazu Pixelversatz aus der Rundung in
+    adjustLinePosition)."""
+
+    ZUEGE = ("e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 d6 c3 O-O h3 Nb8 d4 "
+             "Nbd7 c4 c6 cxb5 axb5 Nc3 Bb7 Bg5 b4 Nb1 h6 Bh4 c5 dxe5 Nxe4 Bxe7 Qxe7 "
+             "exd6 Qf6 Nbd2 Nxd6 Nc4 Nxc4 Bxc4 Nb6 Ne5 Rae8 Bxf7+ Rxf7 Nxf7 Rxe1+ Qxe1 "
+             "Kxf7 Qe3 Qg5 Qxg5 hxg5 b3 Ke6 a3 Kd6 axb4 cxb4 Ra5 Nd5 f3 Bc8 Kf2 Bf5 "
+             "Ra7 g6 Ra6+ Kc5 Ke1 Nf4 g3 Nxh3 Kd2 Kb5 Rd6 Kc5 Ra6 Nf2 g4 Bd3 Re6").split()
+
+    def setUp(self):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        teile = []
+        for i, zug in enumerate(self.ZUEGE):
+            if i % 2 == 0:
+                teile.append("%d." % (i // 2 + 1))
+            teile.append(zug)
+            if i % 3 == 1:
+                # Kommentare wechselnder Laenge: Absaetze ueber mehrere Anzeigezeilen
+                teile.append("{" + " ".join(["Kommentar zur Stellung"] * (2 + (i * 7) % 11)) + "}")
+            if i % 7 == 3 and i > 4:
+                teile.append("( {Variante} %d.%s %s )" % (i // 2 + 1, "" if i % 2 == 0 else "..", zug))
+        self.pgn = os.path.join(INSTANZ.heim, "scrollen.pgn")
+        with open(self.pgn, "w") as f:
+            f.write('[Event "Probe"]\n[Site "?"]\n[Date "2026.12.19"]\n[Round "1"]\n'
+                    '[White "A"]\n[Black "B"]\n[Result "*"]\n\n' + " ".join(teile) + " *\n")
+        self.geometrie = INSTANZ.frage("wm geometry .application")
+        INSTANZ.frage("::application::database::openBase .application {%s} no" % self.pgn)
+        self.partie = INSTANZ.frage("::game::new .application -base {%s} -number 0"
+                                    " -variant Normal" % self.pgn)
+        INSTANZ.frage("wm geometry .application 1200x800; "
+                      ".application.nb select .application.nb.board; update; after 300; update")
+        self.w = INSTANZ.frage("set ::application::pgn::Vars(pgn:%s)" % self.partie)
+
+    def tearDown(self):
+        INSTANZ.roh("::application::pgn::release %s; update" % self.partie)
+        INSTANZ.roh("::application::database::closeBase .application {%s}" % self.pgn)
+        INSTANZ.roh("wm geometry .application %s; update" % self.geometrie)
+
+    def hoehen(self, anfang, schritt, anzahl):
+        INSTANZ.frage("::scidc::game::go %s %s; update" % (self.partie, anfang))
+        ys = []
+        for _ in range(anzahl):
+            ys.append(int(INSTANZ.frage(
+                "::scidc::game::go %(p)s %(s)s; update; "
+                "lindex [%(w)s bbox [lindex [%(w)s index $::application::pgn::Vars(current:%(p)s)] 0]] 1"
+                % {"p": self.partie, "s": schritt, "w": self.w})))
+        return ys
+
+    def test_zug_bleibt_stehen_mit_luft(self):
+        hoehe = int(INSTANZ.frage("winfo height %s" % self.w))
+        zeile = int(INSTANZ.frage("font metrics [%s cget -font] -linespace" % self.w))
+        self.assertGreater(hoehe, 12 * zeile, "Partietext zu klein fuer die Messung")
+
+        vor = self.hoehen("start", "+1", len(self.ZUEGE))
+        stetig = vor[30:-4]
+        self.assertEqual(len(set(stetig)), 1, "vorwaerts wandert der Zug: %s" % vor)
+        self.assertLessEqual(stetig[0] + 4 * zeile, hoehe,
+                             "keine drei Zeilen Vorausschau: y=%d, Hoehe %d" % (stetig[0], hoehe))
+
+        rueck = self.hoehen("end", "-1", len(self.ZUEGE) - 1)
+        stetig = rueck[30:-4]
+        self.assertEqual(len(set(stetig)), 1, "rueckwaerts wandert der Zug: %s" % rueck)
+        self.assertGreaterEqual(stetig[0], 3 * zeile, "keine drei Zeilen Rueckschau: %s" % rueck)

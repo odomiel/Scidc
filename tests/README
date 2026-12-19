@@ -531,6 +531,11 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.19-b17: TestPartietextScrollen schaltet eine Partie mit 85
+Halbzuegen und langen Kommentaren vor und zurueck und misst die Hoehe des
+aktuellen Zugs (bbox) im Partietext: im gleichmaessigen Abschnitt genau eine
+Hoehe, mit drei Zeilen Luft. Gegenprobe am alten Stand: 29 verschiedene Hoehen.
+
 Seit 26.12.19-b16: TestBauregeln (test_quellen.py) prueft die zwoelf eigenen
 Makefiles: Suffixregeln mit -MMD -MP und -o $@, "-include" der .d-Dateien,
 kein makedepend-Aufruf mehr -- und dass "all" in src/Makefile erst

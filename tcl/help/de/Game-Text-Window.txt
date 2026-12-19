@@ -33,3 +33,9 @@ Varianten auf- und zuklappen, die Zugnotation umschalten und Kommentare im
 <a href="Comment-Editor-Dialog.html">Kommentareditor</a> bearbeiten. Die Darstellung
 (Schriftgröße, Farben, Notationsstil) folgt den Einstellungen des Programms.
 </p>
+
+<p>
+Beim Durchspielen der Partie folgt der Text dem aktuellen Zug: er bleibt auf fester
+H&ouml;he stehen, unter ihm bleiben bis zu drei Zeilen sichtbar (beim R&uuml;ckw&auml;rtsschalten
+&uuml;ber ihm). Springt man zu einem entfernten Zug, steht dieser danach im oberen Drittel.
+</p>
