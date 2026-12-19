@@ -8,6 +8,17 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.19
 
+- **b5** – **CQL-Suche: Hauptlinie in zwei Stufen lesen.** Gemessen war: fast die ganze Zeit des schnellen Pfads geht
+  ins Dekodieren der Hauptlinie, nicht ins Lesen des Satzes (20 000 Partien, `Qd1` mit 2 Halbzügen 0,14 s, mit der
+  ganzen Linie 2,0 s). `MainlineReader` dekodiert jetzt zuerst 8 Halbzüge (`FirstStage`) und liest die Linie erst ganz,
+  wenn die Abfrage dann nicht entschieden ist; die ersten Züge sind dieselben, das Brett läuft weiter. Weil jede spät
+  entschiedene Partie die ersten Halbzüge doppelt dekodiert (gemessen: `:mate` 117 → 127 s an 578 262 Partien), zählt
+  der Leser, wo entschieden wurde, und lässt die Stufe weg, wenn weniger als etwa jede neunte Partie früh entscheidet
+  (`useFirstStage`). `end-N` liest wie bisher gleich ganz. Scheitert die zweite Stufe, wird der Zustand der Abfrage
+  über `doMatch` zurückgesetzt, dann übernimmt der volle Pfad. 578 262 Partien (SCI): `Qd1` 58,8 → 8,6 s, `:mate`
+  117,1 → 117,9 s, `:movefrom K` 62,8 → 62,5 s. 31 Abfragen auf SCI, SI4 und SI5 wie vorher. Lage 3: `TestCqlStufen`
+  (Partien mit genau 8 und 9 Halbzügen; mit der gekappten Linie als ganzer 8 von 8 Fällen rot). Hilfe: „Was ist neu“.
+
 - **b4** – **CQL-Suche: Scid-Formate auf dem schnellen Lesepfad; Export Dreischach → Scid repariert.** Die Scid-Formate
   gingen in b3 noch den vollen Pfad, weil Dreischach dort nur im Tag `Variant` steht. Der si3-Zeilen-Decoder liest die
   Tags jetzt beim Überspringen mit (`skipTagsCheckVariant`), der Codec meldet die Variante (`DatabaseCodec::

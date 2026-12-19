@@ -7081,6 +7081,71 @@ class TestCqlSchnellerPfad(unittest.TestCase):
         INSTANZ.roh("::scidc::db::close {%s}" % ziel)
 
 
+class TestCqlStufen(unittest.TestCase):
+    """Schneller Lesepfad in zwei Stufen, seit 26.12.19-b5.
+
+    Die Suche dekodiert zuerst nur die ersten acht Halbzuege
+    (MainlineReader::FirstStage) und liest die Hauptlinie erst ganz, wenn
+    die Abfrage dann noch nicht entschieden ist. Die Grenze liegt genau auf
+    einer Partie: C hat acht Halbzuege, D neun. Wird die gekappte Zeile fuer
+    die ganze gehalten, steht D mit dem Koenig auf e1 am Ende und hat nie
+    rochiert -- alle Abfragen liefen dann falsch.
+
+    Die Stufe gilt nur, solange die Abfrage oft frueh entscheidet
+    (MainlineReader::useFirstStage). Die beiden kurzen Partien vorweg
+    entscheiden vor dem achten Halbzug und halten sie fuer C und D an.
+    """
+
+    PGN = """[Event "K1"]
+[Result "*"]
+
+1. e4 e5 *
+
+[Event "K2"]
+[Result "*"]
+
+1. d4 d5 *
+
+[Event "C"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 *
+
+[Event "D"]
+[Result "*"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O *
+
+"""
+
+    ERWARTET = (("(match (position :terminal Ke1))", "3"),
+                ("(match (position :movefrom K))", "1"),
+                ("(match (position :terminal Kg1))", "1"),
+                ("(match (position :initial Ke1) (position :terminal Kg1))", "1"))
+
+    def test_grenze_der_ersten_stufe(self):
+        if INSTANZ is None:
+            self.skipTest(GRUND or "keine Instanz")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        pgn = os.path.join(INSTANZ.heim, "stufen.pgn")
+        with open(pgn, "w", encoding="utf-8") as f:
+            f.write(self.PGN)
+        for endung in ("sci", "si4"):
+            ziel = os.path.join(INSTANZ.heim, "stufen." + endung)
+            INSTANZ.frage("::scidc::db::new {%s} Normal 0" % ziel)
+            INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (ziel, ziel))
+            try:
+                INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                              % (ziel, pgn))
+                for abfrage, erwartet in self.ERWARTET:
+                    with self.subTest(endung=endung, abfrage=abfrage):
+                        self.assertEqual(INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}"
+                                                     % (ziel, abfrage)), (True, erwartet))
+            finally:
+                INSTANZ.roh("::scidc::db::close {%s}" % ziel)
+
+
 class TestDreischachNachScid(unittest.TestCase):
     """Dreischach in Scid-Datenbanken, seit 26.12.19-b4.
 

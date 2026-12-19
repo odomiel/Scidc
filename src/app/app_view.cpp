@@ -526,20 +526,41 @@ struct MainlineReader
 {
 	enum { Capacity = 1 << 14 };
 
+	// Erste Stufe: so viele Halbzuege dekodiert der Leser vorab; reicht das
+	// der Abfrage nicht, liest matchMainlineCql die ganze Hauptlinie nach.
+	// Fast die ganze Zeit geht ins Dekodieren, nicht ins Lesen des Satzes
+	// (gemessen 26.12.19 an 20 000 Partien: "Qd1" mit 2 Halbzuegen 0,14 s,
+	// mit der ganzen Hauptlinie 2,0 s).
+	enum { FirstStage = 8 };
+
 	// ueber den Leser der Datenbank, nicht den asynchronen der Zugliste: der
 	// liest von der Platte und sieht frisch importierte Partien noch nicht
 	// (gemessen: "read error", danach scheiterte das Schliessen)
 	MainlineReader(Database& db)
 		:m_db(db)
 		,m_line(Capacity)
+		,m_early(0)
+		,m_late(0)
 	{
 	}
 
-	// false: der volle Pfad muss es tun (Fehler, leere oder ueberlange
-	// Hauptlinie -- 0 ist beim Decoder zugleich die Fehlermeldung)
-	bool load(unsigned index, Board& start, unsigned& length, variant::Type& variant)
+	// Die erste Stufe lohnt nur, wenn die Abfrage oft frueh entscheidet:
+	// jede spaete Entscheidung zahlt die ersten Halbzuege doppelt (gemessen
+	// an 578 262 Partien: ":mate" sonst 117 -> 127 s). Eine frueh
+	// entschiedene Partie spart die ganze uebrige Hauptlinie, im Mittel gut
+	// 60 Halbzuege; ab etwa jeder neunten lohnt es also.
+	bool useFirstStage() const { return m_early*8 >= m_late; }
+
+	// Halbzug, an dem die Abfrage fuer eine Partie entschieden war
+	void decided(unsigned ply) { if (ply < FirstStage) ++m_early; else ++m_late; }
+
+	// liest hoechstens "limit" Halbzuege; false: der volle Pfad muss es tun
+	// (Fehler, leere oder ueberlange Hauptlinie -- 0 ist beim Decoder
+	// zugleich die Fehlermeldung). length == limit < Capacity heisst: die
+	// Hauptlinie kann laenger sein.
+	bool load(unsigned index, Board& start, unsigned& length, variant::Type& variant, unsigned limit)
 	{
-		length = m_db.loadMainline(index, m_line.begin(), Capacity, start, variant);
+		length = m_db.loadMainline(index, m_line.begin(), limit, start, variant);
 		return 0 < length && length < Capacity;
 	}
 
@@ -547,6 +568,8 @@ struct MainlineReader
 
 	Database&					m_db;
 	mstl::vector<uint16_t>	m_line;
+	unsigned						m_early;
+	unsigned						m_late;
 };
 
 
@@ -584,10 +607,14 @@ matchMainlineCql(	cql::Match& match,
 	unsigned length;
 	variant::Type boardVariant;	// wie Game: Dreischach (Scid), Antichess-Art
 
-	if (!reader.load(index, board, length, boardVariant))
-		return -1;
-
 	unsigned sections = match.sections();
+	// "end-N" braucht die Laenge der Hauptlinie vorab
+	unsigned limit = (sections & cql::Match::Section_GameEnd) || !reader.useFirstStage()
+							? unsigned(MainlineReader::Capacity)
+							: unsigned(MainlineReader::FirstStage);
+
+	if (!reader.load(index, board, length, boardVariant, limit))
+		return -1;
 
 	if (sections & cql::Match::Section_GameEnd)
 		cql::Match::setEndPly(board.plyNumber() + length);
@@ -597,6 +624,25 @@ matchMainlineCql(	cql::Match& match,
 
 	for (unsigned i = 0; ; ++i)
 	{
+		if (i == length && length == limit && limit < unsigned(MainlineReader::Capacity))
+		{
+			// erste Stufe ausgeschoepft: ganz lesen, die ersten i Zuege sind
+			// dieselben (seit 26.12.19-b5)
+			Board start;
+			variant::Type v;
+
+			limit = MainlineReader::Capacity;
+
+			if (!reader.load(index, start, length, v, limit) || length < i)
+			{
+				// es sind schon Stellungen ausgewertet: Zustand der Abfrage
+				// zuruecksetzen (doMatch -> reset), dann faengt der volle
+				// Pfad sauber an. Das Spielinfo passte eben schon.
+				match.match(info, variant, index);
+				return -1;
+			}
+		}
+
 		bool atEnd = i == length;
 		Move next;
 
@@ -621,12 +667,18 @@ matchMainlineCql(	cql::Match& match,
 		if (hit)
 		{
 			if (!match.hasExclude())
+			{
+				reader.decided(i);
 				return 1;
+			}
 			found = true;
 		}
 
 		if (atEnd || !match.proceed())
+		{
+			reader.decided(i);
 			return found && !match.excluded();
+		}
 
 		board.doMove(next, boardVariant);
 		flags = 0;
