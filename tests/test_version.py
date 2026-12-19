@@ -167,3 +167,28 @@ class TestChangelog(unittest.TestCase):
         for i, treffer in enumerate(marken):
             ende = marken[i + 1].start() if i + 1 < len(marken) else len(self.text)
             yield treffer.group(1), self.text[treffer.end():ende]
+
+
+class TestBumpSkript(unittest.TestCase):
+    """tools/bump-version.py (seit 26.12.19-b13; vorher war die make-Regel kaputt)."""
+
+    def setUp(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("bump", pfad("tools", "bump-version.py"))
+        self.bump = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.bump)
+
+    def test_liest_die_drei_stellen_gleich(self):
+        datum, zaehler = self.bump.lesen()
+        self.assertRegex(datum, r"^\d\d\.\d\d\.\d\d$")
+        self.assertGreater(zaehler, 0)
+
+    def test_naechster_stand(self):
+        self.assertEqual(self.bump.naechste("26.12.19", 12, "26.12.19"), ("26.12.19", 13))
+        self.assertEqual(self.bump.naechste("26.12.19", 12, "26.12.20"), ("26.12.20", 1))
+
+    def test_make_regel_ruft_das_skript(self):
+        text = lies("src/Makefile")
+        regel = text[text.index("\nbump-version:"):].split("\n\n")[0]
+        self.assertIn("tools/bump-version.py", regel)
+        self.assertNotIn("sed", regel)

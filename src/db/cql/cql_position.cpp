@@ -504,8 +504,6 @@ Position::Position()
 	,m_designators(new cql::board::Designators)
 	,m_state(0)
 	,m_finalState(0)
-	,m_includeMainline(true)
-	,m_includeVariations(false)
 	,m_not(false)
 	,m_preceding(false)
 	,m_cutSelf(false)
@@ -4002,7 +4000,10 @@ Position::parseVariant(Match& match, char const* s, Error& error)
 char const*
 Position::parseVariations(Match& match, char const* s, Error& error)
 {
-	m_includeVariations = true;
+	// Der Treiber sucht nur in der Hauptvariante. Bis 26.12.19-b13 setzten
+	// beide Schluessel ein Feld, das niemand las: ":variations" blieb
+	// wirkungslos, ":variationsonly" suchte trotzdem in der Hauptvariante.
+	error = Keyword_Not_Implemented;
 	return s;
 }
 
@@ -4010,7 +4011,7 @@ Position::parseVariations(Match& match, char const* s, Error& error)
 char const*
 Position::parseVariationsOnly(Match& match, char const* s, Error& error)
 {
-	m_includeMainline = false;
+	error = Keyword_Not_Implemented;	// siehe parseVariations
 	return s;
 }
 

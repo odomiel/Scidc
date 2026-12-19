@@ -1113,7 +1113,6 @@ proc UpdatePGN {position data {w {}}} {
 				if {[llength $moves] == 0} {
 					if {![::scidc::game::query $position empty?]} {
 						$w mark set $key insert left
-						#$w insert insert "\u200b" m:move XXX
 					}
 				} else {
 					foreach move $moves {

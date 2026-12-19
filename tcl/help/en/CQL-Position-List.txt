@@ -1232,6 +1232,11 @@ will be skipped.
 Look only in the variations to find matches, not in the main line.
 </p>
 
+<p>
+In Scidc both keywords are not implemented yet: the search only looks at the main line, and
+a query using one of them is rejected with a message.
+</p>
+
 <h3 id="position:whitecannotwin">:whitecannotwin<extension/></h3>
 
 <p>

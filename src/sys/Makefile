@@ -13,7 +13,6 @@ CXXFLAGS		+= $(OPTIMIZE) $(PROFILING) $(CXX_DEBUG) $(THR_SUPPORT) $(SYS_CXXFLAGS
 CXXFLAGS		+= $(HAVE_INOTIFY) $(SYS_INOTIFY) $(HAVE_LIBFAM) $(HAVE_STATVFS)
 
 SRC_CXX = \
-	sys_dl.cpp \
 	sys_info.cpp \
 	sys_fam.cpp \
 	sys_file.cpp \
@@ -59,37 +58,6 @@ sys_fam.o: sys_inotify.h
 # vi:set ts=3 sw=3:
 # DO NOT DELETE THIS LINE -- make depend depends on it.
 
-sys_dl.o: sys_dl.h
-sys_dl.o: sys_base.h
-sys_dl.o: sys_base.ipp
-sys_dl.o: ../tcl/tcl_base.h
-sys_dl.o: ../tcl/tcl_base.ipp
-sys_dl.o: ../mstl/m_carray.h
-sys_dl.o: ../mstl/m_types.h
-sys_dl.o: ../mstl/m_type_traits.h
-sys_dl.o: ../mstl/m_type_traits.ipp
-sys_dl.o: ../mstl/m_pointer_iterator.h
-sys_dl.o: ../mstl/m_pointer_iterator.ipp
-sys_dl.o: ../mstl/m_iterator.h
-sys_dl.o: ../mstl/m_iterator.ipp
-sys_dl.o: ../mstl/m_carray.ipp
-sys_dl.o: ../mstl/m_utility.h
-sys_dl.o: ../mstl/m_utility.ipp
-sys_dl.o: ../mstl/m_limits.h
-sys_dl.o: ../mstl/m_bit_functions.h
-sys_dl.o: ../mstl/m_bit_functions.ipp
-sys_dl.o: ../mstl/m_uint128_t.h
-sys_dl.o: ../mstl/m_uint128.h
-sys_dl.o: ../mstl/m_assert.h
-sys_dl.o: ../mstl/m_exception.h
-sys_dl.o: ../mstl/m_backtrace.h
-sys_dl.o: ../mstl/m_exception.ipp
-sys_dl.o: ../mstl/m_algorithm.h
-sys_dl.o: ../mstl/m_algobase.h
-sys_dl.o: ../mstl/m_algobase.ipp
-sys_dl.o: ../mstl/m_algorithm.ipp
-sys_dl.o: ../mstl/m_string.h
-sys_dl.o: ../mstl/m_string.ipp
 sys_info.o: sys_info.h
 sys_info.o: ../mstl/m_types.h
 sys_info.o: ../mstl/m_utility.h

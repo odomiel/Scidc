@@ -726,12 +726,10 @@ BlockFile::put(ByteStream const& buf, unsigned offset, unsigned minSize)
 		m_isDirty = true;
 		m_sizeInfo[blockNo] = (m_view.m_buffer.m_size += nbytes - minSize);
 	}
-	// TODO:
-	// else if (	newSpan > 1
-	//				&& (newSpan == oldSpan || blockNo + oldSpan == countBlocks())
-	//				&& m_sizeInfo[blockNo + oldSpan - 1] == ::modulo(offset + minSize, m_mask))
-	// {
-	// }
+	// Ein Satz ueber mehrere Bloecke wird nicht an Ort und Stelle vergroessert,
+	// sondern neu angehaengt (kostet Platz bis zum Kompaktieren, nicht
+	// Richtigkeit). Hier stand bis 26.12.19-b13 ein leerer, auskommentierter
+	// Zweig fuer diesen Fall.
 	else
 	{
 		offset = put(buf);

@@ -7913,6 +7913,10 @@ class TestCqlNachgetragen(unittest.TestCase):
         ("(match :language de)", "Keyword_Not_Implemented"),
         ("(match (position :endmost))", "Keyword_Not_Implemented"),
         ("(match (position :following))", "Keyword_Not_Implemented"),
+        # bis 26.12.19-b13 still uebergangen (Feld gesetzt, nie gelesen):
+        # :variationsonly suchte trotzdem in der Hauptvariante
+        ("(match (position :variations :check))", "Keyword_Not_Implemented"),
+        ("(match (position :variationsonly :check))", "Keyword_Not_Implemented"),
     ]
 
     @classmethod

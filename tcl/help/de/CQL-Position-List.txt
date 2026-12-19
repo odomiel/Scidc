@@ -1288,6 +1288,11 @@ die Untervarianten bei der Suche ausgelassen.
 Suche nur in den Untervarianten, nicht in der Hauptvariante.
 </p>
 
+<p>
+In Scidc sind beide Schlüsselwörter noch nicht umgesetzt: die Suche betrachtet nur die
+Hauptvariante, und eine Abfrage mit einem der beiden wird mit einer Meldung abgewiesen.
+</p>
+
 <h3 id="position:whitecannotwin">:whitecannotwin<extension/>&emsp;<n>(Weiß kann nicht gewinnen)</n></h3>
 
 <p>

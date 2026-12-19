@@ -1040,16 +1040,10 @@ proc configureCheckEntry {m} { return $m }
 proc mySort {$args} { return [lsort {*}$args] }
 
 
-proc makeStateSpecificIcons {img} {
-	return $img ;# XXX how to do?
-}
-
-
-switch [tk windowingsystem] {
-	x11	{ proc makeFrameless {w} { ;# XXX how to do this?  } }
-	win32	{ proc makeFrameless {w} { wm attributes $w -toolwindow } }
-	aqua	{ proc makeFrameless {w} { ::tk::unsupported::MacWindowStyle style $w plainDBox {} } }
-}
+# Vorgaben fuer den Einzelbetrieb der Dateiauswahl. Im Programm ersetzt
+# end.tcl beide (::icon::makeStateSpecificIcons, ::scidc::tk::wm frameless).
+proc makeStateSpecificIcons {img} { return $img }
+proc makeFrameless {w} {}
 
 
 namespace eval desktop {

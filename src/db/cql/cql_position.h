@@ -250,8 +250,6 @@ private:
 	board::Designators*	m_designators;
 	board::State*			m_state;
 	board::State*			m_finalState;
-	bool						m_includeMainline;
-	bool						m_includeVariations;
 	bool						m_not;
 	bool						m_preceding;
 	CutFunc					m_cutFunc;

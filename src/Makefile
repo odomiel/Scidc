@@ -1322,12 +1322,4 @@ tkscidc.o: mstl/m_ostream.ipp
 # ======================================================================
 .PHONY: bump-version check check-ubsan
 bump-version:
-	@OLD_VERSION=$$(grep SCIDB_VERSION ../Makefile.version | sed 's/.*="\(.*\)"/\1/'); \
-	NEW_VERSION=$$(echo "$$OLD_VERSION" | sed 's/-b\([0-9]\+\)-Beta/-b$$((\1+1))-Beta/'); \
-	sed -i "s|$$OLD_VERSION|$$NEW_VERSION|g" ../Makefile.version; \
-	sed -i "s|$$(echo "$$OLD_VERSION" | sed 's/-b\([0-9]\+\)-Beta/ b\1 Beta/')|$$(echo "$$NEW_VERSION" | sed 's/-b\([0-9]\+\)-Beta/ b\1 Beta/')|g" ../src/tcl/tcl_misc.cpp; \
-	sed -i "s|$$(echo "$$OLD_VERSION" | sed 's/-b\([0-9]\+\)-Beta/ b\1 Beta/')|$$(echo "$$NEW_VERSION" | sed 's/-b\([0-9]\+\)-Beta/ b\1 Beta/')|g" ../tcl/exec.tcl; \
-	@echo "Version auf $$NEW_VERSION erhöht."; \
-	@echo "Jetzt ausführen:"; \
-	@echo "  make clean && make"; \
-	@echo "  bash build-appimage.sh"
+	@python3 ../tools/bump-version.py

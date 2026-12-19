@@ -8,6 +8,18 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.19
 
+- **b13** – **Aufräumen nach der neuen TODO-Liste.** `sys_fam.cpp` hat nur noch inotify und den leeren Rückfall
+  (999 → 545 Zeilen): entfernt sind die Zweige für Windows und macOS (beide nur `#error`), für libfam (Erkennung in
+  `configure` auskommentiert, unerreichbar) und der abgeschaltete dnotify-Zweig. `sys_dl.cpp`/`.h` entfernt – niemand
+  rief `sys::dl` auf; die Attrappen für Tcls interne `TclLoadFile`/`TclpFindSymbol` gelangten nur deshalb nicht ins
+  Binary. `fsbox.tcl`: Vorgaben für den Einzelbetrieb ohne Plattformweiche und ohne `XXX` (im Programm ersetzt
+  `end.tcl` beide). Ein auskommentierter Zweig in `u_block_file.cpp` und eine Zeile in `browser.tcl` entfallen.
+  **CQL: `:variations`/`:variationsonly` melden „nicht umgesetzt“** – beide setzten ein Feld, das niemand las;
+  `:variationsonly` suchte damit trotzdem in der Hauptvariante. **`make -C src bump-version` funktioniert wieder**: die
+  Regel ruft `tools/bump-version.py`, das nur die drei Dateien ändert, kein Tag setzt und bei neuem Tag auf `b1`
+  zurücksetzt (b13 ist damit erzeugt). Lage 1: `TestBumpSkript`; Lage 3: zwei Absagen in `TestCqlNachgetragen`, am
+  alten Stand beide rot. Hilfe: „CQL-Position-List“ (`:variations`), „Was ist neu“.
+
 - **b12** – **Erledigte Vermerke aus dem Quelltext entfernt.** Die Marke `XXX` in `cql_designator.cpp` stand in den
   alten Transformationsfunktionen des Designators (`flip*`, `shift*`, `flipcolor`, `transform`, samt neun
   Hilfsfunktionen), die seit 26.12.12-b5 niemand mehr aufruft – die Transformationen liegen in `cql_transform`;
