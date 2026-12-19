@@ -307,13 +307,9 @@ winboard::Engine::sendOptions()
 	if (hasFeature(app::Engine::Feature_SMP))
 		send("cores " + toStr(numCores()));
 
-#if 0
-	if (hasFeature(app::Engine::Feature_Ponder))
-		send("setoption name Ponder value false"); // XXX
-
-	if (hasFeature(app::Engine::Feature_Multi_PV))
-		send("setoption name MultiPV value " + toStr(numVariations()));
-#endif
+	// Ponder setzt sendPondering ("hard"/"easy"). Hier stand abgeschaltet
+	// UCI-Syntax ("setoption name ..."), die eine WinBoard-Engine nicht
+	// versteht (entfernt 26.12.19-b9).
 
 	if (isAnalyzing)
 		sendStartAnalysis();

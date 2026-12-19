@@ -232,11 +232,11 @@ switch [tk windowingsystem] {
 	}
 
 	windows {
-		# TODO
+		# Windows/macOS: seit 26.12.19 nicht mehr gepflegt (nur Linux)
 	}
 
 	aqua {
-		# TODO
+		# siehe windows
 	}
 
 }

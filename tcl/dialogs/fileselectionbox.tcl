@@ -30,7 +30,7 @@ namespace eval dialog {
 
 switch [tk windowingsystem] {
 	aqua - win32 {
-		# TODO use fsbox::verifyPath
+		# Windows/macOS-Zweig, seit 26.12.19 nicht mehr gepflegt (nur Linux)
 		proc openFile  {args} { return [tk_getOpenFile {*}[fsbox::FilterArgs $args]] }
 		proc saveFile  {args} { return [tk_getSaveFile {*}[fsbox::FilterArgs $args]] }
 		proc chooseDir {args} { return [tk_chooseDirectory {*}[fsbox::FilterArgs $args]] }

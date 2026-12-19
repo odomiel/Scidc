@@ -8,6 +8,13 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.19
 
+- **b9** – **Abgeschaltete Engine-Blöcke entfernt, Plattform-Marken.** `app_uci_engine.cpp`: das `#if 0`-`pause()`/
+  `resume()` über „stop“/„go infinite“ (galt nur im Analysemodus) – pausiert wird weiter über `app::Engine::pause`, das
+  den Engine-Prozess anhält. `app_winboard_engine.cpp`: ein `#if 0`-Block schickte einer WinBoard-Engine UCI-Syntax
+  (`setoption name Ponder …`); Ponder setzt `sendPondering`. Beide Blöcke waren nicht übersetzt, kein Verhalten
+  geändert. Marken in Windows-/macOS-Zweigen durch den Befund ersetzt: `fileselectionbox.tcl`, `trash.tcl` (zweimal),
+  `fsbox.tcl`. Keine Hilfeseite betroffen.
+
 - **b8** – **CQL-Suche: Titel und Wertungen außer Elo in Scid-Datenbanken.** Die neun Marken „depends on database
   format“ in `cql_match.cpp` waren ein echter Fehler: der Index von si3/si4/si5 führt Titel, Verband und Wertungen außer
   Elo nicht, nach dem Wiederöffnen fanden `:title`, `:whitetitle`, `:blacktitle`, `:rating`/`:whiterating`/

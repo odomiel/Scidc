@@ -459,30 +459,9 @@ uci::Engine::continueAnalysis()
 }
 
 
-#if 0
-bool
-uci::Engine::pause()
-{
-	// XXX only working for analyzing mode
-	if (m_state != Stop)
-		send("stop");
-	m_state = Pause;
-	m_stopAnalyzeIsPending = true;
-	updateState(app::Engine::Pause);
-	return true;
-}
-
-
-bool
-uci::Engine::resume()
-{
-	send("go infinite");
-	m_isAnalyzing = true;
-	m_state = Start;
-	updateState(app::Engine::Resume);
-	return true;
-}
-#endif
+// Kein eigenes pause()/resume(): app::Engine::pause haelt dann den Prozess
+// der Engine an (m_process->stop). Ein Weg ueber "stop"/"go infinite" stand
+// hier abgeschaltet und galt nur im Analysemodus (entfernt 26.12.19-b9).
 
 
 bool

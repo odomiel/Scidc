@@ -1651,7 +1651,7 @@ proc GetFolders {w} {
 			}
 		}
 		aqua {
-			# TODO
+			# macOS: seit 26.12.19 nicht mehr gepflegt (nur Linux)
 		}
 	}
 
