@@ -27,7 +27,9 @@ inline bool byte_buf::empty() const									{ return m_size == 0; }
 inline byte_buf::size_type byte_buf::size() const				{ return m_size; }
 inline byte_buf::value_type const* byte_buf::data() const	{ return m_data; }
 inline byte_buf::value_type* byte_buf::data()					{ return m_data; }
-inline void byte_buf::clear()											{ ::memset(m_data, 0, m_size); }
+// Ein verschobener Puffer hat m_data == 0 bei Laenge 0; memset/memcpy mit Nullzeiger
+// ist auch bei Laenge 0 undefiniert (gefunden mit check-ubsan, 26.12.19-b16).
+inline void byte_buf::clear()											{ if (m_size) ::memset(m_data, 0, m_size); }
 
 inline byte_buf::byte_buf(size_type size) : m_data(new value_type[size]), m_size(size) {}
 inline byte_buf::~byte_buf() { delete [] m_data; }
@@ -39,7 +41,9 @@ byte_buf::byte_buf(size_type size, value_type const* data)
 	,m_size(size)
 {
 	M_REQUIRE(data || size == 0);
-	::memcpy(m_data, data, size);
+
+	if (size)
+		::memcpy(m_data, data, size);
 }
 
 
@@ -48,7 +52,8 @@ byte_buf::byte_buf(byte_buf const& buf)
 	:m_data(new value_type[buf.m_size])
 	,m_size(buf.m_size)
 {
-	::memcpy(m_data, buf.m_data, m_size);
+	if (m_size)
+		::memcpy(m_data, buf.m_data, m_size);
 }
 
 

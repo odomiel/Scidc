@@ -8,6 +8,20 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.19
 
+- **b16** – **Bau: Abhängigkeiten aus dem Compiler, `make -j` bindet zuverlässig** (TODO-Liste Abschnitt 5). Die zwölf
+  eigenen Makefiles (`src/`, `app`, `db`, `mstl`, `sys`, `tcl`, `tk`, `tk/jpeg`, `tk/svg`, `util`, `util/libTeXt`,
+  `util/universalchardet`) erzeugen ihre Abhängigkeiten jetzt mit `-MMD -MP`; die makedepend-Listen (rund 18 900 Zeilen)
+  sind entfernt. Sie waren veraltet: nach `touch src/mstl/m_vector.ipp` blieben `u_sevenzip.o`, `cql_designator.o`,
+  `cql_pawn_count.o` und `cql_transform.o` liegen – jetzt werden genau die 131 Einheiten neu übersetzt, deren `.d` den
+  Kopf nennt. Fremdcode (Tk-Text, TreeCtrl, Tkhtml, agg, zlib, expat, libhyphenate …) behält seine Listen. Zweitens
+  baut `all` die Bibliotheken jetzt in einem eigenen Aufruf vor dem Binden (wie `check`): standen `recursive` und die
+  Programme gleichrangig in den Voraussetzungen, band `make -j8` gegen die alte `libdb.a` und meldete Erfolg –
+  am alten Stand zweimal hintereinander nachgemessen. Ein Neubau mit `make -j8` braucht 24 s statt 87 s seriell.
+  Neu in Lage 1: `TestBauregeln` (`test_quellen.py`). Nach dem Wechsel einmal aus leerem Objektbestand bauen.
+  Dabei fand `make -C src check-ubsan` einen Verstoß aus b11: ein verschobener `mstl::byte_buf` hat `m_data == 0`, und
+  `clear()`, Kopierkonstruktor, Kopierzuweisung, `copy()` und der Konstruktor mit Daten gaben diesen Nullzeiger an
+  `memset`/`memcpy` (auch bei Länge 0 undefiniert). Alle fünf Stellen abgesichert; `t_mstl_move.cpp` deckt sie ab –
+  Gegenprobe ohne Fix: sechs Meldungen an den fünf Stellen.
 - **b15** – **TODO-Liste Abschnitte 3 und 5: vier Punkte nachgemessen, keiner war noch offen.** Tags zusammen mit
   `:relation` weist der Leser seit 26.12.15 ab (`Tag_With_Relation`). Die Designatoren in
   `:missingpiececount`/`:newpiececount` werden in transformierten Kopien zwar mitgedreht eingelesen, ausgewertet

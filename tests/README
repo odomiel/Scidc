@@ -51,7 +51,7 @@ test_cpp.py       Bruecke zu Lage 2: fuehrt src/dbtest mit, prueft die
                   nicht aelter ist als die .a aus $(LIBS).
 test_quellen.py   Eigenschaften des Quellbaums: SI5-Format-Gates,
                   die drei Namensbasis-Regeln von SI5, Latin-1-Quellen,
-                  SOURCES, Engine-Katalog -- und der Prolog-Waechter des
+                  SOURCES, Engine-Katalog, Bauregeln -- und der Prolog-Waechter des
                   FIDE-Skripts, der hier wirklich gefahren wird (Bombe
                   abweisen, gesunden Strom vollstaendig durchlassen).
 test_haken.py     Die Git-Haken: Vorlage, Installierer, und dass der
@@ -530,6 +530,15 @@ ASan (LD_PRELOAD=.../libasan.so, ASAN_OPTIONS=detect_leaks=0:
 verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
+
+Seit 26.12.19-b16: TestBauregeln (test_quellen.py) prueft die zwoelf eigenen
+Makefiles: Suffixregeln mit -MMD -MP und -o $@, "-include" der .d-Dateien,
+kein makedepend-Aufruf mehr -- und dass "all" in src/Makefile erst
+"$(MAKE) recursive" und danach die Programme baut. Gegenprobe am alten Stand:
+drei Faelle rot (src/Makefile, src/util/Makefile, Bindereihenfolge).
+Ebenfalls b16: MstlMove.byte_buf_verschieben kopiert einen verschobenen Puffer
+(m_data == 0) in alle Richtungen. Das faellt nur unter check-ubsan auf
+(Nullzeiger an memset/memcpy bei Laenge 0) -- am alten Stand sechs Meldungen.
 
 Seit 26.12.19-b15: TestPgnUngueltigesUtf8 (Rest von H3: ungueltiges UTF-8
 in PGN-Namen, drei Formate, Import und Wiederoeffnen); TestCqlTransformRest

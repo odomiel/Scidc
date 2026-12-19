@@ -47,5 +47,5 @@ build-ubsan/
 __pycache__/
 src/dbtest
 src/tests/*.o
-src/tests/*.d
-src/util/lzma/*.d
+# Abhaengigkeiten aus -MMD -MP (Lage 2, lzma, seit 26.12.19-b16 alle eigenen Verzeichnisse)
+src/**/*.d

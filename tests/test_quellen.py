@@ -22,6 +22,11 @@
 #     Speicher auftreiben, bevor ein einziger <player> gelesen ist
 #     (Befund H6 des Audits vom 08.11.2026). Der Waechter davor laesst
 #     sich hier wirklich ausfuehren, nicht nur im Text nachsehen.
+#   * **Bauregeln.** Die eigenen Verzeichnisse erzeugen ihre Abhaengig-
+#     keiten mit -MMD -MP; die frueheren makedepend-Listen waren veraltet
+#     und liessen nach Header-Aenderungen Einheiten aus. Und "all" baut
+#     erst die Bibliotheken, dann bindet es -- sonst band make -j gegen
+#     den alten Stand (beides gemessen in 26.12.19-b16).
 # ======================================================================
 
 import glob
@@ -395,3 +400,42 @@ class TestZusammenfuehrenFarben(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# Eigene Verzeichnisse mit Abhaengigkeiten aus dem Compiler. Fremdcode
+# (Tk-Text, TreeCtrl, Tkhtml, agg, zlib, expat, ...) behaelt seine Listen.
+MMD_MAKEFILES = (
+    "src/Makefile", "src/app/Makefile", "src/db/Makefile", "src/mstl/Makefile",
+    "src/sys/Makefile", "src/tcl/Makefile", "src/tk/Makefile",
+    "src/tk/jpeg/Makefile", "src/tk/svg/Makefile", "src/util/Makefile",
+    "src/util/libTeXt/Makefile", "src/util/universalchardet/Makefile",
+)
+
+
+class TestBauregeln(unittest.TestCase):
+
+    def test_abhaengigkeiten_aus_dem_compiler(self):
+        for rel in MMD_MAKEFILES:
+            with self.subTest(rel=rel):
+                text = lies(rel)
+                regeln = re.findall(r"(?m)^\.(?:cpp|c)\.o:\n(?:\t[^\n]*\n)*", text)
+                self.assertTrue(regeln, "keine Suffixregel gefunden")
+                for regel in regeln:
+                    befehl = [z for z in regel.split("\n") if "-c " in z]
+                    self.assertTrue(befehl, regel)
+                    self.assertIn("-MMD -MP", befehl[0])
+                    self.assertIn("-o $@", befehl[0])
+                self.assertRegex(text, r"(?m)^-include \$\(wildcard ")
+                self.assertNotIn("DO NOT DELETE", text)
+                self.assertNotIn("makedepend -f", text)
+
+    def test_binden_erst_nach_den_bibliotheken(self):
+        text = lies("src/Makefile")
+        m = re.search(r"(?m)^all:([^\n]*)\n((?:\t[^\n]*\n)*)", text)
+        self.assertIsNotNone(m)
+        voraus, rezept = m.group(1), m.group(2).split("\n")
+        self.assertNotIn("recursive", voraus)
+        self.assertNotIn("$(TK_PROGRAM)", voraus)
+        aufrufe = [z.strip() for z in rezept if z.strip()]
+        self.assertEqual(aufrufe[0], "@$(MAKE) recursive")
+        self.assertIn("$(TK_PROGRAM)", aufrufe[1])

@@ -306,7 +306,8 @@ byte_buf::operator=(byte_buf const& buf)
 			m_data = new value_type[buf.m_size];
 		}
 
-		::memcpy(m_data, buf.m_data, m_size = buf.m_size);
+		if ((m_size = buf.m_size))
+			::memcpy(m_data, buf.m_data, m_size);
 	}
 
 	return *this;
@@ -319,7 +320,8 @@ byte_buf::copy(size_type size, value_type const* data, size_type offset)
 	M_REQUIRE(data || size == 0);
 	M_REQUIRE(size + offset <= this->size());
 
-	::memcpy(m_data + offset, data, size);
+	if (size)
+		::memcpy(m_data + offset, data, size);
 }
 
 

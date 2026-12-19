@@ -31,14 +31,11 @@ all: $(LIB).a
 
 clean:
 	@echo "Clean `pwd`"
+	@rm -f $(wildcard *.d */*.d */*/*.d)
 	@rm -f $(LIB).a $(OBJS) Makefile.bak
 
 depend:
-	makedepend -fMakefile -Y -- $(INCLUDE) -- -w1 $(SRC) 2>/dev/null
-	@if [ -h Makefile.bak ]; then \
-		cp Makefile Makefile.bak; \
-		mv Makefile.bak Makefile; \
-	fi
+	@: # Abhaengigkeiten entstehen beim Uebersetzen (-MMD -MP)
 
 $(LIB).a: $(OBJS)
 	@echo "Building $(LIB).a"
@@ -47,54 +44,10 @@ $(LIB).a: $(OBJS)
 
 .cpp.o:
 	@echo "Compiling `awk 'BEGIN { printf "%-30s", "$<" }'`  [$(CXXFLAGS:  = )]"
-	@$(CXX) -c $(CXXFLAGS) $(EXTRA_CXXFLAGS) $(INCLUDE) $<
+	@$(CXX) -c -o $@ -MMD -MP $(CXXFLAGS) $(EXTRA_CXXFLAGS) $(INCLUDE) $<
 
 # vi:set ts=3 sw=3:
-# DO NOT DELETE THIS LINE -- make depend depends on it.
-
-jpeg_base.o: jpeg_base.h
-jpeg_bit_stream.o: jpeg_bit_stream.h
-jpeg_bit_stream.o: jpeg_stream.h
-jpeg_bit_stream.o: jpeg_exception.h
-jpeg_color_conv.o: jpeg_color_conv.h
-jpeg_color_conv.o: jpeg_base.h
-jpeg_color_conv.o: jpeg_scanline.h
-jpeg_color_conv.o: data/jpeg_ycc_to_rgb_8.dat
-jpeg_color_conv.o: data/jpeg_pycc_to_rgb_8.dat
-jpeg_component.o: jpeg_component.h
-jpeg_component.o: jpeg_base.h
-jpeg_component.o: jpeg_dct.h
-jpeg_component.o: jpeg_huffman.h
-jpeg_component.o: jpeg_bit_stream.h
-jpeg_component.o: jpeg_exception.h
-jpeg_dct.o: jpeg_dct.h
-jpeg_dct.o: jpeg_base.h
-jpeg_decoder.o: jpeg_decoder.h
-jpeg_decoder.o: jpeg_base.h
-jpeg_decoder.o: jpeg_stream.h
-jpeg_decoder.o: jpeg_exception.h
-jpeg_decoder.o: jpeg_component.h
-jpeg_decoder.o: jpeg_dct.h
-jpeg_decoder.o: jpeg_image.h
-jpeg_decoder.o: jpeg_scanline.h
-jpeg_decoder.o: jpeg_bit_stream.h
-jpeg_decoder.o: jpeg_color_conv.h
-jpeg_decoder.o: jpeg_huffman.h
-jpeg_exception.o: jpeg_exception.h
-jpeg_huffman.o: jpeg_huffman.h
-jpeg_huffman.o: jpeg_bit_stream.h
-jpeg_huffman.o: jpeg_exception.h
-jpeg_image.o: jpeg_image.h
-jpeg_image.o: jpeg_scanline.h
-jpeg_image.o: jpeg_decoder.h
-jpeg_image.o: jpeg_base.h
-jpeg_image.o: jpeg_stream.h
-jpeg_image.o: jpeg_exception.h
-jpeg_image.o: jpeg_component.h
-jpeg_image.o: jpeg_dct.h
-jpeg_image.o: jpeg_bit_stream.h
-jpeg_reader.o: jpeg_reader.h
-jpeg_scanline.o: jpeg_scanline.h
-jpeg_stream.o: jpeg_stream.h
-jpeg_stream.o: jpeg_exception.h
-jpeg_stream.o: jpeg_reader.h
+# Abhaengigkeiten erzeugt der Compiler beim Uebersetzen (-MMD -MP, seit 26.12.19-b16).
+# Die frueheren makedepend-Listen waren veraltet: neue Einheiten fehlten, und nach einer
+# Header-Aenderung wurde nicht alles neu uebersetzt.
+-include $(wildcard *.d)

@@ -114,6 +114,20 @@ TEST(MstlMove, byte_buf_verschieben)
 	d = mstl::move(c);
 	CHECK_EQ(d.size(), 16u);
 	CHECK_EQ(c.size(), 0u);
+
+	// Ein verschobener Puffer (m_data == 0) ist Quelle und Ziel einer Kopie;
+	// bis 26.12.19-b16 ging dabei ein Nullzeiger an memset/memcpy (check-ubsan).
+	c.clear();
+	mstl::byte_buf e(c);
+	CHECK_EQ(e.size(), 0u);
+	mstl::byte_buf f(mstl::move(e));
+	e = c;
+	CHECK_EQ(e.size(), 0u);
+	d = c;
+	CHECK_EQ(d.size(), 0u);
+	f.copy(0, 0, 0);
+	mstl::byte_buf g(0, static_cast<mstl::byte_buf::value_type const*>(0));
+	CHECK_EQ(g.size(), 0u);
 }
 
 
