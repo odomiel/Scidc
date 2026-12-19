@@ -6679,6 +6679,12 @@ class TestCqlTransformRest(unittest.TestCase):
     nur Figuren und Zugrecht. :iscastling tauschte beim Farbwechsel die
     Seiten nicht (anders als :castling). Die :pretransform...-Zaehler
     stimmten schon -- die Faelle sichern sie ab.
+
+    Seit 26.12.19-b15: die Designatoren in :missingpiececount und
+    :newpiececount einer Relation wirken untransformiert (Hilfe "Relation
+    List"). Die Kopien lesen sie zwar mitgedreht ein, ausgewertet wird aber
+    nur die Relation der urspruenglichen Liste (Position::match) -- die
+    Faelle halten das fest; am alten Stand ebenso gruen.
     """
 
     PGN = """[Event "Fen"]
@@ -6696,6 +6702,15 @@ class TestCqlTransformRest(unittest.TestCase):
 [Result "*"]
 
 1. e3 e5 2. Qe2 Nf6 3. Qd1 Be7 4. Qe2 O-O *
+
+[Event "Turmverlust"]
+[White "E"]
+[Black "F"]
+[Result "*"]
+[SetUp "1"]
+[FEN "r3k3/8/8/8/8/8/8/R3K3 w - - 0 1"]
+
+1. Rxa8+ Ke7 2. Ra1 Ke8 *
 """
 
     FAELLE = [
@@ -6718,6 +6733,12 @@ class TestCqlTransformRest(unittest.TestCase):
         ("(match (position :movefrom Qe2 :matchcount 3 :shift))", "1"),
         ("(match (position Qd1 :pretransformrepetitioncount 3 :shift))", "1"),
         ("(match (position Qd1 :repetitioncount 3 :shift))", "0"),
+        # Relation: der schwarze Turm a8 fehlt am Ende, sonst gleich
+        ("(match (position :relation (:missingpiececount r 1)))", "1"),
+        ("(match (position :relation (:missingpiececount R 1)))", "0"),
+        ("(match (position :flipcolor :relation (:missingpiececount R 1)))", "0"),
+        ("(match (position :shifthorizontal :relation (:missingpiececount rb8 1)))", "0"),
+        ("(match (position :shifthorizontal :relation (:missingpiececount ra8 1)))", "1"),
     ]
 
     @classmethod
@@ -6744,6 +6765,46 @@ class TestCqlTransformRest(unittest.TestCase):
             with self.subTest(abfrage=abfrage):
                 self.assertEqual(INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}"
                                              % (self.ziel, abfrage)), (True, erwartet))
+
+
+class TestPgnUngueltigesUtf8(unittest.TestCase):
+    """Ungueltige UTF-8-Folgen in den Namen einer PGN-Datei (seit 26.12.19-b15).
+
+    Rest von H3 des Audits vom 08.11.2026: die Namensbasis prueft
+    "::sys::utf8::validate(name)" nur mit M_REQUIRE. Gemessen: der PGN-Leser
+    repariert vorher, in allen drei Schreibformaten kommen beide Partien an,
+    und die Datei laesst sich wieder oeffnen.
+    """
+
+    PGN = (b'[Event "E\xff\xfe"]\n[Site "S\xc3"]\n[Date "2026.01.01"]\n[Round "1"]\n'
+           b'[White "W\xe9\x80"]\n[Black "B\xf0\x9f"]\n[Result "*"]\n\n1. e4 *\n\n'
+           b'[Event "E2"]\n[White "Gr\xfc\xdf"]\n[Black "X"]\n[Result "*"]\n\n1. d4 *\n')
+
+    def setUp(self):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+
+    def test_import_und_wiederoeffnen(self):
+        pgn = os.path.join(INSTANZ.heim, "utf8kaputt.pgn")
+        with open(pgn, "wb") as f:
+            f.write(self.PGN)
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        for ext in ("sci", "si4", "si5"):
+            with self.subTest(format=ext):
+                z = os.path.join(INSTANZ.heim, "utf8kaputt." + ext)
+                INSTANZ.frage("::scidc::db::new {%s} Normal 0" % z)
+                INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (z, z))
+                try:
+                    INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog utf-8 ::probeProgress {}"
+                                  % (z, pgn))
+                    self.assertEqual(INSTANZ.frage("::scidc::db::count games {%s} Normal" % z), "2")
+                finally:
+                    INSTANZ.roh("::scidc::db::close {%s}" % z)
+                self.assertEqual(INSTANZ.roh(
+                    "::scidc::db::load {%s} ::probeProgress {} -readonly 1; "
+                    "set x [::scidc::db::count games {%s} Normal]; "
+                    "::scidc::db::close {%s}; set x" % (z, z, z)), (True, "2"))
 
 
 class TestCqlAbschluss(unittest.TestCase):

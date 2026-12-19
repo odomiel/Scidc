@@ -531,6 +531,10 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.19-b15: TestPgnUngueltigesUtf8 (Rest von H3: ungueltiges UTF-8
+in PGN-Namen, drei Formate, Import und Wiederoeffnen); TestCqlTransformRest
+mit fuenf Relationsfaellen unter :flipcolor/:shifthorizontal.
+
 Seit 26.12.19-b14: TestSvgRundeEcken misst die Deckung (Alpha) eines
 <rect> mit rx/ry an Ecke, Innenecke und Mitte.
 

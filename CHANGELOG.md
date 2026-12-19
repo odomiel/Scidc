@@ -8,6 +8,16 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.19
 
+- **b15** – **TODO-Liste Abschnitte 3 und 5: vier Punkte nachgemessen, keiner war noch offen.** Tags zusammen mit
+  `:relation` weist der Leser seit 26.12.15 ab (`Tag_With_Relation`). Die Designatoren in
+  `:missingpiececount`/`:newpiececount` werden in transformierten Kopien zwar mitgedreht eingelesen, ausgewertet
+  wird aber nur die Relation der ursprünglichen Liste (`Position::match`) – fünf neue Fälle in
+  `TestCqlTransformRest` halten das fest. Rest von H3 des Audits: ungültiges UTF-8 in PGN-Namen erreicht die
+  `validate`-Vorbedingung der Namensbasis nicht (gemessen: sci/si4/si5 × utf-8/iso8859-1/automatisch, Import und
+  Wiederöffnen), neuer Fall `TestPgnUngueltigesUtf8`. Die Paket-12-Kandidaten sind beantwortet bzw. ohne Marke,
+  `TestSymbolverweise` prüft alle relativen Variablennamen. `tk::mainWindow()` beim Beenden: keine Meldung,
+  Rückgabewert 0. Nur Prüfreihe, keine Änderung am Programm.
+
 - **b14** – **Darstellung nach der TODO-Liste; SVG-Rechtecke mit runden Ecken.** Der SVG-Leser (`svg_parser.cpp`) kannte
   `rx`/`ry` bei `<rect>` nicht, meldete „not implemented“ auf stderr und zeichnete eckig; jetzt nach SVG 1.1 (fehlt
   einer, gilt der andere; begrenzt auf halbe Breite/Höhe; Ecken als kubische Bézierkurven wie bei der Ellipse –
