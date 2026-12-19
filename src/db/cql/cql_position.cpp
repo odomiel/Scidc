@@ -526,6 +526,11 @@ Position::Position()
 	,m_transformations(0)
 	,m_isCopy(false)
 	,m_dead(false)
+	,m_lastTransformation(0)
+	,m_dx(0)
+	,m_dy(0)
+	,m_dihedral(0)
+	,m_flipped(false)
 {
 }
 
@@ -647,6 +652,73 @@ Position::accumulate(GameInfo const& info, Board const& board, Variant variant, 
 			++acc.value[copy->m_colorSwapped && acc.star];
 			any = true;
 		}
+	}
+
+	return any != m_not;
+}
+
+
+// Gruppe einer Kopie fuer ":reset": der Anteil der zuletzt genannten
+// Transformation (":shifthorizontal" -> Linie, ":shiftvertical" -> Reihe,
+// Spiegelungen -> Symmetrie, ":flipcolor" -> Farbe). So zaehlt das
+// Hilfebeispiel "Pe2 :flipcolor :accumulate* a :sumrange a 3 :shiftvertical
+// :shifthorizontal" die Bauern je Linie und Farbe. Die Quelle (CQL 3.GX)
+// ist nicht mehr erreichbar; die Festlegung folgt dem Beispiel.
+int
+Position::groupKey() const
+{
+	using namespace transformation;
+
+	int key = 0;
+
+	if (m_lastTransformation & (Shift_Horizontal | Shift_Diagonal))
+		key = key*16 + (m_dx + 7);
+	if (m_lastTransformation & (Shift_Vertical | Shift_Diagonal))
+		key = key*16 + (m_dy + 7);
+	if (m_lastTransformation & Flip)
+		key = key*8 + m_dihedral;
+	if (m_lastTransformation & Flip_Color)
+		key = key*2 + m_flipped;
+
+	return key;
+}
+
+
+bool
+Position::accumulateGrouped(GameInfo const& info, Board const& board, Variant variant, unsigned flags)
+{
+	Accumulator& acc = g_accumulators[m_accumulator];
+	mstl::vector<int> keys;
+
+	keys.push_back(groupKey());
+
+	for (unsigned i = 0; i < m_transformed.size(); ++i)
+	{
+		int key = m_transformed[i]->groupKey();
+
+		if (mstl::find(keys.begin(), keys.end(), key) == keys.end())
+			keys.push_back(key);
+	}
+
+	bool any = false;
+
+	for (unsigned k = 0; k < keys.size(); ++k)
+	{
+		acc.value[0] = acc.value[1] = 0;
+
+		if (groupKey() == keys[k] && doMatchSelf(info, board, variant, flags) != m_not)
+			++acc.value[m_colorSwapped && acc.star];
+
+		for (unsigned i = 0; i < m_transformed.size(); ++i)
+		{
+			Position const* copy = m_transformed[i];
+
+			if (copy->groupKey() == keys[k] && m_transformed[i]->doMatchSelf(info, board, variant, flags) != m_not)
+				++acc.value[copy->m_colorSwapped && acc.star];
+		}
+
+		if (m_sumRanges.empty() || checkSumRanges())
+			any = true;
 	}
 
 	return any != m_not;
@@ -853,24 +925,39 @@ Position::match(GameInfo const& info, Board const& board, Variant variant, unsig
 	}
 	else
 	{
-		// ":reset name" leert den Zaehler vor der Auswertung dieser Liste;
-		// mit ":accumulate*" bleibt der Anteil der Farbwechsel (Hilfe)
-		if (m_resetAccumulator >= 0)
+		bool match;
+
+		if (	m_resetAccumulator >= 0
+			&& m_resetAccumulator == m_accumulator
+			&& m_lastTransformation
+			&& !m_transformed.empty())
 		{
-			Accumulator& acc = g_accumulators[m_resetAccumulator];
-			acc.value[0] = 0;
-			if (!acc.star)
-				acc.value[1] = 0;
+			// ":reset" mit Transformationen: je Schritt der zuletzt genannten
+			// Transformation eigens gezaehlt und mit :sumrange geprueft
+			match = accumulateGrouped(info, board, variant, flags);
 		}
+		else
+		{
+			// ":reset name" ohne Transformation leert den Zaehler vor der
+			// Auswertung dieser Liste; mit ":accumulate*" bleibt der Anteil
+			// der Farbwechsel (Hilfe)
+			if (m_resetAccumulator >= 0)
+			{
+				Accumulator& acc = g_accumulators[m_resetAccumulator];
+				acc.value[0] = 0;
+				if (!acc.star)
+					acc.value[1] = 0;
+			}
 
-		bool match = m_accumulator >= 0
-							? accumulate(info, board, variant, flags)
-							: doMatch(info, board, variant, flags);
+			match = m_accumulator >= 0
+						? accumulate(info, board, variant, flags)
+						: doMatch(info, board, variant, flags);
 
-		// :sumrange nach der Auswertung (auch der Teillisten), sonst saehe es
-		// die Zaehler dieser Stellung noch leer
-		if (!m_sumRanges.empty() && !checkSumRanges())
-			match = m_not;
+			// :sumrange nach der Auswertung (auch der Teillisten), sonst saehe
+			// es die Zaehler dieser Stellung noch leer
+			if (!m_sumRanges.empty() && !checkSumRanges())
+				match = m_not;
+		}
 
 		// Relation: an P2 zaehlt nur, ob eine fruehere Stellung P1 passt, an
 		// der die Liste selbst traf; die Stellung wird danach P1-Kandidat.
@@ -4214,6 +4301,7 @@ char const*
 Position::setTransformation(char const* s, unsigned keywords)
 {
 	m_transformations |= keywords;
+	m_lastTransformation = keywords;
 	return s;
 }
 
@@ -4234,6 +4322,10 @@ Position::expand(Match& match, char const* s, Error& error)
 		mstl::auto_ptr<Position> copy(new Position);
 
 		copy->m_isCopy = true;
+		copy->m_dx = list[i].dx;
+		copy->m_dy = list[i].dy;
+		copy->m_dihedral = list[i].dihedral;
+		copy->m_flipped = list[i].color;
 		copy->parse(match, s, error);
 
 		if (error != No_Error)

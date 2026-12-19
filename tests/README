@@ -524,6 +524,11 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.19-b1: TestCqlReset misst :reset mit Transformationen am
+Tripelbauern-Beispiel der Hilfe (je Linie und Farbe gezaehlt; am Vorstand
+2 rot), dazu die empfohlenen Fassungen mit :piececount und :pawncount.
+position:reset steht nicht mehr in OHNE_ABSCHNITT.
+
 Seit 26.12.17-b1: TestCqlSchluesselwoerter prueft auch die Gegenrichtung --
 jedes Wort der Parser-Tabellen hat einen Abschnitt, Ausnahmen benannt in
 OHNE_ABSCHNITT (am Vorstand 38 rot). Lage 3: TestCqlNachgetragen misst die

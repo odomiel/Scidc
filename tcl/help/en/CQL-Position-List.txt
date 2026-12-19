@@ -66,7 +66,7 @@ part of the CQL standard.
 The keywords <cql>position:castling</cql>, <cql>position:endgame</cql>, and
 <cql>position:inside</cql> are borrowed from Chess Assistant 9. The description
 of these keywords are taken from
-<a href="http://hornid.com/chess/docs/CQL-3GX.pdf">The CQL 3.GX Extension</a>.
+<i>The CQL 3.GX Extension</i>.
 </p>
 
 <p>
@@ -4534,7 +4534,7 @@ estimating the exchange values.
 <note>
 This keyword is alike the keyword <cql>:maxswapvalue</cql> from Chess
 Assistant 9 (<see/>
-<a href="http://hornid.com/chess/docs/CQL-3GX.pdf">The CQL 3.GX Extension</a>),
+<i>The CQL 3.GX Extension</i>),
 but quite different implemented.
 </note>
 
@@ -4669,6 +4669,7 @@ then test if the accumulator is within a certain range.
 <table style="white-space:nowrap">
   <tr><td>&#x2022;</td><td><a href="#position:accumulate">:accumulate</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:accumulate_">:accumulate*</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#position:reset">:reset</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:sumrange">:sumrange</a></td></tr>
 </table>
 
@@ -4712,15 +4713,22 @@ For an example see: <a href="CQL-Examples.html#accumulator:passed-pawn"
 See also: <cql>position:accumulate</cql>
 </p>
 
-EXCLUDE-BEGIN
-
 <h3 id="position:reset">:reset<extension/></h3>
 
 <p>
-This keyword takes as a parameter the name of an accumulator. It clears the
-accumulator associated with this name after applying a transformation. If variant
-variant <cql>:accumulate*</cql> is used, color flips (by <cql>position:flipcolor</cql>)
-will not be reseted.
+This keyword takes as a parameter the name of an accumulator. Without a
+transformation it clears the accumulator before the position list is evaluated.
+Together with transformations and <cql>position:accumulate</cql> on the same
+accumulator, the list is counted separately for each step of the
+<em>last</em> transformation given: for each file with
+<cql>position:shifthorizontal</cql>, each rank with
+<cql>position:shiftvertical</cql>, each square with the other shifts, each
+symmetry with the flip keywords, and each color with
+<cql>position:flipcolor</cql>. For every step the accumulator is cleared, all
+transformations belonging to this step are counted, and
+<cql>position:sumrange</cql> is checked; the list matches if any step lies
+within the range. If variant <cql>position:accumulate*</cql> is used, both
+colors are counted separately inside a step.
 </p>
 
 <p>
@@ -4733,7 +4741,7 @@ Tripled pawns can be found by the query:
 
 <verbatim>
 (position
-  <keyword>position:reset</keyword> acc
+  <cql>position:reset</cql> acc
   &P;e2
   <cql>position:flipcolor</cql>
   <cql>position:accumulate*</cql> acc
@@ -4743,20 +4751,16 @@ Tripled pawns can be found by the query:
 </verbatim>
 
 <p>
+The last transformation is <cql>position:shifthorizontal</cql>, so the pawns
+are counted file by file, white and black separately.
 Note that this is only an example for the use of this keyword (taken from
-<a href="http://hornid.com/chess/docs/CQL-3GX.pdf">The CQL 3.GX Extension</a>),
-it is not recommended to use this statement for triple pawn search.
-A much better way is:
+<i>The CQL 3.GX Extension</i>), it is not recommended to use this statement
+for triple pawn search. A much better way is:
 </p>
 
-<verbatim>
-(position
-  <cql>position:piececount</cql> &P;[d2-7] 3 6
-  <cql>position:shifthorizontal</cql>
-  <cql>position:flipcolor</cql>)
-</verbatim>
-
-EXCLUDE-END
+<verb>
+(position <cql>position:pawncount</cql> triple &gt;0)
+</verb>
 
 <h3 id="position:sumrange">:sumrange<extension/></h3>
 

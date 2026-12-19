@@ -66,7 +66,7 @@ Erweiterung ist, also nicht zum CQL-Standard gehört.
 Die Schlüsselwörter <cql>position:castling</cql>, <cql>position:endgame</cql>
 und <cql>position:inside</cql> sind von Chess Assistant 9 entlehnt worden. Die
 Beschreibung dieser Schlüsselwörter entstammt dem Dokument
-<a href="http://hornid.com/chess/docs/CQL-3GX.pdf">The CQL 3.GX Extension</a>.
+<i>The CQL 3.GX Extension</i>.
 </p>
 
 <p>
@@ -5356,7 +5356,7 @@ wird nur der Schlagabtausch abgeschätzt.
 <note>
 Dieses Schlüsselwort ist ähnlich dem Schlüsselwort <cql>:maxswapvalue</cql>
 von Chess Assistant 9 (<see/>
-<a href="http://hornid.com/chess/docs/CQL-3GX.pdf">The CQL 3.GX Extension</a>),
+<i>The CQL 3.GX Extension</i>),
 aber auf sehr verschiedene Weise implementiert.
 </note>
 
@@ -5651,6 +5651,7 @@ eines gewissen Bereichs liegt.
 <table style="white-space:nowrap">
   <tr><td>&#x2022;</td><td><a href="#position:accumulate">:accumulate</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:accumulate_">:accumulate*</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#position:reset">:reset</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:sumrange">:sumrange</a></td></tr>
 </table>
 
@@ -5698,16 +5699,22 @@ Für ein Beispiel siehe: <a href="CQL-Examples.html#accumulator:passed-pawn"
 Siehe auch: <cql>position:accumulate</cql>.
 </p>
 
-EXCLUDE-BEGIN
-
 <h3 id="position:reset">:reset<extension/>&emsp;<n>(Zurücksetzen)</n></h3>
 
 <p>
-Diese Schlüsselwort erwartet als Argument den Namen des Akkumulators. Es setzt
-den mit diesen Namen assoziierten Akkumulator nach der Anwendung einer
-Transformationen wieder auf Null zurück. Wenn die Variante <expr>accumulate*</expr>
-verwendet wird, dann werden Farbwechsel (durch <cql>position:flipcolor</cql>) nicht
-zurückgesetzt.
+Dieses Schlüsselwort erwartet als Argument den Namen eines Akkumulators. Ohne
+Transformation setzt es den Akkumulator vor der Auswertung der Positionsliste
+auf Null. Zusammen mit Transformationen und <cql>position:accumulate</cql> auf
+denselben Akkumulator wird die Liste für jeden Schritt der <em>zuletzt</em>
+genannten Transformation getrennt gezählt: je Linie bei
+<cql>position:shifthorizontal</cql>, je Reihe bei
+<cql>position:shiftvertical</cql>, je Feld bei den übrigen Verschiebungen,
+je Symmetrie bei den Spiegelungen und je Farbe bei
+<cql>position:flipcolor</cql>. Für jeden Schritt wird der Akkumulator geleert,
+alle Transformationen dieses Schritts werden gezählt, und
+<cql>position:sumrange</cql> wird geprüft; die Liste trifft, wenn ein Schritt
+im Bereich liegt. Mit der Variante <cql>position:accumulate*</cql> werden
+innerhalb eines Schritts beide Farben getrennt gezählt.
 </p>
 
 <p>
@@ -5715,12 +5722,12 @@ Beispiel:
 </p>
 
 <p>
-Trippelbauern können auf folgende Weise aufgefunden werden:
+Tripelbauern können auf folgende Weise aufgefunden werden:
 </p>
 
 <verbatim>
 (position
-  <keyword>position:reset</keyword> akku
+  <cql>position:reset</cql> akku
   &P;e2
   <cql>position:flipcolor</cql>
   <cql>position:accumulate*</cql> akku
@@ -5730,17 +5737,16 @@ Trippelbauern können auf folgende Weise aufgefunden werden:
 </verbatim>
 
 <p>
-Beachte das dies nur ein Beispiel für eine Anwendung dieses Schlüsselwort ist
-(aus <a href="http://hornid.com/chess/docs/CQL-3GX.pdf">The CQL 3.GX Extension</a>),
-es wird nicht geraten diese Abfrage für die Trippelbauersuche einzusetzen.
-Eine viel bessere Abfrage dafür ist:
+Die letzte Transformation ist <cql>position:shifthorizontal</cql>, also werden
+die Bauern Linie für Linie gezählt, Weiß und Schwarz getrennt.
+Dies ist nur ein Beispiel für die Anwendung dieses Schlüsselworts (aus
+<i>The CQL 3.GX Extension</i>); für die Suche nach Tripelbauern wird es nicht
+empfohlen. Eine viel bessere Abfrage dafür ist:
 </p>
 
 <verb>
 (position <cql>position:pawncount</cql> triple &gt;0)
 </verb>
-
-EXCLUDE-END
 
 <h3 id="position:sumrange">:sumrange<extension/>&emsp;<n>(Ergebnisbereich)</n></h3>
 

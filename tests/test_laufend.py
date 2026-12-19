@@ -6942,6 +6942,71 @@ class TestCqlWertung(TestCqlAbschluss):
     ]
 
 
+class TestCqlReset(TestCqlAbschluss):
+    """:reset mit Transformationen, seit 26.12.19-b1.
+
+    Bis dahin leerte ":reset" den Zaehler nur einmal je Stellung, und
+    ":sumrange" sah erst die Summe ueber alle Transformationen. Das
+    Tripelbauern-Beispiel der Hilfe zaehlte damit alle Bauern einer Farbe
+    und traf auch eine Partie mit Doppelbauer und einem dritten Bauern. Jetzt
+    zaehlt jeder Schritt der zuletzt genannten Transformation fuer sich.
+    """
+
+    PGN = """[Event "TripelWeiss"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "4k3/8/8/4P3/4P3/8/4P3/4K3 w - - 0 1"]
+
+1. Kf1 Kf8 *
+
+[Event "DoppelWeiss"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/4P3/8/3PP3/4K3 w - - 0 1"]
+
+1. Kf1 Kf8 *
+
+[Event "TripelSchwarz"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "4k3/2p5/2p5/2p5/8/8/8/4K3 w - - 0 1"]
+
+1. Kf1 Kf8 *
+
+[Event "Verteilt"]
+[White "A"]
+[Black "B"]
+[Result "*"]
+[SetUp "1"]
+[FEN "4k3/8/8/8/8/8/PPP5/4K3 w - - 0 1"]
+
+1. Kf1 Kf8 *
+
+"""
+
+    FAELLE = [
+        # Hilfebeispiel: Tripelbauern je Farbe
+        ('(match (position :reset acc P[e2] :flipcolor :accumulate* acc :sumrange acc 3 :shiftvertical :shifthorizontal))', "2"),
+        # Doppelbauern nach demselben Muster
+        ('(match (position :reset acc P[e2] :flipcolor :accumulate* acc :sumrange acc 2 :shiftvertical :shifthorizontal))', "1"),
+        # die empfohlene Fassung der Hilfe trifft dieselben Partien
+        ("(match (position :piececount P[d2-7] 3 6 :shifthorizontal :flipcolor))", "2"),
+        ("(match (position :pawncount triple >0))", "2"),
+        # ohne :reset: alle Bauern einer Farbe, ueber alle Linien
+        ('(match (position P[e2] :flipcolor :accumulate* acc :sumrange acc 3 :shiftvertical :shifthorizontal))', "4"),
+        # :reset ohne Transformation: ein Treffer je Liste, kein Zaehlen von Figuren
+        # (die Partie mit schwarzen Tripelbauern hat keinen weissen Bauern)
+        ("(match (position :reset acc :accumulate acc P :sumrange acc 1))", "3"),
+        ("(match (position :reset acc :accumulate acc P :sumrange acc 2))", "0"),
+    ]
+
+
 class TestCqlHilfe(unittest.TestCase):
     """Jedes Beispiel der CQL-Hilfe endet geordnet, seit 26.12.12-b3.
 

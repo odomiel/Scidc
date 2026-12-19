@@ -93,6 +93,8 @@ private:
 	bool doMatchSelf(GameInfo const& info, Board const& board, Variant variant, unsigned flags);
 	bool countResult(bool hit, unsigned flags);
 	bool accumulate(GameInfo const& info, Board const& board, Variant variant, unsigned flags);
+	bool accumulateGrouped(GameInfo const& info, Board const& board, Variant variant, unsigned flags);
+	int groupKey() const;
 	bool checkSumRanges() const;
 
 	void expand(Match& match, char const* s, Error& error);
@@ -283,6 +285,11 @@ private:
 	// m_dead markiert eine Kopie, deren Figurenangabe leer geworden ist
 	PositionList			m_transformed;
 	bool						m_isCopy;
+	// seit 26.12.19-b1: ":reset" leert den Zaehler je Schritt der zuletzt
+	// genannten Transformation; dafuer merkt sich jede Kopie ihre
+	unsigned					m_lastTransformation;	// Bits des letzten Schluessels
+	int8_t					m_dx, m_dy, m_dihedral;	// Transformation dieser Kopie
+	bool						m_flipped;
 	bool						m_dead;
 };
 

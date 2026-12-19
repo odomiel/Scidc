@@ -477,10 +477,7 @@ class TestCqlSchluesselwoerter(unittest.TestCase):
         "match:language",       # Keyword_Not_Implemented
         "position:endmost",     # Keyword_Not_Implemented
         "position:following",   # Keyword_Not_Implemented
-        # umgesetzt seit 26.12.15, der Abschnitt steht aber in EXCLUDE: sein
-        # Beispiel (Tripelbauern) trifft am Programm auch einen Doppelbauern
-        # (gemessen 26.12.17: 3 statt 2 Partien)
-        "position:reset",
+        # position:reset stand bis 26.12.19-b1 hier (Abschnitt in EXCLUDE)
     }
 
     def test_jedes_wort_beschrieben(self):

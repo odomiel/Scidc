@@ -58,138 +58,139 @@ BEGIN
     <td>      &#x2022;</td><td><a href="#position:blackrating">:blackrating</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:goodbishop">:goodbishop</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:nocastling">:nocastling</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:result">:result</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:reset">:reset</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:btm">:btm</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:halfmoveclock">:halfmoveclock</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:nocheck">:nocheck</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:sequence">:sequence</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:result">:result</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:captureforced">:captureforced</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:halfmoveclocklimit">:halfmoveclocklimit</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:nocontactcheck">:nocontactcheck</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:shift">:shift</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:sequence">:sequence</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:castling">:castling</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:halfmovenumber">:halfmovenumber</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:nodoublecheck">:nodoublecheck</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:shiftdiagonal">:shiftdiagonal</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:shift">:shift</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:check">:check</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:initial">:initial</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:noendgame">:noendgame</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:shifthorizontal">:shifthorizontal</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:shiftdiagonal">:shiftdiagonal</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:checkcount">:checkcount</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:inside">:inside</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:noenpassant">:noenpassant</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:shiftmaindiagonal">:shiftmaindiagonal</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:shifthorizontal">:shifthorizontal</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:cond">:cond</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:insidevariation">:insidevariation</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:nomate">:nomate</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:shiftoffdiagonal">:shiftoffdiagonal</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:shiftmaindiagonal">:shiftmaindiagonal</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:contactcheck">:contactcheck</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:iscastling">:iscastling</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:nomatingmaterial">:nomatingmaterial</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:shiftvertical">:shiftvertical</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:shiftoffdiagonal">:shiftoffdiagonal</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:cut">:cut</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:ischeck">:ischeck</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:nostalemate">:nostalemate</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:stalemate">:stalemate</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:shiftvertical">:shiftvertical</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:doublecheck">:doublecheck</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:iscontactcheck">:iscontactcheck</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:not">:not</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:sumrange">:sumrange</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:stalemate">:stalemate</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:elo">:elo</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:isdoublecheck">:isdoublecheck</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:opposition">:opposition</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:tagmatch">:tagmatch</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:sumrange">:sumrange</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:endgame">:endgame</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:isillegal">:isillegal</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:or">:or</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:takeslastpiece">:takeslastpiece</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:tagmatch">:tagmatch</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:endgameevaluation">:endgameevaluation</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:isinvalid">:isinvalid</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:pawncount">:pawncount</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:terminal">:terminal</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:takeslastpiece">:takeslastpiece</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:endgameevaluation_">:endgameevaluation*</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:ismate">:ismate</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:pawncountdifference">:pawncountdifference</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:threefoldrepetition">:threefoldrepetition</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:terminal">:terminal</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:enpassant">:enpassant</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:isnull">:isnull</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:piececount">:piececount</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:variant">:variant</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:threefoldrepetition">:threefoldrepetition</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:evaluation">:evaluation</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:isstalemate">:isstalemate</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:piecedrop">:piecedrop</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:variations">:variations</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:variant">:variant</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:exchangeevaluation">:exchangeevaluation</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:line">:line</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:power">:power</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:variationsonly">:variationsonly</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:variations">:variations</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:exclude">:exclude</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:line_">:line*</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:powerdifference">:powerdifference</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:whitecannotwin">:whitecannotwin</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:variationsonly">:variationsonly</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:fen">:fen</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:losing">:losing</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:preceding">:preceding</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:whiteelo">:whiteelo</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:whitecannotwin">:whitecannotwin</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:fiftymoverule">:fiftymoverule</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:markall">:markall</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:pretransformmatchcount">:pretransformmatchcount</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:whiterating">:whiterating</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:whiteelo">:whiteelo</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:fivefoldrepetition">:fivefoldrepetition</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:matchconsecutive">:matchconsecutive</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:pretransformrepetitioncount">:pretransformrepetitioncount</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:wtm">:wtm</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:whiterating">:whiterating</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:flip">:flip</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:matchcount">:matchcount</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:promote">:promote</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:xor">:xor</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:wtm">:wtm</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:flipcolor">:flipcolor</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:mate">:mate</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:ray">:ray</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:xor">:xor</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:flipdiagonal">:flipdiagonal</a></td>

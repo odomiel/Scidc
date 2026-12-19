@@ -6,6 +6,20 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 > mit der neuen Versionsnummer ergänzen – analog zum Versions-Bump in den drei Versionsdateien.
 > Reine Housekeeping-Commits ohne `bN` müssen nicht eingetragen werden.
 
+## 26.12.19
+
+- **b1** – **CQL: `:reset` mit Transformationen, Hilfeabschnitt eingeblendet.** `:reset` leerte den Zähler nur einmal je
+  Stellung, und `:sumrange` sah die Summe über alle Transformationen – das Tripelbauern-Beispiel der Hilfe zählte damit
+  alle Bauern einer Farbe und traf auch Doppelbauer plus dritten Bauern (3 statt 2 Partien). Jetzt zählt eine Liste mit
+  `:reset` auf ihren eigenen Akkumulator je Schritt der **zuletzt genannten** Transformation getrennt (Linie bei
+  `:shifthorizontal`, Reihe bei `:shiftvertical`, Feld bei den übrigen Verschiebungen, Symmetrie bei Spiegelungen,
+  Farbe bei `:flipcolor`) und prüft `:sumrange` je Schritt; jede Kopie merkt sich dafür ihre Transformation
+  (`Position::groupKey`, `accumulateGrouped`). Die Quelle (CQL 3.GX, hornid.com) ist nicht mehr erreichbar – die
+  Festlegung folgt dem Beispiel und steht so in der Hilfe. Ohne Transformation bleibt `:reset` beim Leeren je Liste.
+  Hilfe de/en: Abschnitt aus `EXCLUDE` geholt und neu beschrieben, in Gruppentabelle und Index (122 Einträge), als
+  bessere Fassung `:pawncount triple >0`; die drei toten Verweise auf hornid.com sind jetzt Text. Lage 1:
+  `position:reset` aus `OHNE_ABSCHNITT`. Lage 3: `TestCqlReset`, 9 Fälle, Gegenprobe 2 rot (Rest Absicherung).
+
 ## 26.12.17
 
 - **b1** – **CQL: Hilfe für jedes Schlüsselwort, vier Fehler der Suche behoben.** 25 Wörter, die der Parser kennt,
