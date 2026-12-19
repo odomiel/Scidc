@@ -128,7 +128,7 @@ TEST(GuessEval, mirrored_positions_score_alike)
 	static char const* const Fens[] =
 	{
 		// Bauernendspiele mit genau einem Bauern -- der Zweig in
-		// evaluatePassedPawnRaces mit der zweiten Marke "XXX ok?"
+		// evaluatePassedPawnRaces fuer einen einzelnen Bauern
 		"8/8/4K3/8/4P3/8/8/4k3 w - - 0 1",
 		"8/8/4K3/8/4P3/8/8/4k3 b - - 0 1",
 		"8/8/8/3K4/4P3/8/8/4k3 w - - 0 1",

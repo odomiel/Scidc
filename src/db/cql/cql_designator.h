@@ -135,22 +135,6 @@ public:
 	unsigned powerWhite(db::Board const& board, db::variant::Type variant);
 	unsigned powerBlack(db::Board const& board, db::variant::Type variant);
 
-	void flipdiagonal(Position& position) const;
-	void flipoffdiagonal(Position& position) const;
-	void flipvertical(Position& position) const;
-	void fliphorizontal(Position& position) const;
-	void flipdihedral(Position& position) const;
-
-	void shifthorizontal(Position& position) const;
-	void shiftvertical(Position& position) const;
-	void shiftmaindiagonal(Position& position) const;
-	void shiftoffdiagonal(Position& position) const;
-	void shiftdiagonal(Position& position) const;
-	void shift(Position& position) const;
-
-	void flipcolor();
-	void flipcolor(Designator& dest) const;
-
 	char const* parse(char const* s, Error& error);
 	void finish();
 
@@ -158,12 +142,6 @@ public:
 	static int const* pieceValues(db::variant::Type variant);
 
 private:
-
-	typedef uint64_t (*Transform)(uint64_t);
-	typedef bool (*Shift)(uint64_t&, int);
-
-	void transform(Position& position, Transform func) const;
-	void shift(Position& position, Shift func) const;
 
 	char const* parseSequence(char const* s, Error& error, uint64_t& squares, bool& holding);
 	char const* parseRange(char const* s, Error& error, uint64_t& squares);

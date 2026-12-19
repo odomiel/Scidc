@@ -79,11 +79,9 @@ TEST(Ring, voller_ring_verdraengt_das_aelteste)
 
 	r.reserve(1);	// verkleinern: die neuesten bleiben
 
-	// eigene Variable: "v = inhalt(r)" waere wirkungslos -- die
-	// Verschiebe-Zuweisung von mstl::vector verschiebt *this (TODO-Liste)
-	mstl::vector<int> w = inhalt(r);
-	CHECK_EQ(w.size(), 1u);
-	CHECK_EQ(w[0], 3);
+	v = inhalt(r);	// Verschiebe-Zuweisung, seit 26.12.12-b6 wirksam
+	CHECK_EQ(v.size(), 1u);
+	CHECK_EQ(v[0], 3);
 }
 
 // vi:set ts=3 sw=3:

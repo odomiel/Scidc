@@ -8,6 +8,14 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.19
 
+- **b12** – **Erledigte Vermerke aus dem Quelltext entfernt.** Die Marke `XXX` in `cql_designator.cpp` stand in den
+  alten Transformationsfunktionen des Designators (`flip*`, `shift*`, `flipcolor`, `transform`, samt neun
+  Hilfsfunktionen), die seit 26.12.12-b5 niemand mehr aufruft – die Transformationen liegen in `cql_transform`;
+  sie sind entfernt. Ebenso die verwaiste `cql_match_relation.ipp` (ihre `.cpp`/`.h` fielen in 26.12.15-b4).
+  `t_ring.cpp` benutzt wieder die Verschiebe-Zuweisung (seit 26.12.12-b6 wirksam), `t_guess_eval.cpp` verweist
+  nicht mehr auf eine längst ersetzte Marke. Lage 2 und 3 grün, 31 Abfragen auf SCI wie vorher. Die TODO-Liste
+  (außerhalb des Repositorys) ist aus den verbliebenen Marken und Befunden neu angelegt. Hilfe: nicht betroffen.
+
 - **b11** – **mstl: Verschiebe-Operationen der übrigen Container.** In 26.12.12 waren `vector`, `stack`, `memblock`
   und `hash` berichtigt worden, die anderen Container blieben ungeprüft. `string`, `bitset`, `byte_buf` und
   `chunk_vector` ließen die Quelle mit ihrer alten Länge zurück, während der Speicher gewandert war: `string::clear()`
