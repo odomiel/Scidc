@@ -148,7 +148,8 @@ public:
 
 		union
 		{
-			// XXX this is not platform independent!
+			// Bitfeld-Anordnung nach GCC-ABI; dient nur als Vergleichsschluessel
+			// im Speicher, wird nicht geschrieben. Scidc gibt es nur fuer Linux.
 			struct
 			{
 				uint32_t m_type		:4;
@@ -248,7 +249,8 @@ public:
 
 		bool operator<(Value value) const;
 
-		// XXX this is not platform independent!
+		// Bitfeld-Anordnung nach GCC-ABI; dient nur als Vergleichsschluessel
+		// im Speicher, wird nicht geschrieben. Scidc gibt es nur fuer Linux.
 		struct
 		{
 			uint32_t	m_species:3;
@@ -359,7 +361,8 @@ private:
 
 	union
 	{
-		// XXX this is not platform independent!
+		// Bitfeld-Anordnung nach GCC-ABI; dient nur als Vergleichsschluessel
+		// im Speicher, wird nicht geschrieben. Scidc gibt es nur fuer Linux.
 		struct
 		{
 			uint32_t	m_species:3;

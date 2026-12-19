@@ -101,11 +101,9 @@ protected:
 	MatSig		m_matSig;		// material signature
 	Progress		m_progress;		// pawn progress per side for each fyle
 
-	// TODO:
-	// we need (at least) 2 bits for number of checks given (for three-check only)
-	// probably we should (mis)use m_underPromotions for this purpose:
-	//		- 0011 for under-promotions
-	//		- 1100 for checks given
+	// Die Zahl der gegebenen Schachs (Dreischach) haette hier zwei Bits
+	// gebraucht, etwa aus m_underPromotions. Die Signatur steht im SCI-Index,
+	// das Format ist eingefroren (26.12.19).
 
 	union __attribute__((packed))
 	{

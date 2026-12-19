@@ -432,7 +432,7 @@ proc ReleaseMenu {w unpost} {
 	variable Locked
 	variable Active
 
-	# TODO: this only works with X11, so we need a platform independent proc.
+	# ::tk::MenuUnpost gilt so nur unter X11 -- Scidc gibt es nur fuer Linux.
 	if {$unpost} { ::tk::MenuUnpost $w.m.__dropdownbutton__ }
 
 	if {[$w.m cget -state] eq "normal"} {

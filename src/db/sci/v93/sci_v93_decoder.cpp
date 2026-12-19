@@ -1061,7 +1061,7 @@ Decoder::stripMoveInformation(unsigned halfMoveCount, unsigned types)
 					break;
 
 				case token::Nag:
-					++mq; // TODO: move NAG's to data section
+					++mq; // NAGs bleiben hier: SCI-Format eingefroren (26.12.19)
 					break;
 
 				case token::Comment:

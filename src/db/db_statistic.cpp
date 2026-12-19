@@ -138,7 +138,8 @@ Statistic::count(GameInfo const& info)
 	if (info.isDeleted())
 		++counter.deleted;
 
-	// TODO: use SSE
+	// SSE lohnt hier nicht: Oeffnen samt Statistik dauert bei 578 262 Partien
+	// 1,0 s (gemessen 26.12.19).
 
 	uint16_t year = info.dateYear();
 

@@ -8,6 +8,13 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.19
 
+- **b7** – **Marken entschiedener Punkte durch den Befund ersetzt** (nur Kommentare, kein Verhalten geändert).
+  SCI-Format eingefroren: 32-Bit-Partienzähler (`sci_codec.cpp`), NAGs im Datenbereich (`sci_v93_decoder.cpp`),
+  Schach-Bits der Signatur (`db_signature.h`), Sprachkennung je Kommentar (`sci_decoder.cpp`, zweimal). Gemessen in b3:
+  SSE in der Statistik (`db_statistic.cpp`), ECO-Zeilensuche (`si3_stored_line.cpp`). Nur Linux: Bitfelder der
+  Namensbasis (`db_namebase_entry.h`, dreimal, nur Vergleichsschlüssel im Speicher), `dropdownbutton.tcl`,
+  `memAvail` für Windows/macOS (`sys_info.cpp`, zweimal). Keine Hilfeseite betroffen.
+
 - **b6** – **CQL-Suche: fortsetzbarer Zeilen-Decoder statt zwei Stufen.** Neu `db::LineCursor`
   (`DatabaseCodec::openLine`/`doOpenLine`, `Database::openMainline`): der Datensatz wird einmal geholt, danach liefert
   `next()` je vier Halbzüge nach, bis die Abfrage entschieden ist. Umgesetzt für SCI (damit auch PGN) und si3/si4/si5

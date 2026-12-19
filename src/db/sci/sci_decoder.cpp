@@ -758,7 +758,8 @@ Decoder::decodeVariation(Consumer& consumer, ByteStream& data, ByteStream& text,
 					if (flag & comm::Ante_Oth)
 						langFlags |= i18n::Other_Lang;
 
-					// XXX design problem: we need language flags for every comment
+					// Sprachkennungen gibt es nur je Zug, nicht je Kommentar; mehr waere
+					// eine Formataenderung, das SCI-Format ist eingefroren (26.12.19).
 
 					if (flag & comm::Ante)
 					{
@@ -895,7 +896,8 @@ Decoder::decodeTextSection(MoveNode* node, ByteStream& text)
 				Comment			comment;
 				unsigned			langFlags(0);
 
-				// XXX design problem: we need language flags for every comment
+				// Sprachkennungen gibt es nur je Zug, nicht je Kommentar; mehr waere
+				// eine Formataenderung, das SCI-Format ist eingefroren (26.12.19).
 
 				if (flag & comm::Ante_Eng)
 					langFlags |= i18n::English;

@@ -182,7 +182,7 @@ sys::info::memFree()
 int64_t
 sys::info::memAvail()
 {
-	// TODO
+	// Windows-/macOS-Zweig, seit 26.12.19 nicht mehr gepflegt (nur Linux)
 	return memFree();
 }
 
@@ -250,7 +250,7 @@ sys::info::memFree()
 int64_t
 sys::info::memAvail()
 {
-	// TODO
+	// Windows-/macOS-Zweig, seit 26.12.19 nicht mehr gepflegt (nur Linux)
 	return memFree();
 }
 
