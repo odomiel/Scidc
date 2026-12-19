@@ -33,6 +33,7 @@
 #include "m_utility.h"
 
 #include <ctype.h>
+#include <stdlib.h>
 
 using namespace cql;
 
@@ -96,10 +97,69 @@ info::Site::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 // die Elo zurueck (gewollt fuer Partienliste und Sortierung); bis 26.12.16
 // traf damit ":rating ECF 1500 1600" Partien, die nur Elo fuehren, und
 // ":goodgame" hielt jeden mit Elo >= 220 ueber "ECF >= 220" fuer stark.
+//
+// Scid-Formate (si3/si4/si5) fuehren Titel, Verband und Wertungen ausser Elo
+// nicht im Index; nach dem Wiederoeffnen stehen sie nur noch in den Tags der
+// Partie (Titel und Wertungen; den Verband schreibt der si3-Encoder nicht).
+// Der Treiber reicht die Tags dann ueber Match::setTags herein
+// (Section_PlayerData); bis 26.12.19-b8 fand ":title GM" dort nichts.
 static uint16_t
 strictRating(GameInfo const& info, db::color::ID color, db::rating::Type type)
 {
-	return info.findRating(color, type, false);
+	uint16_t score = info.findRating(color, type, false);
+
+	if (score == 0 && type < rating::Any)
+	{
+		if (db::TagSet const* tags = Tag::current())
+		{
+			tag::ID id = color == White ? rating::toWhiteTag(type) : rating::toBlackTag(type);
+
+			if (tags->contains(id))
+				score = rating::clip(::strtoul(tags->value(id).c_str(), nullptr, 10));
+		}
+	}
+
+	return score;
+}
+
+
+static title::ID
+playerTitle(GameInfo const& info, db::color::ID color)
+{
+	title::ID t = info.title(color);
+
+	if (t == title::None)
+	{
+		if (db::TagSet const* tags = Tag::current())
+		{
+			tag::ID id = color == White ? tag::WhiteTitle : tag::BlackTitle;
+
+			if (tags->contains(id))
+				t = title::fromString(tags->value(id).c_str());
+		}
+	}
+
+	return t;
+}
+
+
+static country::Code
+playerFederation(GameInfo const& info, db::color::ID color)
+{
+	country::Code c = info.federation(color);
+
+	if (c == country::Unknown)
+	{
+		if (db::TagSet const* tags = Tag::current())
+		{
+			tag::ID id = color == White ? tag::WhiteCountry : tag::BlackCountry;
+
+			if (tags->contains(id))
+				c = country::fromString(tags->value(id));
+		}
+	}
+
+	return c;
 }
 
 
@@ -180,7 +240,7 @@ Country::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 	for (unsigned i = 0; i < 2; ++i)
 	{
 		// bis 26.12.12 das Land des Turniers statt des Verbands des Spielers
-		if ((m_colors & (1 << i)) && m_countries.test(info.federation(color::ID(i))))
+		if ((m_colors & (1 << i)) && m_countries.test(::playerFederation(info, color::ID(i))))
 			return true;
 	}
 
@@ -594,7 +654,7 @@ info::GoodGame::match(GameInfo const& info, Variant variant, unsigned gameNumber
 	{
 		color::ID c = color::ID(i);
 
-		if (title::fromID(info.title(c)) & Titles)
+		if (title::fromID(::playerTitle(info, c)) & Titles)
 			return true;
 
 		if (	::strictRating(info, c, rating::Elo) >= 2350
@@ -632,7 +692,7 @@ Title::match(GameInfo const& info, Variant variant, unsigned gameNumber)
 
 	for (unsigned i = 0; i < 2; ++i)
 	{
-		if ((m_colors & (1 << i)) && (m_titles & title::fromID(info.title(db::color::ID(i)))))
+		if ((m_colors & (1 << i)) && (m_titles & title::fromID(::playerTitle(info, db::color::ID(i)))))
 			return true;
 	}
 

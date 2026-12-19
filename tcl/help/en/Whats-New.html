@@ -119,6 +119,7 @@ or fixed since the fork:</p>
 <h3>Bug Fixes</h3>
 
 <ul style="padding: 5px;">
+  <li class="space">CQL search in Scid databases (<abbr>.si3</abbr>, <abbr>.si4</abbr>, <abbr>.si5</abbr>): searches for titles and ratings other than Elo (<code>:title</code>, <code>:rating</code>, <code>:averagerating</code>, <code>:ratingdifference</code>) found nothing once the database had been reopened. Fixed; the federation is not stored in Scid databases.</li>
   <li class="space">Exporting a Three-check database to the Scid format (<abbr>.si4</abbr>, <abbr>.si5</abbr>), as offered by the export dialog, stopped with an internal error. Fixed.</li>
   <li class="space">An undocked window appeared lower than its docked position by the height of the title bar, and after loading a layout floating windows were a few pixels off their saved position. Fixed.</li>
   <li class="space">With two monitors, dialogs without a parent window appeared across the seam between the monitors, and tooltips and drop-down lists extended onto the other monitor. Dialogs centered over their parent window were shifted slightly to the lower right. Fixed.</li>

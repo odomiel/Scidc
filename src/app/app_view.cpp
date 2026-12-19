@@ -616,7 +616,7 @@ struct MainlineReader
 
 // Die Abfrage braucht nur Brett und Zuege der Hauptlinie
 static bool
-fitsMainlineReader(cql::Match const& match)
+fitsMainlineReader(cql::Match const& match, Database const& db)
 {
 	unsigned sections = match.sections();
 
@@ -628,6 +628,10 @@ fitsMainlineReader(cql::Match const& match)
 	{
 		return false;
 	}
+
+	// Spielerangaben stehen in Scid-Formaten nur in den Tags
+	if ((sections & cql::Match::Section_PlayerData) && format::isScidFormat(db.format()))
+		return false;
 
 	// Dreischach in Scid-Datenbanken (Tag "Variant") meldet loadMainline
 	// seit 26.12.19-b4 mit; bis dahin gingen alle Scid-Formate den vollen Pfad
@@ -748,8 +752,11 @@ matchGameCql(	cql::Match& match,
 	Marks marks;
 
 	// ":tag" (seit 26.12.12) braucht die Tags der Partiedaten; uebergeben
-	// werden nur die, die der Index nicht fuehrt
-	if (sections & cql::Match::Section_Tags)
+	// werden nur die, die der Index nicht fuehrt. Ebenso Titel, Verband und
+	// Wertungen ausser Elo in Scid-Formaten: deren Index fuehrt sie nicht
+	// (seit 26.12.19-b8, cql_match_info.cpp)
+	if (	(sections & cql::Match::Section_Tags)
+		|| ((sections & cql::Match::Section_PlayerData) && format::isScidFormat(db.format())))
 	{
 		if (!loaded && db.loadGame(index, game) != load::Ok)
 			return false;
@@ -1012,7 +1019,7 @@ View::searchGames(cql::Match& match)
 
 	mstl::auto_ptr<MainlineReader> reader;
 
-	if (fitsMainlineReader(match))
+	if (fitsMainlineReader(match, db))
 		reader.reset(new MainlineReader(db));
 
 	for (unsigned i = 0, n = db.countGames(); i < n; ++i)

@@ -7145,6 +7145,77 @@ class TestCqlStufen(unittest.TestCase):
                 INSTANZ.roh("::scidc::db::close {%s}" % ziel)
 
 
+class TestCqlSpielerangabenScid(unittest.TestCase):
+    """Titel und Wertungen ausser Elo in Scid-Formaten, seit 26.12.19-b8.
+
+    Der Index von si3/si4/si5 fuehrt Titel, Verband und Wertungen ausser Elo
+    nicht; nach dem Wiederoeffnen stehen Titel und Wertungen nur noch in den
+    Tags der Partie. ":title GM" oder ":rating DWZ" fanden dann nichts --
+    direkt nach dem Import (Angaben noch im Speicher) und in SCI dagegen
+    schon. Den Verband schreibt der si3-Encoder gar nicht (m_ignore); er
+    bleibt nach dem Wiederoeffnen unauffindbar, das haelt der letzte Fall
+    fest. (":goodgame" liest Titel und Wertungen ebenso, verlangt aber den
+    Zeitmodus, den der Scid-Index auch nicht fuehrt.)
+    """
+
+    PGN = """[Event "E"]
+[Site "Berlin GER"]
+[Date "2000.01.01"]
+[White "Weiss, A"]
+[Black "Schwarz, B"]
+[Result "1-0"]
+[WhiteElo "2500"]
+[BlackElo "2300"]
+[WhiteTitle "GM"]
+[BlackTitle "IM"]
+[WhiteCountry "GER"]
+[WhiteDWZ "2400"]
+[BlackDWZ "2200"]
+
+1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 4. Ba4 Nf6 5. O-O Be7 6. Re1 b5 7. Bb3 d6
+8. c3 O-O 1-0
+
+[Event "F"]
+[Result "*"]
+
+1. d4 d5 *
+
+"""
+
+    ERWARTET = (("(match :whitetitle GM)", "1"),
+                ("(match :blacktitle GM)", "0"),
+                ("(match :title IM)", "1"),
+                ("(match :whiterating DWZ 2300 2500)", "1"),
+                ("(match :rating DWZ 2100 2300)", "1"),
+                ("(match :averagerating DWZ 2250 2350)", "1"),
+                ("(match :elo 2400 2600)", "1"),
+                ("(match :whitecountry GER)", "0"))
+
+    def test_nach_dem_wiederoeffnen(self):
+        if INSTANZ is None:
+            self.skipTest(GRUND or "keine Instanz")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        pgn = os.path.join(INSTANZ.heim, "spieler.pgn")
+        with open(pgn, "w", encoding="utf-8") as f:
+            f.write(self.PGN)
+        for endung in ("si4", "si5"):
+            ziel = os.path.join(INSTANZ.heim, "spieler." + endung)
+            INSTANZ.frage("::scidc::db::new {%s} Normal 0" % ziel)
+            INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (ziel, ziel))
+            INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                          % (ziel, pgn))
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+            INSTANZ.frage("::scidc::db::load {%s} ::probeProgress {} -readonly 1" % ziel)
+            try:
+                for abfrage, erwartet in self.ERWARTET:
+                    with self.subTest(endung=endung, abfrage=abfrage):
+                        self.assertEqual(INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}"
+                                                     % (ziel, abfrage)), (True, erwartet))
+            finally:
+                INSTANZ.roh("::scidc::db::close {%s}" % ziel)
+
+
 class TestDreischachNachScid(unittest.TestCase):
     """Dreischach in Scid-Datenbanken, seit 26.12.19-b4.
 

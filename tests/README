@@ -524,6 +524,11 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.19-b8: TestCqlSpielerangabenScid oeffnet eine si4- und eine
+si5-Datenbank neu und sucht Titel und DWZ -- die stehen dort nur in den
+Tags der Partie; vorher fand ":title GM" nichts. Der letzte Fall haelt
+fest, dass der Verband in Scid-Formaten verloren ist.
+
 Seit 26.12.19-b6 liest die Suche Zug fuer Zug (db::LineCursor, je vier
 Halbzuege); TestCqlStufen prueft damit die Teilgrenze -- die Partie mit
 acht Halbzuegen endet erst mit dem dritten, leeren Aufruf.

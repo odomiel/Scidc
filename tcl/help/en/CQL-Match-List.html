@@ -863,6 +863,14 @@ Search for blitz and bullet games.
       <td>&emsp;&#x2022;</td><td><a href="#match:blacktitle">:blacktitle</a></td></tr>
 </table>
 
+<p>
+Scid databases (<abbr>.si3</abbr>, <abbr>.si4</abbr>, <abbr>.si5</abbr>) do not keep
+titles, federations and ratings other than Elo in their index. In these databases
+titles and ratings are read from the tags of each game, which makes such searches
+slower. The federation of a player is not stored in Scid databases at all, so
+<span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:country">:country</a></span> finds nothing there after the database has been reopened.
+</p>
+
 <h3 id="match:averagerating">:averagerating&ensp;<img src="../images/ft-scidb-tiny.png" alt="" /></h3>
 
 <p>

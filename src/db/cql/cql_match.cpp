@@ -906,7 +906,7 @@ Match::parseBlackCountry(char const* s, Error& error)
 		m_matchGameInfoList.push_back(new info::Country(colorBit(Black), countries));
 
 	m_isStandard = false;
-	m_sections |= Section_GameInfo; // XXX depends on database format
+	m_sections |= Section_GameInfo | Section_PlayerData;
 	return s;
 }
 
@@ -937,7 +937,7 @@ Match::parseBlackElo(char const* s, Error& error)
 		m_matchGameInfoList.push_back(new info::Rating(rating::Elo, min, max, colorBit(Black)));
 
 	m_isStandard = false;
-	m_sections |= Section_GameInfo; // XXX depends on database format
+	m_sections |= Section_GameInfo;
 	return s;
 }
 
@@ -1014,7 +1014,7 @@ Match::parseBlackRating(char const* s, Error& error)
 	}
 
 	m_isStandard = false;
-	m_sections |= Section_GameInfo; // XXX depends on database format
+	m_sections |= Section_GameInfo | Section_PlayerData;
 	return s;
 }
 
@@ -1030,7 +1030,7 @@ Match::parseBlackTitle(char const* s, Error& error)
 		m_matchGameInfoList.push_back(new info::Title(titles, colorBit(Black)));
 
 	m_isStandard = false;
-	m_sections |= Section_GameInfo; // XXX depends on database format
+	m_sections |= Section_GameInfo | Section_PlayerData;
 	return s;
 }
 
@@ -1181,7 +1181,7 @@ Match::parseGoodGame(char const* s, Error& error)
 {
 	m_matchGameInfoList.push_back(new info::GoodGame);
 	m_isStandard = false;
-	m_sections |= Section_GameInfo;
+	m_sections |= Section_GameInfo | Section_PlayerData;
 	return s;
 }
 
@@ -1197,7 +1197,7 @@ Match::parseCountry(char const* s, Error& error)
 		m_matchGameInfoList.push_back(new info::Country((1 << White) | (1 << Black), countries));
 
 	m_isStandard = false;
-	m_sections |= Section_GameInfo; // XXX depends on database format
+	m_sections |= Section_GameInfo | Section_PlayerData;
 	return s;
 }
 
@@ -1312,7 +1312,7 @@ Match::parseElo(char const* s, Error& error)
 	}
 
 	m_isStandard = false;
-	m_sections |= Section_GameInfo; // XXX depends on database format
+	m_sections |= Section_GameInfo;
 	return s;
 }
 
@@ -1348,7 +1348,7 @@ Match::parseEventCountry(char const* s, Error& error)
 		m_matchGameInfoList.push_back(new info::EventCountry(countries));
 
 	m_isStandard = false;
-	m_sections |= Section_GameInfo; // XXX depends on database format
+	m_sections |= Section_GameInfo;
 	return s;
 }
 
@@ -2216,7 +2216,7 @@ Match::parseRating(char const* s, Error& error)
 	}
 
 	m_isStandard = false;
-	m_sections |= Section_GameInfo; // XXX depends on database format
+	m_sections |= Section_GameInfo | Section_PlayerData;
 	return s;
 }
 
@@ -2238,7 +2238,7 @@ Match::parseAverageRating(char const* s, Error& error, bool bothRequired)
 	}
 
 	m_isStandard = false;
-	m_sections |= Section_GameInfo;
+	m_sections |= Section_GameInfo | Section_PlayerData;
 	return s;
 }
 
@@ -2274,7 +2274,7 @@ Match::parseRatingDifference(char const* s, Error& error)
 	}
 
 	m_isStandard = false;
-	m_sections |= Section_GameInfo;
+	m_sections |= Section_GameInfo | Section_PlayerData;
 	return s;
 }
 
@@ -2586,7 +2586,7 @@ Match::parseTitle(char const* s, Error& error)
 		m_matchGameInfoList.push_back(new info::Title(titles, (1 << White) | (1 << Black)));
 
 	m_isStandard = false;
-	m_sections |= Section_GameInfo; // XXX depends on database format
+	m_sections |= Section_GameInfo | Section_PlayerData;
 	return s;
 }
 
@@ -2678,7 +2678,7 @@ Match::parseWhiteCountry(char const* s, Error& error)
 		m_matchGameInfoList.push_back(new info::Country(colorBit(White), countries));
 
 	m_isStandard = false;
-	m_sections |= Section_GameInfo;
+	m_sections |= Section_GameInfo | Section_PlayerData;
 	return s;
 }
 
@@ -2787,7 +2787,7 @@ Match::parseWhiteRating(char const* s, Error& error)
 	}
 
 	m_isStandard = false;
-	m_sections |= Section_GameInfo;
+	m_sections |= Section_GameInfo | Section_PlayerData;
 	return s;
 }
 
@@ -2803,7 +2803,7 @@ Match::parseWhiteTitle(char const* s, Error& error)
 		m_matchGameInfoList.push_back(new info::Title(titles, colorBit(White)));
 
 	m_isStandard = false;
-	m_sections |= Section_GameInfo;
+	m_sections |= Section_GameInfo | Section_PlayerData;
 	return s;
 }
 

@@ -921,6 +921,14 @@ Suche nach Blitz- bzw. Bullet-Partien.
       <td>&emsp;&#x2022;</td><td><a href="#match:blacktitle">:blacktitle</a></td></tr>
 </table>
 
+<p>
+Scid-Datenbanken (<abbr>.si3</abbr>, <abbr>.si4</abbr>, <abbr>.si5</abbr>) führen
+Titel, Verband und Wertungen außer Elo nicht im Index. Dort werden Titel und
+Wertungen aus den Tags jeder Partie gelesen, was solche Suchen langsamer macht.
+Den Verband eines Spielers speichern Scid-Datenbanken gar nicht; <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:country">:country</a></span>
+findet dort nach dem Wiederöffnen der Datenbank nichts.
+</p>
+
 <h3 id="match:averagerating">:averagerating&ensp;<img src="../images/ft-scidb-tiny.png" alt="" />&emsp;<span class='normal'>(Durschnittliche Wertungszahl)</span></h3>
 
 <p>

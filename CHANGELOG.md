@@ -8,6 +8,17 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.19
 
+- **b8** – **CQL-Suche: Titel und Wertungen außer Elo in Scid-Datenbanken.** Die neun Marken „depends on database
+  format“ in `cql_match.cpp` waren ein echter Fehler: der Index von si3/si4/si5 führt Titel, Verband und Wertungen außer
+  Elo nicht, nach dem Wiederöffnen fanden `:title`, `:whitetitle`, `:blacktitle`, `:rating`/`:whiterating`/
+  `:blackrating` (außer Elo), `:averagerating` und `:ratingdifference` nichts – direkt nach dem Import (Angaben noch im
+  Speicher) und in SCI dagegen schon. Neu `Section_PlayerData`; in Scid-Formaten lädt der Treiber dann die Tags der
+  Partie (voller Pfad), und `strictRating`/`playerTitle`/`playerFederation` (`cql_match_info.cpp`) fallen auf sie
+  zurück. Der Verband bleibt in Scid-Formaten unauffindbar: der si3-Encoder schreibt `WhiteCountry`/`BlackCountry`
+  nicht (`m_ignore`); `:goodgame` verlangt zudem den Zeitmodus, den der Scid-Index nicht führt. Lage 3:
+  `TestCqlSpielerangabenScid` (si4/si5 nach dem Wiederöffnen, am Vorstand 10 von 16 Fällen rot). 31 Abfragen auf SCI
+  und SI4 wie vorher. Hilfe: Absatz in „CQL-Match-List“ (Spielersuche), „Was ist neu“.
+
 - **b7** – **Marken entschiedener Punkte durch den Befund ersetzt** (nur Kommentare, kein Verhalten geändert).
   SCI-Format eingefroren: 32-Bit-Partienzähler (`sci_codec.cpp`), NAGs im Datenbereich (`sci_v93_decoder.cpp`),
   Schach-Bits der Signatur (`db_signature.h`), Sprachkennung je Kommentar (`sci_decoder.cpp`, zweimal). Gemessen in b3:
