@@ -116,7 +116,6 @@ set T_BlackSex				"Black Sex"
 set T_EventCountry		"Event Country"
 set T_EventType			"Event Type"
 set T_Chess960Pos			"Chess 960 Position"
-set T_ShuffleChessPos	"Shuffle Chess Position"
 set T_Deleted				"Deleted"
 set T_Changed				"Changed"
 set T_Added					"Added"
@@ -184,13 +183,14 @@ set GameFlags(I)			"Illegal Move"
 
 # Kuerzel und Symbole -- bewusst nicht uebersetzt
 set F_Chess960Pos			"9"
-set F_ShuffleChessPos	"3"	;# TODO: use icon instead (dice)
 set F_WhiteRatingType	"RT \u26aa"
 set F_BlackRatingType	"RT \u26ab"
 set F_WhiteFideID			"ID \u26aa"
 set F_BlackFideID			"ID \u26ab"
-set F_WhiteCountry		"\u2690"	;# TODO: use [Scidb Symbol T1] \U+0152 or \U+00d4
-set F_BlackCountry		"\u2691"	;# TODO: use [Scidb Symbol T1] \U+0142
+# Laender als Text, nicht als Bild: das Zeichen folgt der Schriftfarbe des
+# Themas, ein schwarzes Faehnchen verschwaende im Nachtmodus (26.12.19-b14)
+set F_WhiteCountry		"\u2690"
+set F_BlackCountry		"\u2691"
 set F_EventCountry		"\u2691"
 
 set RatingType(Any)		"-Any-"
@@ -2192,25 +2192,6 @@ set I_BlackType [image create photo -data {
 	vxYIa/4X/Xf6bTRfgpVBjUFGVDXMa0r6gfzLBddyjocs0kyUknNhAACyuV8yGfi7+AAAAABJ
 	RU5ErkJggg==
 }]
-
-#set I_WhiteCountry [image create photo -data {
-#	iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAQAAAD8fJRsAAAAAmJLR0QA/4ePzL8AAAD4SURB
-#	VBgZXcG9S0JRGMDh37nneD8kLUgwI4SKar9jS9AQOEVLWw3R2NY/0tbaUrPNgeAe9LHWYBl9
-#	WF0QxGv3es4bNfo8yvM2463pRuwvp/ed5vbrDk3+qGh+//JobSnyzU+WXL+fPrUKur4x6hkb
-#	Viu1ksKj4JfX/bja9bxo7uXYGMo4HIJjjITBikYNBl2j0VgEECwWQdA5QzNmhEUAwTEGFJ4W
-#	3+QkDMV2076rZbNWCRBExQUT8qDPb+p7xV5lceow2g1mIBuiTMCb6nzfPpazk6/kbvWi1NCh
-#	u/poGbAI4HMAGW3a/DPKpc5ahAlGffbP5JmcCb8Rc2Crz4bcwwAAAABJRU5ErkJggg==
-#}]
-#
-#set I_BlackCountry [image create photo -data {
-#	iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAQAAAD8fJRsAAAAAmJLR0QAAKqNIzIAAAEBSURB
-#	VBgZXcG9SsNQAIDR7yY3bdrE1pa6VBQRRNRNFwdBpHVy8jl8BN+jDyCuBRd/QCg4dNFF3IRW
-#	KEq1CFWa5GqSm0TURTxHrDn1jaXiylZ+enTVvVj0WvwSy83No6Yz59rG2H+47Ld6d7OV+s5L
-#	R8alQtXOx0iEW923GgtPU+W8GF5LEATYGCh8dMlaNVD3z68SYnwKCBQ+EZCQfISRTFEEOBgo
-#	AkK+GZYwZUbAOIwGBR3Oe24ECJxKuSYF7+bNsTxMk5l160A2TFuAMqWEmNFjfdhh7/ytW93N
-#	bU+89KR3K1NSMqGpcQoT2rT5YaSJyrT2+M8s6jAXn30ONIq/vgDFEWFUXuvtkgAAAABJRU5E
-#	rkJggg==
-#}]
 
 set I_EngFlag $::country::icon::flag(GBR)
 set I_OthFlag $::country::icon::flag(ZZX)

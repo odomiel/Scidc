@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.19 b13 Beta"
+	set version "26.12.19 b14 Beta"
 }
 
 
@@ -77511,7 +77511,6 @@ set T_BlackSex				"Black Sex"
 set T_EventCountry		"Event Country"
 set T_EventType			"Event Type"
 set T_Chess960Pos			"Chess 960 Position"
-set T_ShuffleChessPos	"Shuffle Chess Position"
 set T_Deleted				"Deleted"
 set T_Changed				"Changed"
 set T_Added					"Added"
@@ -77578,13 +77577,12 @@ set GameFlags(s)			"Strategical Blunder"
 set GameFlags(I)			"Illegal Move"
 
 set F_Chess960Pos			"9"
-set F_ShuffleChessPos	"3"	;# TODO: use icon instead (dice)
 set F_WhiteRatingType	"RT \u26aa"
 set F_BlackRatingType	"RT \u26ab"
 set F_WhiteFideID			"ID \u26aa"
 set F_BlackFideID			"ID \u26ab"
-set F_WhiteCountry		"\u2690"	;# TODO: use [Scidb Symbol T1] \U+0152 or \U+00d4
-set F_BlackCountry		"\u2691"	;# TODO: use [Scidb Symbol T1] \U+0142
+set F_WhiteCountry		"\u2690"
+set F_BlackCountry		"\u2691"
 set F_EventCountry		"\u2691"
 
 set RatingType(Any)		"-Any-"
@@ -79575,11 +79573,6 @@ set I_BlackType [image create photo -data {
 	vxYIa/4X/Xf6bTRfgpVBjUFGVDXMa0r6gfzLBddyjocs0kyUknNhAACyuV8yGfi7+AAAAABJ
 	RU5ErkJggg==
 }]
-
-#set I_WhiteCountry [image create photo -data {
-#}]
-#set I_BlackCountry [image create photo -data {
-#}]
 
 set I_EngFlag $::country::icon::flag(GBR)
 set I_OthFlag $::country::icon::flag(ZZX)
@@ -88419,13 +88412,13 @@ set Rectangle "
   </defs>
   <g>
     <rect
-       width=\"252\" height=\"252\" x=\"6\" y=\"6\"
+       width=\"252\" height=\"252\" x=\"6\" y=\"6\" rx=\"28\"
        style=\"opacity:1;color:#000000;fill:#000000;fill-opacity:0.50196078;fill-rule:evenodd;stroke:none;stroke-width:1.39999998;stroke-linecap:butt;stroke-linejoin:miter;marker:none;marker-start:none;marker-mid:none;marker-end:none;stroke-miterlimit:4;stroke-opacity:1\" />
     <rect
-       width=\"250\" height=\"250\" x=\"5\" y=\"5\"
+       width=\"250\" height=\"250\" x=\"5\" y=\"5\" rx=\"28\"
        style=\"opacity:1;color:#000000;fill:#c#;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1.39999998;stroke-linecap:butt;stroke-linejoin:miter;marker:none;marker-start:none;marker-mid:none;marker-end:none;stroke-miterlimit:4;troke-opacity:1\" />
     <rect
-       width=\"240\" height=\"240\" x=\"10\" y=\"10\"
+       width=\"240\" height=\"240\" x=\"10\" y=\"10\" rx=\"23\"
        style=\"opacity:1;color:#000000;fill:url(#linearGradient2196);fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1.39999998;stroke-linecap:butt;stroke-linejoin:miter;marker:none;marker-start:none;marker-mid:none;marker-end:none;stroke-miterlimit:4;stroke-opacity:1\" />
   </g>
 </svg>

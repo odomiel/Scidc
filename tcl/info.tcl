@@ -627,7 +627,9 @@ proc BuildSystemFrame {w} {
 		set frameBg white
 		set labelBg lightgray
 	}
-	# TODO: use a label for the first line (ensures minimum width)
+	# Ohne Mindestbreite: der Dialog ist ein Reiter im Hauptfenster, eine
+	# Mindestbreite hier hoebe die des Programms an. Gemessen 26.12.19: erst bei
+	# 609 px Fensterbreite bricht eine der sieben Zeilen um.
 	set f [tk::frame $w.f -background $frameBg -relief sunken -borderwidth 1]
 	set t [tk::text $f.t \
 		-cursor left_ptr \

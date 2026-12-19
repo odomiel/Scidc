@@ -8,6 +8,17 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.19
 
+- **b14** – **Darstellung nach der TODO-Liste; SVG-Rechtecke mit runden Ecken.** Der SVG-Leser (`svg_parser.cpp`) kannte
+  `rx`/`ry` bei `<rect>` nicht, meldete „not implemented“ auf stderr und zeichnete eckig; jetzt nach SVG 1.1 (fehlt
+  einer, gilt der andere; begrenzt auf halbe Breite/Höhe; Ecken als kubische Bézierkurven wie bei der Ellipse –
+  `<rect rx="10">` und `<circle r="10">` ergeben Pixel für Pixel dasselbe Bild). Damit hat die farbige
+  Feldmarkierung (`board-stuff.tcl`) die abgerundeten Ecken, die der Autor vorgesehen hatte. Partienliste:
+  `F_ShuffleChessPos`/`T_ShuffleChessPos` waren verwaist (keine solche Spalte); die Länderspalten bleiben bewusst
+  Textzeichen (folgen der Schriftfarbe im Nachtmodus), die auskommentierten Bilder sind entfernt. Befund statt Marke:
+  Einzugsbild in `setup-board.tcl`, Mindestbreite im Systemreiter (`info.tcl`, gemessen: erst bei 609 px bricht eine
+  Zeile um), Rochade ohne Bewegung (`board-stuff.tcl`). Lage 3: `TestSvgRundeEcken`, 4 Fälle, am alten Stand 3 rot.
+  Hilfe: „Was ist neu“.
+
 - **b13** – **Aufräumen nach der neuen TODO-Liste.** `sys_fam.cpp` hat nur noch inotify und den leeren Rückfall
   (999 → 545 Zeilen): entfernt sind die Zweige für Windows und macOS (beide nur `#error`), für libfam (Erkennung in
   `configure` auskommentiert, unerreichbar) und der abgeschaltete dnotify-Zweig. `sys_dl.cpp`/`.h` entfernt – niemand

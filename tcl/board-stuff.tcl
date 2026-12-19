@@ -412,8 +412,8 @@ proc move {w list} {
 			set Board(animate,rookFrom) -1
 			raisePiece $w $squareFrom
 		} else {
-			# castling w/o moving king and w/o rook
-			# TODO: probably we should animate a piece swap twice times
+			# castling w/o moving king and w/o rook: auf dem Brett aendert sich
+			# nichts, also gibt es nichts zu zeigen
 			return
 		}
 
@@ -2095,7 +2095,8 @@ set Star "
 </svg>
 "
 
-# TODO: use rounded rect (we need a SVG extension for this task)
+# Feldmarkierung; abgerundet seit 26.12.19-b14 (der SVG-Leser kannte rx/ry
+# bis dahin nicht).
 set Rectangle "
 <svg>
   <defs>
@@ -2120,13 +2121,13 @@ set Rectangle "
   </defs>
   <g>
     <rect
-       width=\"252\" height=\"252\" x=\"6\" y=\"6\"
+       width=\"252\" height=\"252\" x=\"6\" y=\"6\" rx=\"28\"
        style=\"opacity:1;color:#000000;fill:#000000;fill-opacity:0.50196078;fill-rule:evenodd;stroke:none;stroke-width:1.39999998;stroke-linecap:butt;stroke-linejoin:miter;marker:none;marker-start:none;marker-mid:none;marker-end:none;stroke-miterlimit:4;stroke-opacity:1\" />
     <rect
-       width=\"250\" height=\"250\" x=\"5\" y=\"5\"
+       width=\"250\" height=\"250\" x=\"5\" y=\"5\" rx=\"28\"
        style=\"opacity:1;color:#000000;fill:#c#;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1.39999998;stroke-linecap:butt;stroke-linejoin:miter;marker:none;marker-start:none;marker-mid:none;marker-end:none;stroke-miterlimit:4;troke-opacity:1\" />
     <rect
-       width=\"240\" height=\"240\" x=\"10\" y=\"10\"
+       width=\"240\" height=\"240\" x=\"10\" y=\"10\" rx=\"23\"
        style=\"opacity:1;color:#000000;fill:url(#linearGradient2196);fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:1.39999998;stroke-linecap:butt;stroke-linejoin:miter;marker:none;marker-start:none;marker-mid:none;marker-end:none;stroke-miterlimit:4;stroke-opacity:1\" />
   </g>
 </svg>

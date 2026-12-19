@@ -475,7 +475,8 @@ proc open {parent} {
 		SetupVars
 	}
 
-	# TODO: use style instead of an empty image
+	# Einzug ueber ein leeres 5x5-Bild statt eines eigenen Stils: der muesste
+	# in jedem Thema dessen Innenabstaende nachbilden.
 	ttk::button $right.empty \
 		-style aligned.TButton \
 		-compound left \

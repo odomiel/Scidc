@@ -751,13 +751,20 @@ parser::parse_style(char const* str)
 }
 
 
+// Abgerundete Ecken nach SVG 1.1, 9.2: fehlt rx oder ry, gilt der andere;
+// beide hoechstens die halbe Breite bzw. Hoehe. Bis 26.12.19-b14 meldete der
+// Leser "rx not implemented" auf stderr und zeichnete eckig.
 void
 parser::parse_rect(char const** attr)
 {
+	static double const Kappa = 0.5522847498307936; // wie in parse_ellipse
+
 	double x = 0.0;
 	double y = 0.0;
 	double w = 0.0;
 	double h = 0.0;
+	double rx = -1.0;	// -1: nicht angegeben
+	double ry = -1.0;
 
 	m_path.begin_path();
 
@@ -769,8 +776,8 @@ parser::parse_rect(char const** attr)
 			else if (::match(attr[i], "y"))			y = ::parse_double(attr[i + 1]);
 			else if (::match(attr[i], "width"))		w = ::parse_double(attr[i + 1]);
 			else if (::match(attr[i], "height"))	h = ::parse_double(attr[i + 1]);
-			else if (::match(attr[i], "rx"))			::fprintf(stderr, "parse_rect: rx not implemented\n");
-			else if (::match(attr[i], "ry"))			::fprintf(stderr, "parse_rect: ry not implemented\n");
+			else if (::match(attr[i], "rx"))			rx = ::parse_double(attr[i + 1]);
+			else if (::match(attr[i], "ry"))			ry = ::parse_double(attr[i + 1]);
 		}
 	}
 
@@ -781,10 +788,36 @@ parser::parse_rect(char const** attr)
 		if (__builtin_expect(h < 0.0, 0))
 			SVG_RAISE("parse_rect: invalid height: %f", h);
 
-		m_path.move_to(x,     y);
-		m_path.line_to(x + w, y);
-		m_path.line_to(x + w, y + h);
-		m_path.line_to(x,     y + h);
+		if (rx < 0.0 && ry >= 0.0) rx = ry;
+		if (ry < 0.0 && rx >= 0.0) ry = rx;
+		if (rx > w/2.0) rx = w/2.0;
+		if (ry > h/2.0) ry = h/2.0;
+
+		if (rx <= 0.0 || ry <= 0.0)
+		{
+			m_path.move_to(x,     y);
+			m_path.line_to(x + w, y);
+			m_path.line_to(x + w, y + h);
+			m_path.line_to(x,     y + h);
+		}
+		else
+		{
+			double kx = Kappa*rx;
+			double ky = Kappa*ry;
+			double r  = x + w;
+			double b  = y + h;
+
+			m_path.move_to(x + rx, y);
+			m_path.line_to(r - rx, y);
+			m_path.curve4(r - rx + kx, y, r, y + ry - ky, r, y + ry);
+			m_path.line_to(r, b - ry);
+			m_path.curve4(r, b - ry + ky, r - rx + kx, b, r - rx, b);
+			m_path.line_to(x + rx, b);
+			m_path.curve4(x + rx - kx, b, x, b - ry + ky, x, b - ry);
+			m_path.line_to(x, y + ry);
+			m_path.curve4(x, y + ry - ky, x + rx - kx, y, x + rx, y);
+		}
+
 		m_path.close_subpath();
 	}
 

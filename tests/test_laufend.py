@@ -2848,6 +2848,55 @@ class TestSvgVerlauf(unittest.TestCase):
             INSTANZ.roh("catch {image delete ::svgProbeImg}; unset -nocomplain ::svgProbe")
 
 
+class TestSvgRundeEcken(unittest.TestCase):
+    """<rect> mit rx/ry (seit 26.12.19-b14).
+
+    Bis dahin meldete svg_parser.cpp "rx not implemented" und zeichnete
+    eckig: die Ecke war voll gedeckt wie die Mitte. Gemessen wird die
+    Deckung (Alpha) an (0,0) und (1,1); <rect rx="10"> und <circle r="10">
+    ergeben Pixel fuer Pixel dasselbe Bild.
+    """
+
+    def setUp(self):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+
+    def deckung(self, attrs):
+        svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" '
+               'viewBox="0 0 20 20"><rect x="0" y="0" width="20" height="20" '
+               'fill="#ff0000" %s/></svg>' % attrs)
+        try:
+            text = INSTANZ.frage(
+                "set ::svgProbe {%s}; "
+                "image create photo ::svgProbeImg -width 20 -height 20; "
+                "::scidc::tk::image create ::svgProbe ::svgProbeImg; "
+                "lmap p {{0 0} {1 1} {10 10}} "
+                "{lindex [::svgProbeImg get {*}$p -withalpha] 3}" % svg)
+            return [int(v) for v in text.split()]
+        finally:
+            INSTANZ.roh("catch {image delete ::svgProbeImg}; unset -nocomplain ::svgProbe")
+
+    def gerundet(self, attrs):
+        ecke, innen, mitte = self.deckung(attrs)
+        self.assertEqual(ecke, 0, attrs)
+        self.assertLess(innen, 255, attrs)
+        self.assertEqual(mitte, 255, attrs)
+
+    def test_ohne_radius_eckig(self):
+        self.assertEqual(self.deckung(""), [255, 255, 255])
+
+    def test_rx_rundet_die_ecken(self):
+        self.gerundet('rx="6"')
+
+    def test_ry_allein_gilt_fuer_beide(self):
+        self.gerundet('ry="6"')
+
+    def test_zu_grosser_radius_wird_begrenzt(self):
+        # rx=50 wird auf 10 begrenzt: Ecke bis (3,3) frei
+        self.gerundet('rx="50" ry="50"')
+        self.assertEqual(self.deckung('rx="50"')[1], 0)
+
+
 class TestEngineKommentare(unittest.TestCase):
     """Kommentare aus Engine-Turnieren (Arena, CCRL) werden zu Zuginfos.
 
