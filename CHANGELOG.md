@@ -8,6 +8,18 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b8** – **PNG-Bilder über den Leser von Tk 9; TkPNG entfernt.** `src/tk/tk_png.cpp` war TkPNG von 2006 (Muonics),
+  aus dem Tks eigener PNG-Leser hervorging, und meldete sich als Format `png` an – damit verdeckte es den gepflegten
+  Leser von Tk. Die drei offenen TODOs dort (Fehlerangabe, Reihenfolge der Chunks, Daten nach `IEND`) betrafen einen
+  Leser fremder Dateien (TODO-Liste Abschnitt 1). Gemessen an allen 643 mitgelieferten PNGs: die 641 lesbaren Pixel für
+  Pixel samt Alpha gleich, Tks Leser 0,31 s statt 0,49 s. Die übrigen zwei waren **GIF mit der Endung .png**
+  (`help/images/gameflag-Tactics.png`, `termination_reason_RulesInfraction.png`; ohne Formatangabe erkennt Tk sie am
+  Inhalt) – in echte PNGs umgewandelt, pixelgleich. Entfernt: Datei, `png_init`, Makefile-Eintrag und
+  `package require tkpng` in acht Tcl-Dateien (sie wären sonst auf das nicht vorhandene `Img` zurückgefallen). Neu
+  `TestPngBilder` (Lage 3): jedes mitgelieferte PNG lädt ausdrücklich als PNG, `tkpng` ist nicht da; Gegenprobe mit dem
+  alten GIF rot. Nachgesehen und als erklärend gestrichen: Vorfilter `db_signature.cpp:91`, `Database::rename`
+  (Clipbase), K.-o.-Prüfung der Kreuztabelle, `SetUp`-Tag, die Scid-Reparaturen in `si3_decoder`/`si3_codec`,
+  Ländercodes, Rochade in Vorgabepartien.
 - **b7** – **Engine-Analyse in Crazyhouse/Bughouse: Einsetzzüge lesen und schreiben.** Fairy-Stockfish meldet beide
   Varianten über `UCI_Variant`, Scidc nahm das an – aber `Board::parseLAN` kannte keinen Einsetzzug („should be used
   only for normal chess“), und die UCI-Anbindung sicherte das an drei Stellen nur mit `M_ASSERT` ab („because

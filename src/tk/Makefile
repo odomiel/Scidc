@@ -25,7 +25,6 @@ SRC_CXX = \
 	tk_multiwindow.cpp \
 	tk_notebook.cpp \
 	tk_panedwindow.cpp \
-	tk_png.cpp \
 	tk_selection.cpp \
 	tk_session_manager.cpp \
 	tk_twm.cpp \

@@ -8614,3 +8614,34 @@ class TestCqlFolgeSchnellerPfad(unittest.TestCase):
                 with self.subTest(abfrage=abfrage):
                     self.assertEqual(INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}"
                                                  % (self.ziel, abfrage)), (True, erwartet))
+
+
+class TestPngBilder(unittest.TestCase):
+    """Seit 26.12.20-b8 liest Tk 9 die PNG-Bilder selbst. Bis dahin meldete
+    Scidc mit tk_png.cpp (TkPNG von 2006) ein eigenes Format "png" an, das
+    den Leser von Tk verdeckte -- gemessen: alle 641 lesbaren Bilder Pixel
+    fuer Pixel samt Alpha gleich, Tks Leser 0,31 s statt 0,49 s. Zwei
+    Hilfebilder waren GIF mit der Endung .png (ohne Formatangabe erkannt
+    Tk sie am Inhalt) und sind umgewandelt. Jetzt muss sich jedes
+    mitgelieferte PNG ausdruecklich als PNG laden lassen."""
+
+    def test_jedes_mitgelieferte_png(self):
+        if INSTANZ is None:
+            self.skipTest(GRUND or "keine Instanz")
+        wurzel = pfad("AppDir", "usr", "share", "scidc-beta")
+        dateien = sorted(os.path.join(d, n) for d, _, ns in os.walk(wurzel)
+                         for n in ns if n.endswith(".png"))
+        self.assertGreater(len(dateien), 600)
+        INSTANZ.frage("set ::pngFehler {}")
+        for i in range(0, len(dateien), 100):
+            liste = " ".join("{%s}" % f for f in dateien[i:i + 100])
+            INSTANZ.frage("foreach f [list %s] { if {[catch {image create photo -file $f -format png} p]} "
+                          "{ lappend ::pngFehler $f } else { image delete $p } }" % liste)
+        self.assertEqual(INSTANZ.frage("set ::pngFehler"), "")
+
+    def test_kein_eigenes_png_paket(self):
+        if INSTANZ is None:
+            self.skipTest(GRUND or "keine Instanz")
+        # tkpng ist weg; die Tcl-Seite fragte "package require tkpng" und fiel
+        # sonst auf das nicht vorhandene Img zurueck
+        self.assertEqual(INSTANZ.frage("catch {package present tkpng}"), "1")

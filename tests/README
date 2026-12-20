@@ -531,6 +531,10 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.20-b8: TestPngBilder laedt jedes PNG unter AppDir/usr/share
+ausdruecklich als PNG (Tks eigener Leser, TkPNG ist entfernt) und prueft, dass
+das Paket tkpng fehlt. Gegenprobe: ein als .png benanntes GIF wird rot.
+
 Seit 26.12.20-b7: Board.uci_piece_drop_is_read_and_written (Lage 2) liest
 "N@e4" mit parseLAN und schreibt ihn mit printCAN fuer UCI als "N@e4", intern
 weiter "e4n"; Gegenprobe ohne Dame in der Hand, auf besetztes Feld, Unsinn.

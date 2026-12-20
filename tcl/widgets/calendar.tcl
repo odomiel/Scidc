@@ -18,7 +18,6 @@
 
 package require Ttk
 package require Tk 9
-if {[catch { package require tkpng }]} { package require Img }
 package require place
 package provide calendar 1.0
 

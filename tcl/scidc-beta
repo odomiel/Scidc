@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.20 b7 Beta"
+	set version "26.12.20 b8 Beta"
 }
 
 
@@ -10069,7 +10069,6 @@ proc http::make-transformation-chunked {chan command} {
 
 
 package require Tk 9
-if {[catch { package require tkpng }]} { package require Img }
 package provide messagebox 1.0
 
 namespace eval dialog {
@@ -11002,7 +11001,6 @@ update idletasks
 
 
 package require Tk 9
-if {[catch { package require tkpng }]} { package require Img }
 package provide progressbar 1.0
 
 namespace eval dialog {
@@ -11317,7 +11315,6 @@ update idletasks
 
 
 package require Tk 9
-if {[catch { package require tkpng }]} { package require Img }
 package provide choosecolor 1.0
 
 namespace eval dialog {
@@ -47088,7 +47085,6 @@ update idletasks
 package require Tk 9
 package require choosecolor
 package require place
-if {[catch { package require tkpng }]} { package require Img }
 package provide colormenu 1.0
 
 namespace eval colormenu {
@@ -56532,7 +56528,6 @@ update idletasks
 
 package require Ttk
 package require Tk 9
-if {[catch { package require tkpng }]} { package require Img }
 package require place
 package provide calendar 1.0
 
@@ -63781,7 +63776,6 @@ update idletasks
 
 
 package require Tk 9
-if {[catch { package require tkpng }]} { package require Img }
 package require tooltip
 package provide choosedir 1.0
 
@@ -64396,7 +64390,6 @@ package require entrybuttonbox
 package require messagebox
 package require msgcat
 catch { package require tkDND 2.3 }
-if {[catch { package require tkpng }]} { package require Img }
 package provide fxbox 1.0
 
 
@@ -76670,7 +76663,6 @@ update idletasks
 
 package require Ttk
 package require Tk 9
-if {[catch { package require tkpng }]} { package require Img }
 package require tooltip
 
 

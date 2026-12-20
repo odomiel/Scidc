@@ -18,7 +18,6 @@
 # ======================================================================
 
 package require Tk 9
-if {[catch { package require tkpng }]} { package require Img }
 package provide messagebox 1.0
 
 namespace eval dialog {

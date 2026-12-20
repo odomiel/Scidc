@@ -30,7 +30,6 @@ void fixes_init(Tcl_Interp*);
 void selection_init(Tcl_Interp*);
 void image_init(Tcl_Interp*);
 void jpeg_init(Tcl_Interp*);
-void png_init(Tcl_Interp*);
 void gif_init(Tcl_Interp*);
 void window_manager_init(Tcl_Interp*);
 void twm_init(Tcl_Interp*);

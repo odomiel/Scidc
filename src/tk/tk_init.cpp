@@ -63,7 +63,6 @@ tk::init(Tcl_Interp* ti)
 	miscInit(ti);
 	window_manager_init(ti);
 	twm_init(ti);
-	png_init(ti);
 	image_init(ti);
 	jpeg_init(ti);
 	xcursor_init(ti);

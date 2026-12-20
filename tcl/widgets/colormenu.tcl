@@ -19,7 +19,6 @@
 package require Tk 9
 package require choosecolor
 package require place
-if {[catch { package require tkpng }]} { package require Img }
 package provide colormenu 1.0
 
 namespace eval colormenu {
