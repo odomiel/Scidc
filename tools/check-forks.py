@@ -119,21 +119,27 @@ def significant(lines):
 
 
 def hunks(patch):
-    """Zerlegt einen Unified-Diff in (entfernt, hinzugefuegt, Kontext)."""
+    """Zerlegt einen Unified-Diff in (entfernt, hinzugefuegt, Kontext, vorn, hinten):
+    vorn/hinten = Zahl der Zeilen vor der ersten bzw. nach der letzten
+    aussagekraeftigen Kontextzeile - so weit darf die Aenderung ausserhalb der
+    vom Kontext bezeichneten Stelle liegen."""
     out, cur = [], None
     for line in patch.split("\n"):
         if line.startswith("@@"):
-            cur = ([], [], [])
+            cur = ([], [], [], [])
             out.append(cur)
         elif cur is None:
             continue
-        elif line.startswith("-"):
-            cur[0].append(line[1:])
-        elif line.startswith("+"):
-            cur[1].append(line[1:])
-        elif line.startswith(" "):
-            cur[2].append(line[1:])
-    return out
+        elif line[:1] in ("-", "+", " "):
+            cur[3].append(line)
+            cur[{"-": 0, "+": 1, " ": 2}[line[0]]].append(line[1:])
+    res = []
+    for removed, added, context, seq in out:
+        sig = [i for i, l in enumerate(seq) if l[0] == " " and significant([l[1:]])]
+        lead = sig[0] if sig else len(seq)
+        trail = len(seq) - 1 - sig[-1] if sig else len(seq)
+        res.append((removed, added, context, lead, trail))
+    return res
 
 
 def share(lines, have):
@@ -143,22 +149,68 @@ def share(lines, have):
     return sum(1 for l in lines if l in have) / len(lines)
 
 
+def locate(context, positions, nlines, width, lines=None, changed=(), lead=5, trail=5):
+    """Sucht die Stelle des Hunks im Fork ueber seine Kontextzeilen: das Fenster
+    der Breite 'width', das die meisten verschiedenen Kontextzeilen enthaelt.
+    Gleichstand (derselbe Kontext an zwei Stellen, gemessen an TreeCtrl
+    283413c: InvalidateWhitespace und DblBufWinDirty) entscheidet die Zahl der
+    geaenderten Zeilen des Hunks - alt oder neu -, die im Fenster stehen.
+    Liefert (von, bis) oder None, wenn weniger als die Haelfte gefunden wird."""
+    ctx = list(dict.fromkeys(significant(context)))
+    if not ctx:
+        return None
+    hits = sorted((p, i) for i, l in enumerate(ctx) for p in positions.get(l, ()))
+    top, cands, lo, count = 0, [], 0, {}
+    for hi in range(len(hits)):
+        count[hits[hi][1]] = count.get(hits[hi][1], 0) + 1
+        while hits[hi][0] - hits[lo][0] > width:
+            k = hits[lo][1]
+            count[k] -= 1
+            if not count[k]:
+                del count[k]
+            lo += 1
+        if len(count) > top:
+            top, cands = len(count), []
+        if len(count) == top:
+            cands.append((max(0, hits[lo][0] - lead - 1), min(nlines, hits[hi][0] + trail + 2)))
+    if top < max(1, (len(ctx) + 1) // 2):
+        return None
+    if lines is None or len(cands) == 1:
+        return cands[0]
+    want = set(changed)
+    return max(cands, key=lambda w: len(want & set(lines[w[0]:w[1]])))
+
+
 def classify_patch(patch, fork_text):
     """Bewertet einen Diff gegen den Text der Fork-Datei.
-    Liefert 'schon drin', 'anwendbar' oder 'abgewichen'."""
-    have = set(norm(l) for l in fork_text.split("\n"))
+    Liefert 'schon drin', 'anwendbar' oder 'abgewichen'.
+
+    Gesucht wird an der Stelle, die die Kontextzeilen des Hunks im Fork
+    bezeichnen, nicht in der ganzen Datei: eine allgemeine Zeile wie
+    "if (nodePtr) {" steht irgendwo immer, und eine Suche ueber die ganze
+    Datei hielt deshalb eine fehlende Korrektur fuer "schon drin" (gemessen an
+    revised_text 3558b31ca). Ohne auffindbaren Kontext gilt die ganze Datei."""
+    lines = [norm(l) for l in fork_text.split("\n")]
+    whole = set(lines)
+    positions = {}
+    for i, l in enumerate(lines):
+        positions.setdefault(l, []).append(i)
     hs = hunks(patch)
     if not hs:
         return "abgewichen"
     votes = []
-    for removed, added, context in hs:
+    for removed, added, context, lead, trail in hs:
         # Nur neu eingerueckte Zeilen stehen auf beiden Seiten - sie besagen nichts
         r_set, a_set = set(significant(removed)), set(significant(added))
         removed = [l for l in removed if norm(l) not in a_set]
         added = [l for l in added if norm(l) not in r_set]
+        width = 2 * (len(removed) + len(added) + len(context)) + 20
+        where = locate(context, positions, len(lines), width, lines,
+                       significant(removed) + significant(added), lead, trail)
+        have = set(lines[where[0]:where[1]]) if where else whole
         a = share(added, have)
         r = share(removed, have)
-        c = share(context, have)
+        c = share(context, whole)
         if a is not None and a >= SHARE and (r is None or r < SHARE):
             votes.append("schon drin")
         elif r is not None and r >= SHARE:

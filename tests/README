@@ -541,6 +541,13 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.20-b21: TestVerankerung (test_forks.py) -- gesucht wird an der
+Stelle, die der Kontext des Hunks im Fork bezeichnet. Beide Faelle sind an
+echten Commits gemessen: eine allgemeine Zeile anderswo im Fork liess eine
+fehlende Korrektur "schon drin" aussehen (revised_text 3558b31ca), und
+derselbe Kontext in zwei Funktionen (TreeCtrl 283413c). Gegenprobe: ohne
+Verankerung, mit erstem statt bestem Fenster, mit pauschalem Spielraum -> rot.
+
 Seit 26.12.20-b20: test_forks.py (Lage 1) -- tools/check-forks.py meldet
 neue Commits an den Originalen von Text-Fork, TreeCtrl und Tkhtml3 und
 bewertet je Datei: ohne Gegenstueck / schon drin / anwendbar / abgewichen.

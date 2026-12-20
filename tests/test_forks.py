@@ -166,6 +166,85 @@ class TestBewertung(unittest.TestCase):
         self.assertEqual(CF.classify_patch(patch, FORK), "anwendbar")
 
 
+FORK_ZWEI_STELLEN = """\
+static void
+InvalidateWhitespace(TreeCtrl *tree, int x1, int y1, int x2, int y2)
+{
+    TreeDInfo dInfo = tree->dInfo;
+    XRectangle rect;
+
+    rect.x = x1;
+    rect.y = y1;
+    rect.width = x2 - x1;
+}
+
+static void
+DblBufWinDirty(TreeCtrl *tree, int x1, int y1, int x2, int y2)
+{
+    TreeDInfo dInfo = tree->dInfo;
+    XRectangle rect;
+
+    if (x1 >= x2 || y1 >= y2)
+        return;
+    rect.x = x1;
+    rect.y = y1;
+    rect.width = x2 - x1;
+}
+
+static void
+NextDisplayLine(Node *nodePtr, Node *parentPtr, int offset, int ref)
+{
+    if (nodePtr) {
+        Unrelated(nodePtr);
+    }
+    while (parentPtr) {
+        if (!nodePtr || (!HasLeftNode(nodePtr) && offset >= parentPtr->pixelInfo[ref].numDispLines)) {
+            offset -= parentPtr->pixelInfo[ref].numDispLines;
+            nodePtr = parentPtr->nextPtr;
+            parentPtr = parentPtr->parentPtr;
+        }
+    }
+}
+"""
+
+
+class TestVerankerung(unittest.TestCase):
+    """Gesucht wird an der Stelle, die der Kontext bezeichnet - nicht in der
+    ganzen Datei. Beide Faelle sind an echten Commits gemessen."""
+
+    def test_allgemeine_zeile_anderswo_zaehlt_nicht(self):
+        # revised_text 3558b31ca: "if (nodePtr) {" steht im Fork, aber nicht hier
+        patch = """\
+@@ -14418,7 +14418,9 @@
+     while (parentPtr) {
+         if (!nodePtr || (!HasLeftNode(nodePtr) && offset >= parentPtr->pixelInfo[ref].numDispLines)) {
+-            offset -= parentPtr->pixelInfo[ref].numDispLines;
++            if (nodePtr) {
++                offset -= parentPtr->pixelInfo[ref].numDispLines;
++            }
+             nodePtr = parentPtr->nextPtr;
+             parentPtr = parentPtr->parentPtr;
+"""
+        self.assertEqual(CF.classify_patch(patch, FORK_ZWEI_STELLEN), "anwendbar")
+
+    def test_derselbe_kontext_an_zwei_stellen(self):
+        # TreeCtrl 283413c: derselbe Kontext steht in zwei Funktionen, die
+        # Pruefung im Fork nur in der zweiten - der, zu der der Hunk gehoert
+        patch = """\
+@@ -3679,6 +3679,9 @@
+     TreeDInfo dInfo = tree->dInfo;
+     XRectangle rect;
+ 
++    if (x1 >= x2 || y1 >= y2)
++        return;
++
+     rect.x = x1;
+     rect.y = y1;
+     rect.width = x2 - x1;
+"""
+        self.assertEqual(CF.classify_patch(patch, FORK_ZWEI_STELLEN), "schon drin")
+
+
 class TestDateien(unittest.TestCase):
 
     def setUp(self):

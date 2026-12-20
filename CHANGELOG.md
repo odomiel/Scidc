@@ -8,6 +8,13 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b21** – **`tools/check-forks.py` sucht an der richtigen Stelle**: die Bewertung prüfte, *ob* eine Zeile im Fork
+  vorkommt, nicht *wo*. Eine allgemeine Zeile wie `if (nodePtr) {` steht irgendwo immer – so galt die fehlende
+  Absturzkorrektur `revised_text` 3558b31ca als „schon drin“. Jetzt wird jeder Hunk über seine Kontextzeilen im Fork
+  verortet und nur dort gesucht; bei gleichem Kontext an zwei Stellen entscheiden die geänderten Zeilen (gemessen an
+  TreeCtrl 283413c). Eichung jetzt 12 von 15. Gefunden bei der rückwirkenden Durchsicht von `revised_text` seit der
+  Basis des Text-Forks (`0cdc1b6f2`, 01.10.2018): fünf Absturzkorrekturen fehlen, s. TODO-Liste. Zwei Testfälle
+  dazu, Gegenprobe rot.
 - **b20** – **Überwachung der Originale der drei Tk-Forks**: `tools/check-forks.py` meldet neue Commits an
   `tcltk/tk` (Zweig `revised_text`, Vorlage des Text-Forks), `tcltk-depot/tktreectrl`, `olebole/tkhtml3` und
   `Andereoo/TkinterWeb-Tkhtml` seit dem in `tools/fork-upstreams.json` gesichteten Stand und bewertet jede geänderte
