@@ -75,7 +75,7 @@
 
 #define SafeCheck(interp,str) if (Tcl_IsSafe(interp)) { \
     Tcl_ResetResult(interp); \
-    Tcl_AppendResult(interp, str, " invalid in safe interp", 0); \
+    Tcl_AppendResult(interp, str, " invalid in safe interp", NULL); \
     return TCL_ERROR; \
 }
 
@@ -1764,7 +1764,7 @@ static int cgetCmd(
     } else {
         char * zOpt = Tcl_GetString(objv[2]);
         Tcl_ResetResult(interp);
-        Tcl_AppendResult(interp, "unknown option \"", zOpt, "\"", 0);
+        Tcl_AppendResult(interp, "unknown option \"", zOpt, "\"", NULL);
         return TCL_ERROR;
     }
     return TCL_OK;
@@ -2249,7 +2249,8 @@ writeCmd(
     }
 
     if (Tcl_GetIndexFromObjStruct(
-        interp, objv[2], aSub, sizeof(struct SubOpt), "option", 0, &eChoice)
+        interp, objv[2], aSub, sizeof(struct SubOpt), "option",
+        TCL_INDEX_TEMP_TABLE, &eChoice)  /* Tabelle auf dem Stack, s. callSubCmd */
     ){
         return TCL_ERROR;
     }
@@ -2340,7 +2341,7 @@ handlerCmd(
     tag = HtmlNameToType(0, zTag);
     if (tag==Html_Unknown) {
         Tcl_ResetResult(interp);
-        Tcl_AppendResult(interp, "Unknown tag type: ", zTag, 0);
+        Tcl_AppendResult(interp, "Unknown tag type: ", zTag, NULL);
         return TCL_ERROR;
     }
 
@@ -2511,8 +2512,12 @@ callSubCmd(
         return TCL_ERROR;
     }
 
+    /* TCL_INDEX_TEMP_TABLE: die Tabelle liegt auf dem Stack; ohne den Schalter
+     * merkt sich Tcl ihre Adresse im Tcl_Obj und liefert spaeter fuer eine
+     * andere Tabelle an derselben Adresse den alten Index (26.12.20-b17). */
     if (Tcl_GetIndexFromObjStruct(interp,
-            objv[iIdx], aSub, sizeof(SubCmd), "sub-command", 0, &iChoice)
+            objv[iIdx], aSub, sizeof(SubCmd), "sub-command",
+            TCL_INDEX_TEMP_TABLE, &iChoice)
     ){
         return TCL_ERROR;
     }
@@ -3078,7 +3083,7 @@ htmlstyleCmd(
 
     Tcl_SetResult(interp, HTML_DEFAULT_CSS, TCL_STATIC);
     if (objc == 2) {
-        Tcl_AppendResult(interp, HTML_DEFAULT_QUIRKS, 0);
+        Tcl_AppendResult(interp, HTML_DEFAULT_QUIRKS, NULL);
     }
 
     return TCL_OK;

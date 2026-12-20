@@ -2410,7 +2410,7 @@ nodeCommand(ClientData clientData, Tcl_Interp *interp, int objc, Tcl_Obj *CONST 
                 zAttr = (zAttr ? zAttr : zDefault);
                 if (zAttr==0) {
                     Tcl_ResetResult(interp);
-                    Tcl_AppendResult(interp, "No such attr: ", zAttrName, 0);
+                    Tcl_AppendResult(interp, "No such attr: ", zAttrName, NULL);
                     return TCL_ERROR;
                 }
                 Tcl_SetResult(interp, (char *)zAttr, TCL_VOLATILE);
@@ -2436,7 +2436,7 @@ node_attr_usage:
             Tcl_AppendResult(interp, "Usage: ",
                 Tcl_GetString(objv[0]), " ",
                 Tcl_GetString(objv[1]), " ",
-                "? ?-default DEFAULT-VALUE? ATTR-NAME ?NEW-VAL??", 0);
+                "? ?-default DEFAULT-VALUE? ATTR-NAME ?NEW-VAL??", NULL);
             return TCL_ERROR;
         }
 
@@ -2451,7 +2451,7 @@ node_attr_usage:
                 Tcl_AppendResult(interp, "Usage: ",
                     Tcl_GetString(objv[0]), " ",
                     Tcl_GetString(objv[1]), " ",
-                    "? ?COLOR-NAME?", 0);
+                    "? ?COLOR-NAME?", NULL);
                 return TCL_ERROR;
             }
 
@@ -2758,7 +2758,7 @@ node_attr_usage:
                 if (!mask) {
                     Tcl_ResetResult(interp);
                     Tcl_AppendResult(interp,
-                        "Unsupported dynamic CSS flag: ", zArg2, 0);
+                        "Unsupported dynamic CSS flag: ", zArg2, NULL);
                     return TCL_ERROR;
                 }
             }
@@ -3102,7 +3102,7 @@ HtmlNodeGetPointer(HtmlTree *pTree, char CONST *zCmd)
     rc = Tcl_GetCommandInfo(interp, zCmd, &info);
     if (rc == 0 || info.objProc != nodeCommand){
         Tcl_ResetResult(interp);
-        Tcl_AppendResult(interp, "no such node: ", zCmd, 0);
+        Tcl_AppendResult(interp, "no such node: ", zCmd, NULL);
         return 0;
     }
     return (HtmlNode *)info.objClientData;

@@ -352,7 +352,8 @@ instrument_objcmd(
         return TCL_ERROR;
     }
     if (Tcl_GetIndexFromObjStruct(interp,
-            objv[1], aSub, sizeof(aSub[0]), "sub-command", 0, &iChoice)
+            objv[1], aSub, sizeof(aSub[0]), "sub-command",
+            TCL_INDEX_TEMP_TABLE, &iChoice)  /* Tabelle auf dem Stack */
     ){
         return TCL_ERROR;
     }

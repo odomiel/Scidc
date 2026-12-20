@@ -101,8 +101,10 @@ HtmlCssSearchInvalidateCache(HtmlTree *pTree)
 
     while ((pEntry = Tcl_FirstHashEntry(p, &sSearch))) {
         CssCachedSearch *pCache = (CssCachedSearch *)Tcl_GetHashValue(pEntry);
-        HtmlFree(pCache->apNode);
-        HtmlFree(pCache);
+        if (pCache) {
+            HtmlFree(pCache->apNode);
+            HtmlFree(pCache);
+        }
         Tcl_DeleteHashEntry(pEntry);
     }
 
@@ -187,8 +189,11 @@ HtmlCssSearch(
 
     for (iArg = 3; iArg < objc; iArg++) {
         int iChoice;
+        /* TCL_INDEX_TEMP_TABLE: die Tabelle liegt auf dem Stack; ohne den Schalter
+         * merkt sich Tcl ihre Adresse im Tcl_Obj und liefert spaeter fuer eine
+         * andere Tabelle an derselben Adresse den alten Index (26.12.20-b17). */
         if (Tcl_GetIndexFromObjStruct(interp, objv[iArg], aOption,
-            sizeof(struct HtmlCssOption), "option", 0, &iChoice)
+            sizeof(struct HtmlCssOption), "option", TCL_INDEX_TEMP_TABLE, &iChoice)
         ){
             return TCL_ERROR;
         }
@@ -197,7 +202,7 @@ HtmlCssSearch(
             if (iArg == objc) {
                 const char *z = Tcl_GetString(objv[iArg - 1]);
                 Tcl_ResetResult(interp);
-                Tcl_AppendResult(interp, "option requires an argument: ", z, 0);
+                Tcl_AppendResult(interp, "option requires an argument: ", z, NULL);
                 return TCL_ERROR;
             }
         }
@@ -207,7 +212,7 @@ HtmlCssSearch(
     if (aOption[1].pArg && aOption[2].pArg) {
         const char z[] = "options -length and -index are mutually exclusive";
         Tcl_ResetResult(interp);
-        Tcl_AppendResult(interp, z, 0);
+        Tcl_AppendResult(interp, z, NULL);
         return TCL_ERROR;
     }
 
@@ -238,13 +243,19 @@ HtmlCssSearch(
         CssSearch sSearch;
 
         assert(n == strlen(zOrig));
-        n += 14;
+        n += 11;  /* strlen(" {width:0}") + 1; bis 26.12.20-b17 14 (Upstream CVS 1142) */
         z = (char *)HtmlAlloc("temp", n);
         sprintf(z, "%s {width:0}", zOrig);
         HtmlCssSelectorParse(pTree, n, z, &pStyle);
         if ( !pStyle || !pStyle->pUniversalRules) {
+            /* Den angelegten Cache-Eintrag nicht leer stehen lassen: sein Wert
+             * ist NULL, und HtmlCssSearchInvalidateCache stuerzte beim
+             * naechsten reset/parse daran ab (26.12.20-b17). */
+            if (pEntry) Tcl_DeleteHashEntry(pEntry);
+            if (pStyle) HtmlCssStyleSheetFree(pStyle);
+            HtmlFree(z);
             Tcl_ResetResult(interp);
-            Tcl_AppendResult(interp, "Bad css selector: \"", zOrig, "\"", 0);
+            Tcl_AppendResult(interp, "Bad css selector: \"", zOrig, "\"", NULL);
             return TCL_ERROR;
         }
         sSearch.pRuleList = pStyle->pUniversalRules;

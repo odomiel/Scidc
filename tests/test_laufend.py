@@ -429,6 +429,31 @@ class TestLaufend(unittest.TestCase):
         finally:
             INSTANZ.frage("::mc::setLang en")
 
+    def test_tkhtml_stapeltabelle_und_suchcache(self):
+        """Seit 26.12.20-b17. (1) Tcl merkt sich bei Tcl_GetIndexFromObjStruct
+        die Adresse der Tabelle im Tcl_Obj. Tkhtml legt seine Unterbefehl-
+        Tabellen auf den Stack; liegt die von "tag" dort, wo eben die von
+        "text" lag, lieferte Tcl den alten Index -- "tag index" fuehrte
+        "tag remove" aus, statt abzuweisen (Upstream TreeCtrl: "Brian
+        Griffin's crash"). Jetzt TCL_INDEX_TEMP_TABLE. (2) Ein ungueltiger
+        Selektor in "search" liess einen Cache-Eintrag mit NULL zurueck; das
+        naechste reset stuerzte daran ab. Gegenprobe am alten Stand: (1) rot,
+        (2) die Instanz stirbt. Kein "update" im send-Skript: es haengt."""
+        INSTANZ.frage("__html_widget .__probeH; .__probeH parse -final {<p>Hallo Welt</p>}; .__probeH bbox")
+        try:
+            INSTANZ.frage("set ::__probeS [string range xindex 1 end]; "
+                          "catch {.__probeH text $::__probeS 0}")
+            gut, text = INSTANZ.roh(".__probeH tag $::__probeS sel 0 0 0 0")
+            self.assertFalse(gut)
+            self.assertIn('bad sub-command "index"', text)
+            gut, text = INSTANZ.roh(".__probeH search {p[[[}")
+            self.assertFalse(gut)
+            self.assertIn("Bad css selector", text)
+            INSTANZ.frage(".__probeH reset; .__probeH parse -final {<p>y</p>}; .__probeH bbox")
+            self.assertEqual(INSTANZ.frage("llength [.__probeH search p]"), "1")
+        finally:
+            INSTANZ.frage("unset -nocomplain ::__probeS; destroy .__probeH")
+
     def test_silbentrennung_der_hilfe(self):
         """Bis 26.12.20-b14 fehlte $share/hyphen im AppImage, und
         HyphenationTree::table_index liess bei Kleinbuchstaben die Kinder

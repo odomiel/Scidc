@@ -7373,8 +7373,11 @@ TreeItemCmd(
 		return TCL_ERROR;
 	}
 
+	/* TCL_INDEX_TEMP_TABLE: die Tabelle liegt auf dem Stack; ohne den Schalter
+	 * merkt sich Tcl ihre Adresse im Tcl_Obj und liefert spaeter fuer eine
+	 * andere Tabelle an derselben Adresse den alten Index (26.12.20-b17). */
 	if (Tcl_GetIndexFromObjStruct(interp, objv[2], argInfo, sizeof(argInfo[0]),
-			"command", 0, &index) != TCL_OK) {
+			"command", TCL_INDEX_TEMP_TABLE, &index) != TCL_OK) {
 		return TCL_ERROR;
 	}
 

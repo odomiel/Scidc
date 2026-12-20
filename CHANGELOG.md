@@ -8,6 +8,17 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b17** – **Korrekturen aus TreeCtrl- und Tkhtml3-Upstream nachgezogen**, nach Prüfung von 19 Upstream-Fixes gegen die
+  Forks. (1) `Tcl_GetIndexFromObjStruct` mit einer Tabelle auf dem Stack: Tcl merkt sich ihre Adresse im `Tcl_Obj`
+  und lieferte für eine andere Tabelle an derselben Adresse den alten Index (Upstream TreeCtrl 2012, „Brian
+  Griffin's crash“). Acht Stellen bekommen `TCL_INDEX_TEMP_TABLE`: TreeCtrl `item`, Tkhtml `csssearch.c`,
+  `htmlutil.c`, `htmltcl.c` (zweimal, eine davon `callSubCmd` für drei Befehle), Text-Widget `dump`. Gemessen:
+  `$html tag index …` führte `tag remove` aus, statt abzuweisen. Im Text-Widget nicht nachstellbar, eingebaut nach
+  Tcl-Vorgabe. (2) Tkhtml `search`: ein ungültiger Selektor ließ einen Cache-Eintrag mit NULL zurück, das nächste
+  `reset` stürzte ab; dazu reservierte die Suche drei Bytes zu viel und ließ den Parser dahinter lesen (Upstream CVS
+  1142/1144). (3) `Tcl_AppendResult(…, 0)` → `NULL` an 22 Stellen in Tkhtml (Upstream 2015). Nicht übernommen, weil
+  am Fork nicht nachstellbar: `!important` im style-Attribut, fehlerhafte Tabellen. Neu:
+  `test_tkhtml_stapeltabelle_und_suchcache` (Gegenprobe rot, bzw. Instanz stirbt).
 - **b16** – **Zeichensatzerkennung: uchardet 0.0.8 statt universalchardet von 2012.** Die alte Kopie hielt
   tschechische, polnische, ungarische und türkische Texte (cp1250, iso8859-2, iso8859-9) für iso8859-1 – gemessen an
   28 Probetexten gegen beide Bibliotheken. Wirksam ist das beim Laden einer SI3/SI4-Partie: der Decoder rät die

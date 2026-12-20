@@ -2571,7 +2571,7 @@ HtmlStyleParse(
     }
     if (!pStyleId) {
         Tcl_ResetResult(interp);
-        Tcl_AppendResult(interp, "Bad style-sheet-id: ", zId, 0);
+        Tcl_AppendResult(interp, "Bad style-sheet-id: ", zId, NULL);
         return TCL_ERROR;
     }
     Tcl_IncrRefCount(pStyleId);
@@ -4537,7 +4537,7 @@ HtmlCssInlineQuery(Tcl_Interp *interp, CssPropertySet *pPropertySet, Tcl_Obj *pA
             eProp = HtmlCssPropertyLookup(nArg, zArg);
             if (eProp < 0) {
                 Tcl_ResetResult(interp);
-                Tcl_AppendResult(interp, "No such property: ", zArg, 0);
+                Tcl_AppendResult(interp, "No such property: ", zArg, NULL);
                 return TCL_ERROR;
             }
 
