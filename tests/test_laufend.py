@@ -434,9 +434,17 @@ class TestLaufend(unittest.TestCase):
         HyphenationTree::table_index liess bei Kleinbuchstaben die Kinder
         unter 64 (den Punkt) aus -- "ge-s-etzt", "Sch-lues-sel". Gegenprobe
         am alten Stand: keine Trennung, mit Mustern falsche."""
-        de = INSTANZ.frage("::html::hyphenate de {<p>Schl\u00fcsselwort gesetzt erst Fenster</p>}")
+        # Woerter, die NICHT im Woerterbuch stehen -- sonst verdeckt es den
+        # Fehler (zwei Entwuerfe blieben am alten Stand gruen: der Fehler trifft
+        # nur Wege, auf denen ein Wortende-Muster spaeter in einen Knoten kam;
+        # 109 von 3000 Hilfewoertern). Erwartung = Python-Nachbildung des
+        # Liang-Algorithmus mit pattern/de.dat; am alten Stand "Ausprae-gung",
+        # "Ein-frier-en", "Appli-ka-ti-on".
+        de = INSTANZ.frage("::html::hyphenate de {<p>Auspr\u00e4gung Einfrieren Applikation "
+                           "Akkumulieren Fenster</p>}")
         self.assertEqual(de.replace("&shy;", "-"),
-                         "<p>Schl\u00fcs-sel-wort ge-setzt erst Fens-ter</p>")
+                         "<p>Aus-pr\u00e4-gung Ein-frie-ren Ap-pli-ka-ti-on "
+                         "Ak-ku-mu-lie-ren Fens-ter</p>")
         en = INSTANZ.frage("::html::hyphenate en {<p>tournament</p>}")
         self.assertEqual(en.replace("&shy;", "-"), "<p>tour-na-ment</p>")
 
