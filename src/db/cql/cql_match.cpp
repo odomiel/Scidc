@@ -3173,22 +3173,35 @@ Match::match(GameInfo const& info, db::Board const& board, variant::Type variant
 
 	bool inside = (flags & flags::IsInsideVariation) != 0;
 
-	for (unsigned k = 0; i != e; ++i, ++k)
+	// Akkumulatoren gelten fuer die ganze Abfrage, werden aber je Stellung
+	// geleert. Seit 26.12.20-b3 werden Listen mit ":sumrange" erst nach den
+	// uebrigen ausgewertet: vorher sah "(position :sumrange a 8) (position
+	// Pa2 :shift :accumulate a)" den Akkumulator immer leer, waehrend die
+	// umgekehrte Reihenfolge traf.
+	for (unsigned pass = 0; pass < 2; ++pass)
 	{
-		// ":variations"/":variationsonly" (seit 26.12.19-b18): eine Liste
-		// ohne sieht keine Variantenstellung, eine mit ":variationsonly"
-		// keine der Hauptlinie -- sie bleibt dort unausgewertet
-		if (inside ? !(*i)->variations() : (*i)->variationsOnly())
-		{
-			if (!m_positionFound[k])
-				all = false;
-			continue;
-		}
+		i = m_matchPositionList.begin();
 
-		if ((*i)->match(info, board, variant, flags))
-			m_positionFound[k] = true;
-		else if (!m_positionFound[k])
-			all = false;
+		for (unsigned k = 0; i != e; ++i, ++k)
+		{
+			if ((*i)->usesSumRange() != (pass == 1))
+				continue;
+
+			// ":variations"/":variationsonly" (seit 26.12.19-b18): eine Liste
+			// ohne sieht keine Variantenstellung, eine mit ":variationsonly"
+			// keine der Hauptlinie -- sie bleibt dort unausgewertet
+			if (inside ? !(*i)->variations() : (*i)->variationsOnly())
+			{
+				if (!m_positionFound[k])
+					all = false;
+				continue;
+			}
+
+			if ((*i)->match(info, board, variant, flags))
+				m_positionFound[k] = true;
+			else if (!m_positionFound[k])
+				all = false;
+		}
 	}
 
 	return all;

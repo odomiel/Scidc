@@ -46,6 +46,7 @@ or fixed since the fork:</p>
 <h3>New Features</h3>
 
 <ul style="padding: 5px;">
+  <li class="space">CQL search: <code>:sumrange</code> now also sees accumulators filled by a sibling list &ndash; regardless of the order of the lists. Previously the accumulator was empty if the list with <code>:sumrange</code> came first.</li>
   <li class="space">CQL search: new are <code>:endmost</code> (last position of a line, with <code>:variations</code> also of every variation) and <code>:language</code> (games with comments in given languages). Both were rejected before.</li>
   <li class="space">CQL search: <code>:attackcount</code> now also counts attacks on empty squares of the second designator and pieces in the backhand (<code>[+]</code>); previously the examples in the help matched in every game. <code>:hasspecialmarker added</code> finds the games added in this session &ndash; previously never.</li>
   <li class="space">CQL search: <code>:variations</code> and <code>:variationsonly</code> now also search in variations, at all levels. Previously both keywords were rejected and the search only looked at the main line. This also makes <code>:insidevariation</code> reachable.</li>

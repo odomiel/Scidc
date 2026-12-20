@@ -8,6 +8,14 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b3** – **CQL: `:sumrange` über Listengrenzen** (TODO-Liste Abschnitt 3). Akkumulatoren gelten für die ganze
+  Abfrage, werden aber je Stellung geleert; stand die Liste mit `:sumrange` vor der füllenden Nachbarliste, sah sie
+  den Akkumulator immer leer. Jetzt wertet `Match::match` Listen mit `:sumrange` (`Position::usesSumRange`, rekursiv
+  samt `:and`/`:or`/`:xor`/`:cond`-Teillisten) nach den übrigen aus, und `:and`/`:or`/`:xor` ordnen ihre Teillisten
+  beim Einlesen ebenso (`orderForSumRange`; `:cond` nicht, dort trägt die Reihenfolge Bedeutung). Neuer Lage-3-Fall
+  `TestCqlSumRangeReihenfolge`; Gegenprobe vier Fälle rot. Beim Messen nachgeprüft: `Pa2 :shift` zählt einen Bauern
+  am Rand mehrfach – das ist die dokumentierte Randregel der Verschiebungen, kein Fehler. Hilfe: CQL-Positionsliste,
+  „Was ist neu?“ (de/en).
 - **b2** – **CQL: `:endmost` und `:language`** (TODO-Liste Abschnitt 3; bisher `Keyword_Not_Implemented`).
   `:endmost` trifft die letzte Stellung einer Linie: das Partieende wie `:terminal` und – mit `:variations` – das Ende
   jeder Variante (neues `flags::IsLineEnd`, gesetzt in `walkLine`). `:language <codes>` ist `:hascomments` mit

@@ -531,6 +531,11 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.20-b3: TestCqlSumRangeReihenfolge prueft :sumrange in einer
+Nachbarliste der fuellenden (oberste Ebene, :and, :or, :xor). Gegenprobe ohne
+Umordnung: vier Faelle rot. "Pd2 :shift" statt "Pa2": Randfelder werden beim
+Verschieben mitgenommen, "Pa2" zaehlt also mehrfach.
+
 Seit 26.12.20-b2: TestCqlSprache prueft :language an fuenf Partien (Sprachen
 im PGN als " <de> "); :endmost steht in TestCqlVarianten. Gegenprobe: ohne
 IsLineEnd am Variantenende drei Faelle rot.

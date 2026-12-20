@@ -78,6 +78,8 @@ public:
 	/// ":variations"/":variationsonly" (seit 26.12.19-b18); wirken an der aeusseren Stellungsliste
 	bool variations() const				{ return m_variations || m_variationsOnly; }
 	bool variationsOnly() const		{ return m_variationsOnly; }
+	/// Ob die Liste oder eine ihrer Teillisten ":sumrange" benutzt (seit 26.12.20-b3)
+	bool usesSumRange() const;
 
 	static Position* makeLogicalAnd(Match& match, char const*& s, Error& error);
 	static Position* makeLogicalOr(Match& match, char const*& s, Error& error);
@@ -258,6 +260,7 @@ private:
 	bool						m_preceding;
 	bool						m_variations;
 	bool						m_variationsOnly;
+	bool						m_logicalSumRange;	// eine :and/:or/:xor/:cond-Teilliste benutzt :sumrange
 	CutFunc					m_cutFunc;
 	CutFunc					m_excludeFunc;
 	bool						m_cutSelf;			// ":cut" ohne Teilliste: trifft die Liste, endet die Suche

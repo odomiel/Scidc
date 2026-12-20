@@ -5050,6 +5050,13 @@ For examples see:
 <a href="CQL-Examples.html#accumulator">Using accumulators to count passed pawns</a>.
 </p>
 
+<p>
+In Scidc the accumulator may be filled in another position list than the one using
+<span style='white-space:nowrap;'>:sumrange</span>, also in a sibling list (top level or inside <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:and">:and</a></span>,
+<span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:or">:or</a></span>, <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:xor">:xor</a></span>): lists using <span style='white-space:nowrap;'>:sumrange</span> are
+evaluated after the other ones. Accumulators are emptied for each position.
+</p>
+
 <!-- ############################################################################## -->
 <h2 id="tagging">Tagging keywords</h2>
 <!-- ############################################################################## -->

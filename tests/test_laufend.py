@@ -8483,3 +8483,53 @@ class TestCqlSprache(unittest.TestCase):
                     self.assertEqual(antwort, erwartet)
                 else:
                     self.assertIn(erwartet, antwort)
+
+
+class TestCqlSumRangeReihenfolge(unittest.TestCase):
+    """":sumrange" in einer anderen Liste als ":accumulate" (seit
+    26.12.20-b3). Akkumulatoren werden je Stellung geleert; stand die Liste
+    mit ":sumrange" vor der fuellenden, sah sie den Akkumulator immer leer --
+    auf oberster Ebene wie unter :and/:or/:xor. Jetzt werden Listen mit
+    ":sumrange" nach ihren Geschwistern ausgewertet."""
+
+    PGN = '[Event "A"]\n[Result "*"]\n\n1. e4 d5 2. exd5 *\n'
+
+    # "Pd2 :shift" zaehlt die weissen Bauern: in jeder Stellung acht
+    FAELLE = [
+        ("(match (position Pd2 :shift :accumulate a) (position :sumrange a 8))", "1"),
+        ("(match (position :sumrange a 8) (position Pd2 :shift :accumulate a))", "1"),
+        ("(match (position :sumrange a 7) (position Pd2 :shift :accumulate a))", "0"),
+        ("(match (position :sumrange a 0) (position Pd2 :shift :accumulate a))", "0"),
+        ("(match (position :and ((position :sumrange a 8) (position Pd2 :shift :accumulate a))))", "1"),
+        ("(match (position :and ((position :sumrange a 7) (position Pd2 :shift :accumulate a))))", "0"),
+        ("(match (position :or ((position :sumrange a 8 :check) (position Pd2 :shift :accumulate a :check))))", "0"),
+        # beide treffen, also nicht genau eine (vorher traf nur die zweite)
+        ("(match (position :xor ((position :sumrange a 8) (position Pd2 :shift :accumulate a))))", "0"),
+        # das Muster der Hilfe (Elternliste mit :sumrange) bleibt
+        ("(match (position :sumrange a 8 :and ((position Pd2 :shift :accumulate a))))", "1"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        pgn = os.path.join(INSTANZ.heim, "sumrange.pgn")
+        with open(pgn, "w", encoding="utf-8") as f:
+            f.write(cls.PGN)
+        cls.ziel = os.path.join(INSTANZ.heim, "sumrange.sci")
+        INSTANZ.frage("::scidc::db::new {%s} Normal 0" % cls.ziel)
+        INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (cls.ziel, cls.ziel))
+        INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                      % (cls.ziel, pgn))
+
+    @classmethod
+    def tearDownClass(cls):
+        INSTANZ.roh("::scidc::db::close {%s}" % cls.ziel)
+
+    def test_reihenfolge(self):
+        for abfrage, erwartet in self.FAELLE:
+            with self.subTest(abfrage=abfrage):
+                self.assertEqual(INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}"
+                                             % (self.ziel, abfrage)), (True, erwartet))

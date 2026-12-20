@@ -156,6 +156,34 @@ struct Match : public cql::board::Match
 			(*i)->observe(info, board, flags);
 	}
 
+	bool usesSumRange() const
+	{
+		for (PositionList::const_iterator i = m_list.begin(); i != m_list.end(); ++i)
+		{
+			if ((*i)->usesSumRange())
+				return true;
+		}
+
+		return false;
+	}
+
+	// Seit 26.12.20-b3: Teillisten mit ":sumrange" hinter die uebrigen, damit
+	// sie die Akkumulatoren ihrer Geschwister gefuellt sehen (nicht bei
+	// :cond, dort traegt die Reihenfolge Bedeutung). Bei :and/:or aendert
+	// das am Ergebnis nur, welche Listen der Kurzschluss auslaesst.
+	void orderForSumRange()
+	{
+		PositionList front, back;
+
+		for (PositionList::iterator i = m_list.begin(); i != m_list.end(); ++i)
+			((*i)->usesSumRange() ? back : front).push_back(*i);
+
+		for (unsigned i = 0; i < back.size(); ++i)
+			front.push_back(back[i]);
+
+		m_list.swap(front);
+	}
+
 	PositionList m_list;
 };
 
@@ -508,6 +536,7 @@ Position::Position()
 	,m_preceding(false)
 	,m_variations(false)
 	,m_variationsOnly(false)
+	,m_logicalSumRange(false)
 	,m_cutSelf(false)
 	,m_excludeSelf(false)
 	,m_resetAccumulator(-1)
@@ -722,6 +751,23 @@ Position::accumulateGrouped(GameInfo const& info, Board const& board, Variant va
 	}
 
 	return any != m_not;
+}
+
+
+bool
+Position::usesSumRange() const
+{
+	if (!m_sumRanges.empty() || m_logicalSumRange)
+		return true;
+
+	for (unsigned i = 0; i < m_positionList.size(); ++i)
+	{
+		if (m_positionList[i]->usesSumRange())
+			return true;
+	}
+
+	return	(m_cutExpression && m_cutExpression->usesSumRange())
+			|| (m_excludeExpression && m_excludeExpression->usesSumRange());
 }
 
 
@@ -1084,6 +1130,8 @@ Position::parseAnd(Match& match, char const* s, Error& error)
 	}
 	while (*s != ')');
 
+	list->orderForSumRange();
+	m_logicalSumRange |= list->usesSumRange();
 	m_boardMatchList.push_back(list.release());
 	return s + 1;
 }
@@ -2238,6 +2286,8 @@ Position::parseOr(Match& match, char const* s, Error& error)
 	}
 	while (*s != ')');
 
+	list->orderForSumRange();
+	m_logicalSumRange |= list->usesSumRange();
 	m_boardMatchList.push_back(list.release());
 	return s + 1;
 }
@@ -2714,7 +2764,12 @@ Position::parseLogical(Match& match, char const* s, Error& error, int kind)
 	s = ::parsePositionLists(*list, match, s, error);
 
 	if (error == No_Error)
+	{
+		if (kind == 0)
+			list->orderForSumRange();
+		m_logicalSumRange |= list->usesSumRange();
 		m_boardMatchList.push_back(list.release());
+	}
 
 	match.m_sections |= Match::Section_Positions;
 	return s;

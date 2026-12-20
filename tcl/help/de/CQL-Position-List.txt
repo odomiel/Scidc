@@ -5790,6 +5790,14 @@ Für Beispiele siehe:
 <a href="CQL-Examples.html#accumulator">Benutzung von Akkumulatoren zur Zählung von Freibauern</a>.
 </p>
 
+<p>
+In Scidc darf der Akkumulator in einer anderen Positionsliste gef&uuml;llt werden als in
+der mit <cql>:sumrange</cql>, auch in einer Nachbarliste (auf oberster Ebene oder in
+<cql>position:and</cql>, <cql>position:or</cql>, <cql>position:xor</cql>): Listen mit
+<cql>:sumrange</cql> werden nach den &uuml;brigen ausgewertet. Akkumulatoren werden f&uuml;r
+jede Position geleert.
+</p>
+
 <!-- ############################################################################## -->
 <h2 id="tagging">Schlüsselwörter für das Markieren</h2>
 <!-- ############################################################################## -->
