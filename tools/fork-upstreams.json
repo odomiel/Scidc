@@ -1,0 +1,36 @@
+{
+  "quellen": {
+    "text": {
+      "fork": "src/tk/text",
+      "repo": "tcltk/tk",
+      "branch": "revised_text",
+      "gesichtet": "a17294c2da3155b579cdd831446b21f69a15e6dd",
+      "datum": "2026-12-18",
+      "hinweis": "Ausgangsstand gesetzt am 20.12.2026 ohne Durchsicht der frueheren Aenderungen"
+    },
+    "treectrl": {
+      "fork": "src/tk/treectrl",
+      "repo": "tcltk-depot/tktreectrl",
+      "branch": "main",
+      "gesichtet": "51498c7837193d621069d1159577392f2bfc1fb2",
+      "datum": "2026-05-17",
+      "hinweis": "Fehlerbehebungen seit 2009 durchgesehen am 20.12.2026 (26.12.20-b17)"
+    },
+    "tkhtml3": {
+      "fork": "src/tk/html",
+      "repo": "olebole/tkhtml3",
+      "branch": "main",
+      "gesichtet": "e6bf0ab04a8cf967452283be23533154c1982978",
+      "datum": "2024-04-18",
+      "hinweis": "Fehlerbehebungen seit 2007 durchgesehen am 20.12.2026 (26.12.20-b17)"
+    },
+    "tkinterweb": {
+      "fork": "src/tk/html",
+      "repo": "Andereoo/TkinterWeb-Tkhtml",
+      "branch": "3.1-TclTk9",
+      "gesichtet": "b6ec1d1db9da0618edfa9b0f9665d129685fdecc",
+      "datum": "2026-12-18",
+      "hinweis": "Fehlerbehebungen durchgesehen am 20.12.2026 (26.12.20-b17)"
+    }
+  }
+}

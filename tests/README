@@ -56,6 +56,9 @@ test_quellen.py   Eigenschaften des Quellbaums: SI5-Format-Gates,
                   abweisen, gesunden Strom vollstaendig durchlassen).
 test_haken.py     Die Git-Haken: Vorlage, Installierer, und dass der
                   installierte pre-commit die Vorlage ist.
+test_forks.py     Ueberwachung der Originale der drei Tk-Forks
+                  (tools/check-forks.py): gesichteter Stand, Aufruf aus
+                  build-appimage.sh, Relevanzbewertung an synthetischen Diffs.
 test_laufend.py   Lage 3, siehe unten.
 
 Der Abgleich .txt <-> .html
@@ -537,6 +540,15 @@ ASan (LD_PRELOAD=.../libasan.so, ASAN_OPTIONS=detect_leaks=0:
 verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
+
+Seit 26.12.20-b20: test_forks.py (Lage 1) -- tools/check-forks.py meldet
+neue Commits an den Originalen von Text-Fork, TreeCtrl und Tkhtml3 und
+bewertet je Datei: ohne Gegenstueck / schon drin / anwendbar / abgewichen.
+Die Faelle halten fest, woran die Bewertung bei der Eichung gegen echte
+Upstream-Commits zuerst scheiterte: RCS-Kennungen, die jeder alte
+CVS-Commit mitaendert; im Fork kommentierte Zeilen (/* */ und //); anders
+geklammerte und nur neu eingerueckte Zeilen; ein Hunk aus reinem Kontext.
+Gegenprobe: jede dieser sechs Korrekturen einzeln abgeschaltet -> rot.
 
 Seit 26.12.20-b18: test_text_checksum (Lage 3) -- "$text checksum" im
 Text-Fork stuerzte bei jedem Text ab.

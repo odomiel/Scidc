@@ -8,6 +8,14 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b20** – **Überwachung der Originale der drei Tk-Forks**: `tools/check-forks.py` meldet neue Commits an
+  `tcltk/tk` (Zweig `revised_text`, Vorlage des Text-Forks), `tcltk-depot/tktreectrl`, `olebole/tkhtml3` und
+  `Andereoo/TkinterWeb-Tkhtml` seit dem in `tools/fork-upstreams.json` gesichteten Stand und bewertet jede geänderte
+  Datei gegen den Fork: ohne Gegenstück / schon drin / anwendbar / abgewichen; Fehlerbehebungen sind markiert.
+  Läuft im Tagesblock von `build-appimage.sh` nach `check-updates.py`, rein informativ. `--quittieren` trägt den
+  gesichteten Stand ein, `--commit` bewertet einen einzelnen Commit. Geeicht an 15 Upstream-Commits mit bekanntem
+  Ergebnis (11 richtig, die übrigen melden „anwendbar“, wo wir anders behoben haben). Neu: `tests/test_forks.py`
+  (Lage 1, ohne Netz; Gegenprobe: jede der sechs Eichkorrekturen einzeln abgeschaltet → rot).
 - **b19** – **Windows- und macOS-Zweige aus dem eigenen C++-Code entfernt** (nur Linux seit 19.12.2026): 30 Dateien
   unter `src/mstl`, `src/sys`, `src/tk`, `src/util` sowie `src/tkscidc.cpp`, rund 820 Zeilen. Entfernt mechanisch
   (die Zielsymbole `__WIN32__`, `_WIN32`, `WIN32`, `__MacOSX__`, `__APPLE__` u. ä. als nicht definiert, `__unix__` als
