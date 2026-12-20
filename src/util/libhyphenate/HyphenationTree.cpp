@@ -85,10 +85,14 @@ public:
 		i -= 64;
 
 		// This is the normal case: index will be found in sparse_lookup[1].
+		// Bis 26.12.20-b14 fehlte hier "count +": hatte ein Knoten auch Kinder
+		// unter 64 (der Punkt als Wortgrenze, an der Wurzel immer), landete die
+		// Suche nach einem Kleinbuchstaben im Teilbaum eines anderen -- daher
+		// "ge-s-etzt" und "Sch-lues-sel"; das Woerterbuch hat es nur verdeckt.
 		if (i < 64)
 		{
 			M_ASSERT(sparse_lookup[1].test(i));
-			return sparse_lookup[1].count(0, i) - 1;
+			return count + sparse_lookup[1].count(0, i) - 1;
 		}
 		count += sparse_lookup[1].count();
 		i -= 64;
@@ -197,7 +201,8 @@ HyphenationTree::HyphenationNode::insert(char const* key_string, mstl::auto_ptr<
 		if (!contains(key))
 		{
 			sparse_lookup[key >> 6].set(mstl::bitfield<uint64_t>::word_index(key));
-			jump_table.resize(jump_table.size() + 1);
+			// (bis 26.12.20-b14 stand hier zusaetzlich ein resize um eins: die
+			// Tabelle wuchs je Kind um zwei Eintraege, der zweite blieb leer)
 			jump_table.insert(jump_table.begin() + table_index(key), new HyphenationNode());
 		}
 

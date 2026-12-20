@@ -8,6 +8,14 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b14** – **Silbentrennung der Hilfe eingeschaltet und repariert.** `$share/hyphen` fehlte im AppImage
+  (`build-appimage.sh` kopierte die Muster nicht), die Hilfe stand im Blocksatz ohne Trennung. Dazu ein Fehler in
+  `HyphenationTree::table_index`: bei Kleinbuchstaben fehlte der Versatz der Kinder unter 64 (der Punkt als
+  Wortgrenze), die Suche landete im Teilbaum eines anderen Buchstabens – „ge-s-etzt“, „Sch-lüs-sel“; das Wörterbuch
+  verdeckte es für einzelne Wörter. Gegen eine Python-Nachbildung des Liang-Algorithmus nachgeprüft. Außerdem wuchs
+  die Sprungtabelle je Kind um zwei Einträge. Deutsch trennt jetzt nach neuer Rechtschreibung (`de-1996.dat` wird
+  `de.dat`), die Muster der entfernten Sprachen sind weg. Neu: `test_silbentrennung_der_hilfe` (Lage 3),
+  `test_die_trennmuster_stimmen_ueberein`.
 - **b13** – **Nalimov-Endspieltabellen entfernt (toter Code).** `db::Probe` wurde nirgends angelegt; beim Start lief nur
   `Probe::initialize()`, `setup`, `findScore` und `findBest` hatten keinen Aufrufer. Entfernt sind `src/db/egtb/`
   (`tbindex.cpp`, `tbdecode.c/.h` von Eugene Nalimov und Andrew Kadatch) und `db_probe.cpp/.h/.ipp`, zusammen rund

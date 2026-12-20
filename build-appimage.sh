@@ -87,6 +87,13 @@ mkdir -p "$SHAREDIR/lang/eco" "$SHAREDIR/lang/nag"
 cp tcl/lang/eco/*.tcl "$SHAREDIR/lang/eco/"
 cp tcl/lang/nag/*.tcl "$SHAREDIR/lang/nag/"
 
+# Silbentrennung der Hilfe (html.tcl liest $share/hyphen); bis 26.12.20-b14
+# fehlte das Verzeichnis im AppImage, und die Hilfe stand ohne Trennung
+mkdir -p "$SHAREDIR/hyphen/pattern" "$SHAREDIR/hyphen/dict"
+rm -f "$SHAREDIR"/hyphen/pattern/*.dat
+cp src/util/libhyphenate/pattern/*.dat "$SHAREDIR/hyphen/pattern/"
+cp src/util/libhyphenate/dict/*.dat "$SHAREDIR/hyphen/dict/"
+
 # Figurensets synchronisieren (load.tcl liest sie aus $share/pieces)
 mkdir -p "$SHAREDIR/pieces"
 cp tcl/pieces/*.tcl "$SHAREDIR/pieces/"

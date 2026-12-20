@@ -298,6 +298,13 @@ class TestDoppelpflege(unittest.TestCase):
             self.vergleiche(self.paare(("tcl", "lang", teil, "*.tcl"), "lang/" + teil),
                             "build-appimage.sh gleicht sie ab")
 
+    def test_die_trennmuster_stimmen_ueberein(self):
+        # html.tcl liest $share/hyphen; bis 26.12.20-b14 fehlte es im AppImage.
+        for teil in ("pattern", "dict"):
+            self.vergleiche(self.paare(("src", "util", "libhyphenate", teil, "*.dat"),
+                                       "hyphen/" + teil),
+                            "build-appimage.sh gleicht sie ab")
+
     def test_die_figurensets_stimmen_ueberein(self):
         # load.tcl liest sie aus $share/pieces; seit 26.12.05-b14 gleicht
         # build-appimage.sh sie ab (vorher fehlte ein neues Set dort still).

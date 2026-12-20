@@ -429,6 +429,17 @@ class TestLaufend(unittest.TestCase):
         finally:
             INSTANZ.frage("::mc::setLang en")
 
+    def test_silbentrennung_der_hilfe(self):
+        """Bis 26.12.20-b14 fehlte $share/hyphen im AppImage, und
+        HyphenationTree::table_index liess bei Kleinbuchstaben die Kinder
+        unter 64 (den Punkt) aus -- "ge-s-etzt", "Sch-lues-sel". Gegenprobe
+        am alten Stand: keine Trennung, mit Mustern falsche."""
+        de = INSTANZ.frage("::html::hyphenate de {<p>Schl\u00fcsselwort gesetzt erst Fenster</p>}")
+        self.assertEqual(de.replace("&shy;", "-"),
+                         "<p>Schl\u00fcs-sel-wort ge-setzt erst Fens-ter</p>")
+        en = INSTANZ.frage("::html::hyphenate en {<p>tournament</p>}")
+        self.assertEqual(en.replace("&shy;", "-"), "<p>tour-na-ment</p>")
+
     def test_umschalten_aendert_die_texte_wirklich(self):
         """Hin und zurueck: beide Richtungen muessen ankommen.
 
