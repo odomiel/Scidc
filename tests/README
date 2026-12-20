@@ -531,6 +531,12 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.20-b11: test_eco_und_nag_texte_mit_umlauten uebersetzt echte
+Namen der ECO-Tabelle mit c-Akut und Halbgeviertstrich in beiden Sprachen
+(am alten Stand: Fehler aus "encoding convertfrom"), dazu Umlaute aus den
+jetzt UTF-8-kodierten Dateien lang/eco und lang/nag; test_sprachen und
+test_abbild pruefen Kodierung und AppDir-Abgleich dieser beiden Ordner.
+
 Seit 26.12.20-b10: TestBaumLeistung rechnet je Wertungsart einen Zugbaum
 ueber zwoelf Partien zu 75 % und prueft Haeufigkeit, Durchschnitt und
 Erfolgszahl. finish braucht -sort, sonst liest fetch den Baum der Anwendung.

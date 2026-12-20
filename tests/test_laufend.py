@@ -397,6 +397,38 @@ class TestLaufend(unittest.TestCase):
                           "unset -nocomplain ::__probeInfo")
             INSTANZ.frage("::mc::setLang en")
 
+    def test_eco_und_nag_texte_mit_umlauten(self):
+        """lang/eco und lang/nag sind seit 26.12.20-b11 UTF-8 und werden
+        unabhaengig von der Kodierung der Sprachdatei so gelesen. Dazu
+        wandelte browser.tcl die Eroeffnungszeile ein zweites Mal mit
+        `encoding convertfrom iso8859-1`: fuer Latin-1 wirkungslos, fuer
+        jedes Zeichen darueber unter Tcl 9 ein Fehler. Dasselbe tat
+        translateEco selbst (Encode) -- fuer echte Namen der ECO-Tabelle mit
+        c-Akut oder Halbgeviertstrich, in jeder Sprache."""
+        try:
+            for sprache, name, erwartet in (
+                    ("en", "Gligori\u0107-Taimanov System", "Gligori\u0107-Taimanov System"),
+                    ("en", "Romanishin\u2013Psakhis Variation", "Romanishin\u2013Psakhis Variation"),
+                    ("de", "Gligori\u0107-Taimanov System", "Gligori\u0107-Taimanov System"),
+                    ("de", "Romanishin\u2013Psakhis Variation", "Romanishin\u2013Psakhis Variante")):
+                INSTANZ.frage("::mc::setLang %s" % sprache)
+                with self.subTest(sprache=sprache, name=name):
+                    self.assertEqual(INSTANZ.roh("::mc::translateEco {%s}" % name), (True, erwartet))
+            INSTANZ.frage("::mc::setLang de")
+            self.assertEqual(INSTANZ.frage("::mc::translateEco {King's Gambit}"),
+                             "K\u00f6nigsgambit")
+            self.assertIn("\u00fcberw\u00e4ltigenden",
+                          INSTANZ.frage("set ::annotation::mc::Nag(20)"))
+            # Eroeffnungsname mit Halbgeviertstrich (jenseits von Latin-1)
+            # (echte Zeichen: in geschweiften Klammern ersetzt Tcl kein \u)
+            name = "K\u00f6nig \u2013 Gambit"
+            gut, text = INSTANZ.roh("lindex [::browser::makeOpeningLines "
+                                    "{0 {} C30 {{%s} {%s}}}] 0" % (name, name))
+            self.assertTrue(gut, text)
+            self.assertIn("\u2013", text)
+        finally:
+            INSTANZ.frage("::mc::setLang en")
+
     def test_umschalten_aendert_die_texte_wirklich(self):
         """Hin und zurueck: beide Richtungen muessen ankommen.
 

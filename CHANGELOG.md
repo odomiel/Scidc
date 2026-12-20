@@ -8,6 +8,17 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b11** – **Eröffnungsnamen mit Zeichen jenseits von Latin-1 brachen die Übersetzung ab; ECO- und NAG-Dateien
+  UTF-8.** `::mc::translateEco` schickte jedes Ergebnis durch `encoding convertfrom $encoding` (`Encode`), als wären
+  es noch Bytes, und `browser.tcl` tat es mit der fertigen Eröffnungszeile ein zweites Mal. Für Latin-1 wirkungslos –
+  aber die ECO-Tabelle führt „Gligorić-Taimanov System“, „Opočenský-Donegan Line“, „Benkő's Opening“ und
+  „Romanishin–Psakhis Variation“, und dafür warf Tcl 9 in beiden Sprachen „expected code point values below 0xff“
+  (am alten Stand nachgemessen). Betroffen waren Zugbaum, Partiebrowser, Spieler-Steckbrief und ECO-Tabelle. Beide
+  Umwandlungen sind entfernt; `tcl/lang/eco/deutsch.tcl` und `tcl/lang/nag/deutsch.tcl` sind jetzt UTF-8 und werden
+  unabhängig von der Kodierung der Sprachdatei so gelesen (TODO-Liste Abschnitt 2, „XXX we should convert the files in
+  tcl/lang/eco to UTF-8“). `build-appimage.sh` gleicht `lang/eco` und `lang/nag` jetzt ab – `eco/proof.tcl` wich in
+  AppDir noch ab. Neu: `test_eco_und_nag_texte_mit_umlauten` (Lage 3), `test_eco_und_nag_sind_utf8`,
+  `test_eco_und_nag_stimmen_ueberein`.
 - **b10** – **Zugbaum: Erfolgszahl für Schnellschach, „Rating“ und ECF; USCF in eigener Skala.** `TreeInfo::performance`
   lieferte für ECF, IPS, Rapid und „Rating“ −1 („don't know how to calculate“, TODO-Liste Abschnitt 2), und USCF kam
   als Elo-Zahl neben der USCF-Durchschnittswertung heraus. Jetzt: Rapid und „Rating“ (CCRL) über die Elo-Formel,

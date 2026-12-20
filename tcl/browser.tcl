@@ -526,8 +526,6 @@ proc makeOpeningLines {data} {
 				append line1 " - " [::mc::translateEco $long]
 			}
 		}
-		# XXX we should convert the files in tcl/lang/eco to UTF-8
-		set line1 [encoding convertfrom iso8859-1 $line1]
 	} elseif {$idn > 0} {
 		if {[llength $position] == 3} {
 			append line1 $mc::HandicapGame ": "

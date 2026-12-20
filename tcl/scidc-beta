@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.20 b10 Beta"
+	set version "26.12.20 b11 Beta"
 }
 
 
@@ -17973,7 +17973,7 @@ proc selectLang {{lang {}}} {
 	set file [file join $::scidc::dir::share lang nag $::mc::input($Language)]
 	if {[file readable $file]} {
 		set f [open $file r]
-		chan configure $f -encoding $encoding
+		chan configure $f -encoding utf-8
 		catch { chan configure $f -profile replace }
 
 		while {[gets $f line] >= 0} {
@@ -17995,7 +17995,7 @@ proc selectLang {{lang {}}} {
 	}
 	if {[file readable $file]} {
 		set f [open $file r]
-		chan configure $f -encoding $encoding
+		chan configure $f -encoding utf-8
 		catch { chan configure $f -profile replace }
 
 		while {[gets $f line] >= 0} {
@@ -18026,7 +18026,7 @@ proc translateEco {str} {
 	if {[info exists $list]} {
 		foreach {key val} [set $list] {
 			if {$key eq $str} {
-				return [Encode $val]
+				return $val
 			}
 		}
 	}
@@ -18045,7 +18045,7 @@ proc translateEco {str} {
 		}
 	}
 
-	return [Encode [TranslateParen $str]]
+	return [TranslateParen $str]
 }
 
 
@@ -18216,12 +18216,6 @@ proc TranslateWord {str} {
 	}
 
 	return $str
-}
-
-
-proc Encode {str} {
-	variable encoding
-	return [encoding convertfrom $encoding $str]
 }
 
 
@@ -135008,7 +135002,6 @@ proc makeOpeningLines {data} {
 				append line1 " - " [::mc::translateEco $long]
 			}
 		}
-		set line1 [encoding convertfrom iso8859-1 $line1]
 	} elseif {$idn > 0} {
 		if {[llength $position] == 3} {
 			append line1 $mc::HandicapGame ": "

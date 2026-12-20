@@ -471,7 +471,9 @@ proc selectLang {{lang {}}} {
 	set file [file join $::scidc::dir::share lang nag $::mc::input($Language)]
 	if {[file readable $file]} {
 		set f [open $file r]
-		chan configure $f -encoding $encoding
+		# NAG- und ECO-Dateien sind seit 26.12.20-b11 UTF-8, unabhaengig von
+		# der Kodierung der Sprachdatei selbst (localization.tcl).
+		chan configure $f -encoding utf-8
 		# Tcl 9 liest mit dem Profil "strict": ein einzelnes falsch kodiertes
 		# Byte wuerde sonst die komplette Uebersetzung scheitern lassen.
 		catch { chan configure $f -profile replace }
@@ -496,7 +498,7 @@ proc selectLang {{lang {}}} {
 	}
 	if {[file readable $file]} {
 		set f [open $file r]
-		chan configure $f -encoding $encoding
+		chan configure $f -encoding utf-8
 		# Tcl 9 liest mit dem Profil "strict": ein einzelnes falsch kodiertes
 		# Byte wuerde sonst die komplette Uebersetzung scheitern lassen.
 		catch { chan configure $f -profile replace }
@@ -529,7 +531,7 @@ proc translateEco {str} {
 	if {[info exists $list]} {
 		foreach {key val} [set $list] {
 			if {$key eq $str} {
-				return [Encode $val]
+				return $val
 			}
 		}
 	}
@@ -548,7 +550,12 @@ proc translateEco {str} {
 		}
 	}
 
-	return [Encode [TranslateParen $str]]
+	# Bis 26.12.20-b10 lief das Ergebnis hier (und oben) durch
+	# "encoding convertfrom $encoding" -- als waeren es noch Bytes. Fuer
+	# Latin-1 wirkungslos, aber die ECO-Tabelle fuehrt Namen wie
+	# "Gligoric-Taimanov" mit c-Akut oder einen Halbgeviertstrich, und dafuer
+	# warf Tcl 9 in jeder Sprache einen Fehler.
+	return [TranslateParen $str]
 }
 
 
@@ -719,12 +726,6 @@ proc TranslateWord {str} {
 	}
 
 	return $str
-}
-
-
-proc Encode {str} {
-	variable encoding
-	return [encoding convertfrom $encoding $str]
 }
 
 

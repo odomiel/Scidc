@@ -83,6 +83,9 @@ echo "Aktualisiere Programmdateien..."
 
 # Sprachdateien aus dem Source-Tree synchronisieren
 cp tcl/lang/*.tcl "$SHAREDIR/lang/"
+mkdir -p "$SHAREDIR/lang/eco" "$SHAREDIR/lang/nag"
+cp tcl/lang/eco/*.tcl "$SHAREDIR/lang/eco/"
+cp tcl/lang/nag/*.tcl "$SHAREDIR/lang/nag/"
 
 # Figurensets synchronisieren (load.tcl liest sie aus $share/pieces)
 mkdir -p "$SHAREDIR/pieces"

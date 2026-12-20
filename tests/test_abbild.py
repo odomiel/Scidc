@@ -291,6 +291,13 @@ class TestDoppelpflege(unittest.TestCase):
         self.vergleiche(self.paare(("tcl", "lang", "*.tcl"), "lang"),
                         "build-appimage.sh gleicht sie ab")
 
+    def test_eco_und_nag_stimmen_ueberein(self):
+        # i18n.tcl liest sie aus $share/lang/eco und lang/nag; bis 26.12.20-b11
+        # glich build-appimage.sh sie nicht ab, und eco/proof.tcl wich ab.
+        for teil in ("eco", "nag"):
+            self.vergleiche(self.paare(("tcl", "lang", teil, "*.tcl"), "lang/" + teil),
+                            "build-appimage.sh gleicht sie ab")
+
     def test_die_figurensets_stimmen_ueberein(self):
         # load.tcl liest sie aus $share/pieces; seit 26.12.05-b14 gleicht
         # build-appimage.sh sie ab (vorher fehlte ein neues Set dort still).

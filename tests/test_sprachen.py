@@ -104,6 +104,17 @@ class TestKodierung(unittest.TestCase):
                                  "%s ist als iso8859-1 deklariert, liest sich aber "
                                  "als UTF-8" % datei)
 
+    def test_eco_und_nag_sind_utf8(self):
+        """i18n.tcl liest lang/eco und lang/nag seit 26.12.20-b11 als UTF-8,
+        unabhaengig von der Kodierung der Sprachdatei. Vorher galt deren
+        Kodierung, und browser.tcl wandelte die ECO-Zeile ein zweites Mal
+        mit `encoding convertfrom iso8859-1` -- unter Tcl 9 ein Fehler, sobald
+        ein Zeichen jenseits von Latin-1 darin steht."""
+        for teil in ("eco", "nag"):
+            for datei in sorted(os.listdir(pfad("tcl/lang", teil))):
+                with self.subTest(datei=teil + "/" + datei):
+                    self.assertTrue(ist_utf8(lies_bytes(os.path.join("tcl/lang", teil, datei))))
+
     def test_eine_als_utf8_deklarierte_datei_ist_utf8(self):
         for _, _, kodierung, datei in sprachen():
             if kodierung != "utf-8":
