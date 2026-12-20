@@ -5347,6 +5347,14 @@ Fällen mögen die Schlüsselwörter <span style='white-space:nowrap;'><a href="
 sind viel schneller, aber auch noch recht zeitverbrauchend.
 </p>
 
+<p>
+<b>In Scidc</b> ist die Suche weder an eine Schach-Engine noch an Endspieldatenbanken
+angebunden: <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:evaluation">:evaluation</a></span>, <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:moveevaluation">:moveevaluation</a></span>, <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:endgameevaluation">:endgameevaluation</a></span> und
+<span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:endgameevaluation_">:endgameevaluation*</a></span> sind nicht umgesetzt, eine Abfrage mit einem von ihnen wird mit
+einer Meldung abgewiesen. <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:exchangeevaluation">:exchangeevaluation</a></span> und <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:maxswapevaluation">:maxswapevaluation</a></span>
+berechnet Scidc selbst, sie stehen zur Verf&uuml;gung.
+</p>
+
 <table style="white-space:nowrap">
   <tr><td>&#x2022;</td><td><a href="#position:endgameevaluation">:endgameevaluation</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:endgameevaluation_">:endgameevaluation*</a></td></tr>
@@ -5357,6 +5365,11 @@ sind viel schneller, aber auch noch recht zeitverbrauchend.
 </table>
 
 <h3 id="position:endgameevaluation">:endgameevaluation&ensp;<img src="../images/ft-scidb-tiny.png" alt="" />&emsp;<span class='normal'>(Endspielbewertung)</span></h3>
+
+<p>
+<b>In Scidc nicht umgesetzt</b>: an die Suche sind keine Endspieldatenbanken angebunden,
+eine Abfrage mit diesem Schl&uuml;sselwort wird mit einer Meldung abgewiesen.
+</p>
 
 <p>
 Dieses Schlüsselwort bewertet die aktuelle Endspielposition mit Hilfe von
@@ -5430,6 +5443,11 @@ benötigt.
 <h3 id="position:endgameevaluation_">:endgameevaluation*&ensp;<img src="../images/ft-scidb-tiny.png" alt="" />&emsp;<span class='normal'>(Endspielbewertung)</span></h3>
 
 <p>
+<b>In Scidc nicht umgesetzt</b>: an die Suche sind keine Endspieldatenbanken angebunden,
+eine Abfrage mit diesem Schl&uuml;sselwort wird mit einer Meldung abgewiesen.
+</p>
+
+<p>
 Diese Version von <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:endgameevaluation">:endgameevaluation</a></span> untersucht nur die Positionen,
 in denen die spezifizierte Figurenkonstellation zum ersten Mal in der Partie erfüllt wird.
 Somit ist diese Version unter Umständen erheblich schneller in der Suche.
@@ -5449,6 +5467,11 @@ Dasselbe lässt sich ohne diese Version auch mit <span style='white-space:nowrap
 --></code></pre></div>
 
 <h3 id="position:evaluation">:evaluation&ensp;<img src="../images/ft-scidb-tiny.png" alt="" />&emsp;<span class='normal'>(Bewertung)</span></h3>
+
+<p>
+<b>In Scidc nicht umgesetzt</b>: an die Suche ist keine Schach-Engine angebunden, eine
+Abfrage mit diesem Schl&uuml;sselwort wird mit einer Meldung abgewiesen.
+</p>
 
 <div class='annotation'><img src='../images/annotation.png' style='float:left; margin:0 1em 0 0' alt='annotation' />
 Diese ist eine sehr langsame Operation und sollte eingeschränkt verwendet werden.
@@ -5656,6 +5679,11 @@ erobern kann ohne materiellen Verlust.
 </p>
 
 <h3 id="position:moveevaluation">:moveevaluation&ensp;<img src="../images/ft-scidb-tiny.png" alt="" />&emsp;<span class='normal'>(Zugbewertung)</span></h3>
+
+<p>
+<b>In Scidc nicht umgesetzt</b>: an die Suche ist keine Schach-Engine angebunden, eine
+Abfrage mit diesem Schl&uuml;sselwort wird mit einer Meldung abgewiesen.
+</p>
 
 <div class='annotation'><img src='../images/annotation.png' style='float:left; margin:0 1em 0 0' alt='annotation' />
 Diese ist eine sehr langsame Operation und sollte eingeschränkt verwendet werden.

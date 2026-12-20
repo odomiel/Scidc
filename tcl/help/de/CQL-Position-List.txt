@@ -5100,6 +5100,14 @@ Fällen mögen die Schlüsselwörter <cql>position:exchangeevaluation</cql> und
 sind viel schneller, aber auch noch recht zeitverbrauchend.
 </p>
 
+<p>
+<b>In Scidc</b> ist die Suche weder an eine Schach-Engine noch an Endspieldatenbanken
+angebunden: <cql>position:evaluation</cql>, <cql>position:moveevaluation</cql>, <cql>position:endgameevaluation</cql> und
+<cql>position:endgameevaluation_</cql> sind nicht umgesetzt, eine Abfrage mit einem von ihnen wird mit
+einer Meldung abgewiesen. <cql>position:exchangeevaluation</cql> und <cql>position:maxswapevaluation</cql>
+berechnet Scidc selbst, sie stehen zur Verf&uuml;gung.
+</p>
+
 <table style="white-space:nowrap">
   <tr><td>&#x2022;</td><td><a href="#position:endgameevaluation">:endgameevaluation</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:endgameevaluation_">:endgameevaluation*</a></td></tr>
@@ -5110,6 +5118,11 @@ sind viel schneller, aber auch noch recht zeitverbrauchend.
 </table>
 
 <h3 id="position:endgameevaluation">:endgameevaluation<extension/>&emsp;<n>(Endspielbewertung)</n></h3>
+
+<p>
+<b>In Scidc nicht umgesetzt</b>: an die Suche sind keine Endspieldatenbanken angebunden,
+eine Abfrage mit diesem Schl&uuml;sselwort wird mit einer Meldung abgewiesen.
+</p>
 
 <p>
 Dieses Schlüsselwort bewertet die aktuelle Endspielposition mit Hilfe von
@@ -5183,6 +5196,11 @@ benötigt.
 <h3 id="position:endgameevaluation_">:endgameevaluation*<extension/>&emsp;<n>(Endspielbewertung)</n></h3>
 
 <p>
+<b>In Scidc nicht umgesetzt</b>: an die Suche sind keine Endspieldatenbanken angebunden,
+eine Abfrage mit diesem Schl&uuml;sselwort wird mit einer Meldung abgewiesen.
+</p>
+
+<p>
 Diese Version von <cql>position:endgameevaluation</cql> untersucht nur die Positionen,
 in denen die spezifizierte Figurenkonstellation zum ersten Mal in der Partie erfüllt wird.
 Somit ist diese Version unter Umständen erheblich schneller in der Suche.
@@ -5202,6 +5220,11 @@ Dasselbe lässt sich ohne diese Version auch mit <cql>position:cut</cql> erreiche
 </verbatim>
 
 <h3 id="position:evaluation">:evaluation<extension/>&emsp;<n>(Bewertung)</n></h3>
+
+<p>
+<b>In Scidc nicht umgesetzt</b>: an die Suche ist keine Schach-Engine angebunden, eine
+Abfrage mit diesem Schl&uuml;sselwort wird mit einer Meldung abgewiesen.
+</p>
 
 <annotation>
 Diese ist eine sehr langsame Operation und sollte eingeschränkt verwendet werden.
@@ -5409,6 +5432,11 @@ erobern kann ohne materiellen Verlust.
 </p>
 
 <h3 id="position:moveevaluation">:moveevaluation<extension/>&emsp;<n>(Zugbewertung)</n></h3>
+
+<p>
+<b>In Scidc nicht umgesetzt</b>: an die Suche ist keine Schach-Engine angebunden, eine
+Abfrage mit diesem Schl&uuml;sselwort wird mit einer Meldung abgewiesen.
+</p>
 
 <annotation>
 Diese ist eine sehr langsame Operation und sollte eingeschränkt verwendet werden.

@@ -8,6 +8,12 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b6** – **Hilfe: Engine-Bewertungen in CQL als nicht umgesetzt gekennzeichnet.** `:evaluation`, `:moveevaluation`,
+  `:endgameevaluation` und `:endgameevaluation*` werden abgewiesen (`Keyword_Not_Implemented`, gemessen), weil die
+  Suche weder an eine Engine (`cql::Engine::hookCreator` wird nirgends aufgerufen) noch an lokale Endspieldatenbanken
+  angebunden ist – die Hilfe beschrieb sie, als gingen sie. Jetzt ein Hinweis in der Einleitung des Abschnitts und unter
+  jeder der vier Überschriften; `:exchangeevaluation`/`:maxswapevaluation` rechnet Scidc selbst und sind ausdrücklich
+  als verfügbar genannt. CQL-Positionsliste (de/en, .txt/.html). Der halb fertige Adapter `app_cql_engine.cpp` bleibt.
 - **b5** – **CQL: `:following` entfernt.** Das Schlüsselwort stand seit dem Ursprungsstand in der Parser-Tabelle,
   ohne dass Hilfe oder Quelltext festhielten, was es tun soll; seit 26.12.12 wurde es mit `Keyword_Not_Implemented`
   abgewiesen. Jetzt ist es unbekannt (`Invalid_Keyword`). Als Beispiel für „nicht umgesetzt“ dient in Lage 3 nun

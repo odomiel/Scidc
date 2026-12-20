@@ -4549,6 +4549,14 @@ operations. In some cases the keywords <span style='white-space:nowrap;'><a href
 quite faster, although fairly time consuming.
 </p>
 
+<p>
+<b>In Scidc</b> the search is not connected to a chess engine or to endgame tablebases:
+<span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:evaluation">:evaluation</a></span>, <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:moveevaluation">:moveevaluation</a></span>, <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:endgameevaluation">:endgameevaluation</a></span> and
+<span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:endgameevaluation_">:endgameevaluation*</a></span> are not implemented, a query using one of them is rejected
+with a message. <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:exchangeevaluation">:exchangeevaluation</a></span> and <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:maxswapevaluation">:maxswapevaluation</a></span> are
+computed by Scidc itself and are available.
+</p>
+
 <table style="white-space:nowrap">
   <tr><td>&#x2022;</td><td><a href="#position:endgameevaluation">:endgameevaluation</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:endgameevaluation_">:endgameevaluation*</a></td></tr>
@@ -4559,6 +4567,11 @@ quite faster, although fairly time consuming.
 </table>
 
 <h3 id="position:endgameevaluation">:endgameevaluation&ensp;<img src="../images/ft-scidb-tiny.png" alt="" /></h3>
+
+<p>
+<b>Not implemented in Scidc</b>: no endgame tablebases are connected to the search, a
+query using this keyword is rejected with a message.
+</p>
 
 <p>
 This keyword evaluates the current endgame position with the help of endgame
@@ -4632,12 +4645,22 @@ sides.
 <h3 id="position:endgameevaluation_">:endgameevaluation*&ensp;<img src="../images/ft-scidb-tiny.png" alt="" /></h3>
 
 <p>
+<b>Not implemented in Scidc</b>: no endgame tablebases are connected to the search, a
+query using this keyword is rejected with a message.
+</p>
+
+<p>
 This version of <span style='white-space:nowrap;'><a href="CQL-Position-List.html#position:endgameevaluation">:endgameevaluation</a></span> examines only the
 positions in which the specified piece constellation is fulfilled for the first
 time in the game. So this version may be considerably faster in searching.
 </p>
 
 <h3 id="position:evaluation">:evaluation&ensp;<img src="../images/ft-scidb-tiny.png" alt="" /></h3>
+
+<p>
+<b>Not implemented in Scidc</b>: no chess engine is connected to the search, a query
+using this keyword is rejected with a message.
+</p>
 
 <div class='annotation'><img src='../images/annotation.png' style='float:left; margin:0 1em 0 0' alt='annotation' />
 This is a very slow operation and should be used with restrictions.
@@ -4834,6 +4857,11 @@ without a material loss.
 </p>
 
 <h3 id="position:moveevaluation">:moveevaluation&ensp;<img src="../images/ft-scidb-tiny.png" alt="" /></h3>
+
+<p>
+<b>Not implemented in Scidc</b>: no chess engine is connected to the search, a query
+using this keyword is rejected with a message.
+</p>
 
 <div class='annotation'><img src='../images/annotation.png' style='float:left; margin:0 1em 0 0' alt='annotation' />
 This is a very slow operation and should be used with restrictions.

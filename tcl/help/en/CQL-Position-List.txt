@@ -4302,6 +4302,14 @@ operations. In some cases the keywords <cql>position:exchangeevaluation</cql> an
 quite faster, although fairly time consuming.
 </p>
 
+<p>
+<b>In Scidc</b> the search is not connected to a chess engine or to endgame tablebases:
+<cql>position:evaluation</cql>, <cql>position:moveevaluation</cql>, <cql>position:endgameevaluation</cql> and
+<cql>position:endgameevaluation_</cql> are not implemented, a query using one of them is rejected
+with a message. <cql>position:exchangeevaluation</cql> and <cql>position:maxswapevaluation</cql> are
+computed by Scidc itself and are available.
+</p>
+
 <table style="white-space:nowrap">
   <tr><td>&#x2022;</td><td><a href="#position:endgameevaluation">:endgameevaluation</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#position:endgameevaluation_">:endgameevaluation*</a></td></tr>
@@ -4312,6 +4320,11 @@ quite faster, although fairly time consuming.
 </table>
 
 <h3 id="position:endgameevaluation">:endgameevaluation<extension/></h3>
+
+<p>
+<b>Not implemented in Scidc</b>: no endgame tablebases are connected to the search, a
+query using this keyword is rejected with a message.
+</p>
 
 <p>
 This keyword evaluates the current endgame position with the help of endgame
@@ -4385,12 +4398,22 @@ sides.
 <h3 id="position:endgameevaluation_">:endgameevaluation*<extension/></h3>
 
 <p>
+<b>Not implemented in Scidc</b>: no endgame tablebases are connected to the search, a
+query using this keyword is rejected with a message.
+</p>
+
+<p>
 This version of <cql>position:endgameevaluation</cql> examines only the
 positions in which the specified piece constellation is fulfilled for the first
 time in the game. So this version may be considerably faster in searching.
 </p>
 
 <h3 id="position:evaluation">:evaluation<extension/></h3>
+
+<p>
+<b>Not implemented in Scidc</b>: no chess engine is connected to the search, a query
+using this keyword is rejected with a message.
+</p>
 
 <annotation>
 This is a very slow operation and should be used with restrictions.
@@ -4587,6 +4610,11 @@ without a material loss.
 </p>
 
 <h3 id="position:moveevaluation">:moveevaluation<extension/></h3>
+
+<p>
+<b>Not implemented in Scidc</b>: no chess engine is connected to the search, a query
+using this keyword is rejected with a message.
+</p>
 
 <annotation>
 This is a very slow operation and should be used with restrictions.
