@@ -8329,6 +8329,23 @@ class TestCqlReserveUndAngefuegt(unittest.TestCase):
 1. e4 *
 """
 
+    # Strahlen und Angriffe sehen "~" (befoerderte Figur): nachgemessen
+    # 26.12.20-b4, der Eintrag in der TODO-Liste war veraltet
+    BEFOERDERT = """[Event "P"]
+[Result "*"]
+[FEN "4k3/1P6/8/8/8/8/8/Q3K3 w - - 0 1"]
+[SetUp "1"]
+
+1. b8=Q+ *
+"""
+    BEFOERDERT_FAELLE = [
+        ("(match (position :ray (Q~ k)))", "1"),
+        ("(match (position :ray (Q~~ k)))", "0"),
+        ("(match (position :rayattack (Q~ k)))", "1"),
+        ("(match (position :attackcount Q~ k 1))", "1"),
+        ("(match (position :attackcount Q~~ k 1))", "0"),
+    ]
+
     RESERVE = [
         # Springer in der Reserve nur in der ersten Partie
         ("(match (position :attackcount N[+] . 1 100))", "1"),
@@ -8356,7 +8373,8 @@ class TestCqlReserveUndAngefuegt(unittest.TestCase):
         INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
         cls.ziele = {}
         for name, text, art in (("reserve", cls.SPRINGER + "\n" + cls.BAUERN, "Crazyhouse"),
-                                ("leer", cls.NORMAL, "Normal")):
+                                ("leer", cls.NORMAL, "Normal"),
+                                ("befoerdert", cls.BEFOERDERT, "Normal")):
             pgn = os.path.join(INSTANZ.heim, "ra-" + name + ".pgn")
             with open(pgn, "w", encoding="utf-8") as f:
                 f.write(text)
@@ -8385,6 +8403,11 @@ class TestCqlReserveUndAngefuegt(unittest.TestCase):
         for abfrage, erwartet in self.LEER:
             with self.subTest(abfrage=abfrage):
                 self.assertEqual(self.cql("leer", abfrage), (True, erwartet))
+
+    def test_befoerdert(self):
+        for abfrage, erwartet in self.BEFOERDERT_FAELLE:
+            with self.subTest(abfrage=abfrage):
+                self.assertEqual(self.cql("befoerdert", abfrage), (True, erwartet))
 
     def test_angefuegt(self):
         # angelegt und gefuellt: alle Partien sind in dieser Sitzung neu;
@@ -8533,3 +8556,60 @@ class TestCqlSumRangeReihenfolge(unittest.TestCase):
             with self.subTest(abfrage=abfrage):
                 self.assertEqual(INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}"
                                              % (self.ziel, abfrage)), (True, erwartet))
+
+
+class TestCqlFolgeSchnellerPfad(unittest.TestCase):
+    """Folgen ohne Tagging gehen seit 26.12.20-b4 ueber den schnellen Leser
+    der Hauptlinie (vorher den vollen Pfad ueber das Game-Objekt, gut
+    fuenfmal langsamer: 4000 Partien 2,70 s gegen 0,62 s). Ein Zusatz-Tag in
+    der Abfrage zwingt den vollen Pfad -- beide muessen gleich antworten."""
+
+    PGN = """[Event "Schaefer"]
+[Result "1-0"]
+[Source "x"]
+
+1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7# 1-0
+"""
+
+    FOLGEN = [
+        ("(position :sequence ((position Qh5) (position nc6)))", "1"),
+        ("(position :sequence ((position Qh5) (position Bc4)))", "1"),
+        ("(position :sequence ((position Qf7) (position Qh5)))", "0"),
+        ("(position :sequence ((position :movefrom Qd1) (position Qh5)))", "1"),
+        ("(position :sequence ((position :movefrom Qh5) (position :mate)))", "1"),
+        ("(position :gappedsequence ((position Qh5) (position Bc4) (position :mate)))", "1"),
+        ("(position :gappedsequence ((position :mate) (position Qh5)))", "0"),
+        ("(position :sequence ((position :initial) (position Pe4)))", "1"),
+        ("(position :sequence ((position :terminal)))", "1"),
+        # Zustand in Gliedern: je Stellung einmal und in Partiereihenfolge
+        # gezaehlt (seit 26.12.15). Die Dame steht in vier Stellungen auf h5.
+        ("(position :gappedsequence ((position Qh5 :matchcount >=4) (position :mate)))", "1"),
+        ("(position :gappedsequence ((position Qh5 :matchcount >=5) (position :mate)))", "0"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        pgn = os.path.join(INSTANZ.heim, "folge.pgn")
+        with open(pgn, "w", encoding="utf-8") as f:
+            f.write(cls.PGN)
+        cls.ziel = os.path.join(INSTANZ.heim, "folge.sci")
+        INSTANZ.frage("::scidc::db::new {%s} Normal 0" % cls.ziel)
+        INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (cls.ziel, cls.ziel))
+        INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                      % (cls.ziel, pgn))
+
+    @classmethod
+    def tearDownClass(cls):
+        INSTANZ.roh("::scidc::db::close {%s}" % cls.ziel)
+
+    def test_beide_pfade(self):
+        for liste, erwartet in self.FOLGEN:
+            for vorsatz in ("", ":tag Source "):
+                abfrage = "(match %s%s)" % (vorsatz, liste)
+                with self.subTest(abfrage=abfrage):
+                    self.assertEqual(INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}"
+                                                 % (self.ziel, abfrage)), (True, erwartet))

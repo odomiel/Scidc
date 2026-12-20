@@ -615,7 +615,40 @@ struct MainlineReader
 };
 
 
-// Die Abfrage braucht nur Brett und Zuege der Hauptlinie
+// Folgen sehen voraus: ausgewertet wird ueber die vorab angelegten
+// Stellungen der Hauptlinie (gemeinsam fuer den schnellen und den vollen
+// Pfad, seit 26.12.20-b4).
+static bool
+matchGameLine(cql::Match& match, GameInfo const& info, variant::Type variant,
+				  cql::board::GameLine::Entries const& entries, int const* binding)
+{
+	cql::board::GameLine::set(&entries, binding);
+
+	bool found = false;
+
+	// mit ":exclude" bis zum Ende oder zum Ausschluss weiter
+	for (unsigned i = 0; i < entries.size() && (!found || match.hasExclude()); ++i)
+	{
+		cql::board::GameLine::select(i);
+		cql::board::SequenceEntry const& e = entries[i];
+
+		if (match.match(info, e.board, variant, e.flags))
+			found = true;
+
+		if (!match.proceed())	// ":cut", ":exclude"
+			break;
+	}
+
+	cql::Match::setNextMove(0);
+	cql::board::GameLine::set(0, 0);
+	return found && !match.excluded();
+}
+
+
+// Die Abfrage braucht nur Brett und Zuege der Hauptlinie. Folgen ohne
+// Tagging gehen seit 26.12.20-b4 auch diesen Weg (vorher den vollen Pfad,
+// gut fuenfmal langsamer -- die Zeit ging ins Laden der Partie, nicht ins
+// Kopieren der Bretter).
 static bool
 fitsMainlineReader(cql::Match const& match, Database const& db)
 {
@@ -625,8 +658,7 @@ fitsMainlineReader(cql::Match const& match, Database const& db)
 						 | cql::Match::Section_Variations
 						 | cql::Match::Section_Comments
 						 | cql::Match::Section_Invalid
-						 | cql::Match::Section_Legality
-						 | cql::Match::Section_Sequence))
+						 | cql::Match::Section_Legality))
 	{
 		return false;
 	}
@@ -676,6 +708,46 @@ matchMainlineCql(	cql::Match& match,
 
 	unsigned flags = cql::flags::IsInitialPosition;
 	bool found = false;
+
+	if (sections & cql::Match::Section_Sequence)
+	{
+		cql::board::GameLine::Entries entries;
+
+		for (unsigned i = 0; ; ++i)
+		{
+			int available = reader.fetch(i);
+
+			if (available < 0)
+			{
+				// noch keine Stellung ausgewertet: der volle Pfad faengt sauber an
+				reader.close();
+				return -1;
+			}
+
+			bool atEnd = available == 0;
+
+			entries.push_back(cql::board::SequenceEntry());
+			cql::board::SequenceEntry& e = entries.back();
+
+			e.board = board;
+			e.flags = flags | (atEnd ? unsigned(cql::flags::IsFinalPosition) : 0u);
+			e.hasMove = !atEnd;
+
+			if (atEnd)
+				break;
+
+			// wie unten
+			e.move = board.makeMove(reader[i]);
+			board.prepareUndo(e.move);
+			e.move.setColor(board.sideToMove());
+			e.move.setLegalMove();
+			board.doMove(e.move, boardVariant);
+			flags = 0;
+		}
+
+		reader.close();
+		return matchGameLine(match, info, variant, entries, 0);
+	}
 
 	for (unsigned i = 0; ; ++i)
 	{
@@ -963,26 +1035,7 @@ matchGameCql(	cql::Match& match,
 			flags = 0;
 		}
 
-		cql::board::GameLine::set(&entries, binding);
-
-		bool found = false;
-
-		// mit ":exclude" bis zum Ende oder zum Ausschluss weiter
-		for (unsigned i = 0; i < entries.size() && (!found || match.hasExclude()); ++i)
-		{
-			cql::board::GameLine::select(i);
-			cql::board::SequenceEntry const& e = entries[i];
-
-			if (match.match(info, e.board, variant, e.flags))
-				found = true;
-
-			if (!match.proceed())	// ":cut", ":exclude"
-				break;
-		}
-
-		cql::Match::setNextMove(0);
-		cql::board::GameLine::set(0, 0);
-		return found && !match.excluded();
+		return matchGameLine(match, info, variant, entries, binding);
 	}
 
 	for (;;)

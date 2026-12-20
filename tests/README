@@ -531,6 +531,11 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.20-b4: TestCqlFolgeSchnellerPfad stellt jede Folge zweimal, ohne
+und mit Zusatz-Tag (:tag Source erzwingt den vollen Pfad); beide muessen gleich
+antworten. Dazu :matchcount in Gliedern und in TestCqlReserveUndAngefuegt
+Strahlen/Angriffe mit "~". Gegenprobe: ohne Zug im schnellen Pfad zwei Faelle rot.
+
 Seit 26.12.20-b3: TestCqlSumRangeReihenfolge prueft :sumrange in einer
 Nachbarliste der fuellenden (oberste Ebene, :and, :or, :xor). Gegenprobe ohne
 Umordnung: vier Faelle rot. "Pd2 :shift" statt "Pa2": Randfelder werden beim

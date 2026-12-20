@@ -8,6 +8,16 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b4** – **CQL: Folgen über den schnellen Lesepfad; Rest von Abschnitt 3 nachgemessen.** Folgen schlossen den
+  schnellen Leser der Hauptlinie aus (`fitsMainlineReader`) und luden jede Partie als `Game`: 4000 Partien
+  2,70 s gegen 0,52 s ohne Folge. Gemessen lag die Zeit im Laden, nicht im Kopieren der Bretter (ein wiederverwendeter
+  Vektor änderte nichts: 2,69 s). Jetzt legt `matchMainlineCql` die Einträge selbst an, ausgewertet wird für beide
+  Pfade in `matchGameLine`: 0,62 s. Tagging braucht weiter den vollen Pfad. Neuer Lage-3-Fall
+  `TestCqlFolgeSchnellerPfad` vergleicht beide Pfade (ein Zusatz-Tag erzwingt den vollen); Gegenprobe ohne Zug im
+  schnellen Pfad zwei Fälle rot. Nachgemessen, ohne Änderung: Zustandsschlüssel in Gliedern zählen seit 26.12.15 je
+  Stellung einmal und in Reihenfolge (zwei Fälle dazu); Tagging mit zwei Tags 4,3 s gegen 2,9 s mit einem – die
+  Bindungen sind billig, die Zeit liegt im Laden; Strahlen und Angriffe sehen `~` (Fälle in
+  `TestCqlReserveUndAngefuegt`). „Was ist neu?“ (de/en).
 - **b3** – **CQL: `:sumrange` über Listengrenzen** (TODO-Liste Abschnitt 3). Akkumulatoren gelten für die ganze
   Abfrage, werden aber je Stellung geleert; stand die Liste mit `:sumrange` vor der füllenden Nachbarliste, sah sie
   den Akkumulator immer leer. Jetzt wertet `Match::match` Listen mit `:sumrange` (`Position::usesSumRange`, rekursiv
