@@ -5293,6 +5293,8 @@ class TestCqlSpielinfo(unittest.TestCase):
         ("(match :hascomments)", "1"),
         ("(match :hascomments xx)", "1"),
         ("(match :hascomments en)", "0"),
+        ("(match :language xx)", "1"),
+        ("(match :language en)", "0"),
         ("(match :title IM,GM,WIM,WGM,CIM,CGM)", "1"),
         ("(match :title IM)", "0"),
         ("(match :blacktitle GM)", "0"),
@@ -8023,8 +8025,8 @@ class TestCqlNachgetragen(unittest.TestCase):
     ABSAGEN = [
         ("(match (position :halfmoveclocklimit 0))", "Integer_Out_Of_Range"),
         ("(match (position :preceding :check))", "Keyword_Not_Implemented"),
-        ("(match :language de)", "Keyword_Not_Implemented"),
-        ("(match (position :endmost))", "Keyword_Not_Implemented"),
+        # :language und :endmost seit 26.12.20-b2 umgesetzt
+        ("(match :language)", "Invalid_Language_Code"),
         ("(match (position :following))", "Keyword_Not_Implemented"),
         # :variations/:variationsonly: bis b13 still uebergangen, bis b17
         # abgewiesen, seit b18 umgesetzt (TestCqlVarianten); abgewiesen wird
@@ -8256,6 +8258,13 @@ class TestCqlVarianten(unittest.TestCase):
         # steht nur in einer Variante auf c3 (Marken je Linie kopiert)
         ("(match :forany x N (position $x[c3] :variations))", "1"),
         ("(match :forany x N (position $x[c3]))", "0"),
+        # :endmost (seit 26.12.20-b2): Ende der Partie und jeder Variante
+        ("(match (position :endmost))", "3"),
+        ("(match (position :endmost :variationsonly))", "2"),
+        ("(match (position :endmost pd6 :variationsonly))", "1"),
+        ("(match (position :endmost Nc3 :variations))", "1"),
+        ("(match (position :endmost Nc3))", "0"),
+        ("(match (position :terminal :variationsonly))", "0"),
     ]
 
     @classmethod
@@ -8402,3 +8411,75 @@ class TestCqlReserveUndAngefuegt(unittest.TestCase):
             self.assertEqual(cql("(match :not (match :hasspecialmarker added))"), (True, "2"))
         finally:
             INSTANZ.roh("::scidc::db::close {%s}" % z)
+
+
+class TestCqlSprache(unittest.TestCase):
+    """":language" (seit 26.12.20-b2, vorher abgewiesen): Partien mit
+    Kommentaren in einer der Sprachen. Sprachen kommen im PGN in der
+    ChessBase-Schreibweise " <de> " herein; der Index unterscheidet nur
+    Englisch und "andere", "de" trifft also jede andere Sprache."""
+
+    PGN = """[Event "De"]
+[Result "*"]
+
+1. e4 { <de> Hallo} *
+
+[Event "EnDe"]
+[Result "*"]
+
+1. d4 { <en> Hi <de> Hallo} *
+
+[Event "En"]
+[Result "*"]
+
+1. c4 { <en> Hi} *
+
+[Event "Ohne"]
+[Result "*"]
+
+1. Nf3 {Hello} *
+
+[Event "Leer"]
+[Result "*"]
+
+1. g3 *
+"""
+
+    FAELLE = [
+        ("(match :language de)", "2"),
+        ("(match :language fr)", "2"),
+        ("(match :language en)", "2"),
+        ("(match :language en,de)", "3"),
+        ("(match :language xx)", "4"),
+        ("(match :hascomments)", "4"),
+        ("(match :language)", "Invalid_Language_Code"),
+        ("(match :language d)", "Invalid_Language_Code"),
+    ]
+
+    @classmethod
+    def setUpClass(cls):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        INSTANZ.frage("proc ::probeLog {args} { return 0 }")
+        INSTANZ.frage("proc ::probeProgress {args} { return 0 }")
+        pgn = os.path.join(INSTANZ.heim, "sprache.pgn")
+        with open(pgn, "w", encoding="utf-8") as f:
+            f.write(cls.PGN)
+        cls.ziel = os.path.join(INSTANZ.heim, "sprache.sci")
+        INSTANZ.frage("::scidc::db::new {%s} Normal 0" % cls.ziel)
+        INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (cls.ziel, cls.ziel))
+        INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                      % (cls.ziel, pgn))
+
+    @classmethod
+    def tearDownClass(cls):
+        INSTANZ.roh("::scidc::db::close {%s}" % cls.ziel)
+
+    def test_sprachen(self):
+        for abfrage, erwartet in self.FAELLE:
+            with self.subTest(abfrage=abfrage):
+                ok, antwort = INSTANZ.roh("::scidc::view::cql {%s} Normal 0 {%s}" % (self.ziel, abfrage))
+                if ok:
+                    self.assertEqual(antwort, erwartet)
+                else:
+                    self.assertIn(erwartet, antwort)

@@ -8,6 +8,13 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b2** – **CQL: `:endmost` und `:language`** (TODO-Liste Abschnitt 3; bisher `Keyword_Not_Implemented`).
+  `:endmost` trifft die letzte Stellung einer Linie: das Partieende wie `:terminal` und – mit `:variations` – das Ende
+  jeder Variante (neues `flags::IsLineEnd`, gesetzt in `walkLine`). `:language <codes>` ist `:hascomments` mit
+  Pflichtliste; der Index unterscheidet nur Englisch und „andere“, Sprachen kommen im PGN als ` <de> ` herein. Fälle in
+  `TestCqlVarianten`, neuer Fall `TestCqlSprache`; Gegenprobe ohne `IsLineEnd` drei Fälle rot. Hilfe:
+  CQL-Positions- und Match-Liste (beide Register), „Was ist neu?“ (de/en). `:following` bleibt abgewiesen – weder Hilfe
+  noch Quelltext sagen, was es tun soll.
 - **b1** – **CQL: `:attackcount` mit leeren Feldern und Rückhand, `added`** (TODO-Liste Abschnitt 3). `AttackCount`
   zählte nur Angriffe auf gegnerische Figuren und prüfte für das Ziel nur Brettfiguren: `[Kk] . 0` und
   `[Nn][+] . 0` aus der Hilfe trafen in jeder Partie. Jetzt gehören leere Felder der zweiten Angabe zum Ziel, und

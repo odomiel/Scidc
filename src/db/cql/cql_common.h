@@ -40,6 +40,7 @@ namespace flags
 		IsFinalPosition	= 1 << 0,
 		IsInsideVariation	= 1 << 1,
 		IsInitialPosition	= 1 << 2,	///< Ausgangsstellung der Partie (":initial"), seit 26.12.12
+		IsLineEnd			= 1 << 3,	///< letzte Stellung einer Variante (":endmost"), seit 26.12.20-b2
 	};
 };
 

@@ -2352,6 +2352,7 @@ Siehe auch: <cql>match:date</cql>.
   <tr><td>&#x2022;</td><td><a href="#match:hasvariations">:hasvariations</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:ischess960">:ischess960</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:isshufflechess">:isshufflechess</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#match:language">:language</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:positionnumber">:positionnumber</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:startposition">:startposition</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:tag">:tag</a></td></tr>
@@ -2609,6 +2610,17 @@ Suche nach Partien, die nicht mit einer  Schuffle-Schach-Position beginnen.
 Siehe auch:
 <cql>match:startposition</cql>.
 <cql>match:ischess960</cql>,
+</p>
+
+<h3 id="match:language">:language<extension/>&emsp;<n>(Sprache)</n></h3>
+
+<p>
+Suche nach Partien mit Kommentaren in einer der Sprachen, die als kommagetrennte Liste
+von Sprachcodes angegeben werden (dieselben Codes wie bei <cql>match:hascomments</cql>, die Liste
+ist Pflicht). Der Partieindex unterscheidet nur Englisch von anderen Sprachen: jeder
+Code au&szlig;er <code>en</code> und <code>xx</code> trifft Partien mit Kommentaren in
+einer beliebigen Sprache au&szlig;er Englisch. In PGN-Dateien werden Sprachen in der
+ChessBase-Schreibweise <code>{ &lt;de&gt; Text}</code> erkannt.
 </p>
 
 <h3 id="match:startposition">:startposition<extension/></h3>

@@ -360,34 +360,38 @@ dark-squared bishop, but not both.
 <table style="white-space:nowrap">
   <tr>
     <td>      &#x2022;</td><td><a href="#position:blackcannotwin">:blackcannotwin</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:matingmaterial">:matingmaterial</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:mate">:mate</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:btm">:btm</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:mustcapture">:mustcapture</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:matingmaterial">:matingmaterial</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:captureforced">:captureforced</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:nocheck">:nocheck</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:mustcapture">:mustcapture</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:castling">:castling</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:nocontactcheck">:nocontactcheck</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:nocheck">:nocheck</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:check">:check</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:nodoublecheck">:nodoublecheck</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:nocontactcheck">:nocontactcheck</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:contactcheck">:contactcheck</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:noendgame">:noendgame</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:nodoublecheck">:nodoublecheck</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:doublecheck">:doublecheck</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:nomate">:nomate</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:noendgame">:noendgame</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:endgame">:endgame</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:nomate">:nomate</a></td>
+  </tr>
+  <tr>
+    <td>      &#x2022;</td><td><a href="#position:endmost">:endmost</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:nomatingmaterial">:nomatingmaterial</a></td>
   </tr>
   <tr>
@@ -425,9 +429,6 @@ dark-squared bishop, but not both.
   <tr>
     <td>      &#x2022;</td><td><a href="#position:losing">:losing</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:wtm">:wtm</a></td>
-  </tr>
-  <tr>
-    <td>      &#x2022;</td><td><a href="#position:mate">:mate</a></td>
   </tr>
 </table>
 
@@ -706,6 +707,14 @@ mark. Example:
 
 <p>
 Match all positions which are not an endgame position.
+</p>
+
+<h3 id="position:endmost">:endmost<extension/></h3>
+
+<p>
+The position is the last position of a line: the end of the game, like <cql>position:terminal</cql>,
+and the end of every variation. The ends of variations are only seen together with
+<cql>position:variations</cql> or <cql>position:variationsonly</cql>.
 </p>
 
 <h3 id="position:fen">:fen<extension/></h3>

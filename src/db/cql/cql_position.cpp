@@ -1400,8 +1400,12 @@ Position::parseNotImplemented(Match& match, char const* s, Error& error)
 char const*
 Position::parseEndmost(Match& match, char const* s, Error& error)
 {
-	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
-	error = Keyword_Not_Implemented;
+	// Seit 26.12.20-b2: letzte Stellung einer Linie -- das Ende der Partie
+	// wie ":terminal", dazu das Ende jeder Variante (nur mit ":variations"
+	// zu sehen). Bis dahin abgewiesen.
+	m_boardMatchList.push_back(new cql::board::PositionFlag(flags::IsFinalPosition | flags::IsLineEnd));
+	match.m_isStandard = false;
+	match.m_sections |= Match::Section_Positions;
 	return s;
 }
 

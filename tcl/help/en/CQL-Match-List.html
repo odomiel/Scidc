@@ -143,6 +143,7 @@ part of the CQL standard.
       <td>&emsp;&#x2022;</td><td><a href="#match:whiteishuman">:whiteishuman</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:blackishuman">:blackishuman</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:isshufflechess">:isshufflechess</a></td></tr>
+  <tr><td>      &#x2022;</td><td><a href="#match:language">:language</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:not">:not</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:or">:or</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:output">:output</a></td></tr>
@@ -2515,6 +2516,7 @@ See also: <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:d
   <tr><td>&#x2022;</td><td><a href="#match:hasvariations">:hasvariations</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:ischess960">:ischess960</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:isshufflechess">:isshufflechess</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#match:language">:language</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:positionnumber">:positionnumber</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:startposition">:startposition</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:tag">:tag</a></td></tr>
@@ -2733,6 +2735,17 @@ Match alle games not starting with a Shuffle Chess position.
 
 <p>
 See also: <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:ischess960">:ischess960</a></span>.
+</p>
+
+<h3 id="match:language">:language&ensp;<img src="../images/ft-scidb-tiny.png" alt="" /></h3>
+
+<p>
+Search for games with comments in one of the languages given as a comma-separated list
+of language codes (the same codes as for <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:hascomments">:hascomments</a></span>, the list is mandatory).
+Note that the game index only distinguishes English from other languages: any code
+except <code>en</code> and <code>xx</code> matches games with comments in any language
+but English. In PGN files languages are recognized in the ChessBase notation
+<code>{ &lt;de&gt; Text}</code>.
 </p>
 
 <h3 id="match:startposition">:startposition&ensp;<img src="../images/ft-scidb-tiny.png" alt="" /></h3>

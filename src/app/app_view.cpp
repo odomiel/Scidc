@@ -773,7 +773,7 @@ walkLine(VariationWalk& w, MoveNode const* node, Board board, Marks marks, unsig
 			unsigned f = flags;
 
 			if (inside)
-				f |= cql::flags::IsInsideVariation;
+				f |= cql::flags::IsInsideVariation | (atEnd ? unsigned(cql::flags::IsLineEnd) : 0u);
 			else if (atEnd)
 				f |= cql::flags::IsFinalPosition;	// ":terminal": Ende der Partie, nicht einer Variante
 

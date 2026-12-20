@@ -1767,9 +1767,18 @@ Match::parseIsShuffleChess(char const* s, Error& error)
 char const*
 Match::parseLanguage(char const* s, Error& error)
 {
-	// bis 26.12.12 eine Zusicherung, die das Programm beendete
-	error = Keyword_Not_Implemented;
-	return s;
+	// Seit 26.12.20-b2: Partien mit Kommentaren in einer der Sprachen der
+	// Liste -- ":hascomments" mit Pflichtliste, dieselben Codes. Bis 26.12.12
+	// eine Zusicherung, danach abgewiesen.
+	s = ::skipSpaces(s);
+
+	if (!::isalpha(*s))
+	{
+		error = Invalid_Language_Code;
+		return s;
+	}
+
+	return parseHasComments(s, error);
 }
 
 

@@ -531,6 +531,10 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.20-b2: TestCqlSprache prueft :language an fuenf Partien (Sprachen
+im PGN als " <de> "); :endmost steht in TestCqlVarianten. Gegenprobe: ohne
+IsLineEnd am Variantenende drei Faelle rot.
+
 Seit 26.12.20-b1: TestCqlReserveUndAngefuegt prueft :attackcount mit leeren
 Feldern und Figuren in der Rueckhand (Crazyhouse, Bauern nicht auf Reihe 1/8)
 sowie ":hasspecialmarker added" ueber Anlegen, Wiederoeffnen und Nachimport.

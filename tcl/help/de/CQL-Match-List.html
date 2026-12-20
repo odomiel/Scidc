@@ -144,6 +144,7 @@ Erweiterung ist, also nicht zum CQL-Standard gehört.
       <td>&emsp;&#x2022;</td><td><a href="#match:whiteishuman">:whiteishuman</a></td>
       <td>&emsp;&#x2022;</td><td><a href="#match:blackishuman">:blackishuman</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:isshufflechess">:isshufflechess</a></td></tr>
+  <tr><td>      &#x2022;</td><td><a href="#match:language">:language</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:not">:not</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:or">:or</a></td></tr>
   <tr><td>      &#x2022;</td><td><a href="#match:output">:output</a></td></tr>
@@ -2638,6 +2639,7 @@ Siehe auch: <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match
   <tr><td>&#x2022;</td><td><a href="#match:hasvariations">:hasvariations</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:ischess960">:ischess960</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:isshufflechess">:isshufflechess</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#match:language">:language</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:positionnumber">:positionnumber</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:startposition">:startposition</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:tag">:tag</a></td></tr>
@@ -2895,6 +2897,17 @@ Suche nach Partien, die nicht mit einer  Schuffle-Schach-Position beginnen.
 Siehe auch:
 <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:startposition">:startposition</a></span>.
 <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:ischess960">:ischess960</a></span>,
+</p>
+
+<h3 id="match:language">:language&ensp;<img src="../images/ft-scidb-tiny.png" alt="" />&emsp;<span class='normal'>(Sprache)</span></h3>
+
+<p>
+Suche nach Partien mit Kommentaren in einer der Sprachen, die als kommagetrennte Liste
+von Sprachcodes angegeben werden (dieselben Codes wie bei <span style='white-space:nowrap;'><a href="CQL-Match-List.html#match:hascomments">:hascomments</a></span>, die Liste
+ist Pflicht). Der Partieindex unterscheidet nur Englisch von anderen Sprachen: jeder
+Code au&szlig;er <code>en</code> und <code>xx</code> trifft Partien mit Kommentaren in
+einer beliebigen Sprache au&szlig;er Englisch. In PGN-Dateien werden Sprachen in der
+ChessBase-Schreibweise <code>{ &lt;de&gt; Text}</code> erkannt.
 </p>
 
 <h3 id="match:startposition">:startposition&ensp;<img src="../images/ft-scidb-tiny.png" alt="" /></h3>

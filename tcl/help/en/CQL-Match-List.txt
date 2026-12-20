@@ -2229,6 +2229,7 @@ See also: <cql>match:date</cql>.
   <tr><td>&#x2022;</td><td><a href="#match:hasvariations">:hasvariations</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:ischess960">:ischess960</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:isshufflechess">:isshufflechess</a></td></tr>
+  <tr><td>&#x2022;</td><td><a href="#match:language">:language</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:positionnumber">:positionnumber</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:startposition">:startposition</a></td></tr>
   <tr><td>&#x2022;</td><td><a href="#match:tag">:tag</a></td></tr>
@@ -2447,6 +2448,17 @@ Match alle games not starting with a Shuffle Chess position.
 
 <p>
 See also: <cql>match:ischess960</cql>.
+</p>
+
+<h3 id="match:language">:language<extension/></h3>
+
+<p>
+Search for games with comments in one of the languages given as a comma-separated list
+of language codes (the same codes as for <cql>match:hascomments</cql>, the list is mandatory).
+Note that the game index only distinguishes English from other languages: any code
+except <code>en</code> and <code>xx</code> matches games with comments in any language
+but English. In PGN files languages are recognized in the ChessBase notation
+<code>{ &lt;de&gt; Text}</code>.
 </p>
 
 <h3 id="match:startposition">:startposition<extension/></h3>

@@ -368,34 +368,38 @@ einen schwarzfeldrigen Läufer hat, aber nicht beides.
 <table style="white-space:nowrap">
   <tr>
     <td>      &#x2022;</td><td><a href="#position:blackcannotwin">:blackcannotwin</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:matingmaterial">:matingmaterial</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:mate">:mate</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:btm">:btm</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:mustcapture">:mustcapture</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:matingmaterial">:matingmaterial</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:captureforced">:captureforced</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:nocheck">:nocheck</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:mustcapture">:mustcapture</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:castling">:castling</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:nocontactcheck">:nocontactcheck</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:nocheck">:nocheck</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:check">:check</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:nodoublecheck">:nodoublecheck</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:nocontactcheck">:nocontactcheck</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:contactcheck">:contactcheck</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:noendgame">:noendgame</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:nodoublecheck">:nodoublecheck</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:doublecheck">:doublecheck</a></td>
-    <td>&emsp;&#x2022;</td><td><a href="#position:nomate">:nomate</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:noendgame">:noendgame</a></td>
   </tr>
   <tr>
     <td>      &#x2022;</td><td><a href="#position:endgame">:endgame</a></td>
+    <td>&emsp;&#x2022;</td><td><a href="#position:nomate">:nomate</a></td>
+  </tr>
+  <tr>
+    <td>      &#x2022;</td><td><a href="#position:endmost">:endmost</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:nomatingmaterial">:nomatingmaterial</a></td>
   </tr>
   <tr>
@@ -433,9 +437,6 @@ einen schwarzfeldrigen Läufer hat, aber nicht beides.
   <tr>
     <td>      &#x2022;</td><td><a href="#position:losing">:losing</a></td>
     <td>&emsp;&#x2022;</td><td><a href="#position:wtm">:wtm</a></td>
-  </tr>
-  <tr>
-    <td>      &#x2022;</td><td><a href="#position:mate">:mate</a></td>
   </tr>
 </table>
 
@@ -745,6 +746,14 @@ Ausrufungszeichen &ndash; verwendet werden. Beispiel:
 
 <p>
 Filtere alle Positionen, in denen keine Endspielstellung vorliegt.
+</p>
+
+<h3 id="position:endmost">:endmost<extension/>&emsp;<n>(Ende einer Linie)</n></h3>
+
+<p>
+Die Position ist die letzte einer Linie: das Ende der Partie wie bei <cql>position:terminal</cql>
+und das Ende jeder Variante. Die Enden der Varianten sind nur zusammen mit
+<cql>position:variations</cql> oder <cql>position:variationsonly</cql> zu sehen.
 </p>
 
 <h3 id="position:fen">:fen<extension/></h3>
