@@ -20,7 +20,6 @@
 
 #include "sys_compat_tcl9.h"
 
-#if !defined(__WIN32__) && !defined(__MacOSX__)
 
 #include <tk.h>
 
@@ -721,14 +720,5 @@ tk::session_manager_init(Tcl_Interp* ti, char const* cmdName)
 	return Tcl_CreateObjCommand(ti, m_tkCmdName = strdup(cmdName), cmdSessionManager, 0, 0);
 }
 
-#else
-
-Tcl_Command
-tk::session_manager_init(Tcl_Interp* ti, char const* cmdName)
-{
-	return 0;
-}
-
-#endif
 
 // vi:set ts=3 sw=3:

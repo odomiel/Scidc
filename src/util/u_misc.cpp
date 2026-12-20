@@ -20,19 +20,12 @@
 
 #include <string.h>
 
-#ifdef __WIN32__
-
-# include <windows.h>
-static char Separator = '\\';
-
-#else
 
 # include <sys/time.h>
 # include <time.h>
 
 static char Separator = '/';
 
-#endif
 
 
 using namespace util;
@@ -132,19 +125,6 @@ util::misc::html::escape(mstl::string const& s)
 bool
 util::misc::time::getCurrentTime(struct tm& result)
 {
-#ifdef WI__WIN32__N32
-
-	SYSTEMTIME t;
-	::GetLocalTime(&t);
-
-	dst.year = t.wYear;	// between 1601 and 30827
-	dst.mon  = t.wMonth;
-	dst.mfay = t.wDay;
-	dst.hour = t.wHour;
-	dst.min  = t.mMinute;
-	dst.sec  = t.wMilliseconds*1000;
-
-#else
 
 	::time_t sec = ::time(0);
 
@@ -158,7 +138,6 @@ util::misc::time::getCurrentTime(struct tm& result)
 	result.mon  = t.tm_mon;
 	result.year = t.tm_year;
 
-#endif
 
 	return true;
 }

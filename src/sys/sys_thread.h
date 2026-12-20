@@ -23,11 +23,7 @@
 #include "m_exception.h"
 #include "m_types.h"
 
-#ifdef __WIN32__
-# include <windows.h>
-#else
 # include <pthread.h>
-#endif
 
 namespace sys {
 
@@ -35,20 +31,10 @@ class Thread
 {
 public:
 
-#ifdef __WIN32__
-	typedef HANDLE ThreadId;
-#else
 	typedef pthread_t ThreadId;
-#endif
 
 #if __GNUC_PREREQ(4,1) && !defined(DONT_USE_SYNC_BUILTIN)
 	typedef int atomic_t;
-	typedef atomic_t lock_t;
-#elif defined( __WIN32__)
-	typedef LONG atomic_t;
-	typedef atomic_t lock_t;
-#elif defined(__MacOSX__)
-	typedef struct { volatile int32_t counter; } atomic_t;
 	typedef atomic_t lock_t;
 #elif defined(__i386__) || defined(__x86_64__)
 	typedef struct { volatile int counter; } atomic_t;
@@ -105,17 +91,10 @@ private:
 
 	void initMutex();
 
-#ifdef __WIN32__
-	typedef CRITICAL_SECTION		Mutex;
-	typedef PCONDITION_VARIABLE	Condition;
-
-	static unsigned startThread(void*);
-#else
 	typedef pthread_mutex_t	Mutex;
 	typedef pthread_cond_t	Condition;
 
 	static void* startThread(void*);
-#endif
 
 	static void initialize();
 

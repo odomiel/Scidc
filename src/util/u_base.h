@@ -26,7 +26,7 @@
 
 #define U_BITS_OF(type) (sizeof(type)*8)
 
-#if defined(__GNUC__) && !defined(__WIN32__)
+#if defined(__GNUC__)
 // We want to use 'minor' and 'major' as method names.
 // Unfortunately these names are used as macros,
 // so we have to undefine these macros.
@@ -35,11 +35,6 @@
 # undef major
 #endif
 
-#ifdef __WIN32__
-# include <windows.h>
-# undef min
-# undef max
-#endif
 
 #endif // _u_base_included
 

@@ -18,11 +18,6 @@
 
 #include "sys_signal.h"
 
-#ifdef __WIN32__
-
-bool sys::signal::sendInterrupt(long pid) { return false; }
-
-#else
 
 # include <signal.h>
 
@@ -39,6 +34,5 @@ sys::signal::sendTerminate(long pid)
 	return ::kill(pid, SIGTERM) == 0;
 }
 
-#endif
 
 // vi:set ts=3 sw=3:

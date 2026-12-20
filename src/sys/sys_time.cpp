@@ -20,31 +20,6 @@
 
 #include <ctime>
 
-#ifdef __WIN32__
-
-# include <windows.h>
-# include <sys/timeb.h>
-
-uint32_t
-sys::time::time()
-{
-	FILETIME ft;
-	GetSystemTimeAsFileTime(&ft);
-	uint64_t time = (uint64_t(ft.dwHighDateTime) << 32) | uint64_t(ft.dwLowDateTime);
-
-	// 116444736000000000 = 10000000 * 60 * 60 * 24 * 365 * 369 + 89 leap days
-	return (time - UINT64_C(116444736000000000))/10000000;
-}
-
-
-uint64_t
-sys::time::timestamp()
-{
-	struct ::timeb tb;
-	return (uint64_t(tb.time)*1000 + tb.millitm)*1000;
-}
-
-#else
 
 # include <time.h>
 # include <sys/time.h>
@@ -60,7 +35,6 @@ sys::time::timestamp()
 	return uint64_t(tv.tv_sec)*(1000*1000) + tv.tv_usec;
 }
 
-#endif
 
 
 sys::time::Time::Time() : year(0), month(0), day(0), hour(0), minute(0), second(0) {}

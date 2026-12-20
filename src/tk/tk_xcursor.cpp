@@ -40,7 +40,6 @@
 
 #include <tk.h>
 
-#if !defined(__WIN32__) && !defined(__MacOSX__)
 
 #include <X11/Xcursor/Xcursor.h>
 
@@ -131,7 +130,6 @@ cmdFreeCursor(ClientData clientData, Tcl_Interp* ti, int objc, Tcl_Obj* const ob
 	return TCL_OK;
 }
 
-#endif // !defined(__WIN32__) && !defined(__MacOSX__)
 
 
 static int
@@ -139,9 +137,7 @@ cmdIsARGBSupported(ClientData clientData, Tcl_Interp* ti, int objc, Tcl_Obj* con
 {
 	int value = 0;
 
-#if !defined(__WIN32__) && !defined(__MacOSX__)
 	value = XcursorSupportsARGB(Tk_Display(Tk_MainWindow(ti)));
-#endif
 
 	Tcl_SetObjResult(ti, Tcl_NewBooleanObj(value));
 	return TCL_OK;
@@ -167,7 +163,6 @@ xcursor_init(Tcl_Interp* ti)
 	if (Tcl_Eval(ti, "namespace eval ::xcursor {}") == TCL_ERROR)
 		return TCL_ERROR;
 
-#if !defined(__WIN32__) && !defined(__MacOSX__)
 
 	// private functions
 	Tcl_CreateObjCommand(ti, "::xcursor::DefineCursor", cmdSetCursor, 0, 0);
@@ -177,7 +172,6 @@ xcursor_init(Tcl_Interp* ti)
 	// public functions
 	Tcl_CreateObjCommand(ti, "::xcursor::getTheme", cmdGetTheme, 0, 0);
 
-#endif
 
 	// public functions
 	Tcl_CreateObjCommand(ti, "::xcursor::supported?", cmdIsARGBSupported, 0, 0);

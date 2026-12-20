@@ -22,22 +22,6 @@
 #include <cstdint>
 #include <cstddef>
 
-#ifndef __WIN32__
-# if defined(_WIN32) || defined(WIN32) || defined(__MINGW32__) || defined(__WINDOWS_386__)
-#  define __WIN32__
-#  ifndef WIN32
-#   define WIN32
-#  endif
-# endif
-#endif
-
-// STRICT: See MSDN Article Q83456
-#ifdef __WIN32__
-# ifndef STRICT
-#  define STRICT
-# endif
-#endif
-
 #ifndef __GNUC_PREREQ
 # ifdef __GNUC__
 #  define __GNUC_PREREQ(maj, min) ((__GNUC__ << 16) + __GNUC_MINOR__ >= ((maj) << 16) + (min))

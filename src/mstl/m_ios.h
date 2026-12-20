@@ -22,16 +22,9 @@
 #include "m_exception.h"
 #include "m_types.h"
 
-#ifdef __WIN32__
-
-extern "C" { struct _iobuf; }
-# define _IO_FILE _iobuf
-
-#else
 
 extern "C" { struct _IO_FILE; }
 
-#endif
 
 namespace mstl {
 
@@ -122,14 +115,6 @@ private:
 
 #include "m_ios.ipp"
 
-#ifdef __WIN32__
-# include <stdarg.h>
-
-extern "C"
-{
-	int vasprintf(char** strp, const char* fmt, va_list ap);
-}
-#endif
 
 #endif // _mstl_ios_included
 

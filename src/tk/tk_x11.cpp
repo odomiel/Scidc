@@ -30,7 +30,6 @@
 #include <string.h>
 #include <stdio.h>
 
-#if defined(__unix__) && !defined(__MacOSX__)
 
 #ifdef override
 # undef override
@@ -250,10 +249,5 @@ tk::x11_init(Tcl_Interp* ti)
 	Tcl_CreateObjCommand(ti, ::Command, cmdX11, 0, 0);
 }
 
-#else
-
-void tk::x11_init(Tcl_Interp* ti) {}
-
-#endif
 
 // vi:set ts=3 sw=3:

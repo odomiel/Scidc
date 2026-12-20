@@ -19,11 +19,7 @@
 #ifndef _sys_mutex_included
 #define _sys_mutex_included
 
-#ifdef __WIN32__
-# include <windows.h>
-#else
 # include <pthread.h>
-#endif
 
 namespace sys {
 
@@ -40,11 +36,7 @@ public:
 
 private:
 
-#ifdef __WIN32__
-	CRITICAL_SECTION mutex_t;
-#else
 	typedef pthread_mutex_t mutex_t;
-#endif
 
 	mutex_t	m_lock;
 	bool		m_isLocked;

@@ -23,13 +23,7 @@
 
 #include <sys/stat.h>
 
-#ifdef __WIN32__
-# include <fcntl.h>
-# include <io.h>
-# define ftruncate _chsize
-#else
 # include <unistd.h>
-#endif
 
 using namespace mstl;
 using namespace mstl::bits;
@@ -283,12 +277,6 @@ file::set_binary()
 {
 	if (m_open && !(mode() & binary))
 	{
-#if defined(__WIN32__)
-
-		if (::setmode(fileno(m_fp), O_BINARY) == -1)
-			M_RAISE("setmode() failed (fd=%d)", fileno(m_fp));
-
-#endif
 
 		setmode(mode() | binary);
 	}
@@ -302,12 +290,6 @@ file::set_text()
 {
 	if (m_open && (mode() & binary))
 	{
-#if defined(__WIN32__)
-
-		if (::setmode(fileno(m_fp), O_TEXT) == -1)
-			M_RAISE("setmode() failed (fd=%d)", fileno(m_fp));
-
-#endif
 
 		setmode(mode() &~ binary);
 	}

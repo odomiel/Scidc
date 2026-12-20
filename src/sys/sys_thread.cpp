@@ -31,9 +31,7 @@
 
 #include <cstdlib>
 
-#ifndef __WIN32__
 # include <time.h>
-#endif
 
 using namespace sys;
 
@@ -78,11 +76,6 @@ startRoutine(Thread::Runnable& runnable, mstl::exception*& exception)
 }
 
 
-#ifdef  __WIN32__
-
-static void sleep() { Sleep(1); }
-
-#else
 
 static void
 sleep()
@@ -94,14 +87,9 @@ sleep()
 	::nanosleep(&tm, nullptr);
 }
 
-#endif
 
 
-#ifdef  __WIN32__
-static void yield() { Yield(); } // use Sleep(0) instead?
-#else
 static void yield() { sched_yield(); }
-#endif
 
 
 #if defined(__i386__) || defined(__x86_64__)
@@ -138,37 +126,6 @@ inline static int
 atomic_cmpxchg(atomic_t* v, int oldval, int newval)
 {
 	return __sync_val_compare_and_swap(v, oldval, newval);
-}
-
-#elif defined( __WIN32__) ///////////////////////////////////////////////////////////
-
-# define atomic_read(v)				(*v)
-# define atomic_set(v, i)			(*v = i)
-# define atomic_cmpxchg(v, c, i)	InterlockedCompareExchange(v, c, i);
-
-#elif defined(__MacOSX__) ///////////////////////////////////////////////////////////
-
-#include <libkern/OSAtomic.h>
-
-# define atomic_set(v, i)	(((v)->counter) = i)
-# define atomic_read(v)		((v)->counter)
-
-static inline void
-atomic_inc(atomic_t* v)
-{
-	OSAtomicIncrement32Barrier(&v->counter);
-}
-
-static inline int
-atomic_dec_and_test(atomic_t* v)
-{
-	return OSAtomicDecrement32Barrier(&v->counter) != 0;
-}
-
-static inline int
-atomic_cmpxchg(atomic_t* v, int oldval, int newval)
-{
-	return OSAtomicCompareAndSwapIntBarrier(oldval, newval, &v->counter);
 }
 
 #elif defined(__i386__) || defined(__x86_64__) //////////////////////////////////////
@@ -272,40 +229,7 @@ Guard::destroy(lock_t& lock)
 {
 }
 
-#elif defined( __WIN32__) ///////////////////////////////////////////////////////////
-
-void
-Guard::acquire()
-{
-	unsigned k = 0;
-
-	while (InterlockedIncrement(&m_lock) > 1)
-	{
-		InterlockedDecrement(&m_lock);
-		spin(k);
-	}
-}
-
-void
-Guard::release()
-{
-	InterlockedDecrement(&m_lock);
-}
-
-
-void
-Guard::initLock(lock_t& lock)
-{
-	lock = 0;
-}
-
-
-void
-Guard::destroy(lock_t& lock)
-{
-}
-
-#elif defined(__i386__) || defined(__x86_64__) || defined(__MacOSX__) ///////////////
+#elif defined(__i386__) || defined(__x86_64__)
 
 void
 Guard::acquire()
@@ -380,75 +304,12 @@ Guard::destroy(lock_t& lock)
 
 #endif //////////////////////////////////////////////////////////////////////////////
 
-#ifdef __WIN32__
-
-# include <winsock2.h>
-# include <windows.h>
-# include <io.h>
-
-static int
-socketpair(SOCKET socks[2])
-{
-	union
-	{
-		struct sockaddr_in inaddr;
-		struct sockaddr addr;
-	}
-	addr;
-
-	SOCKET listener = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
-
-	if (listener == INVALID_SOCKET) 
-		return SOCKET_ERROR;
-
-	memset(&addr, 0, sizeof(addr));
-	addr.inaddr.sin_family = AF_INET;
-	addr.inaddr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-	addr.inaddr.sin_port = 0; 
-
-	socks[0] = socks[1] = INVALID_SOCKET;
-
-	int reuse = 1;
-	socklen_t addrlen = sizeof(a.inaddr);
-
-	if (setsockopt(listener,
-						SOL_SOCKET,
-						SO_REUSEADDR,
-						reinterpret_cast<char*>(&reuse),
-						sizeof(reuse)) == 0)
-	{
-		if (	bind(listener, &addr.addr, sizeof(addr.inaddr)) != SOCKET_ERROR
-			&& getsockname(listener, &addr.addr, &addrlen) != SOCKET_ERROR
-			&& listen(listener, 1) != SOCKET_ERROR)
-		{
-			if (	(socks[0] = WSASocket(AF_INET, SOCK_STREAM, 0, 0, 0, 0) != INVALID_SOCKET)
-				&& connect(socks[0], &addr.addr, sizeof(addr.inaddr)) != SOCKET_ERROR
-				&& (socks[1] = accept(listener, 0, 0)) != INVALID_SOCKET)
-			{
-				closesocket(listener);
-				return 0;
-			}
-		}
-	}
-
-	int err = WSAGetLastError();
-
-	closesocket(listener);
-	closesocket(socks[0]);
-	closesocket(socks[1]);
-
-	WSASetLastError(err);
-	return SOCKET_ERROR;
-}
-
-#else
 
 # include <unistd.h>
 # include <sys/socket.h>
 
 # define SOCKET int
 
-#endif
 
 
 namespace {
@@ -550,59 +411,6 @@ struct Thread::Synchonize
 
 Thread::Synchonize* Thread::m_synchronize = 0;
 
-#ifdef __WIN32__ ////////////////////////////////////////////////////////////////////
-
-Thread m_mainThread(GetCurrentThreadId());
-
-bool Thread::insideMainThread() { return GetCurrentThreadId() == m_mainThread.threadId(); }
-
-
-unsigned
-Thread::startThread(void* arg)
-{
-	startRoutine(((Thread*)arg)->m_runnable, ((Thread*)arg)->m_exception);
-	((Thread*)arg)->finishThread();
-	return 0;
-}
-
-
-bool
-Thread::createThread()
-{
-	M_ASSERT((&m_cancel & 0x1f) == 0);	// must be aligned to 32-bit boundary
-	return (m_threadId = CreateThread(0, 0, &startThread, this, 0, 0)) != 0;
-}
-
-
-void
-Thread::joinThread()
-{
-	WaitForSingleObject(m_threadId, INFINITE);
-	CloseHandle(m_threadId);
-}
-
-
-void
-Thread::doSleep()
-{
-	InitializeConditionVariable(&m_condition);
-	InitializeCriticalSection(&&m_condMutex);
-	EnterCriticalSection(&m_condMutex);
-	m_wakeUp = false;
-	while (!m_wakeUp)
-		SleepConditionVariableCS(&m_condition, &m_condMutext);
-	LeaveCriticalSection(&m_condMutex);
-}
-
-
-void
-Thread::doAwake()
-{
-	m_wakeUp = true;
-	WakeConditionVariable(&m_condition);
-}
-
-#elif defined(__unix__) || defined(__MacOSX__) //////////////////////////////////////
 
 Thread m_mainThread(pthread_self());
 
@@ -663,11 +471,6 @@ Thread::doAwake()
 	pthread_cond_signal(&m_condition);
 }
 
-#else ///////////////////////////////////////////////////////////////////////////////
-
-# error "Unsupported platform"
-
-#endif //////////////////////////////////////////////////////////////////////////////
 
 #ifndef NDEBUG
 static bool m_noThreads = getenv("SCIDB_NO_THREADS") != 0;

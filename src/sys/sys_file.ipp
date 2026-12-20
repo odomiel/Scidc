@@ -22,11 +22,7 @@ inline
 char
 sys::file::pathDelim()
 {
-#if defined(__WIN32__)
-	return '\\';
-#else
 	return '/';
-#endif
 }
 
 

@@ -594,7 +594,7 @@ struct argf
 
 	argf(int (*func)(T, T, Arg const& arg), Arg const& arg) :f(func), a(arg) {}
 
-#if defined(__BSD__) || defined (__WIN32__) || defined (__WIN64__)
+#if defined(__BSD__)
 	static int doit(argf* arg, T const* lhs, T const* rhs) { return arg->f(*lhs, *rhs, arg->a); }
 	static int dneg(argf* arg, T const* lhs, T const* rhs) { return arg->f(*rhs, *lhs, arg->a); }
 #else
@@ -644,7 +644,7 @@ struct compare_less
 
 } // namespace algo
 
-#if defined(__BSD__) || defined (__WIN32__) || defined (__WIN64__)
+#if defined(__BSD__)
 typedef int (*Comparison)(void*, void const*, void const*);
 #elif defined(__unix__)
 typedef int (*Comparison)(void const*, void const*, void*);
@@ -656,9 +656,7 @@ inline
 void
 qsort(void* base, size_t nmemb, size_t size, Comparison compare, void* arg)
 {
-#if defined (__WIN32__) || defined (__WIN64__)
-	::qsort_s(base, nmemb, size, compare, arg);
-#elif defined(__BSD__)
+#if defined(__BSD__)
 	::qsort_r(base, nmemb, size, arg, compare);
 #elif defined(__unix__)
 	::qsort_r(base, nmemb, size, compare, arg);

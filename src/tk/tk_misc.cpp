@@ -30,7 +30,6 @@ using namespace tcl;
 static int m_altModMask = Mod1Mask | Mod5Mask;
 
 
-#if !defined(__WIN32__) && !defined(__MacOSX__)
 
 # include <X11/keysym.h>
 
@@ -83,7 +82,6 @@ initKeymapInfo(Tcl_Interp* ti)
 	XFreeModifiermap(modMap);
 }
 
-#endif
 
 
 static int
@@ -140,9 +138,7 @@ tkMisc(ClientData, Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 void
 tk::miscInit(Tcl_Interp* ti)
 {
-#if !defined(__WIN32__) && !defined(__MacOSX__)
 	initKeymapInfo(ti);
-#endif
 
 	tcl::createCommand(ti, "::scidc::tk::misc", tkMisc);
 }

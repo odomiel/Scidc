@@ -60,9 +60,6 @@ define	_STDIO_H_
 #define _HAVE_STDC
 #endif
 
-#ifdef _WIN32
-#define __CYGWIN__
-#endif
 
 #define HAVE_FCNTL 1
 

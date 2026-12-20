@@ -162,49 +162,9 @@ _free_r (struct _reent *ptr, void *addr)
 
 #else
 
-#ifdef __WIN32__
-
-static CRITICAL_SECTION __sfp_lock;
-static CRITICAL_SECTION __sinit_lock;
-
-InitializeCriticalSection(&__sfp_lock);
-InitializeCriticalSection(&__sinit_lock);
-
-static _VOID
-_DEFUN_VOID(__sfp_lock_acquire)
-{
-  EnterCriticalSection (&__sfp_lock);
-}
-
-static _VOID
-_DEFUN_VOID(__sfp_lock_release)
-{
-  LeaveCriticalSection (__sfp_lock);
-}
-
-static _VOID
-_DEFUN_VOID(__sinit_lock_acquire)
-{
-  EnterCriticalSection (__sinit_lock);
-}
-
-static _VOID
-_DEFUN_VOID(__sinit_lock_release)
-{
-  LeaveCriticalSection (&__sinit_lock);
-}
-
-static int
-_DEFUN_VOID(__lock_try_acquire_recursive)
-{
-  return TryEnterCriticalSection (&__sinit_lock) ? 1 : 0;
-}
-
-#else
 
 # error "unsupported architecture"
 
-#endif
 #endif
 
 /* Types used in positional argument support in vfprinf/vfwprintf.

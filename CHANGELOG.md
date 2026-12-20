@@ -8,6 +8,12 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b19** – **Windows- und macOS-Zweige aus dem eigenen C++-Code entfernt** (nur Linux seit 19.12.2026): 30 Dateien
+  unter `src/mstl`, `src/sys`, `src/tk`, `src/util` sowie `src/tkscidc.cpp`, rund 820 Zeilen. Entfernt mechanisch
+  (die Zielsymbole `__WIN32__`, `_WIN32`, `WIN32`, `__MacOSX__`, `__APPLE__` u. ä. als nicht definiert, `__unix__` als
+  definiert); Direktiven ohne diese Symbole blieben unverändert. Fremdcode (Tk-Forks, zlib, expat …) ist nicht
+  angefasst. Dazu `tcl/dnd/tkdnd_windows.tcl` und `tkdnd_macosx.tcl` entfernt – sie standen nie im Bundle.
+  `sys::info::isWindows()` bleibt (fest `false`, Vorgabe für Zeilenenden in ZIP-Archiven).
 - **b18** – **`$text checksum` stürzte bei jedem Text ab** (Text-Fork, `TextChecksumCmd`): die Endmarke wurde auf NULL
   gesetzt, sobald sie in einer anderen Zeile lag als die Startmarke – also immer –, und die Schleife lief über die
   letzte Zeile hinaus in einen Nullzeiger. Jetzt endet sie an der Endmarke und in jedem Fall am Ende der letzten

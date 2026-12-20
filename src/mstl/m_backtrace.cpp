@@ -91,15 +91,6 @@ void backtrace::text_write(ostringstream&, size_t) const {}
 
 static bool isMainThread() { return true; }
 
-#  elif defined(__WIN32__)
-
-static bool isMainThread() { return false; } // backtrace not needed under windows
-
-#  elif defined(__MacOSX__)
-
-#   include <pthread.h>
-static bool isMainThread() { return pthread_main_np(); }
-
 #  elif defined(__linux__)
 
 #   include <sys/syscall.h>

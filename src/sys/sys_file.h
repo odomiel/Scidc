@@ -74,12 +74,7 @@ private:
 	unsigned	m_capacity;
 	bool		m_writeable;
 
-#ifdef __WIN32__
-	HANDLE m_file;
-	HANDLE m_mapping;
-#else
 	int m_fd;
-#endif
 };
 
 

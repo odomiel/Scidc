@@ -21,21 +21,6 @@
 #include "m_string.h"
 
 
-#if defined(__WIN32__)
-
-int64_t
-sys::vfs::freeSize(mstl::string const& path)
-{
-	int64_t availableForUser;
-	int64_t total;
-	int64_t free;
-
-	BOOL result = GetDiskFreeSpaceExW(path, &availableForUser, &total, &free);
-
-	return result ? availableForUser : int64_t(-1);
-}
-
-#elif defined(__unix__) || defined(__MacOSX__)
 
 # if defined(HAVE_STATVFS)
 
@@ -58,6 +43,5 @@ sys::vfs::freeSize(mstl::string const& path)
 int64_t sys::vfs::freeSize(mstl::string const&) { return -1; }
 
 # endif
-#endif
 
 // vi:se ts=3 sw=3:

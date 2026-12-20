@@ -154,133 +154,13 @@ sys::info::memTotal()
 	return int64_t(numPages)*int64_t(pageSize);
 }
 
-#elif defined(__WIN32__)
-
-# include <windows.h>
-
-
-unsigned
-sys::info::numberOfProcessors()
-{
-	SYSTEM_INFO s;
-	GetSystemInfo(&s);
-	return s.dwNumberOfProcessors;
-}
-
-
-int64_t
-sys::info::memFree()
-{
-	MEMORYSTATUSEX status;
-
-	status.dwLength = sizeof(status);
-	GlobalMemoryStatusEx(&status);
-	return status.ullAvailPhys;
-}
-
-
-int64_t
-sys::info::memAvail()
-{
-	// Windows-/macOS-Zweig, seit 26.12.19 nicht mehr gepflegt (nur Linux)
-	return memFree();
-}
-
-
-int64_t
-sys::info::memTotal()
-{
-	MEMORYSTATUSEX status;
-
-	status.dwLength = sizeof(status);
-	GlobalMemoryStatusEx(&status);
-	return status.ullTotalPhys;
-}
-
-#elif defined(__MacOSX__)
-
-# include <sys/types.h>
-# include <sys/sysctl.h>
-
-#include <mach/vm_statistics.h>
-#include <mach/mach_types.h>
-#include <mach/mach_init.h>
-#include <mach/mach_host.h>
-
-
-unsigned
-sys::info::numberOfProcessors()
-{
-	int mib[2] = { CTL_HW, HW_AVAILCPU };
-
-	uint32_t	numCPU	= 0;
-	size_t	len		= sizeof(numCPU);
-
-	if (::sysctl(mib, 2, &numCPU, &len, 0, 0) < 0 || numCPU < 1)
-	{
-		mib[1] = HW_NCPU;
-
-		if (::sysctl(mib, 2, &numCPU, &len, 0, 0) < 0 || numCPU < 1)
-			numCPU = 1;
-	}
-
-	return numCPU;
-}
-
-
-int64_t
-sys::info::memFree()
-{
-	::vm_size_t		pageSize;
-	::mach_port_t	machPort = mach_host_self();;
-
-	::mach_msg_type_number_t	count		= sizeof(vmStats)/sizeof(natural_t);
-	::vm_statistics_data_t	vmStats;
-
-	if (	::host_page_size(machPort, &pageSize) != KERN_SUCCESS
-		|| ::host_statistics(machPort, HOST_VM_INFO, host_info_t(&vmStats), &count) != KERN_SUCCESS)
-	{
-		return -1;
-	}
-
-	return int64_t(vmStats.free_count)*int64_t(pageSize);
-}
-
-
-int64_t
-sys::info::memAvail()
-{
-	// Windows-/macOS-Zweig, seit 26.12.19 nicht mehr gepflegt (nur Linux)
-	return memFree();
-}
-
-
-int64_t
-sys::info::memTotal()
-{
-	int mib[2] = { CTL_HW, HW_MEMSIZE };
-
-	unsigned	namelen	= sizeof(mib)/sizeof(mib[0]);
-	size_t	len		= sizeof(size);
-	uint64_t	size;
-
-	if (::sysctl(mib, namelen, &size, &len, 0, 0) < 0)
-		return -1;
-
-	return size;
-}
-
 #endif
 
 
 bool
 sys::info::isWindows()
 {
-#if defined(WIN32) || defined(WIN64)
-	return true;
-#else
 	return false;
-#endif
 }
 
 // vi:set ts=3 sw=3:

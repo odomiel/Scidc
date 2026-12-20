@@ -30,10 +30,6 @@
 #include <sys/types.h>
 #include <cstring>
 
-#ifdef __WIN32__
-# define stat	_stat
-# define chmod	_chmod
-#endif
 
 #if !TCL_PREREQ(9,0)
 # error  "unsupported TCL version"
@@ -141,137 +137,6 @@ sys::file::changed(char const* filename, uint32_t& time)
 }
 
 
-#ifdef __WIN32__
-
-# include <windows.h>
-
-
-Mapping::Mapping(char const* filename, Mode mode)
-	:m_address(0)
-	,m_size(0)
-	,m_capacity(0)
-	,m_writeable(mode & Writeable)
-	,m_file(INVALID_HANDLE_VAlUE)
-	,m_mapping(INVALID_HANDLE_VAlUE)
-{
-	M_REQUIRE(filename);
-	M_REQUIRE(!(mode & Executable));
-	M_REQUIRE(mode & (Readable | Writeable));
-
-	m_file = CreateFileA(
-						filename,
-						(mode & Writeable ? GENERIC_WRITE : 0) | (mode & Readable ? GENERIC_READ : 0),
-						0,
-						0,
-						OPEN_EXISTING,
-						FILE_ATTRIBUTE_NORMAL | FILE_FLAG_RANDOM_ACCESS,
-						0);
-
-	if (m_file == INVALID_HANDLE_VAlUE)
-		return;
-
-	m_mapping = CreateFileMappingA(
-							m_file,
-							0,
-							PAGE_READONLY,
-							0,
-							0,
-							filename);
-
-	if (m_mapping == INVALID_HANDLE_VAlUE)
-	{
-		CloseHandle(m_file);
-		return;
-	}
-
-	m_address = MapViewOfFile(
-						m_mapping,
-						(mode & Writeable ? FILE_MAP_WRITE : 0) | (mode & Readable ? FILE_MAP_READ : 0),
-						0,
-						0,
-						0);
-
-	m_capacity = m_size = GetFileSize(m_file, 0);
-}
-
-
-Mapping::~Mapping()
-{
-	flush();
-
-	if (m_address)
-		UnmapViewOfFile(m_address);
-
-	CloseHandle(m_mapping);
-
-	if (m_size != m_capacity)
-	{
-		SetFilePointer(m_file, m_size, 0, FILE_BEGIN);
-		SetEndOfFile(m_file);
-	}
-
-	::CloseHandle(m_file);
-}
-
-
-void
-Mapping::flush(unsigned size)
-{
-	if (m_address && m_writeable)
-		FlushViewOfFile(m_address, mstl::min(m_size, size));
-}
-
-
-void
-Mapping::resize(unsigned newSize)
-{
-	M_REQUIRE(isOpen());
-	M_REQUIRE(isWriteable());
-
-	if (newSize < m_capacity)
-	{
-		m_size = newSize;
-	}
-	else if (newSize > m_capacity)
-	{
-		UnmapViewOfFile(m_address);
-		CloseHandle(m_file);
-		m_file = CreateFileMapping(m_file, 0, PAGE_READWRITE, 0, newSize, 0);
-		m_address = MapViewOfFile(m_file, FILE_MAP_WRITE, 0, 0, 0);
-		m_capacity = m_size = newSize;
-	}
-}
-
-
-bool
-sys::file::setModificationTime(char const* filename, uint32_t time)
-{
-	M_REQUIRE(filename);
-
-	struct ::_utimbuf ubuf;
-	struct ::_stat st;
-
-	if (::_stat(filename, &st) == -1)
-		return false;
-
-	ubuf.actime = st.st_atime;
-	ubuf.modtime = time;
-
-	if (::_utime(filename, &ubuf) == -1)
-		return false;
-
-	return true;
-}
-
-
-bool
-sys::file::dirIsEmpty(char const* dirname)
-{
-	M_REQUIRE(dirname);
-	return ::PathIsDirectoryEmpty(dirname);
-}
-
-#else
 
 # include <fcntl.h>
 # include <unistd.h>
@@ -450,7 +315,6 @@ sys::file::dirIsEmpty(char const* dirname)
 	return n <= 2;
 }
 
-#endif
 
 
 bool
@@ -470,7 +334,6 @@ sys::file::rename(char const* oldFilename, char const* newFilename, bool preserv
 			preserveOldAttrs = false;
 	}
 
-#if defined(__unix__) || defined(__MacOSX__)
 	// Erst auf die Platte, dann umbenennen. Ersetzt die Datei eine vorhandene,
 	// kann diese nach einem Stromausfall sonst leer sein.
 	{
@@ -485,7 +348,6 @@ sys::file::rename(char const* oldFilename, char const* newFilename, bool preserv
 				return false;
 		}
 	}
-#endif
 
 	Tcl_Obj* src(Tcl_NewStringObj(oldFilename, -1));
 	Tcl_Obj* dst(Tcl_NewStringObj(newFilename, -1));
@@ -503,18 +365,12 @@ sys::file::rename(char const* oldFilename, char const* newFilename, bool preserv
 
 	if (preserveOldAttrs)
 	{
-#if defined(__WIN32__)
-		st.st_mode &= _S_IREAD | _S_IWRITE;
-#else
 		st.st_mode &= 0x0fff;
-#endif
 
 		chmod(newFilename, st.st_mode);
 
-#if defined(__unix__) || defined(__MacOSX__)
 		// suppress compiler warning, we do not expect errors
 		int rc __attribute__((unused)) = chown(newFilename, st.st_uid, st.st_gid);
-#endif
 	}
 
 	return true;

@@ -213,11 +213,7 @@ static Tk_ObjCustomOption paddingOption =
 };
 
 
-#if defined(__MacOSX__)
-# define NORMAL_BG	"systemWindowBody"
-#elif defined(__WIN32__)
-# define NORMAL_BG	"SystemButtonFace"
-#elif defined(__unix__)
+#if defined(__unix__)
 # define NORMAL_BG	"#d9d9d9"
 #else
 # error "unsupported platform"

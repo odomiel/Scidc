@@ -30,7 +30,6 @@
 
 #ifdef FIX_TK_POINTER_EVENTS
 
-# if defined(__unix__) && !defined(__MacOSX__)
 
 #define GENERATED_EVENT_MAGIC ((Bool) 0x147321ac)
 
@@ -82,15 +81,6 @@ Sync(Display *display)
     TransferXEventsToTcl(display);
 }
 
-# else
-
-static void
-Sync(Display *display)
-{
-    /* nothing to do */
-}
-
-# endif // __unix__ && !__MacOSX__
 
 
 #define GRAB_GLOBAL        1

@@ -79,21 +79,6 @@ Pipe::close()
 }
 
 
-#ifdef __WIN32__
-
-# include <windows.h>
-# include <io.h>
-
-int
-Pipe::createPipe()
-{
-	if (::_pipe(m_fd, 256, _O_BINARY) == -1)
-		M_RAISE("pipe() failed");
-
-	return get_osfhandle(m_fd[0]);
-}
-
-#elif defined(__unix__) || defined(__MacOSX__)
 
 # include <unistd.h>
 
@@ -106,11 +91,6 @@ Pipe::createPipe()
 	return m_fd[0];
 }
 
-#else
-
-# error "Unsupported platform"
-
-#endif
 
 bool
 Pipe::send(unsigned char c)

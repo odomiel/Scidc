@@ -50,7 +50,6 @@ typedef mstl::map<int, ::sys::Process*> ProcessMap;
 static ProcessMap m_processMap;
 
 
-#ifndef __WIN32__
 
 # include <signal.h>
 # include <sys/types.h>
@@ -116,64 +115,10 @@ trapChildEvent(int signum)
 	}
 }
 
-#endif
 
 
 namespace {
 
-#ifdef __WIN32__
-
-# include <windows.h>
-
-
-static Process::Priority
-priority(DWORD pid)
-{
-	HANDLE hProcess = OpenProcess(PROCESS_QUERY_INFORMATION, false, pid);
-
-	if (!hProcess)
-		return Unknown;
-
-	unsigned priorityClass = GetPriorityClass(hProcess);
-
-	CloseHandle(hProcess);
-
-	switch (priorityClass)
-	{
-		case NORMAL_PRIORITY_CLASS:	return Normal;
-		case IDLE_PRIORITY_CLASS:		return Idle;
-		case HIGH_PRIORITY_CLASS:		return High;
-	}
-
-	return Unknown;
-}
-
-
-static bool
-setPriority(DWORD pid, Priority priority)
-{
-	HANDLE hProcess = OpenProcess(PROCESS_SET_INFORMATION, false, pid);
-
-	if (!hProcess)
-		return false;
-
-	unsigned priorityClass;
-
-	switch (priority)
-	{
-		case Normal:	priorityClass = NORMAL_PRIORITY_CLASS; break;
-		case Idle:		priorityClass = IDLE_PRIORITY_CLASS; break;
-		case High:		priorityClass = HIGH_PRIORITY_CLASS; break;
-		case Unknown:	return false;
-	}
-
-	SetPriorityClass(hProcess, priorityClass);
-	CloseHandle(hProcess);
-
-	return true;
-}
-
-#else
 
 # include <sys/resource.h>
 # include <errno.h>
@@ -193,7 +138,6 @@ setPriority(int pid, Process::Priority priority)
 	return setpriority(PRIO_PROCESS, pid, priority) == 0;
 }
 
-#endif
 
 
 struct DString
@@ -247,14 +191,12 @@ Process::Process(Command const& command, mstl::string const& directory)
 {
 	M_REQUIRE(Thread::insideMainThread());
 
-#ifndef __WIN32__
 	// trap child events, e.g. crashes
 	if (!::m_childHandlerHooked)
 	{
 		signal(SIGCHLD, ::trapChildEvent);
 		m_childHandlerHooked = true;
 	}
-#endif
 
 	Tcl_DStringInit(m_buffer);
 
@@ -509,10 +451,7 @@ Process::stop()
 
 	if (!m_stopped)
 	{
-#ifdef __WIN32__
-#else
 		::kill(m_pid, SIGSTOP);
-#endif
 	}
 }
 
@@ -524,10 +463,7 @@ Process::resume()
 
 	if (m_stopped)
 	{
-#ifdef __WIN32__
-#else
 		::kill(m_pid, SIGCONT);
-#endif
 	}
 }
 
