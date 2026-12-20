@@ -8,6 +8,15 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b10** – **Zugbaum: Erfolgszahl für Schnellschach, „Rating“ und ECF; USCF in eigener Skala.** `TreeInfo::performance`
+  lieferte für ECF, IPS, Rapid und „Rating“ −1 („don't know how to calculate“, TODO-Liste Abschnitt 2), und USCF kam
+  als Elo-Zahl neben der USCF-Durchschnittswertung heraus. Jetzt: Rapid und „Rating“ (CCRL) über die Elo-Formel,
+  USCF und ECF über die vorhandenen Umrechnungen nach Elo und zurück in die eigene Skala; IPS bleibt ohne Zahl (keine
+  Umrechnung bekannt). Gemessen mit zwölf Partien zu 75 % gegen gleich starke Gegner: Elo/Rapid/Rating/DWZ 2193,
+  USCF 2224, ECF 218 (bei 180). Neu `TestBaumLeistung` (Lage 3; Gegenprobe am alten Stand: vier rot). Dabei gelernt:
+  `::scidc::tree::finish` ohne `-sort` antwortet mit einem Fehler, und `fetch` liefert dann den Baum, den die
+  Anwendung nach ihrer eigenen Wertungsart rechnet – ein erster Testentwurf maß deshalb Elo statt der gewünschten Art.
+  Hilfe: „Das Zugbaum-Fenster“ (de/en) beschreibt die Erfolgszahl.
 - **b9** – **Hineinziehen aus dem Dateimanager: Dateien mit Leerzeichen oder Umlaut im Namen.** Dateimanager schicken
   `text/uri-list` prozentkodiert (`file:///…/Meine%20Partien/Gr%C3%B6%C3%9Fte%20Siege.pgn`); weder das mitgelieferte
   tkdnd noch `::fsbox::parseUriList` dekodierten das, die Datei galt als nicht vorhanden. Der Kommentar dort fragte

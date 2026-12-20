@@ -8677,3 +8677,60 @@ class TestUriListe(unittest.TestCase):
 
     def test_kommentarzeile(self):
         self.assertEqual(INSTANZ.frage("::fsbox::parseUriList [list {# Kommentar} {}]"), "")
+
+
+class TestBaumLeistung(unittest.TestCase):
+    """Leistungszahl im Zugbaum (TreeInfo::performance). Bis 26.12.20-b9
+    lieferte sie fuer ECF, Schnellschach und "Rating" -1 ("don't know how
+    to calculate"), und USCF kam als Elo-Zahl neben einer USCF-Durchschnitts-
+    wertung heraus. Jetzt Elo-Formel fuer alle Elo-artigen Skalen, USCF und
+    ECF in ihre eigene Skala zurueckgerechnet; IPS bleibt ohne Zahl.
+    Gegner je Art gleich stark, Weiss holt 75 % (sechs Siege, sechs Remis)."""
+
+    PARTIE = ('[Event "E"]\n[White "W%d"]\n[Black "B%d"]\n[Result "%s"]\n'
+              '[White%s "%d"]\n[Black%s "%d"]\n\n1. e4 e5 %s\n\n')
+    DURCHSCHNITT, PERFORMANCE = 6, 7		# attribute::tree::AverageRating/Performance
+
+    def setUp(self):
+        TestDatenbank.setUp(self)
+
+    def zeile(self, art, wert):
+        ziel = TestDatenbank.datei(self, "leistung_" + art, "sci")
+        with open(self.pgn, "w", encoding="utf-8") as f:
+            for i in range(12):
+                r = "1-0" if i < 6 else "1/2-1/2"
+                f.write(self.PARTIE % (i, i, r, art, wert, art, wert, r))
+        TestDatenbank.anlegen(self, ziel)
+        try:
+            TestDatenbank.importieren(self, ziel)
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+        INSTANZ.frage("::application::database::openBase .application {%s} no" % ziel)
+        try:
+            INSTANZ.frage("::scidc::tree::set {%s}" % ziel)
+            INSTANZ.roh("::scidc::tree::update %s exact 0" % art)
+            ende = time.time() + 10
+            # ohne -sort antwortet finish mit einem Fehler, und fetch liefert
+            # den Baum, den die Anwendung selbst nach ihrer Wertungsart rechnet
+            z = ""
+            while time.time() < ende:
+                if INSTANZ.roh("::scidc::tree::finish %s exact 0 -sort 2" % art) == (True, "changed"):
+                    ok, z = INSTANZ.roh("lindex [::scidc::tree::fetch] 0")
+                    # erst fertig, wenn die Zeile 1.e4 alle zwoelf Partien zaehlt
+                    if ok and INSTANZ.frage("lindex {%s} 2" % z) == "12":
+                        break
+                time.sleep(0.1)
+            return (INSTANZ.frage("lindex {%s} 2" % z), INSTANZ.frage("lindex {%s} %d" % (z, self.DURCHSCHNITT)),
+                    INSTANZ.frage("lindex {%s} %d" % (z, self.PERFORMANCE)))
+        finally:
+            INSTANZ.roh("::scidc::tree::set {}")
+            INSTANZ.roh("::application::database::closeBase .application {%s}" % ziel)
+
+    def test_leistung_je_wertungsart(self):
+        # 75 % gegen 2000 Elo sind 2193; USCF und ECF ueber Elo und zurueck
+        for art, wert, leistung in (("Elo", 2000, "2193"), ("Rapid", 2000, "2193"),
+                                    ("Rating", 2000, "2193"), ("DWZ", 2000, "2193"),
+                                    ("USCF", 2000, "2224"), ("ECF", 180, "218"),
+                                    ("IPS", 2000, "-1")):
+            with self.subTest(art=art):
+                self.assertEqual(self.zeile(art, wert), ("12", str(wert), leistung))

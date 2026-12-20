@@ -26,6 +26,14 @@ frequency, the score (success rate) and, where available, the average rating or 
 </p>
 
 <p>
+The <b>performance</b> column is computed from the opponents' average rating and the
+score, in the rating type chosen for the tree and once a move has at least ten games
+with rated opponents. It is available for Elo, ICCF, rapid, CCRL ("Rating"), DWZ, USCF
+and ECF; USCF and ECF are converted to Elo for the computation and back. IPS has a scale
+of its own without a known conversion, so no performance is shown for it.
+</p>
+
+<p>
 This makes it possible to see which moves are common in a position and how successful
 they are &ndash; useful for opening preparation. Clicking a move plays it on the
 board and updates the tree for the new position. The games belonging to a move can be

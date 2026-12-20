@@ -325,19 +325,30 @@ TreeInfo::performance(rating::Type ratingType) const
 		case rating::Elo:
 			return TournamentTable::computeEloPerformance(average, score);
 
+		// USCF und ECF ueber die Elo-Formel, aber in ihrer eigenen Skala
+		// zurueck: die Spalte steht neben der Durchschnittswertung derselben
+		// Art (bis 26.12.20-b9 kam fuer USCF eine Elo-Zahl heraus, fuer ECF -1)
 		case rating::USCF:
-			return TournamentTable::computeEloPerformance(rating::convertUscfToElo(average), score);
+			return rating::convertEloToUscf(TournamentTable::computeEloPerformance(
+				rating::convertUscfToElo(average), score));
 
 		case rating::DWZ:
 			return TournamentTable::computeDWZPerformance(average, score);
 
-		// probably use 'int(average) + (int(score) - 50)*x'
-		// we have to choose 'x' appropriately (e.g. 850 for ELO system)
+		case rating::ECF:
+			return rating::convertEloToEcf(TournamentTable::computeEloPerformance(
+				rating::convertEcfToElo(average), score));
 
-		case rating::ECF:		return -1;	// don't know how to calculate
-		case rating::IPS:		return -1;	// don't know how to calculate
-		case rating::Rapid:	return -1;	// don't know how to calculate
-		case rating::Rating:	return -1;	// don't know how to calculate
+		// Schnellschach und "Rating" (CCRL) sind Elo-Skalen; bis 26.12.20-b9
+		// stand hier fuer sie wie fuer ECF und IPS -1 ("don't know how to
+		// calculate").
+
+		case rating::Rapid:
+		case rating::Rating:
+			return TournamentTable::computeEloPerformance(average, score);
+
+		// IPS (WNCA) hat eine eigene Skala ohne bekannte Umrechnung
+		case rating::IPS:		return -1;
 
 		case rating::Last:	M_ASSERT(!"unexpected");
 	}

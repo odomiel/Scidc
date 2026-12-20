@@ -531,6 +531,11 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.20-b10: TestBaumLeistung rechnet je Wertungsart einen Zugbaum
+ueber zwoelf Partien zu 75 % und prueft Haeufigkeit, Durchschnitt und
+Erfolgszahl. finish braucht -sort, sonst liest fetch den Baum der Anwendung.
+Gegenprobe am alten Stand: Rapid, Rating, USCF und ECF rot.
+
 Seit 26.12.20-b9: TestUriListe gibt ::fsbox::parseUriList eine Datei mit
 Leerzeichen und Umlauten im Pfad prozentkodiert (mit und ohne localhost) und
 unkodiert; alle drei muessen auf die vorhandene Datei fuehren. Dazu eine
