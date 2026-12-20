@@ -31,8 +31,6 @@
 #include <string.h>
 
 
-#if defined(__WIN32__) || (defined(__unix__) && !defined(__MacOSX__))
-
 extern "C" { int TclRenameCommand(Tcl_Interp* ti, char const* oldName, char const* newName); }
 
 static Tcl_Obj* m_renamedCmd = 0;
@@ -46,98 +44,11 @@ invokeTkSelection(Tcl_Interp *ti, int objc, Tcl_Obj* const objv[])
 	return Tcl_EvalObjv(ti, objc, objs, 0);
 }
 
-# if defined(__WIN32__)
 
-#  include <windows.h>
-
-#  ifndef XA_STRING
-#   define XA_STRING CF_TEXT
-#  endif
-
-static bool
-selectionGet(Tcl_Interp* ti, Tk_Window tkwin, Atom selection, Atom target, unsigned long, long)
-{
-	bool rc = false;
-
-	if (OpenClipboard(0))
-	{
-		if (target == Tk_InternAtom(tkwin, "CF_HDROP"))
-		{
-			if (IsClipboardFormatAvailable(CF_HDROP))
-			{
-				HGLOBAL handle = GetClipboardData(CF_HDROP);
-
-				if (handle)
-				{
-					// This stuff should work due to the Windows specification,
-					// but for any reasons it isn't working. Only Microsoft
-					// knows why.
-					//
-					// It seems that DragQueryFileW(hdrop, 0, ...) gives a space
-					// separated list of file names, which are bracketed in curly
-					// spaces iff the file name contains a space; e.g:
-					// "{fst file.pgn} snd-file.pgn".
-					//
-					// Probably it is possible to interpret hdrop as a file list:
-					// Tcl_UniChar const* files = (Tcl_UniChar const*)(GlobalLock(handle));
-
-					HDROP hdrop = (HDROP)(GlobalLock(handle));
-					int count = DragQueryFileW(hdrop, (unsigned)(-1), 0, 0);
-					mstl::string result;
-
-					result.reserve(count*50);
-
-					for (int i = 0; i < count; ++i)
-					{
-						Tcl_UniChar buffer[1024];
-
-						if (int len = DragQueryFileW(	hdrop,
-																i,
-																reinterpret_cast<TCHAR*>(buffer),
-																sizeof(buffer)/sizeof(buffer[0])))
-						{
-							Tcl_UniChar const* s = buffer;
-							Tcl_UniChar const* e = s + len;
-
-							for ( ; s < e; ++s)
-							{
-								char buf[6];
-								result.append(buf, Tcl_UniCharToUtf(*s, buf));
-							}
-
-							result.append('\n'); // should we use "\r\n"?
-						}
-					}
-
-					Tcl_SetObjResult(ti, Tcl_NewStringObj(result, result.size()));
-					GlobalUnlock(handle);
-					rc = true;
-				}
-			}
-		}
-
-		CloseClipboard();
-	}
-	else
-	{
-		Tcl_AppendResult(	ti,
-								Tk_GetAtomName(tkwin, selection),
-								" selection doesn't exist or form \"",
-								Tk_GetAtomName(tkwin, target), "\" not defined",
-								nullptr);
-	}
-
-	return rc;
-}
-
-# endif // __WIN32__
-
-# if defined(__unix__)
-
-#  include <X11/Xatom.h>
-#  include <ctype.h>
-#  include <stdlib.h>
-#  include <stdint.h>
+#include <X11/Xatom.h>
+#include <ctype.h>
+#include <stdlib.h>
+#include <stdint.h>
 
 static Atom xaSTRING				= 0;
 static Atom xaUTF8_STRING		= 0;
@@ -690,7 +601,6 @@ selSend(Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
 	return selectionSend(ti, source, target, selection, type, time, objv[7]);
 }
 
-# endif // __unix__
 
 static int
 selGet(Tcl_Interp* ti, int objc, Tcl_Obj* const objv[])
@@ -814,10 +724,8 @@ selCmd(ClientData, Tcl_Interp *ti, int objc, Tcl_Obj* const objv[])
 	{
 		if (strcmp(Tcl_GetString(objv[1]), "get") == 0)
 			return selGet(ti, objc, objv);
-#ifdef __unix__
 		else if (strcmp(Tcl_GetString(objv[1]), "send") == 0)
 			return selSend(ti, objc, objv);
-#endif
 	}
 
 	return invokeTkSelection(ti, objc, objv);
@@ -834,10 +742,5 @@ tk::selection_init(Tcl_Interp* ti)
 	Tcl_CreateObjCommand(ti, "selection", selCmd, 0, 0);
 }
 
-#else
-
-void tk::selection_init(Tcl_Interp* ti) {}
-
-#endif
 
 // vi:set ts=3 sw=3:

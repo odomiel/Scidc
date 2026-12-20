@@ -15,7 +15,6 @@ SRC_CXX = \
 	u_emoticons.cpp \
 	u_exception.cpp \
 	u_html.cpp \
-	u_http.cpp \
 	u_match.cpp \
 	u_misc.cpp \
 	u_path.cpp \

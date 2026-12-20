@@ -139,9 +139,10 @@ switch $::tcl_platform(platform) {
 }
 
 
-# This is not working under older Tk versions.
-#proc currentTheme {} { return [ttk::style theme use] }
-proc currentTheme {} { return $::ttk::currentTheme }
+# Unter Tk 9 liefert "ttk::style theme use" ohne Argument das aktuelle Theme
+# (fuer alle fuenf Themes gegen $::ttk::currentTheme nachgemessen, 26.12.20-b12);
+# der Umweg ueber die Variable stammte aus der Zeit aelterer Tk-Fassungen.
+proc currentTheme {} { return [ttk::style theme use] }
 
 
 proc getColor {which} {

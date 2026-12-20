@@ -42,23 +42,9 @@ reparent(TkWindow* childPtr, TkWindow* newParentPtr = nullptr)
 	M_ASSERT(Tk_WindowId(childPtr) != None);
 	M_ASSERT(!newParentPtr || Tk_WindowId(newParentPtr) != None);
 
-#if defined(__WIN32__) || defined(__WIN64__)
-
-	// Reparent to nullptr so UpdateWrapper won't delete our original parent window
-	HWND handle = newParentPtr ? TkWinGetHWND(Tk_WindowId(newParentPtr)) : None;
-	SetParent(TkWinGetHWND(Tk_WindowId(childPtr)), hwnd);
-
-#elif defined(__MacOSX__)
-
-# error "not yet implemented"
-
-#else // if defined(__unix__)
-
 	Window parent = newParentPtr ?
 		Tk_WindowId(newParentPtr) : XRootWindow(Tk_Display(childPtr), Tk_ScreenNumber(childPtr));
 	XReparentWindow(Tk_Display(childPtr), Tk_WindowId(childPtr), parent, 0, 0);
-
-#endif
 }
 
 
@@ -305,27 +291,10 @@ tk::capture(Tk_Window tkwin, Tk_Window tkparent)
 	{
 		XSetWindowAttributes atts;
 
-#ifdef __WIN32__
-
-		// SetParent must be done before TkWmDeadWindow or it's DestroyWindow on the
-		// parent Hwnd will also destroy the child
-		makeExists(reinterpret_cast<Tk_Window>(tkCompat::getParentWinPtr(winPtr)));
-		::reparent(winPtr, tkCompat::getParentWinPtr(winPtr));
-		// Dis-associate from wm
-		TkWmDeadWindow(winPtr);
-
-#elif defined(__MacOSX__)
-
-# error "not yet implemented"
-
-#else // if defined(__unix__)
-
 		TkWmDeadWindow(winPtr);
 		XUnmapWindow(Tk_Display(winPtr), Tk_WindowId(winPtr));
 		makeExists(reinterpret_cast<Tk_Window>(tkCompat::getParentWinPtr(winPtr)));
 		::reparent(winPtr, tkCompat::getParentWinPtr(winPtr));
-
-#endif
 
 		// clear those attributes that non-toplevel windows don't possess
 		tkCompat::clearWindowFlags(winPtr, TK_TOP_HIERARCHY | TK_TOP_LEVEL | TK_HAS_WRAPPER | TK_WIN_MANAGED);

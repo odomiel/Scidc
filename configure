@@ -1760,7 +1760,8 @@ proc checkClang {cc} {
             puts -nonewline "    Checking if your compiler supports SSE2: "
             flush stdout
             if {[Probe testsse2 [regsub -all __CC__ $TestSSE2 $environment($cc)]]} {
-                # sse2 is not working with clang
+                # sse2 is not working with clang (Angabe von Scidb, nicht
+                # nachgeprueft: gebaut wird mit gcc)
                 set compiler(sse2) -mno-sse2
                 puts "yes."
             } else {
@@ -2356,9 +2357,14 @@ proc usage {rc} {
 
 ##############################################################################
 
-# XXX for BETA version
+# Vorgaben der Beta-Fassung: ohne Optimierung, mit Symbolen und mit
+# Zusicherungen. An M_REQUIRE haengen Zusagen an Aufrufer (Audit H3); die
+# Pruefungen gegen Dateidaten stehen inzwischen ausserhalb davon.
+# feature(sse2) steuert nur das ausdrueckliche -msse2 -- unter x86_64 setzt
+# gcc __SSE2__ ohnehin, der SSE2-Pfad des JPEG-Decoders ist also aktiv
+# (nachgemessen 26.12.20-b12).
 set environment(OPTIMIZE) ""
-set feature(sse2) no ;# newer compiler versions are buggy
+set feature(sse2) no
 set feature(symbols) yes
 set feature(assertions) yes
 set configure(program-suffix) "-beta"

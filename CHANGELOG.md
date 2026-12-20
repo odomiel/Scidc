@@ -8,6 +8,15 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b12** – **Aufräumen (TODO-Liste Abschnitt 3).** Die Windows- und macOS-Zweige in `tk_base.cpp`, `tk_busy.cpp`,
+  `tk_window_manager.cpp` und `tk_selection.cpp` sind entfernt (darunter mehrere `# error "not yet implemented"` und
+  die Windows-Zwischenablage), die X11-Zweige unverändert übernommen. Entfernt sind außerdem `db::Tablebase` samt
+  Online-Abfrage bei shredderchess.com (Audit H4: nie aufgerufen), `util::Http` und `tcl::Http` – alle drei ohne
+  einen einzigen Aufrufer. `theme.tcl::currentTheme` nutzt jetzt `ttk::style theme use`; unter Tk 9 für alle fünf
+  Themes gleich `$::ttk::currentTheme`, nachgemessen. Nur Kommentare: der BETA-Block in `configure` (`feature(sse2)`
+  steuert nur das ausdrückliche `-msse2`, unter x86_64 setzt gcc `__SSE2__` ohnehin) und die Begründung von
+  `BROKEN_LINKER_HACK` in `tkscidc.cpp` – der Schalter ist auf jedem System nötig, weil die Reihenfolge der
+  `__attribute__((constructor))`-Funktionen über Übersetzungseinheiten hinweg nicht festgelegt ist.
 - **b11** – **Eröffnungsnamen mit Zeichen jenseits von Latin-1 brachen die Übersetzung ab; ECO- und NAG-Dateien
   UTF-8.** `::mc::translateEco` schickte jedes Ergebnis durch `encoding convertfrom $encoding` (`Encode`), als wären
   es noch Bytes, und `browser.tcl` tat es mit der fertigen Eröffnungszeile ein zweites Mal. Für Latin-1 wirkungslos –

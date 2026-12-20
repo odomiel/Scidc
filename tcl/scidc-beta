@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.20 b11 Beta"
+	set version "26.12.20 b12 Beta"
 }
 
 
@@ -2830,8 +2830,7 @@ switch $::tcl_platform(platform) {
 }
 
 
-#proc currentTheme {} { return [ttk::style theme use] }
-proc currentTheme {} { return $::ttk::currentTheme }
+proc currentTheme {} { return [ttk::style theme use] }
 
 
 proc getColor {which} {

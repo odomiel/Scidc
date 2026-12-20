@@ -74,10 +74,14 @@ init(Tcl_Interp* ti)
 
 #ifdef BROKEN_LINKER_HACK
 
-		// HACK!
-		// This hack is required for insane systems like Debian Wheezy,
-		// and Ubuntu Oneiric. The static object initialization is not
-		// properly working on these systems (among other problems).
+		// Ausdrueckliche Initialisierung in fester Reihenfolge. Ohne den
+		// Schalter laeuft sie ueber __attribute__((constructor)) je
+		// Uebersetzungseinheit, deren Reihenfolge untereinander und gegenueber
+		// statischen Objekten nicht festgelegt ist -- Board::initialize()
+		// scheitert dann beim Start an einer Zusicherung (unter UBSan
+		// nachgemessen, 26.11.15). Der Name stammt von Scidb, das es fuer
+		// einzelne Distributionen hielt; noetig ist es auf jedem System.
+		// Lage 2 (src/tests/t_main.cpp) ruft dieselbe Folge auf.
 		db::tag::initialize();
 		db::castling::initialize();
 		db::Board::initialize();

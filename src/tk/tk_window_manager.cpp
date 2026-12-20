@@ -38,12 +38,10 @@ static Tcl_Command tk_cmd = 0;
 //#define GET_EXTENTS_IMMEDIATELY
 
 
-#if !defined(__WIN32__) && !defined(__MacOSX__)
-
-# include <X11/Xlib.h>
-# include <X11/Xutil.h>
-# include <X11/Xatom.h>
-# include <dlfcn.h>
+#include <X11/Xlib.h>
+#include <X11/Xutil.h>
+#include <X11/Xatom.h>
+#include <dlfcn.h>
 
 
 // MWM decorations values
@@ -819,8 +817,6 @@ requestDesktopProperties(Tcl_Interp* ti, Tk_Window tkwin)
 	}
 }
 
-#endif
-
 
 static int
 tcl_error(Tcl_Interp* ti, char const* fmt, ...)
@@ -898,27 +894,21 @@ cmdWM(ClientData, Tcl_Interp *ti, int objc, Tcl_Obj* const objv[])
 	}
 	else if (strcasecmp(subcmd, "startup") == 0)
 	{
-#if !defined(__WIN32__) && !defined(__MacOSX__)
 		getDefaultExtents(m_extents);
 		requestDesktopProperties(ti, tkwin);
-#endif
 	}
 	else if (strcasecmp(subcmd, "desktop") == 0)
 	{
-#if !defined(__WIN32__) && !defined(__MacOSX__)
 		setCurrentDesktop(tkmain, getDesktop(tkwin));
-#endif
 	}
 	else if (strcasecmp(subcmd, "ondesktop") == 0)
 	{
 		bool result = true;
 
-#if !defined(__WIN32__) && !defined(__MacOSX__)
 		int desktop1 = getCurrentDesktop(Tk_Display(tkwin));
 		int desktop2 = getDesktop(tkwin);
 
 		result = desktop1 >= 0 && desktop2 >= 0 && desktop1 == desktop2;
-#endif
 
 		Tcl_SetObjResult(ti, Tcl_NewBooleanObj(result));
 		return TCL_OK;
@@ -927,16 +917,10 @@ cmdWM(ClientData, Tcl_Interp *ti, int objc, Tcl_Obj* const objv[])
 	{
 		Rect result;
 
-#if defined(__WIN32__)
-# error "not yet implemented"
-#elif defined(__MacOSX__)
-# error "not yet implemented"
-#else
 		Display* display = Tk_Display(tkwin);
 
 		if (!getWorkArea(display, getDesktop(tkwin), result))
 			getWorkArea(display, getCurrentDesktop(display), result);
-#endif
 
 		if (result.hasSize())
 			setResult(ti, result);
@@ -945,22 +929,13 @@ cmdWM(ClientData, Tcl_Interp *ti, int objc, Tcl_Obj* const objv[])
 	}
 	else if (strcasecmp(subcmd, "monitors") == 0)
 	{
-#if !defined(__WIN32__) && !defined(__MacOSX__)
 		Tcl_SetObjResult(ti, readMonitors(tkwin));
-#endif
 		return TCL_OK;
 	}
 	else if (strcasecmp(subcmd, "extents") == 0)
 	{
 		Rect result;
 
-#if defined(__WIN32__)
-# error "not yet implemented"
-#elif defined(__MacOSX__)
-# error "not yet implemented"
-#endif
-
-#if !defined(__WIN32__) && !defined(__MacOSX__)
 		// Am abgebildeten Fenster selbst messen; ein noch nicht abgebildetes
 		// (Dialog vor dem Platzieren) bekommt den zuletzt gemessenen Rahmen
 		// eines Fensters mit Titelleiste, sonst die Vorgabe.
@@ -975,16 +950,12 @@ cmdWM(ClientData, Tcl_Interp *ti, int objc, Tcl_Obj* const objv[])
 			setResult(ti, result);
 		}
 		else if (m_haveExtents || !m_extents.isEmpty())
-#else
-		if (!m_extents.isEmpty())
-#endif
 		{
 			setResult(ti, m_extents);
 		}
 
 		return TCL_OK;
 	}
-#if !defined(__WIN32__) && !defined(__MacOSX__)
 	else if (	strcasecmp(subcmd, "frameless") == 0
 				|| strcasecmp(subcmd, "dialog") == 0
 				|| strcasecmp(subcmd, "normal") == 0
@@ -1042,7 +1013,6 @@ cmdWM(ClientData, Tcl_Interp *ti, int objc, Tcl_Obj* const objv[])
 	{
 		XSynchronize(Tk_Display(tkmain), True);
 	}
-#endif
 	else
 	{
 		return tcl_error(ti, Usage);

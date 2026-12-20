@@ -77,7 +77,6 @@ SRC_CXX = \
 	db_signature.cpp \
 	db_site.cpp \
 	db_statistic.cpp \
-	db_tablebase.cpp \
 	db_tag_set.cpp \
 	db_time_table.cpp \
 	db_tournament_table.cpp \

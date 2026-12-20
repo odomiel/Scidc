@@ -24,7 +24,6 @@ SRC_CXX = \
 	tcl_fam.cpp \
 	tcl_file.cpp \
 	tcl_game.cpp \
-	tcl_http.cpp \
 	tcl_log.cpp \
 	tcl_misc.cpp \
 	tcl_pgn_reader.cpp \

@@ -81,135 +81,6 @@ GetParent(
     return None;
 }
 
-#ifdef __WIN32__
-
-static void
-ScCreateBusy(Tk_FakeWin *winPtr, Tk_Window tkRef, Window *parentPtr, Tk_Window tkParent, Busy* busy)
-{
-    Busy *busyPtr = (Busy *) busy;
-
-    if (tkCompat::isWindowReparented((TkWindow*)winPtr)) {
-	/*
-	 * This works around a bug in the implementation of menubars for
-	 * non-Macintosh window systems (Win32 and X11). Tk doesn't reset the
-	 * pointers to the parent window when the menu is reparented
-	 * (winPtr->parentPtr points to the wrong window). We get around this
-	 * by determining the parent via the native API calls.
-	 */
-
-	HWND hWnd = GetParent(Tk_GetHWND(Tk_WindowId(tkRef)));
-	RECT rect;
-
-	if (GetWindowRect(hWnd, &rect)) {
-	    busyPtr->width = rect.right - rect.left;
-	    busyPtr->height = rect.bottom - rect.top;
-	}
-
-        /* XXX parentPtr will not be set. */
-    } else {
-	*parentPtr = Tk_WindowId(tkParent);
-	*parentPtr = (Window) Tk_GetHWND(*parentPtr);
-    }
-}
-
-static void
-ScShowBusyWindow(Busy* busy)
-{
-    Busy *busyPtr = (Busy *) busy;
-    HWND hWnd;
-    POINT point;
-    Display *display;
-    Window window;
-
-    if (busyPtr->tkBusy != nullptr) {
-	Tk_MapWindow(busyPtr->tkBusy);
-	window = Tk_WindowId(busyPtr->tkBusy);
-	display = Tk_Display(busyPtr->tkBusy);
-	hWnd = Tk_GetHWND(window);
-	display->request++;
-	SetWindowPos(hWnd, HWND_TOP, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
-    }
-
-    /*
-     * Under Win32, cursors aren't associated with windows. Tk fakes this by
-     * watching Motion events on its windows. So Tk will automatically change
-     * the cursor when the pointer enters the Busy window. But Windows does
-     * not immediately change the cursor; it waits for the cursor position to
-     * change or a system call. We need to change the cursor before the
-     * application starts processing, so set the cursor position redundantly
-     * back to the current position.
-     */
-
-    GetCursorPos(&point);
-    SetCursorPos(point.x, point.y);
-}
-
-static void
-ScHideBusyWindow(Busy* busy)
-{
-    Busy *busyPtr = (Busy *) busy;
-    POINT point;
-
-    if (busyPtr->tkBusy != nullptr) {
-	Tk_UnmapWindow(busyPtr->tkBusy);
-    }
-
-    /*
-     * Under Win32, cursors aren't associated with windows. Tk fakes this by
-     * watching Motion events on its windows. So Tk will automatically change
-     * the cursor when the pointer enters the Busy window. But Windows does
-     * not immediately change the cursor: it waits for the cursor position to
-     * change or a system call. We need to change the cursor before the
-     * application starts processing, so set the cursor position redundantly
-     * back to the current position.
-     */
-
-    GetCursorPos(&point);
-    SetCursorPos(point.x, point.y);
-}
-
-static void
-ScMakeTransparentWindowExist(Tk_Window tkwin, Window parent)
-{
-    TkWindow *winPtr = (TkWindow*)(tkwin);
-    HWND hParent = (HWND)(parent), hWnd;
-    int style = WS_CHILD | WS_CLIPCHILDREN | WS_CLIPSIBLINGS;
-    DWORD exStyle = WS_EX_TRANSPARENT | WS_EX_TOPMOST;
-
-#define TK_WIN_CHILD_CLASS_NAME "TkChild"
-    hWnd = CreateWindowEx(exStyle, TK_WIN_CHILD_CLASS_NAME, nullptr, style,
-	    Tk_X(tkwin), Tk_Y(tkwin), Tk_Width(tkwin), Tk_Height(tkwin),
-	    hParent, nullptr, Tk_GetHINSTANCE(), nullptr);
-    tkCompat::setWindowIdFromFakeWin(winPtr, Tk_AttachHWND(tkwin, hWnd));
-}
-
-#elif defined(__MacOSX__)
-
-static void
-ScCreateBusy(Tk_FakeWin *winPtr, Tk_Window tkRef, Window *parentPtr, Tk_Window tkParent, Busy* busy)
-{
-# error "not yet implemented"
-}
-
-static void
-ScShowBusyWindow(Busy* busy)
-{
-# error "not yet implemented"
-}
-
-static void
-ScHideBusyWindow(Busy* busy)
-{
-# error "not yet implemented"
-}
-
-static void
-ScMakeTransparentWindowExist(Tk_Window tkwin, Window parent)
-{
-# error "not yet implemented"
-}
-
-#else // defined (__unix__)
 
 static void
 ScCreateBusy(Tk_FakeWin *winPtr, Tk_Window tkRef, Window *parentPtr, Tk_Window tkParent, Busy* busy)
@@ -286,7 +157,6 @@ ScMakeTransparentWindowExist(Tk_Window tkwin, Window parent)
     tkCompat::setWindowIdFromFakeWin(winPtr, winId);
 }
 
-#endif
 
 typedef struct WindowRep {
     Tk_Window tkwin;            /* Cached window; nullptr if not found. */
@@ -453,18 +323,12 @@ NewWindowObj(Tk_Window tkwin)
  * OSX/Aqua, that's nothing at all.
  */
 
-#ifdef __WIN32__
-# define DEF_BUSY_CURSOR "wait"
-#else
 # define DEF_BUSY_CURSOR "watch"
-#endif
 
 static Tk_OptionSpec busyOptionSpecs[] = {
-#ifndef MAC_OSX_TK
     {TK_OPTION_CURSOR, "-cursor", "cursor", "Cursor",
 	DEF_BUSY_CURSOR, -1, Tk_Offset(Busy, cursor),
 	TK_OPTION_NULL_OK, 0, 0},
-#endif
     {TK_OPTION_END, nullptr, nullptr, nullptr, nullptr, 0, 0, 0, 0}
 };
 
