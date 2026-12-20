@@ -9623,6 +9623,14 @@ TextGetText(
 
     lastPtr = TkTextIndexGetContentSegment(indexPtr2, &offset2);
 
+    /* revised_text cfc0c9461 [934cab5005]: liegt das Ende in verborgenem Text,
+     * hinter ihn springen - sonst Absturz bei "get -displaychars" (26.12.20-b22). */
+    if (visibleOnly && TkTextSegmentIsElided(textPtr, lastPtr)) {
+	index = *indexPtr2;
+	TkTextSkipElidedRegion(&index);
+	lastPtr = TkTextIndexGetContentSegment(&index, &offset2);
+    }
+
     if (segPtr == lastPtr) {
 	if (segPtr->typePtr == &tkTextCharType) {
 	    Tcl_AppendToObj(resultPtr, segPtr->body.chars + offset1,

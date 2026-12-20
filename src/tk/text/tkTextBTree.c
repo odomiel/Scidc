@@ -8824,8 +8824,17 @@ UpdateElideInfo(
 			/*
 			 * The related branch is starting outside of this range,
 			 * so we have to search for it.
+			 * revised_text d94abc767 [bdd1f64523]: the search derives the elide
+			 * state from the tags, so temporarily restore the original state
+			 * of the changed tag (26.12.20-b22).
 			 */
+			if (tagPtr && reason == ELISION_HAS_BEEN_CHANGED && tagPtr->elide >= 0) {
+			    tagPtr->elide = !tagPtr->elide;
+			}
 			lastBranchPtr = TkBTreeFindStartOfElidedRange(sharedTextPtr, NULL, *firstSegPtr);
+			if (tagPtr && reason == ELISION_HAS_BEEN_CHANGED && tagPtr->elide >= 0) {
+			    tagPtr->elide = !tagPtr->elide;
+			}
 			assert(lastBranchPtr->typePtr == &tkTextBranchType);
 		    }
 
@@ -9058,7 +9067,9 @@ ResizeLengths(
 
     if (data->lengths == data->lengthsBuf) {
 	data->lengths = malloc(bufSize);
-	memcpy(data->lengths, data->lengthsBuf, bufSize);
+	/* revised_text ecb9bad04 [84b066a8ff]: bufSize kann groesser sein als der
+	 * Puffer auf dem Stack - nur dessen Inhalt kopieren (26.12.20-b22). */
+	memcpy(data->lengths, data->lengthsBuf, MIN(sizeof(data->lengthsBuf), bufSize));
     } else {
 	data->lengths = realloc(data->lengths, bufSize);
     }
@@ -14434,7 +14445,11 @@ TkBTreeNextDisplayLine(
 
     while (parentPtr) {
 	if (!nodePtr || (!HasLeftNode(nodePtr) && offset >= parentPtr->pixelInfo[ref].numDispLines)) {
-	    offset -= parentPtr->pixelInfo[ref].numDispLines;
+	    /* revised_text 3558b31ca [934cab5005]: ohne Knoten nichts abziehen,
+	     * sonst falsche Anzeigezeile (26.12.20-b22). */
+	    if (nodePtr) {
+		offset -= parentPtr->pixelInfo[ref].numDispLines;
+	    }
 	    nodePtr = parentPtr->nextPtr;
 	    parentPtr = parentPtr->parentPtr;
 	} else {

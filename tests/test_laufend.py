@@ -429,6 +429,52 @@ class TestLaufend(unittest.TestCase):
         finally:
             INSTANZ.frage("::mc::setLang en")
 
+    def test_text_korrekturen_aus_revised_text(self):
+        """Seit 26.12.20-b22: fuenf Korrekturen aus dem Original des Text-Forks
+        (tcltk/tk, Zweig revised_text), nach dessen Upstream-Tests. Gegenprobe
+        am alten Stand: "get -displaychars" und das Umschalten von -elide
+        bringen die Instanz zum Absturz, "+ 1 displaylines" liefert 1002.0
+        statt 952.0. Nicht nachstellbar ist der Lesefehler in ResizeLengths
+        (liest Stapelspeicher hinter dem Puffer, faellt ohne Instrumentierung
+        nicht auf) und TkTextUpdateLineMetrics; der Fall mit Tags und -undo 1
+        steht trotzdem hier, er ist der fuer Scidc erreichbare."""
+        T = ".__probeX.t"
+        try:
+            # revised_text 3558b31ca, Test textIndex-19.15
+            INSTANZ.frage("toplevel .__probeX; pack [text .__probeX.t]; "
+                          "for {set n 1} {$n <= 1000} {incr n} { .__probeX.t insert end \"Line $n\n\" }; "
+                          ".__probeX.t tag configure Elided -elide 1; "
+                          ".__probeX.t tag add Elided 6.0 951.0; update idletasks; .__probeX.t sync")
+            self.assertEqual(INSTANZ.frage(
+                f"list [{T} index {{951.0 + 1 displaylines}}] [{T} index {{951.0 + 7 displaylines}}]"),
+                "952.0 958.0")
+            # revised_text cfc0c9461, Test textIndex-19.16
+            INSTANZ.frage(f"{T} delete 1.0 end; "
+                          f"for {{set n 1}} {{$n <= 10}} {{incr n}} {{ {T} insert end \"Line $n\n\" }}; "
+                          f"{T} tag remove Elided 1.0 end; {T} tag add Elided 6.0 9.0; "
+                          f"update idletasks; {T} sync")
+            gut, text = INSTANZ.roh(f"string length [{T} get -displaychars {{6.6 linestart - 1i}} 6.6]")
+            self.assertTrue(gut, text)
+            self.assertEqual(text, "1")
+            # revised_text d94abc767, Test btree-14r.3
+            gut, text = INSTANZ.roh(
+                f"{T} delete 1.0 end; {T} insert end text_ellipse tag_ellipse; "
+                f"{T} insert end text_hidden tag_hidden; "
+                f"{T} tag configure tag_hidden -elide 1; {T} tag configure tag_ellipse -elide 1; "
+                f"{T} tag configure tag_hidden -elide 0; {T} get 1.0 end-1c")
+            self.assertTrue(gut, text)
+            self.assertEqual(text, "text_ellipsetext_hidden")
+            # revised_text ecb9bad04, Test text-39r.15 (Tags mit -undo 1)
+            gut, text = INSTANZ.roh(
+                f"destroy {T}; pack [text {T} -undo 1]; update idletasks; "
+                f"{T} insert end {{'Line1'}}; {T} tag add operator 1.0 1.1; "
+                f"{T} tag add operator 1.3 1.4; {T} tag add operator 1.6 1.7; "
+                f"{T} tag remove operator 1.0 1.4; {T} tag ranges operator")
+            self.assertTrue(gut, text)
+            self.assertEqual(text, "1.6 1.7")
+        finally:
+            INSTANZ.frage("destroy .__probeX")
+
     def test_text_checksum(self):
         """Seit 26.12.20-b18. "$text checksum" stuerzte bei jedem Text ab:
         die Schleife lief ueber die letzte Zeile hinaus und dereferenzierte

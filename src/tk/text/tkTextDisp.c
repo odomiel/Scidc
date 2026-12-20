@@ -7221,6 +7221,12 @@ TkTextUpdateLineMetrics(
     assert((int) endLine <= TkBTreeNumLines(textPtr->sharedTextPtr->tree, textPtr));
     assert(textPtr->sharedTextPtr->allowUpdateLineMetrics);
 
+    /* revised_text 3223b613a [d5a3b86f3a]: veraltete Anzeigezeilen erst
+     * neu berechnen, sonst Absturz (26.12.20-b22). */
+    if (dInfoPtr->flags & DINFO_OUT_OF_DATE) {
+	UpdateDisplayInfo(textPtr);
+    }
+
     dInfoPtr->insideLineMetricUpdate = true;
 
     if ((range = TkRangeListFindNearest(dInfoPtr->lineMetricUpdateRanges, lineNum))) {

@@ -8,6 +8,14 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b22** – **Fünf Korrekturen aus dem Original des Text-Forks** (`tcltk/tk`, Zweig `revised_text`, seit der Basis
+  `0cdc1b6f2` vom 01.10.2018): `ResizeLengths` las über den Puffer auf dem Stack hinaus (ecb9bad04, Tags mit
+  `-undo 1`); `TextGetText` stürzte ab, wenn das Ende in verborgenem Text lag (cfc0c9461); `TkBTreeNextDisplayLine`
+  rechnete falsch (3558b31ca – „951.0 + 1 displaylines“ lieferte 1002.0 statt 952.0); `UpdateElideInfo` brach beim
+  Umschalten von `-elide` mit einer Zusicherung ab (d94abc767); `TkTextUpdateLineMetrics` rechnet veraltete
+  Anzeigezeilen vorher neu (3223b613a). Scidc benutzt `-elide` nicht; erreichbar ist für Scidc vor allem der erste
+  Fall (Undo im Kommentareditor). Neu: `test_text_korrekturen_aus_revised_text` nach den Upstream-Tests
+  (Gegenprobe: zwei Abstürze, eine falsche Zeile; `ResizeLengths` und `TkTextUpdateLineMetrics` nicht nachstellbar).
 - **b21** – **`tools/check-forks.py` sucht an der richtigen Stelle**: die Bewertung prüfte, *ob* eine Zeile im Fork
   vorkommt, nicht *wo*. Eine allgemeine Zeile wie `if (nodePtr) {` steht irgendwo immer – so galt die fehlende
   Absturzkorrektur `revised_text` 3558b31ca als „schon drin“. Jetzt wird jeder Hunk über seine Kontextzeilen im Fork
