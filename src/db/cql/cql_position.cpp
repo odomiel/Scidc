@@ -1720,15 +1720,6 @@ Position::parseFlipVertical(Match& match, char const* s, Error& error)
 
 
 char const*
-Position::parseFollowing(Match& match, char const* s, Error& error)
-{
-	// nicht umgesetzt: abweisen statt still uebergehen (bis 26.12.12)
-	error = Keyword_Not_Implemented;
-	return s;
-}
-
-
-char const*
 Position::parseGameIsOver(Match& match, char const* s, Error& error)
 {
 	m_boardMatchList.push_back(new GameIsOver);
@@ -4172,7 +4163,6 @@ Position::parseKeyword(Match& match, char const* s, Error& error)
 		Pair("fliphorizontal",				&Position::parseFlipHorizontal),
 		Pair("flipoffdiagonal",				&Position::parseFlipOffDiagonal),
 		Pair("flipvertical",					&Position::parseFlipVertical),
-		Pair("following",						&Position::parseFollowing),
 		Pair("forced",							&Position::parseForced),
 		Pair("gameisover",					&Position::parseGameIsOver),
 		Pair("gappedsequence",				&Position::parseGappedSequence),

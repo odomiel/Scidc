@@ -149,7 +149,6 @@ private:
 	char const* parseFlipHorizontal(Match& match, char const* s, Error& error);
 	char const* parseFlipOffDiagonal(Match& match, char const* s, Error& error);
 	char const* parseFlipVertical(Match& match, char const* s, Error& error);
-	char const* parseFollowing(Match& match, char const* s, Error& error);
 	char const* parseGameIsOver(Match& match, char const* s, Error& error);
 	char const* parseGappedSequence(Match& match, char const* s, Error& error);
 	char const* parseHalfmoveClockLimit(Match& match, char const* s, Error& error);

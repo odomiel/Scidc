@@ -474,9 +474,8 @@ class TestCqlSchluesselwoerter(unittest.TestCase):
     #: alle ":no..."-Formen, :piecedrop, :fiftymoverule und :preceding.
     OHNE_ABSCHNITT = {
         "match:position",       # die Stellungsliste selbst: eigene Seite
-        "match:language",       # Keyword_Not_Implemented
-        "position:endmost",     # Keyword_Not_Implemented
-        "position:following",   # Keyword_Not_Implemented
+        # match:language und position:endmost seit 26.12.20-b2 beschrieben;
+        # position:following seit 26.12.20-b5 entfernt (Bedeutung unbekannt)
         # position:reset stand bis 26.12.19-b1 hier (Abschnitt in EXCLUDE)
     }
 

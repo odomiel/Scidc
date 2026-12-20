@@ -531,6 +531,9 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.20-b5: :following ist entfernt und meldet Invalid_Keyword; das
+Beispiel fuer "nicht umgesetzt" im Suchdialog ist seither :preceding.
+
 Seit 26.12.20-b4: TestCqlFolgeSchnellerPfad stellt jede Folge zweimal, ohne
 und mit Zusatz-Tag (:tag Source erzwingt den vollen Pfad); beide muessen gleich
 antworten. Dazu :matchcount in Gliedern und in TestCqlReserveUndAngefuegt

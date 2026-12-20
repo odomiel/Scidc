@@ -8,6 +8,11 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b5** – **CQL: `:following` entfernt.** Das Schlüsselwort stand seit dem Ursprungsstand in der Parser-Tabelle,
+  ohne dass Hilfe oder Quelltext festhielten, was es tun soll; seit 26.12.12 wurde es mit `Keyword_Not_Implemented`
+  abgewiesen. Jetzt ist es unbekannt (`Invalid_Keyword`). Als Beispiel für „nicht umgesetzt“ dient in Lage 3 nun
+  `:preceding`; aus `OHNE_ABSCHNITT` (`test_hilfe.py`) fallen dazu `match:language` und `position:endmost`, die seit
+  b2 einen Abschnitt haben. Keine Hilfeseite betroffen – `:following` war nie beschrieben.
 - **b4** – **CQL: Folgen über den schnellen Lesepfad; Rest von Abschnitt 3 nachgemessen.** Folgen schlossen den
   schnellen Leser der Hauptlinie aus (`fitsMainlineReader`) und luden jede Partie als `Game`: 4000 Partien
   2,70 s gegen 0,52 s ohne Folge. Gemessen lag die Zeit im Laden, nicht im Kopieren der Bretter (ein wiederverwendeter

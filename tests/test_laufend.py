@@ -5055,10 +5055,9 @@ class TestCql(unittest.TestCase):
         ("(match (position X))", "Invalid_Designator"),
         ('(match :player "")', "Pattern_Expected"),
         ("(match :startposition 5000)", "Invalid_IDN"),
-        # nicht ausgefuehrt: geordnete Absage statt stiller Uebergehung
-        # (bis b4 die Transformationen, seither :following) bzw. Zusicherung,
-        # die das Programm beendete (:forany)
-        ("(match (position :following Ka1))", "Keyword_Not_Implemented"),
+        # :following war bis 26.12.20-b4 abgewiesen (Keyword_Not_Implemented)
+        # und ist seither entfernt -- seine Bedeutung stand nirgends
+        ("(match (position :following Ka1))", "Invalid_Keyword"),
         # :accumulate ist seit b14 umgesetzt, :reset seit 26.12.15-b6
         # (TestCqlAbschluss); ":preceding" ausserhalb einer :cut-Teilliste
         ("(match (position :preceding Ka1))", "Keyword_Not_Implemented"),
@@ -7607,7 +7606,9 @@ class TestCqlDialog(unittest.TestCase):
         self.assertEqual(self.zeilen(), "2")
         self.assertEqual(INSTANZ.frage("%s.top.text tag ranges error" % dlg), "1.7 1.13")  # ":bogus"
 
-        self.assertEqual(self.suche("(match (position :following Ka1))"),
+        # Beispiel fuer "nicht umgesetzt" seit 26.12.20-b5 :preceding (vorher
+        # :following, entfernt)
+        self.assertEqual(self.suche("(match (position :preceding Ka1))"),
                          "Error at position 29: this keyword is not implemented yet")
         self.assertEqual(self.suche("   "),
                          "Please enter a query, for example: (match :player Carlsen)")
@@ -8027,7 +8028,7 @@ class TestCqlNachgetragen(unittest.TestCase):
         ("(match (position :preceding :check))", "Keyword_Not_Implemented"),
         # :language und :endmost seit 26.12.20-b2 umgesetzt
         ("(match :language)", "Invalid_Language_Code"),
-        ("(match (position :following))", "Keyword_Not_Implemented"),
+        ("(match (position :following))", "Invalid_Keyword"),
         # :variations/:variationsonly: bis b13 still uebergangen, bis b17
         # abgewiesen, seit b18 umgesetzt (TestCqlVarianten); abgewiesen wird
         # nur noch die Verbindung mit einer Folge
