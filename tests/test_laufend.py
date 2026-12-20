@@ -435,16 +435,15 @@ class TestLaufend(unittest.TestCase):
         unter 64 (den Punkt) aus -- "ge-s-etzt", "Sch-lues-sel". Gegenprobe
         am alten Stand: keine Trennung, mit Mustern falsche."""
         # Woerter, die NICHT im Woerterbuch stehen -- sonst verdeckt es den
-        # Fehler (zwei Entwuerfe blieben am alten Stand gruen: der Fehler trifft
-        # nur Wege, auf denen ein Wortende-Muster spaeter in einen Knoten kam;
-        # 109 von 3000 Hilfewoertern). Erwartung = Python-Nachbildung des
-        # Liang-Algorithmus mit pattern/de.dat; am alten Stand "Ausprae-gung",
-        # "Ein-frier-en", "Appli-ka-ti-on".
-        de = INSTANZ.frage("::html::hyphenate de {<p>Auspr\u00e4gung Einfrieren Applikation "
-                           "Akkumulieren Fenster</p>}")
+        # Fehler (zwei Entwuerfe blieben am alten Stand gruen: er trifft nur
+        # Wege, auf denen ein Wortende-Muster spaeter in einen Knoten kam).
+        # Erwartung = Python-Nachbildung des Liang-Algorithmus mit
+        # pattern/de.dat (hyph-utf8, seit 26.12.20-b15); am alten Stand
+        # "Be-deut-ung", "Deut-sch", "Ch-an-cen", "Be-i-de".
+        de = INSTANZ.frage("::html::hyphenate de {<p>Bedeutung Deutsch Chancen Beide "
+                           "Erinnerung</p>}")
         self.assertEqual(de.replace("&shy;", "-"),
-                         "<p>Aus-pr\u00e4-gung Ein-frie-ren Ap-pli-ka-ti-on "
-                         "Ak-ku-mu-lie-ren Fens-ter</p>")
+                         "<p>Be-deu-tung Deutsch Chan-cen Bei-de Er-in-ne-rung</p>")
         en = INSTANZ.frage("::html::hyphenate en {<p>tournament</p>}")
         self.assertEqual(en.replace("&shy;", "-"), "<p>tour-na-ment</p>")
 

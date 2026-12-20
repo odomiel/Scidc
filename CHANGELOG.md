@@ -8,6 +8,14 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b15** – **Deutsche Trennmuster aus hyph-utf8 (2024).** Die Muster von 2012 trennten selbst bei richtigem Programm
+  „kur-z-en“, „Da-tein-amen“, „Co-de“ und ließen „einen“ ungetrennt; sie stimmten nur bei 39 von 3805 Einträgen des
+  Wörterbuchs mit ihm überein. Jetzt `hyph-de-1996.tex` (Deutschsprachige Trennmustermannschaft, 2024-02-28, MIT,
+  Kopf samt Lizenz in `pattern/de.dat` erhalten): 3098 von 3805. Das Wörterbuch ist ausgedünnt: entfernt sind die
+  Einträge, die die Muster ohnehin gleich trennen (3098), und die nach der alten st-Regel (423, „rü-stet“); es bleiben
+  284 echte Ausnahmen („Al-ler-gie“, „As-pekt“). Programm und Python-Nachbildung des Liang-Algorithmus stimmen bei 3000
+  Hilfewörtern überein. Lizenz in `info.tcl` ergänzt. `test_silbentrennung_der_hilfe` auf Wörter umgestellt, die
+  am alten `table_index` mit den neuen Mustern scheitern (Gegenprobe rot).
 - **b14** – **Silbentrennung der Hilfe eingeschaltet und repariert.** `$share/hyphen` fehlte im AppImage
   (`build-appimage.sh` kopierte die Muster nicht), die Hilfe stand im Blocksatz ohne Trennung. Dazu ein Fehler in
   `HyphenationTree::table_index`: bei Kleinbuchstaben fehlte der Versatz der Kinder unter 64 (der Punkt als
