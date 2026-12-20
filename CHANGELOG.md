@@ -8,6 +8,10 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b18** – **`$text checksum` stürzte bei jedem Text ab** (Text-Fork, `TextChecksumCmd`): die Endmarke wurde auf NULL
+  gesetzt, sobald sie in einer anderen Zeile lag als die Startmarke – also immer –, und die Schleife lief über die
+  letzte Zeile hinaus in einen Nullzeiger. Jetzt endet sie an der Endmarke und in jedem Fall am Ende der letzten
+  Zeile. Scidc ruft den Befehl nicht auf; gefunden bei b17. Neu: `test_text_checksum` (Gegenprobe: Instanz stirbt).
 - **b17** – **Korrekturen aus TreeCtrl- und Tkhtml3-Upstream nachgezogen**, nach Prüfung von 19 Upstream-Fixes gegen die
   Forks. (1) `Tcl_GetIndexFromObjStruct` mit einer Tabelle auf dem Stack: Tcl merkt sich ihre Adresse im `Tcl_Obj`
   und lieferte für eine andere Tabelle an derselben Adresse den alten Index (Upstream TreeCtrl 2012, „Brian

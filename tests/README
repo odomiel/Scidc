@@ -538,6 +538,9 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.20-b18: test_text_checksum (Lage 3) -- "$text checksum" im
+Text-Fork stuerzte bei jedem Text ab.
+
 Seit 26.12.20-b17: test_tkhtml_stapeltabelle_und_suchcache (Lage 3) prueft
 TCL_INDEX_TEMP_TABLE an Tkhtmls Unterbefehl-Tabellen und den Suchcache nach
 einem ungueltigen Selektor. Kein "update" im send-Skript -- es haengt; Layout

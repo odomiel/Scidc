@@ -7997,9 +7997,13 @@ TextChecksumCmd(
     segPtr = sharedTextPtr->startMarker;
     endPtr = sharedTextPtr->endMarker;
     linePtr = segPtr->sectionPtr->linePtr;
-    if (endPtr->sectionPtr->linePtr != linePtr) {
-	endPtr = NULL;
-    }
+    /*
+     * Bis 26.12.20-b18 wurde endPtr auf NULL gesetzt, sobald die Endmarke in
+     * einer anderen Zeile lag als die Startmarke -- also bei jedem Text. Die
+     * Schleife lief dann ueber die letzte Zeile hinaus und dereferenzierte
+     * linePtr == NULL. Jetzt endet sie an der Endmarke, und am Ende der
+     * letzten Zeile in jedem Fall.
+     */
     crc = 0;
 
     if ((what & SEG_GROUP_TAG)) {
@@ -8071,7 +8075,9 @@ TextChecksumCmd(
 	    break;
 	}
 	if (!(segPtr = segPtr->nextPtr)) {
-	    linePtr = linePtr->nextPtr;
+	    if (!(linePtr = linePtr->nextPtr)) {
+		break;
+	    }
 	    segPtr = linePtr->segPtr;
 	}
     }

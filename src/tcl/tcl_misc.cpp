@@ -71,7 +71,7 @@
 #include <fcntl.h>
 
 #ifdef CODEBLOCKS
-# define SCIDB_VERSION	"26.12.20 b17 Beta"
+# define SCIDB_VERSION	"26.12.20 b18 Beta"
 # define SCIDB_REVISION	"1532"
 #endif
 

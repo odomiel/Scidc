@@ -429,6 +429,22 @@ class TestLaufend(unittest.TestCase):
         finally:
             INSTANZ.frage("::mc::setLang en")
 
+    def test_text_checksum(self):
+        """Seit 26.12.20-b18. "$text checksum" stuerzte bei jedem Text ab:
+        die Schleife lief ueber die letzte Zeile hinaus und dereferenzierte
+        einen Nullzeiger. Gegenprobe am alten Stand: die Instanz stirbt."""
+        try:
+            gut, text = INSTANZ.roh(
+                "text .__probeT1; text .__probeT2; "
+                ".__probeT1 insert end {Hallo Welt}; .__probeT2 insert end {Hallo Welt}; "
+                "set a [.__probeT1 checksum]; set b [.__probeT2 checksum]; "
+                ".__probeT2 insert end {!}; set c [.__probeT2 checksum]; "
+                "list [expr {$a == $b}] [expr {$a != $c}]")
+            self.assertTrue(gut, text)
+            self.assertEqual(text, "1 1")
+        finally:
+            INSTANZ.frage("destroy .__probeT1 .__probeT2")
+
     def test_tkhtml_stapeltabelle_und_suchcache(self):
         """Seit 26.12.20-b17. (1) Tcl merkt sich bei Tcl_GetIndexFromObjStruct
         die Adresse der Tabelle im Tcl_Obj. Tkhtml legt seine Unterbefehl-
