@@ -67,7 +67,6 @@ SRC_CXX = \
 	db_pgn_writer.cpp \
 	db_player.cpp \
 	db_player_stats.cpp \
-	db_probe.cpp \
 	db_producer.cpp \
 	db_provider.cpp \
 	db_query.cpp \

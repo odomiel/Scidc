@@ -8,6 +8,12 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b13** – **Nalimov-Endspieltabellen entfernt (toter Code).** `db::Probe` wurde nirgends angelegt; beim Start lief nur
+  `Probe::initialize()`, `setup`, `findScore` und `findBest` hatten keinen Aufrufer. Entfernt sind `src/db/egtb/`
+  (`tbindex.cpp`, `tbdecode.c/.h` von Eugene Nalimov und Andrew Kadatch) und `db_probe.cpp/.h/.ipp`, zusammen rund
+  8300 Zeilen; das Programm wird gut 490 KB kleiner. Endspieltabellen der Engines (Syzygy über deren eigene
+  Optionen) sind davon nicht berührt, ebenso die Anzeige der Tablebase-Treffer in der Analyse. Gefunden beim
+  Durchsehen der Fremdquellen (TODO-Liste Abschnitt 4).
 - **b12** – **Aufräumen (TODO-Liste Abschnitt 3).** Die Windows- und macOS-Zweige in `tk_base.cpp`, `tk_busy.cpp`,
   `tk_window_manager.cpp` und `tk_selection.cpp` sind entfernt (darunter mehrere `# error "not yet implemented"` und
   die Windows-Zwischenablage), die X11-Zweige unverändert übernommen. Entfernt sind außerdem `db::Tablebase` samt
