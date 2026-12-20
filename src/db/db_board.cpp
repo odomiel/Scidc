@@ -5388,9 +5388,40 @@ Board::parsePieceDrop(	char const* s,
 char const*
 Board::parseLAN(char const* s, Move& move, move::Constraint constraint) const
 {
-	// IMPORTANT NOTE: should be used only for normal chess.
+	// Zuege im UCI-Format: "e2e4", "e7e8q", "0000" und seit 26.12.20-b7 auch
+	// Einsetzzuege "P@e4" (Crazyhouse/Bughouse, Fairy-Stockfish). Bis dahin
+	// stand hier "should be used only for normal chess", und die UCI-Anbindung
+	// sicherte das nur mit Zusicherungen ab -- erreichbar, sobald eine Engine
+	// Crazyhouse meldet.
 
 	M_REQUIRE(s);
+
+	if (s[0] && s[1] == '@')
+	{
+		piece::Type type;
+
+		switch (s[0])
+		{
+			case 'Q': case 'q': type = piece::Queen;  break;
+			case 'R': case 'r': type = piece::Rook;   break;
+			case 'B': case 'b': type = piece::Bishop; break;
+			case 'N': case 'n': type = piece::Knight; break;
+			case 'P': case 'p': type = piece::Pawn;   break;
+			default: return 0;
+		}
+
+		s += 2;
+
+		if (!isFyle(s[0]) || !isRank(s[1]))
+			return 0;
+
+		Square to = sq::make(::toFyle(s[0]), ::toRank(s[1]));
+
+		if (!(move = preparePieceDrop(to, type, constraint)))
+			return 0;
+
+		return s + 2;
+	}
 
 	if (*s == '0')
 	{

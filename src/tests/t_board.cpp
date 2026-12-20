@@ -222,6 +222,38 @@ TEST(Board, captured_promoted_piece_leaves_no_mark)
 }
 
 
+TEST(Board, uci_piece_drop_is_read_and_written)
+{
+	// Fairy-Stockfish meldet Crazyhouse, Scidc nimmt es an. Bis 26.12.20-b6
+	// konnte parseLAN keinen Einsetzzug lesen (die UCI-Anbindung sicherte
+	// das nur mit Zusicherungen ab), und printCAN schrieb "e4p" an die Engine.
+	Board board;
+	CHECK(board.setup("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR/Nn w KQkq - 0 1",
+							variant::Crazyhouse) != 0);
+
+	Move drop = board.parseLAN("N@e4");
+	CHECK(drop.isLegal());
+	CHECK(drop.isPieceDrop());
+	CHECK_EQ(drop.to(), unsigned(sq::e4));
+	CHECK_EQ(drop.dropped(), piece::Knight);
+
+	mstl::string uci, scidb;
+	drop.printCAN(uci, protocol::UCI, encoding::Latin1);
+	drop.printCAN(scidb, protocol::Scidb, encoding::Latin1);
+	CHECK_EQ(uci, "N@e4");
+	CHECK_EQ(scidb, "e4n");		// interne Schreibweise bleibt
+
+	// Gegenprobe: keine Dame in der Hand, besetztes Feld, Unsinn
+	CHECK(!board.parseLAN("Q@e4").isLegal());
+	CHECK(!board.parseLAN("N@e2").isLegal());
+	CHECK(!board.parseLAN("X@e4").isLegal());
+	CHECK(!board.parseLAN("N@").isLegal());
+
+	// gewoehnliche Zuege gehen weiter
+	CHECK(board.parseLAN("e2e4").isLegal());
+}
+
+
 TEST(Board, illegal_move_is_not_parsed)
 {
 	Board board;

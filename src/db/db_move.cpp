@@ -98,10 +98,20 @@ Move::printCAN(mstl::string& s, protocol::ID protocol, encoding::CharSet charSet
 	}
 	else if (isPieceDrop())
 	{
-		s += sq::printAlgebraic(to());
-//		if (protocol == protocol::UCI)
-//			s += '*';
-		::printPiece(s, dropped(), charSet, ::tolower);
+		if (protocol == protocol::Scidb)
+		{
+			s += sq::printAlgebraic(to());
+			::printPiece(s, dropped(), charSet, ::tolower);
+		}
+		else
+		{
+			// UCI und WinBoard schreiben Einsetzzuege "P@e4" (Fairy-Stockfish,
+			// XBoard). Bis 26.12.20-b6 ging auch dorthin "e4p", das keine
+			// Engine versteht.
+			::printPiece(s, dropped(), encoding::Latin1, ::toupper);
+			s += '@';
+			s += sq::printAlgebraic(to());
+		}
 	}
 	else if (isCastling() && protocol != protocol::Scidb)
 	{

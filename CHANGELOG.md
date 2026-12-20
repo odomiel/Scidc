@@ -8,6 +8,15 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b7** – **Engine-Analyse in Crazyhouse/Bughouse: Einsetzzüge lesen und schreiben.** Fairy-Stockfish meldet beide
+  Varianten über `UCI_Variant`, Scidc nahm das an – aber `Board::parseLAN` kannte keinen Einsetzzug („should be used
+  only for normal chess“), und die UCI-Anbindung sicherte das an drei Stellen nur mit `M_ASSERT` ab („because
+  parseLAN() is not working“, TODO-Liste Abschnitt 1). In die andere Richtung schrieb `Move::printCAN` für UCI und
+  WinBoard „e4p“ statt „P@e4“. Jetzt liest `parseLAN` „N@e4“ über `preparePieceDrop` (prüft Hand und Feld), `isLan`
+  lässt „P@“ durch, `printCAN` schreibt außerhalb von `protocol::Scidb` „N@e4“ (die interne Schreibweise bleibt);
+  die drei Zusicherungen sind entfernt. An Fairy-Stockfish nachgeprüft: „N@e4“ und die Hand in BPGN-Form „…/Nn“ werden
+  angenommen. Neuer Lage-2-Fall `Board.uci_piece_drop_is_read_and_written` (Gegenprobe am alten Stand: vier rot).
+  „Was ist neu?“ (de/en).
 - **b6** – **Hilfe: Engine-Bewertungen in CQL als nicht umgesetzt gekennzeichnet.** `:evaluation`, `:moveevaluation`,
   `:endgameevaluation` und `:endgameevaluation*` werden abgewiesen (`Keyword_Not_Implemented`, gemessen), weil die
   Suche weder an eine Engine (`cql::Engine::hookCreator` wird nirgends aufgerufen) noch an lokale Endspieldatenbanken
