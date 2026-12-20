@@ -1385,6 +1385,40 @@ class TestDatenbank(unittest.TestCase):
         finally:
             INSTANZ.frage("array unset ::__probeTags; ::scidc::db::close {%s}" % ziel)
 
+    def test_si4_kommentar_in_cp1250_wird_erkannt(self):
+        """Seit 26.12.20-b16 (uchardet statt universalchardet von 2012):
+        der SI3-Decoder raet die Kodierung jeder Partie aus Tags und
+        Kommentaren. Die alte Kopie hielt mitteleuropaeische Texte fuer
+        iso8859-1 -- "Er\u00f5s", "k\u00fcl\u00f6n\u00f6sen" mit Tilde.
+        Ungarisch, weil cp1250 und iso8859-2 sich dort decken (bei einem
+        kurzen polnischen Text waehlt uchardet iso8859-2, dann fehlt nur
+        das "z mit Akut"). Gegenprobe am alten Stand: rot."""
+        text = ("Er\u0151s l\u00e9p\u00e9s, a fekete hossz\u00fa ideig "
+                "gondolkodott, a v\u00e9gj\u00e1t\u00e9k k\u00fcl\u00f6n\u00f6sen "
+                "neh\u00e9z volt, de a feh\u00e9r gyalogok er\u0151sebbek")
+        quelle = self.datei("ungarisch", "pgn")
+        with open(quelle, "w", encoding="utf-8") as f:
+            f.write('[White "A"]\n[Black "B"]\n[Result "1-0"]\n\n'
+                    '1. d4 d5 {%s} 1-0\n\n' % text)
+        ziel = self.datei("ungarisch", "si4")
+        INSTANZ.frage("::scidc::db::new {%s} Normal 0 cp1250" % ziel)
+        INSTANZ.frage("::scidc::db::attach {%s} {%s}" % (ziel, ziel))
+        try:
+            INSTANZ.frage("::scidc::db::import {%s} {%s} ::probeLog {} ::probeProgress {}"
+                          % (ziel, quelle))
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+        with open(self.datei("ungarisch", "sg4"), "rb") as f:
+            self.assertIn(text.encode("cp1250"), f.read())   # wirklich cp1250 geschrieben
+        INSTANZ.frage("::scidc::db::load {%s} ::probeProgress {} -readonly 1" % ziel)
+        try:
+            pos = INSTANZ.frage("::scidc::game::current")
+            INSTANZ.frage("::scidc::game::load %s {%s} Normal 0" % (pos, ziel))
+            INSTANZ.frage("::scidc::game::go %s end" % pos)
+            self.assertEqual(INSTANZ.frage("::scidc::game::query %s comment a" % pos), text)
+        finally:
+            INSTANZ.frage("::scidc::db::close {%s}" % ziel)
+
     def test_zip_ohne_pgn_wird_abgewiesen(self):
         """Seit 26.12.06-b18 weist der Datenbank-Umschalter ein hineingezogenes
         Zip-Archiv ohne PGN-Datei ab, statt es zum Oeffnen weiterzureichen.

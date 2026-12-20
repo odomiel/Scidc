@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.20 b15 Beta"
+	set version "26.12.20 b16 Beta"
 }
 
 
@@ -142870,7 +142870,7 @@ inside the AppImage; the remaining ones are compiled into the program.
   German hyphenation patt.   2024-02-28 MIT license (hyph-utf8)
   libTeXt                    Scidb ed.  GNU GPL v2 or later
   JPEG decoder               Scidb ed.  GNU GPL v2 or later
-  universalchardet           Mozilla    MPL 1.1 / GPL 2 / LGPL 2.1
+  uchardet                   0.0.8      MPL 1.1 / GPL 2 / LGPL 2.1
   minizip-ng                 4.2.2      zlib license
   zziplib                    bundled    GNU LGPL v2 or the ZZIP license
   zlib                       bundled    zlib license
@@ -143135,10 +143135,11 @@ of both ships with the source distribution as
 and is available at https://github.com/gdraheim/zziplib
 
 ========================================================================
-universalchardet
+uchardet
 ========================================================================
 
-The Mozilla character-set detector is tri-licensed under the Mozilla
+uchardet (freedesktop.org), the successor of the Mozilla character-set
+detector, is tri-licensed under the Mozilla
 Public License 1.1, the GNU General Public License version 2 and the
 GNU Lesser General Public License version 2.1. Scidc uses it under the
 GNU General Public License version 2. The license texts are available at

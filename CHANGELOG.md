@@ -8,6 +8,16 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b16** – **Zeichensatzerkennung: uchardet 0.0.8 statt universalchardet von 2012.** Die alte Kopie hielt
+  tschechische, polnische, ungarische und türkische Texte (cp1250, iso8859-2, iso8859-9) für iso8859-1 – gemessen an
+  28 Probetexten gegen beide Bibliotheken. Wirksam ist das beim Laden einer SI3/SI4-Partie: der Decoder rät die
+  Kodierung je Partie aus Tags und Kommentaren (die Namensbasis nicht – beim Öffnen wird `auto` in
+  `Database::open` zu UTF-8, der Erkennungszweig in `readNamebases` ist nur für Dateien ohne Kennung). Bei kurzen
+  polnischen Texten wählt uchardet iso8859-2 statt cp1250, dann fehlt nur „ź“; vorher waren alle Sonderzeichen falsch. `src/util/universalchardet` enthält jetzt `src/` und `src/LangModels/` von uchardet unverändert
+  (Prüfsumme des Tarballs gegen die veröffentlichte geprüft); die Tcl-Namen, die vorher in `encodingNames.h` im
+  Fremdcode standen, bildet die eigene Klasse `TclCharsetDetector` ab. Reiner ASCII-Text wird wie bisher nicht
+  gemeldet. Die `eStateMax`-Ergänzung aus b4 des Audits entfällt: uchardet führt die Zustände als `int`. Neu:
+  `t_chardet.cpp` (Lage 2), `test_si4_kommentar_in_cp1250_wird_erkannt` (Lage 3, Gegenprobe rot: „Erõs“).
 - **b15** – **Deutsche Trennmuster aus hyph-utf8 (2024).** Die Muster von 2012 trennten selbst bei richtigem Programm
   „kur-z-en“, „Da-tein-amen“, „Co-de“ und ließen „einen“ ungetrennt; sie stimmten nur bei 39 von 3805 Einträgen des
   Wörterbuchs mit ihm überein. Jetzt `hyph-de-1996.tex` (Deutschsprachige Trennmustermannschaft, 2024-02-28, MIT,

@@ -38,7 +38,7 @@
 # include "db_home_pawns.h"
 #endif
 
-#include "nsUniversalDetector.h"
+#include "TclCharsetDetector.h"
 
 namespace util { class ByteStream; }
 namespace sys { namespace utf8 { class Codec; } }
@@ -52,7 +52,7 @@ class MoveNode;
 
 namespace si3 {
 
-class Decoder : public nsUniversalDetector
+class Decoder : public TclCharsetDetector
 {
 public:
 
@@ -97,7 +97,7 @@ private:
 	void decodeVariation(Consumer& consumer, MoveNode const* node);
 	void handleInvalidMove(Byte value);
 
-	void Report(char const* charset);
+	void ReportEncoding(char const* charset) override;
 
 	Move nextMove();
 	void skipVariation();

@@ -1,9 +1,4 @@
-/* ======================================================================
- * Author : $Author$
- * Version: $Revision$
- * Date   : $Date$
- * Url    : $URL$
- * ====================================================================== */
+/* -*- Mode: C++; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
 /* ***** BEGIN LICENSE BLOCK *****
  * Version: MPL 1.1/GPL 2.0/LGPL 2.1
  *
@@ -62,7 +57,7 @@
 #define EUCTW_TYPICAL_DISTRIBUTION_RATIO (float)0.75
 
 //Char to FreqOrder table , 
-#define EUCTW_TABLE_SIZE  8102
+#define EUCTW_TABLE_SIZE  5376
 
 static const PRInt16 EUCTWCharToFreqOrder[] =
 {
@@ -450,4 +445,3 @@ static const PRInt16 EUCTWCharToFreqOrder[] =
 ****************************************************************************************/
 };
 
-/* vi: set ts=2 sw=2 et: */

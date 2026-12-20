@@ -1,9 +1,4 @@
-/* ======================================================================
- * Author : $Author$
- * Version: $Revision: 125 $
- * Date   : $Date: 2011-11-11 22:46:00 +0000 (Fri, 11 Nov 2011) $
- * Url    : $URL$
- * ====================================================================== */
+/* -*- Mode: C++; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
 /* ***** BEGIN LICENSE BLOCK *****
  * Version: MPL 1.1/GPL 2.0/LGPL 2.1
  *
@@ -57,7 +52,6 @@ class JapaneseContextAnalysis
 {
 public:
   JapaneseContextAnalysis() {Reset(PR_FALSE);}
-  virtual ~JapaneseContextAnalysis() {}
 
   void HandleData(const char* aBuf, PRUint32 aLen);
 
@@ -144,4 +138,3 @@ protected:
 
 #endif /* __JPCNTX_H__ */
 
-/* vi: set ts=2 sw=2 et: */

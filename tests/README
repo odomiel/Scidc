@@ -209,6 +209,13 @@ den Laeufer. Gebunden wird gegen dieselben .a wie cdb2sci.
                       back(), Kopie und swap. Am alten Stand 2 Abstuerze
                       (string, byte_buf), 3 Faelle rot, list/ring/pvector
                       nicht uebersetzbar
+  t_chardet.cpp       Zeichensatzerkennung (seit 26.12.20-b16): uchardet
+                      hinter TclCharsetDetector -- UTF-8, Latin-1, cp1250,
+                      iso8859-2, iso8859-9, cp1251; reiner ASCII-Text wird
+                      nicht gemeldet; jedes Ziel der Namensabbildung ist eine
+                      Tcl-Kodierung. Die alte Kopie hielt die osteuropaeischen
+                      Faelle fuer iso8859-1 (eigenes Pruefprogramm gegen beide
+                      Bibliotheken; die Klasse gab es dort nicht)
   t_transform.cpp     cql::transform (seit 26.12.12-b5): die Beispiele der
                       Hilfe zu Spiegelung, Verschiebung (Randregel) und
                       Farbwechsel, die Groesse der Transformationsmengen je
@@ -530,6 +537,16 @@ ASan (LD_PRELOAD=.../libasan.so, ASAN_OPTIONS=detect_leaks=0:
 verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
+
+Seit 26.12.20-b16: t_chardet.cpp (Lage 2) prueft die Zeichensatzerkennung
+nach dem Tausch universalchardet -> uchardet 0.0.8; test_si4_kommentar_in_cp1250_
+wird_erkannt (Lage 3) schreibt eine SI4-Partie in cp1250 und liest den
+ungarischen Kommentar zurueck (am alten Stand "Erõs").
+
+Seit 26.12.20-b14: test_silbentrennung_der_hilfe (Lage 3) trennt Woerter, die
+nicht im Woerterbuch stehen, und vergleicht mit einer Nachbildung des
+Liang-Algorithmus; test_die_trennmuster_stimmen_ueberein (test_abbild) haelt
+$share/hyphen im Abgleich. Seit b15 mit den Mustern aus hyph-utf8.
 
 Seit 26.12.20-b11: test_eco_und_nag_texte_mit_umlauten uebersetzt echte
 Namen der ECO-Tabelle mit c-Akut und Halbgeviertstrich in beiden Sprachen

@@ -1,9 +1,4 @@
-/* ======================================================================
- * Author : $Author$
- * Version: $Revision: 102 $
- * Date   : $Date: 2011-11-10 14:04:49 +0000 (Thu, 10 Nov 2011) $
- * Url    : $URL$
- * ====================================================================== */
+/* -*- Mode: C; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
 /* ***** BEGIN LICENSE BLOCK *****
  * Version: MPL 1.1/GPL 2.0/LGPL 2.1
  *
@@ -41,7 +36,6 @@
  * ***** END LICENSE BLOCK ***** */
 
 #include "nsBig5Prober.h"
-/*#include "nsDebug.h"*/
 
 void  nsBig5Prober::Reset(void)
 {
@@ -52,8 +46,7 @@ void  nsBig5Prober::Reset(void)
 
 nsProbingState nsBig5Prober::HandleData(const char* aBuf, PRUint32 aLen)
 {
-  NS_ASSERTION(aLen, "HandleData called with empty buffer");
-  nsSMState codingState;
+  PRUint32 codingState;
 
   for (PRUint32 i = 0; i < aLen; i++)
   {
@@ -93,4 +86,3 @@ float nsBig5Prober::GetConfidence(void)
   return (float)distribCf;
 }
 
-/* vi: set ts=2 sw=2 et: */

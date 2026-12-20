@@ -38,7 +38,7 @@
 #include "db_line.h"
 #include "db_exception.h"
 
-#include "nsUniversalDetector.h"
+#include "TclCharsetDetector.h"
 
 #include "u_progress.h"
 #include "u_nul_string.h"
@@ -336,10 +336,10 @@ appendSpace(mstl::string& str)
 
 namespace {
 
-struct CharsetDetector : public nsUniversalDetector
+struct CharsetDetector : public TclCharsetDetector
 {
 	CharsetDetector() :m_encoding(sys::utf8::Codec::latin1()) {}
-   void Report(const char* aCharset) override { m_encoding = aCharset; }
+   void ReportEncoding(char const* charset) override { m_encoding = charset; }
 	mstl::string m_encoding;
 };
 

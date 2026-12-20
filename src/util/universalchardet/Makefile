@@ -1,6 +1,10 @@
 # ======================================================================
 # Makefile for universalchardet
 # ======================================================================
+# Inhalt seit 26.12.20-b16: uchardet 0.0.8 (freedesktop.org), src/ und
+# src/LangModels/ unveraendert, ohne uchardet.cpp/.h (C-Schnittstelle, hier
+# ungenutzt), CMake-Dateien und tools/. Eigene Datei ist allein
+# TclCharsetDetector.* (Namen auf Tcl-Kodierungen abbilden).
 
 include ../../../Makefile.in
 
@@ -8,17 +12,12 @@ include ../../../Makefile.in
 .PRECIOUS:
 
 INCLUDE  = -I.
-CXXFLAGS += $(OPTIMIZE) $(PROFILING) $(CXX_DEBUG) $(SYS_CXXFLAGS) #-DDEBUG_chardet
+CXXFLAGS += $(OPTIMIZE) $(PROFILING) $(CXX_DEBUG) $(SYS_CXXFLAGS)
 
 SRC_CXX = \
 	CharDistribution.cpp \
 	JpCntx.cpp \
-	LangBulgarianModel.cpp \
-	LangCyrillicModel.cpp \
-	LangGreekModel.cpp \
-	LangHebrewModel.cpp \
-	LangHungarianModel.cpp \
-	LangThaiModel.cpp \
+	TclCharsetDetector.cpp \
 	nsBig5Prober.cpp \
 	nsCharSetProber.cpp \
 	nsEUCJPProber.cpp \
@@ -36,6 +35,36 @@ SRC_CXX = \
 	nsSJISProber.cpp \
 	nsUTF8Prober.cpp \
 	nsUniversalDetector.cpp \
+	LangModels/LangArabicModel.cpp \
+	LangModels/LangBulgarianModel.cpp \
+	LangModels/LangCroatianModel.cpp \
+	LangModels/LangCzechModel.cpp \
+	LangModels/LangDanishModel.cpp \
+	LangModels/LangEsperantoModel.cpp \
+	LangModels/LangEstonianModel.cpp \
+	LangModels/LangFinnishModel.cpp \
+	LangModels/LangFrenchModel.cpp \
+	LangModels/LangGermanModel.cpp \
+	LangModels/LangGreekModel.cpp \
+	LangModels/LangHebrewModel.cpp \
+	LangModels/LangHungarianModel.cpp \
+	LangModels/LangIrishModel.cpp \
+	LangModels/LangItalianModel.cpp \
+	LangModels/LangLatvianModel.cpp \
+	LangModels/LangLithuanianModel.cpp \
+	LangModels/LangMalteseModel.cpp \
+	LangModels/LangNorwegianModel.cpp \
+	LangModels/LangPolishModel.cpp \
+	LangModels/LangPortugueseModel.cpp \
+	LangModels/LangRomanianModel.cpp \
+	LangModels/LangRussianModel.cpp \
+	LangModels/LangSlovakModel.cpp \
+	LangModels/LangSloveneModel.cpp \
+	LangModels/LangSpanishModel.cpp \
+	LangModels/LangSwedishModel.cpp \
+	LangModels/LangThaiModel.cpp \
+	LangModels/LangTurkishModel.cpp \
+	LangModels/LangVietnameseModel.cpp \
 
 SRC	= $(SRC_CXX)
 OBJS	= $(SRC_CXX:.cpp=.o)
@@ -53,8 +82,14 @@ depend:
 
 $(LIB).a: $(OBJS)
 	@echo "Building $(LIB).a"
+	@rm -f $(LIB).a
 	@$(AR) $(ARFLAGS) $(LIB).a $(OBJS)
 	@$(RANLIB) $(LIB).a
+
+# Die Suffix-Regel taugt nicht fuer Unterverzeichnisse (Objekt landete hier)
+LangModels/%.o: LangModels/%.cpp
+	@echo "Compiling `awk 'BEGIN { printf "%-30s", "$<" }'`  [$(CXXFLAGS:  = )]"
+	@$(CXX) -c -o $@ -MMD -MP $(CXXFLAGS) $(EXTRA_CXXFLAGS) $(INCLUDE) $<
 
 .cpp.o:
 	@echo "Compiling `awk 'BEGIN { printf "%-30s", "$<" }'`  [$(CXXFLAGS:  = )]"
@@ -62,6 +97,4 @@ $(LIB).a: $(OBJS)
 
 # vi:set ts=3 sw=3:
 # Abhaengigkeiten erzeugt der Compiler beim Uebersetzen (-MMD -MP, seit 26.12.19-b16).
-# Die frueheren makedepend-Listen waren veraltet: neue Einheiten fehlten, und nach einer
-# Header-Aenderung wurde nicht alles neu uebersetzt.
--include $(wildcard *.d)
+-include $(wildcard *.d LangModels/*.d)

@@ -1,9 +1,4 @@
-/* ======================================================================
- * Author : $Author$
- * Version: $Revision: 102 $
- * Date   : $Date: 2011-11-10 14:04:49 +0000 (Thu, 10 Nov 2011) $
- * Url    : $URL$
- * ====================================================================== */
+/* -*- Mode: C; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
 /* ***** BEGIN LICENSE BLOCK *****
  * Version: MPL 1.1/GPL 2.0/LGPL 2.1
  *
@@ -43,22 +38,13 @@
 #define nsCodingStateMachine_h__
 
 #include "nsPkgInt.h"
-#include "encodingNames.h"
 
-typedef enum {
-   eStart = 0,
-   eError = 1,
-   eItsMe = 2,
-   /* Die gepackten Zustandstabellen fuehren beliebige Zustandsnummern, nicht
-    * nur diese drei -- jede davon wird in NextState() nach nsSMState
-    * gewandelt. Ohne einen Wert, der den Bereich aufspannt, ist das Laden
-    * eines solchen Zustands undefiniert (UBSan: "load of value N, which is not
-    * a valid value for type 'nsSMState'", nsCodingStateMachine.h:72/78/81).
-    * Alle Zustandstabellen in nsMBCSSM.cpp und nsEscSM.cpp sind 4-Bit-gepackt
-    * (eIdxSft4bits/eUnitMsk4bits), ein Zustand ist also immer 0..15.
-    */
-   eStateMax = 0x0f
-} nsSMState;
+/* Apart from these 3 generic states, machine states are specific to
+ * each charset prober.
+ */
+#define eStart 0
+#define eError 1
+#define eItsMe 2
 
 #define GETCLASS(c) GETFROMPCK(((unsigned char)(c)), mModel->classTable)
 
@@ -75,7 +61,7 @@ typedef struct
 class nsCodingStateMachine {
 public:
   nsCodingStateMachine(const SMModel* sm) : mModel(sm) { mCurrentState = eStart; }
-  nsSMState NextState(char c){
+  PRUint32 NextState(char c){
     //for each byte we get its class , if it is first byte, we also get byte length
     PRUint32 byteCls = GETCLASS(c);
     if (mCurrentState == eStart)
@@ -84,8 +70,8 @@ public:
       mCurrentCharLen = mModel->charLenTable[byteCls];
     }
     //from byte's class and stateTable, we get its next state
-    mCurrentState=(nsSMState)GETFROMPCK(mCurrentState*(mModel->classFactor)+byteCls,
-                                       mModel->stateTable);
+    mCurrentState = GETFROMPCK(mCurrentState * mModel->classFactor + byteCls,
+                               mModel->stateTable);
     mCurrentBytePos++;
     return mCurrentState;
   }
@@ -94,7 +80,7 @@ public:
   const char * GetCodingStateMachine() {return mModel->name;}
 
 protected:
-  nsSMState mCurrentState;
+  PRUint32 mCurrentState;
   PRUint32 mCurrentCharLen;
   PRUint32 mCurrentBytePos;
 
@@ -117,4 +103,3 @@ extern const SMModel ISO2022KRSMModel;
 
 #endif /* nsCodingStateMachine_h__ */
 
-/* vi: set ts=2 sw=2 et: */

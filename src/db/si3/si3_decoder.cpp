@@ -1438,7 +1438,7 @@ Decoder::decodeType(unsigned type)
 
 
 void
-Decoder::Report(char const* charset)
+Decoder::ReportEncoding(char const* charset)
 {
 	if (sys::utf8::Codec::ascii() != charset && m_codec->encoding() != charset)
 		m_codec = new sys::utf8::Codec(charset);

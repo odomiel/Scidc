@@ -39,7 +39,7 @@
 #include "si3_codec.h"
 #include "sci_codec.h"
 
-#include "nsUniversalDetector.h"
+#include "TclCharsetDetector.h"
 
 #include "u_crc.h"
 #include "u_html.h"
@@ -71,7 +71,7 @@
 #include <fcntl.h>
 
 #ifdef CODEBLOCKS
-# define SCIDB_VERSION	"26.12.20 b15 Beta"
+# define SCIDB_VERSION	"26.12.20 b16 Beta"
 # define SCIDB_REVISION	"1532"
 #endif
 
@@ -287,9 +287,9 @@ append(mstl::string& result, char const* s, unsigned len)
 
 namespace {
 
-struct CharsetDetector : public nsUniversalDetector
+struct CharsetDetector : public TclCharsetDetector
 {
-	void Report(char const* charset) { encoding.assign(charset); }
+	void ReportEncoding(char const* charset) override { encoding.assign(charset); }
 	mstl::string encoding;
 };
 

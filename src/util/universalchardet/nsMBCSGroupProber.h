@@ -1,9 +1,4 @@
-/* ======================================================================
- * Author : $Author$
- * Version: $Revision: 102 $
- * Date   : $Date: 2011-11-10 14:04:49 +0000 (Thu, 10 Nov 2011) $
- * Url    : $URL$
- * ====================================================================== */
+/* -*- Mode: C; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
 /* ***** BEGIN LICENSE BLOCK *****
  * Version: MPL 1.1/GPL 2.0/LGPL 2.1
  *
@@ -44,21 +39,15 @@
 #ifndef nsMBCSGroupProber_h__
 #define nsMBCSGroupProber_h__
 
-#include "encodingNames.h"
-
 #include "nsSJISProber.h"
 #include "nsUTF8Prober.h"
 #include "nsEUCJPProber.h"
 #include "nsGB2312Prober.h"
 #include "nsEUCKRProber.h"
 #include "nsBig5Prober.h"
+#include "nsEUCTWProber.h"
 
-#ifdef CS_X_EUC_TW
-# include "nsEUCTWProber.h"
-# define NUM_OF_PROBERS    7
-#else
-# define NUM_OF_PROBERS    6
-#endif
+#define NUM_OF_PROBERS    7
 
 class nsMBCSGroupProber: public nsCharSetProber {
 public:
@@ -89,4 +78,3 @@ protected:
 
 #endif /* nsMBCSGroupProber_h__ */
 
-/* vi: set ts=2 sw=2 et: */

@@ -1,9 +1,4 @@
-/* ======================================================================
- * Author : $Author$
- * Version: $Revision: 102 $
- * Date   : $Date: 2011-11-10 14:04:49 +0000 (Thu, 10 Nov 2011) $
- * Url    : $URL$
- * ====================================================================== */
+/* -*- Mode: C; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
 /* ***** BEGIN LICENSE BLOCK *****
  * Version: MPL 1.1/GPL 2.0/LGPL 2.1
  *
@@ -93,7 +88,7 @@ const SMModel HZSMModel = {
    6,
   {eIdxSft4bits, eSftMsk4bits, eBitSft4bits, eUnitMsk4bits, HZ_st },
   HZCharLenTable,
-  CS_HZ_GB_2312,
+  "HZ-GB-2312",
 };
 
 
@@ -151,7 +146,7 @@ const SMModel ISO2022CNSMModel = {
   9,
   {eIdxSft4bits, eSftMsk4bits, eBitSft4bits, eUnitMsk4bits, ISO2022CN_st },
   ISO2022CNCharLenTable,
-  CS_ISO_2022_CN,
+  "ISO-2022-CN",
 };
 
 static const PRUint32 ISO2022JP_cls [ 256 / 8 ] = {
@@ -202,14 +197,18 @@ PCK4BITS(eError,eError,eError,eItsMe,eError,eError,eError,eError),//38-3f
 PCK4BITS(eError,eError,eError,eError,eItsMe,eError,eStart,eStart) //40-47 
 };
 
-static const PRUint32 ISO2022JPCharLenTable[] = {0, 0, 0, 0, 0, 0, 0, 0};
+/* XXX: I needed to complete the 2 last classes for this CharLenTable
+ * but I did it a bit randomly. Cf. bug 101030.
+ * Let's check this piece of code again later when I understand it
+ * better. */
+static const PRUint32 ISO2022JPCharLenTable[] = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
 const SMModel ISO2022JPSMModel = {
   {eIdxSft4bits, eSftMsk4bits, eBitSft4bits, eUnitMsk4bits, ISO2022JP_cls },
   10,
   {eIdxSft4bits, eSftMsk4bits, eBitSft4bits, eUnitMsk4bits, ISO2022JP_st },
   ISO2022JPCharLenTable,
-  CS_ISO_2022_JP,
+  "ISO-2022-JP",
 };
 
 static const PRUint32 ISO2022KR_cls [ 256 / 8 ] = {
@@ -263,7 +262,6 @@ const SMModel ISO2022KRSMModel = {
    6,
   {eIdxSft4bits, eSftMsk4bits, eBitSft4bits, eUnitMsk4bits, ISO2022KR_st },
   ISO2022KRCharLenTable,
-  CS_ISO_2022_KR,
+  "ISO-2022-KR",
 };
 
-/* vi: set ts=2 sw=2 et: */

@@ -1,9 +1,4 @@
-/* ======================================================================
- * Author : $Author$
- * Version: $Revision: 125 $
- * Date   : $Date: 2011-11-11 22:46:00 +0000 (Fri, 11 Nov 2011) $
- * Url    : $URL$
- * ====================================================================== */
+/* -*- Mode: C++; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
 /* ***** BEGIN LICENSE BLOCK *****
  * Version: MPL 1.1/GPL 2.0/LGPL 2.1
  *
@@ -53,7 +48,6 @@ class CharDistributionAnalysis
 {
 public:
   CharDistributionAnalysis() {Reset(PR_FALSE);}
-  virtual ~CharDistributionAnalysis() {}
 
   //feed a block of data and do distribution analysis
   void HandleData(const char* aBuf, PRUint32 aLen) {}
@@ -134,7 +128,7 @@ public:
   EUCTWDistributionAnalysis();
 protected:
 
-  //for euc-TW encoding, we are interested 
+  //for EUC-TW encoding, we are interested
   //  first  byte range: 0xc4 -- 0xfe
   //  second byte range: 0xa1 -- 0xfe
   //no validation needed here. State machine has done that
@@ -246,4 +240,3 @@ protected:
 
 #endif //CharDistribution_h__
 
-/* vi: set ts=2 sw=2 et: */

@@ -1,9 +1,4 @@
-/* ======================================================================
- * Author : $Author$
- * Version: $Revision$
- * Date   : $Date$
- * Url    : $URL$
- * ====================================================================== */
+/* -*- Mode: C++; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
 /* ***** BEGIN LICENSE BLOCK *****
  * Version: MPL 1.1/GPL 2.0/LGPL 2.1
  *
@@ -617,4 +612,3 @@ static const PRInt16 EUCKRCharToFreqOrder[] =
 ****************************************************************************************/
 };
 
-/* vi: set ts=2 sw=2 et: */

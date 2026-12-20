@@ -1,9 +1,4 @@
-/* ======================================================================
- * Author : $Author$
- * Version: $Revision: 102 $
- * Date   : $Date: 2011-11-10 14:04:49 +0000 (Thu, 10 Nov 2011) $
- * Url    : $URL$
- * ====================================================================== */
+/* -*- Mode: C; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
 /* ***** BEGIN LICENSE BLOCK *****
  * Version: MPL 1.1/GPL 2.0/LGPL 2.1
  *
@@ -44,7 +39,6 @@
 #define nsCharSetProber_h__
 
 #include "nscore.h"
-#include "encodingNames.h"
 
 //#define DEBUG_chardet // Uncomment this for debug dump.
 
@@ -80,4 +74,3 @@ public:
 };
 
 #endif /* nsCharSetProber_h__ */
-/* vi: set ts=2 sw=2 et: */

@@ -1,9 +1,4 @@
-/* ======================================================================
- * Author : $Author$
- * Version: $Revision: 1452 $
- * Date   : $Date: 2017-12-08 13:37:59 +0000 (Fri, 08 Dec 2017) $
- * Url    : $URL$
- * ====================================================================== */
+/* -*- Mode: C; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
 /* ***** BEGIN LICENSE BLOCK *****
  * Version: MPL 1.1/GPL 2.0/LGPL 2.1
  *
@@ -99,7 +94,7 @@ SMModel const Big5SMModel = {
     5,
   {eIdxSft4bits, eSftMsk4bits, eBitSft4bits, eUnitMsk4bits, BIG5_st },
   Big5CharLenTable,
-  CS_BIG_5,
+  "BIG5",
 };
 
 static const PRUint32 EUCJP_cls [ 256 / 8 ] = {
@@ -154,7 +149,7 @@ const SMModel EUCJPSMModel = {
    6,
   {eIdxSft4bits, eSftMsk4bits, eBitSft4bits, eUnitMsk4bits, EUCJP_st },
   EUCJPCharLenTable,
-  CS_EUC_JP
+  "EUC-JP",
 };
 
 static const PRUint32 EUCKR_cls [ 256 / 8 ] = {
@@ -206,10 +201,45 @@ const SMModel EUCKRSMModel = {
   4,
   {eIdxSft4bits, eSftMsk4bits, eBitSft4bits, eUnitMsk4bits, EUCKR_st },
   EUCKRCharLenTable,
-  CS_EUC_KR,
+  "EUC-KR",
 };
 
-#ifdef CS_X_EUC_TW
+static const PRUint32 EUCTW_cls [ 256 / 8 ] = {
+//PCK4BITS(0,2,2,2,2,2,2,2),  // 00 - 07 
+PCK4BITS(2,2,2,2,2,2,2,2),  // 00 - 07 
+PCK4BITS(2,2,2,2,2,2,0,0),  // 08 - 0f 
+PCK4BITS(2,2,2,2,2,2,2,2),  // 10 - 17 
+PCK4BITS(2,2,2,0,2,2,2,2),  // 18 - 1f 
+PCK4BITS(2,2,2,2,2,2,2,2),  // 20 - 27 
+PCK4BITS(2,2,2,2,2,2,2,2),  // 28 - 2f 
+PCK4BITS(2,2,2,2,2,2,2,2),  // 30 - 37 
+PCK4BITS(2,2,2,2,2,2,2,2),  // 38 - 3f 
+PCK4BITS(2,2,2,2,2,2,2,2),  // 40 - 47 
+PCK4BITS(2,2,2,2,2,2,2,2),  // 48 - 4f 
+PCK4BITS(2,2,2,2,2,2,2,2),  // 50 - 57 
+PCK4BITS(2,2,2,2,2,2,2,2),  // 58 - 5f 
+PCK4BITS(2,2,2,2,2,2,2,2),  // 60 - 67 
+PCK4BITS(2,2,2,2,2,2,2,2),  // 68 - 6f 
+PCK4BITS(2,2,2,2,2,2,2,2),  // 70 - 77 
+PCK4BITS(2,2,2,2,2,2,2,2),  // 78 - 7f 
+PCK4BITS(0,0,0,0,0,0,0,0),  // 80 - 87 
+PCK4BITS(0,0,0,0,0,0,6,0),  // 88 - 8f 
+PCK4BITS(0,0,0,0,0,0,0,0),  // 90 - 97 
+PCK4BITS(0,0,0,0,0,0,0,0),  // 98 - 9f 
+PCK4BITS(0,3,4,4,4,4,4,4),  // a0 - a7 
+PCK4BITS(5,5,1,1,1,1,1,1),  // a8 - af 
+PCK4BITS(1,1,1,1,1,1,1,1),  // b0 - b7 
+PCK4BITS(1,1,1,1,1,1,1,1),  // b8 - bf 
+PCK4BITS(1,1,3,1,3,3,3,3),  // c0 - c7 
+PCK4BITS(3,3,3,3,3,3,3,3),  // c8 - cf 
+PCK4BITS(3,3,3,3,3,3,3,3),  // d0 - d7 
+PCK4BITS(3,3,3,3,3,3,3,3),  // d8 - df 
+PCK4BITS(3,3,3,3,3,3,3,3),  // e0 - e7 
+PCK4BITS(3,3,3,3,3,3,3,3),  // e8 - ef 
+PCK4BITS(3,3,3,3,3,3,3,3),  // f0 - f7 
+PCK4BITS(3,3,3,3,3,3,3,0)   // f8 - ff 
+};
+
 
 static const PRUint32 EUCTW_st [ 6] = {
 PCK4BITS(eError,eError,eStart,     3,     3,     3,     4,eError),//00-07 
@@ -227,12 +257,10 @@ const SMModel EUCTWSMModel = {
    7,
   {eIdxSft4bits, eSftMsk4bits, eBitSft4bits, eUnitMsk4bits, EUCTW_st },
   EUCTWCharLenTable,
-  CS_X_EUC_TW,
+  "EUC-TW",
 };
 
-#endif /* CS_X_EUC_TW*/
-
-/* obsolete GB2312 by gb18030
+/* obsolete GB2312 by GB18030
 static PRUint32 GB2312_cls [ 256 / 8 ] = {
 //PCK4BITS(0,1,1,1,1,1,1,1),  // 00 - 07 
 PCK4BITS(1,1,1,1,1,1,1,1),  // 00 - 07 
@@ -282,7 +310,7 @@ SMModel GB2312SMModel = {
    4,
   {eIdxSft4bits, eSftMsk4bits, eBitSft4bits, eUnitMsk4bits, GB2312_st },
   GB2312CharLenTable,
-  CS_GB2312,
+  "GB2312",
 };
 */
 
@@ -345,7 +373,7 @@ const SMModel GB18030SMModel = {
    7,
   {eIdxSft4bits, eSftMsk4bits, eBitSft4bits, eUnitMsk4bits, GB18030_st },
   GB18030CharLenTable,
-  CS_GB18030,
+  "GB18030",
 };
 
 // sjis
@@ -402,7 +430,7 @@ const SMModel SJISSMModel = {
    6,
   {eIdxSft4bits, eSftMsk4bits, eBitSft4bits, eUnitMsk4bits, SJIS_st },
   SJISCharLenTable,
-  CS_Shift_JIS,
+  "SHIFT_JIS",
 };
 
 
@@ -480,7 +508,6 @@ const SMModel UTF8SMModel = {
    16,
   {eIdxSft4bits, eSftMsk4bits, eBitSft4bits, eUnitMsk4bits, UTF8_st },
   UTF8CharLenTable,
-  CS_UTF_8,
+  "UTF-8",
 };
 
-/* vi: set ts=2 sw=2 et: */

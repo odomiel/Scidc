@@ -32,7 +32,7 @@
 #include "db_namebase.h"
 #include "db_common.h"
 
-#include "nsUniversalDetector.h"
+#include "TclCharsetDetector.h"
 
 #include "u_crc.h"
 
@@ -65,7 +65,7 @@ class StoredLine;
 class Consumer;
 class NameList;
 
-class Codec : public DatabaseCodec, public nsUniversalDetector
+class Codec : public DatabaseCodec, public TclCharsetDetector
 {
 public:
 
@@ -228,7 +228,7 @@ private:
 
 	void save(mstl::string const& rootname, unsigned start, util::Progress& progress, bool attach);
 
-	void Report(char const* charset) override;
+	void ReportEncoding(char const* charset) override;
 
 	static void getRecodedDescription(	char const* description,
 													mstl::string& result,

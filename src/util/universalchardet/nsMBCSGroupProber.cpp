@@ -1,9 +1,4 @@
-/* ======================================================================
- * Author : $Author$
- * Version: $Revision: 102 $
- * Date   : $Date: 2011-11-10 14:04:49 +0000 (Thu, 10 Nov 2011) $
- * Url    : $URL$
- * ====================================================================== */
+/* -*- Mode: C; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
 /* ***** BEGIN LICENSE BLOCK *****
  * Version: MPL 1.1/GPL 2.0/LGPL 2.1
  *
@@ -49,15 +44,13 @@
 #if defined(DEBUG_chardet) || defined(DEBUG_jgmyers)
 const char *ProberName[] = 
 {
-  "UTF8",
+  "UTF-8",
   "SJIS",
-  "EUCJP",
+  "EUC-JP",
   "GB18030",
-  "EUCKR",
+  "EUC-KR",
   "Big5",
-#ifdef CS_X_EUC_TW
-  "EUCTW",
-#endif
+  "EUC-TW",
 };
 
 #endif
@@ -80,9 +73,7 @@ nsMBCSGroupProber::nsMBCSGroupProber(PRUint32 aLanguageFilter)
   if (aLanguageFilter & NS_FILTER_CHINESE_TRADITIONAL) 
   {
     mProbers[5] = new nsBig5Prober(aLanguageFilter == NS_FILTER_CHINESE_TRADITIONAL);
-#ifdef CS_X_EUC_TW
     mProbers[6] = new nsEUCTWProber(aLanguageFilter == NS_FILTER_CHINESE_TRADITIONAL);
-#endif
   }
   Reset();
 }
@@ -237,4 +228,3 @@ void nsMBCSGroupProber::GetDetectorState(nsUniversalDetector::DetectorState (&st
   }
 }
 #endif /* DEBUG_jgmyers */
-/* vi: set ts=2 sw=2 et: */

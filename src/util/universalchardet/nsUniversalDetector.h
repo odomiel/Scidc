@@ -1,9 +1,4 @@
-/* ======================================================================
- * Author : $Author$
- * Version: $Revision: 102 $
- * Date   : $Date: 2011-11-10 14:04:49 +0000 (Thu, 10 Nov 2011) $
- * Url    : $URL$
- * ====================================================================== */
+/* -*- Mode: C++; tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
 /* ***** BEGIN LICENSE BLOCK *****
  * Version: MPL 1.1/GPL 2.0/LGPL 2.1
  *
@@ -43,8 +38,6 @@
 #ifndef nsUniversalDetector_h__
 #define nsUniversalDetector_h__
 
-#include "nstypes.h"
-
 class nsCharSetProber;
 
 #define NUM_OF_CHARSET_PROBERS  3
@@ -70,15 +63,16 @@ typedef enum {
 
 class nsUniversalDetector {
 public:
-   nsUniversalDetector(PRUint32 aLanguageFilter = NS_FILTER_ALL);
+   nsUniversalDetector(PRUint32 aLanguageFilter);
    virtual ~nsUniversalDetector();
-   nsresult HandleData(const char* aBuf, PRUint32 aLen);
-   void DataEnd(void);
+   virtual nsresult HandleData(const char* aBuf, PRUint32 aLen);
+   virtual void DataEnd(void);
 
 protected:
    virtual void Report(const char* aCharset) = 0;
    virtual void Reset();
    nsInputState  mInputState;
+   PRBool  mNbspFound;
    PRBool  mDone;
    PRBool  mInTag;
    PRBool  mStart;
@@ -93,5 +87,3 @@ protected:
 };
 
 #endif
-
-/* vi: set ts=2 sw=2 et: */

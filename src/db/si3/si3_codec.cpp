@@ -39,7 +39,6 @@
 #include "db_eco_table.h"
 #include "db_exception.h"
 
-#include "nsError.h"
 
 #include "u_byte_stream.h"
 #include "u_block_file.h"
@@ -360,7 +359,7 @@ Codec::gameFlags() const
 
 
 void
-Codec::Report(char const* charset)
+Codec::ReportEncoding(char const* charset)
 {
 	if (::sys::utf8::Codec::ascii() != charset)
 		m_encoding.assign(charset);

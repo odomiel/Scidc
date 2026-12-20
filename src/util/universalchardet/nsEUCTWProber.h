@@ -1,9 +1,4 @@
-/* ======================================================================
- * Author : $Author$
- * Version: $Revision: 102 $
- * Date   : $Date: 2011-11-10 14:04:49 +0000 (Thu, 10 Nov 2011) $
- * Url    : $URL$
- * ====================================================================== */
+/* -*- Mode: C; tab-width: 4; indent-tabs-mode: nil; c-basic-offset: 2 -*- */
 /* ***** BEGIN LICENSE BLOCK *****
  * Version: MPL 1.1/GPL 2.0/LGPL 2.1
  *
@@ -44,9 +39,6 @@
 #define nsEUCTWProber_h__
 
 #include "nsCharSetProber.h"
-
-#ifdef CS_X_EUC_TW
-
 #include "nsCodingStateMachine.h"
 #include "CharDistribution.h"
 
@@ -58,7 +50,7 @@ public:
     Reset();}
   virtual ~nsEUCTWProber(void){delete mCodingSM;}
   nsProbingState HandleData(const char* aBuf, PRUint32 aLen);
-  const char* GetCharSetName() {return CS_X_EUC_TW;}
+  const char* GetCharSetName() {return "EUC-TW";}
   nsProbingState GetState(void) {return mState;}
   void      Reset(void);
   float     GetConfidence(void);
@@ -78,7 +70,5 @@ protected:
 };
 
 
-#endif /* CS_X_EUC_TW */
 #endif /* nsEUCTWProber_h__ */
 
-/* vi: set ts=2 sw=2 et: */
