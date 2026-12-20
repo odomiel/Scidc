@@ -38,7 +38,7 @@ package require tkscidc
 
 namespace eval scidc {
 	set app		Scidc
-	set version "26.12.20 b8 Beta"
+	set version "26.12.20 b9 Beta"
 }
 
 
@@ -65326,8 +65326,11 @@ proc parseUriList {uriFiles} {
 	set result {}
 
 	foreach file $uriFiles {
-		if {[string length $file]} {
+		if {[string length $file] && [string index $file 0] ne "#"} {
 			set uri $file
+			if {[string equal -length 5 $file "file:"] || [string equal -length 6 $file "trash:"]} {
+				set file [::scidc::misc::url unescape $file]
+			}
 			if {[string equal -length 5 $file "file:"]} {
 				if {[string equal -length 17 $file "file://localhost/"]} {
 					set file [string range $file 16 end]

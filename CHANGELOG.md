@@ -8,6 +8,16 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.20
 
+- **b9** – **Hineinziehen aus dem Dateimanager: Dateien mit Leerzeichen oder Umlaut im Namen.** Dateimanager schicken
+  `text/uri-list` prozentkodiert (`file:///…/Meine%20Partien/Gr%C3%B6%C3%9Fte%20Siege.pgn`); weder das mitgelieferte
+  tkdnd noch `::fsbox::parseUriList` dekodierten das, die Datei galt als nicht vorhanden. Der Kommentar dort fragte
+  nur, ob Kommentarzeilen (RFC 2483, `#`) verworfen werden sollen (TODO-Liste Abschnitt 1) – das wurden sie nicht,
+  sie kamen als Dateiname an. Jetzt dekodiert `parseUriList` `file:`- und `trash:`-URIs über
+  `::scidc::misc::url unescape` und überspringt Kommentarzeilen. Betrifft Datenbankumschalter und Dateiauswahl.
+  Neu `TestUriListe` (Lage 3; Gegenprobe am alten Stand: drei rot). Nachgesehen und gestrichen, weil die Umgehung
+  wirkt oder nur erklärt wird: Busy-Fenster (Windows-Zweig), `raiseWindow` (vom Fenstermanager abhängig), Maxima-
+  Zusicherung im TWM, JPEG-Hochrechnen, Backtrace, `<<Redo>>`-Ersatz, `tcombobox`, abgeschaltetes Menü der Partieleiste,
+  Handzeiger im Partietext, Fehlerweg im TWM, Tooltip-Bindungen und weitere Tk-Umgehungen. „Was ist neu?“ (de/en).
 - **b8** – **PNG-Bilder über den Leser von Tk 9; TkPNG entfernt.** `src/tk/tk_png.cpp` war TkPNG von 2006 (Muonics),
   aus dem Tks eigener PNG-Leser hervorging, und meldete sich als Format `png` an – damit verdeckte es den gepflegten
   Leser von Tk. Die drei offenen TODOs dort (Fehlerangabe, Reihenfolge der Chunks, Daten nach `IEND`) betrafen einen

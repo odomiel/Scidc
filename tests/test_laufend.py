@@ -8645,3 +8645,35 @@ class TestPngBilder(unittest.TestCase):
         # tkpng ist weg; die Tcl-Seite fragte "package require tkpng" und fiel
         # sonst auf das nicht vorhandene Img zurueck
         self.assertEqual(INSTANZ.frage("catch {package present tkpng}"), "1")
+
+
+class TestUriListe(unittest.TestCase):
+    """Hineinziehen aus dem Dateimanager (text/uri-list). Die Pfade kommen
+    prozentkodiert; bis 26.12.20-b8 dekodierte sie weder tkdnd noch
+    ::fsbox::parseUriList, und jede Datei mit Leerzeichen oder Umlaut im
+    Namen galt als nicht vorhanden. Kommentarzeilen (RFC 2483: '#' am
+    Anfang) wurden als Dateiname uebernommen."""
+
+    @classmethod
+    def setUpClass(cls):
+        if INSTANZ is None:
+            raise unittest.SkipTest(GRUND or "keine Instanz")
+        ordner = os.path.join(INSTANZ.heim, "Meine Partien")
+        os.makedirs(ordner, exist_ok=True)
+        cls.datei = os.path.join(ordner, "Größte Siege.pgn")
+        with open(cls.datei, "w", encoding="utf-8") as f:
+            f.write("*\n")
+        cls.kodiert = cls.datei.replace(" ", "%20").replace("ö", "%C3%B6").replace("ß", "%C3%9F")
+
+    def aufgeloest(self, uri):
+        return INSTANZ.frage("set r {}; foreach {u f} [::fsbox::parseUriList [list {%s}]] "
+                             "{ lappend r [file exists $f] $f }; set r" % uri)
+
+    def test_kodierte_pfade(self):
+        for uri in ("file://" + self.kodiert, "file://localhost" + self.kodiert,
+                    "file://" + self.datei):
+            with self.subTest(uri=uri):
+                self.assertEqual(self.aufgeloest(uri), "1 {%s}" % self.datei)
+
+    def test_kommentarzeile(self):
+        self.assertEqual(INSTANZ.frage("::fsbox::parseUriList [list {# Kommentar} {}]"), "")

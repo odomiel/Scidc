@@ -531,6 +531,11 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.20-b9: TestUriListe gibt ::fsbox::parseUriList eine Datei mit
+Leerzeichen und Umlauten im Pfad prozentkodiert (mit und ohne localhost) und
+unkodiert; alle drei muessen auf die vorhandene Datei fuehren. Dazu eine
+Kommentarzeile, die wegfallen muss. Gegenprobe am alten Stand: drei rot.
+
 Seit 26.12.20-b8: TestPngBilder laedt jedes PNG unter AppDir/usr/share
 ausdruecklich als PNG (Tks eigener Leser, TkPNG ist entfernt) und prueft, dass
 das Paket tkpng fehlt. Gegenprobe: ein als .png benanntes GIF wird rot.

@@ -976,10 +976,16 @@ proc parseUriList {uriFiles} {
 	set result {}
 
 	foreach file $uriFiles {
-		# according to RFC2-483 lines starting with a '#' are comment lines.
-		# should we really discard these lines?
-		if {[string length $file]} {
+		# Nach RFC 2483 sind Zeilen mit '#' am Anfang Kommentare; bis 26.12.20-b8
+		# wurden sie als Dateiname uebernommen. Dateimanager schicken die Pfade
+		# prozentkodiert ("Meine%20Partien/Gr%C3%B6%C3%9Fte.pgn"), und bis
+		# dahin dekodierte sie niemand -- jede Datei mit Leerzeichen oder
+		# Umlaut im Namen galt beim Hineinziehen als nicht vorhanden.
+		if {[string length $file] && [string index $file 0] ne "#"} {
 			set uri $file
+			if {[string equal -length 5 $file "file:"] || [string equal -length 6 $file "trash:"]} {
+				set file [::scidc::misc::url unescape $file]
+			}
 			if {[string equal -length 5 $file "file:"]} {
 				if {[string equal -length 17 $file "file://localhost/"]} {
 					# correct implementation
