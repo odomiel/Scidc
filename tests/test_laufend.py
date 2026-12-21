@@ -516,6 +516,87 @@ class TestLaufend(unittest.TestCase):
         finally:
             INSTANZ.frage("destroy .__probeU")
 
+    def test_text_undo_replace_trennstrich(self):
+        """Seit 26.12.22-b1: Abstuerze im Text-Fork, gefunden mit Zufallsfolgen
+        und mit den Upstream-Tests der Nebenzweig-Korrekturen (Faelle 6 bis 9)
+        aus insert/delete/replace/tag/mark/undo (je Fall die kuerzeste Folge).
+        Gegenprobe am alten Stand: jede der fuenf Folgen bricht mit einer
+        Zusicherung ab, die letzte meldet die Konsistenzpruefung.
+        1. Undo einer Gruppe aus mehreren Schritten, Widget nicht angezeigt:
+           FindNewTopPosition verglich mit einem topIndex, dessen Zeile der
+           erste Schritt geloescht hatte (eigene Korrektur).
+        2. Zwei Loeschungen rueckwaerts (Ruecktaste) und Undo: der Anfang der
+           zusammengelegten Loeschung wurde negativ (revised_text 35be095ae).
+        3. replace ueber die oberste Zeile, Widget nicht angezeigt: das Einfuegen verglich mit dem
+           gesicherten, nicht neu aufgebauten topIndex (eigene Korrektur).
+        4. count bzw. replace ueber einen weichen Trennstrich (fe45aee0b).
+        5. Zeichen neben einem weichen Trennstrich wurden nicht mit den
+           Nachbarn zusammengelegt (759236914, 54008fb78)."""
+        T = ".__probeR.t"
+        # Nicht angezeigt (kein pack): die Faelle 1 und 3 greifen nur, wenn das
+        # Widget nicht auf dem Bildschirm ist (verdeckter Reiter oder Bereich).
+        neu = (f"destroy {T}; text {T} -undo 1 -width 30 -height 10 -wrap word; "
+               f"update idletasks; ")
+        try:
+            INSTANZ.frage("toplevel .__probeR")
+            faelle = [
+                ("undo_gruppe",
+                 f"{T} insert end {{abcdefgh }}; {T} edit separator; {T} insert 1.7 X; "
+                 f"{T} edit undo; {T} see 1.6; {T} insert 1.1 {{K }}; "
+                 f"{T} insert 1.4 \"\nY\"; {T} edit undo; {T} get 1.0 end-1c",
+                 "abcdefgh "),
+                ("ruecktaste",
+                 f"{T} insert end {{Variante }}; {T} delete 1.3 1.8; {T} delete 1.1 1.3; "
+                 f"{T} edit undo; {T} get 1.0 end-1c",
+                 "Variante "),
+                ("replace_oben",
+                 f"{T} insert end \"\nZug\"; update idletasks; {T} see 2.2; "
+                 f"{T} replace 1.0 end-1c Eroeffnung B; {T} get 1.0 end-1c",
+                 "Eroeffnung"),
+                ("trennstrich_count",
+                 f"{T} insert end \"Kom\u00admentar\"; set n [{T} count -chars 1.0 end]; "
+                 f"{T} replace 1.0 end-1c Variante B; list $n [{T} get 1.0 end-1c]",
+                 "11 Variante"),
+                ("trennstrich_segmente",
+                 f"{T} debug 1; {T} insert end abcdef; {T} insert 1.2 \"u\u00adv\"; "
+                 f"{T} insert end \"\nErö\u00adffnung\"; {T} insert 2.3 {{Zug }}; "
+                 f"{T} insert 1.0 x; {T} debug 0; "
+                 f"string map [list \u00ad -] [{T} get 1.0 end-1c]",
+                 "xabu-vcdef\nEröZug -ffnung"),
+                # revised_text d1aae4460 (btree-14.128)
+                ("zwei_trennstriche",
+                 f"{T} debug 1; {T} insert end abc; {T} insert 1.2 \"\u00ad\u00ad\"; "
+                 f"{T} debug 0; {T} count -indices 1.0 end-1c",
+                 "5"),
+                # revised_text 2ae37b236 (btree-14.123)
+                ("trennstrich_zeilenumbruch",
+                 f"{T} debug 1; {T} insert end ab A; {T} insert end c; "
+                 f"{T} insert 1.3 \"s\u00ad\no\"; {T} debug 0; "
+                 f"split [string map [list \u00ad -] [{T} get 1.0 end-1c]] \\n",
+                 "abcs- o"),
+                # revised_text b1086fc58 (textIndex-30.2): Umlaut vor einem Bild
+                ("umlaut_vor_bild",
+                 f"image create photo ::__probeR_img -width 4 -height 4; "
+                 f"{T} insert end \u00e9; {T} image create end -image ::__probeR_img; "
+                 f"{T} insert end x; {T} tag add T 1.0; "
+                 f"set r [list [{T} tag ranges T] [{T} index {{1.0 + 2 indices}}]]; "
+                 f"image delete ::__probeR_img; set r",
+                 "{1.0 1.1} 1.2"),
+                # revised_text fe2ad007a (textTag-20.1): tag raise mit Undo
+                ("tag_raise_undo",
+                 f"{T} tag configure B; {T} tag configure P; {T} tag raise B; "
+                 f"{T} edit undo; {T} edit redo; {T} edit undo; {T} insert 1.0 x B; "
+                 f"destroy {T}; set ok 1",
+                 "1"),
+            ]
+            for name, skript, erwartet in faelle:
+                with self.subTest(name):
+                    gut, text = INSTANZ.roh(neu + skript)
+                    self.assertTrue(gut, text)
+                    self.assertEqual(text, erwartet.replace("\\n", "\n"))
+        finally:
+            INSTANZ.frage("destroy .__probeR")
+
     def test_text_checksum(self):
         """Seit 26.12.20-b18. "$text checksum" stuerzte bei jedem Text ab:
         die Schleife lief ueber die letzte Zeile hinaus und dereferenzierte

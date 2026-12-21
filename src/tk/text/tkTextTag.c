@@ -255,11 +255,17 @@ UndoChangeTagPriorityPerform(
     UndoTokenTagPriority *token = (UndoTokenTagPriority *) undoInfo->token;
     unsigned oldPriority = token->tagPtr->priority;
 
-    ChangeTagPriority(sharedTextPtr, token->tagPtr, token->priority, true);
+    /*
+     * The token itself becomes the redo (or undo) item: no retained token
+     * for this change (revised_text fe2ad007a [f39133da29]: the tag was
+     * released twice, Scidc 26.12.21).
+     */
+
+    ChangeTagPriority(sharedTextPtr, token->tagPtr, token->priority, false);
 
     if (redoInfo) {
 	redoInfo->token = undoInfo->token;
-	redoInfo->token->undoType = &redoTokenTagPriorityType;
+	redoInfo->token->undoType = isRedo ? &undoTokenTagPriorityType : &redoTokenTagPriorityType;
 	token->priority = oldPriority;
     }
 }
@@ -268,9 +274,13 @@ static void
 UndoChangeTagPriorityDestroy(
     TkSharedText *sharedTextPtr,
     TkTextUndoToken *item,
-    bool isRedo)
+    bool reused)
 {
     UndoTokenTagPriority *token = (UndoTokenTagPriority *) item;
+
+    if (reused) {
+	return; /* the token lives on as redo (or undo) item */
+    }
     TkTextReleaseTag(sharedTextPtr, token->tagPtr, NULL);
 }
 

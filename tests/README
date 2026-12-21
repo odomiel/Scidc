@@ -541,6 +541,14 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.22-b1: test_text_undo_replace_trennstrich (Lage 3) -- neun
+kuerzeste Folgen gegen den Text-Fork, aus Zufallslaeufen und aus den
+Upstream-Tests von revised_text: Undo einer Gruppe, Ruecktaste und Undo,
+replace ueber die oberste Zeile (diese mit nicht angezeigtem Widget, sonst
+greifen sie nicht), count/replace ueber weiche Trennstriche, Segmente neben
+Trennstrichen, zwei Trennstriche, Trennstrich mit Zeilenumbruch, Umlaut vor
+einem Bild, Undo von "tag raise". Am alten Stand brechen alle neun ab.
+
 Seit 26.12.21-b1: test_text_undo_einfuegung_davor (Lage 3) -- Undo einer
 Einfuegung, der eine Einfuegung davor folgt (revised_text text-27.48 bis
 27.50), auch mit den Voreinstellungen des Kommentareditors; dazu

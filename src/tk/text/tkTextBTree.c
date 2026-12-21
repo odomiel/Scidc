@@ -2599,6 +2599,34 @@ TkBTreeJoinUndoInsert(
     return true;
 }
 
+/* TkBTreeJoinUndoDelete und UndoDeleteTokenContainsSwitch aus revised_text 35be095ae,
+ * 71143ee71 und c148ff9a6 (Juli 2026): falsche Indexrechnung beim Zusammenlegen zweier
+ * Loeschungen (Scidc 26.12.21). */
+
+static bool
+UndoDeleteTokenContainsSwitch(
+    const UndoTokenDelete *token)
+{
+    TkTextSegment * const *segments = token->segments;
+    TkTextSegment * const *lastSegment = segments + token->numSegments;
+    const TkTextSegment *segPtr = token->numSegments > 0 ? *segments++ : NULL;
+
+    while (segPtr) {
+	if (segPtr->typePtr->group == SEG_GROUP_BRANCH) {
+	    return true;
+	}
+	if (segPtr->nextPtr && !segPtr->sectionPtr) {
+	    segPtr = segPtr->nextPtr;
+	} else if (segments == lastSegment) {
+	    segPtr = NULL;
+	} else {
+	    segPtr = *segments++;
+	}
+    }
+
+    return false;
+}
+
 /*
  *----------------------------------------------------------------------
  *
@@ -2618,7 +2646,7 @@ TkBTreeJoinUndoInsert(
 bool
 TkBTreeJoinUndoDelete(
     TkTextUndoToken *token1,
-    unsigned byteSize1,
+    TCL_UNUSED(unsigned),	/* byteSize1 */
     TkTextUndoToken *token2,
     unsigned byteSize2)
 {
@@ -2629,22 +2657,49 @@ TkBTreeJoinUndoDelete(
 	return false;
     }
 
+    if (UndoDeleteTokenContainsSwitch(myToken1) || UndoDeleteTokenContainsSwitch(myToken2)) {
+	/*
+	 * A switch (branch or link) that survived the first deletion may have
+	 * been captured again by the second one; joining would then record
+	 * the shared segment twice, and the undo would restore it twice.
+	 * Keep the tokens separate, they belong to the same undo atom anyway.
+	 */
+	return false;
+    }
+
     if (UndoIndexIsEqual(&myToken1->startIndex, &myToken2->startIndex)) {
 	unsigned numSegments1 = myToken1->numSegments;
 
 	if (myToken2->endIndex.lineIndex == -1) {
+	    /* the end of the second chunk is a mark, it survives the join */
 	    myToken1->endIndex = myToken2->endIndex;
-	} else if (myToken1->endIndex.lineIndex != -1) {
+	} else if (myToken2->startIndex.lineIndex != -1
+		&& myToken2->endIndex.lineIndex == myToken2->startIndex.lineIndex
+		&& myToken1->endIndex.lineIndex != -1) {
+	    /* the second chunk provably lies on a single line */
 	    myToken1->endIndex.u.byteIndex += byteSize2;
-	} else if (myToken2->endIndex.lineIndex != -1) {
-	    myToken1->endIndex.u.byteIndex = myToken2->endIndex.u.byteIndex + byteSize1;
-	    myToken1->endIndex.lineIndex = myToken2->endIndex.lineIndex;
-	} else if (myToken2->startIndex.lineIndex != -1) {
-	    myToken1->endIndex.u.byteIndex = myToken2->startIndex.u.byteIndex + byteSize1 + byteSize2;
-	    myToken1->endIndex.lineIndex = myToken2->startIndex.lineIndex;
+	} else if (myToken2->startIndex.lineIndex != -1
+		&& myToken2->endIndex.lineIndex > myToken2->startIndex.lineIndex
+		&& myToken1->startIndex.lineIndex != -1
+		&& myToken1->endIndex.lineIndex != -1) {
+	    /*
+	     * The second chunk spans line boundaries: its end keeps the byte
+	     * offset in the last spanned line, but the line index has to be
+	     * shifted by the newlines contained in the first chunk, which
+	     * will be restored before it.
+	     */
+	    myToken1->endIndex.lineIndex = myToken2->endIndex.lineIndex
+		    + (myToken1->endIndex.lineIndex - myToken1->startIndex.lineIndex);
+	    myToken1->endIndex.u.byteIndex = myToken2->endIndex.u.byteIndex;
+	    myToken1->surrogate = myToken2->surrogate;
 	} else {
-	    myToken1->endIndex.u.byteIndex = myToken1->startIndex.u.byteIndex + byteSize1 + byteSize2;
-	    myToken1->endIndex.lineIndex = myToken1->startIndex.lineIndex;
+	    /*
+	     * The end of the joined range cannot be computed reliably: with
+	     * mark based indices (steady marks) the chunks do not tell
+	     * whether they span line boundaries. Refuse the join, the
+	     * tokens belong to the same undo atom anyway.
+	     */
+	    return false;
 	}
 
 	myToken1->numSegments += myToken2->numSegments;
@@ -2658,18 +2713,13 @@ TkBTreeJoinUndoDelete(
 	unsigned numSegments1 = myToken1->numSegments;
 	TkTextSegment **segments;
 
-	if (myToken2->startIndex.lineIndex == -1) {
-	    myToken1->startIndex = myToken2->startIndex;
-	} else if (myToken2->endIndex.lineIndex != -1) {
-	    myToken1->startIndex.u.byteIndex = myToken2->endIndex.u.byteIndex - byteSize1;
-	    myToken1->startIndex.lineIndex = myToken2->endIndex.lineIndex;
-	} else if (myToken1->endIndex.lineIndex != -1) {
-	    myToken1->startIndex.u.byteIndex = myToken1->endIndex.u.byteIndex - byteSize1 - byteSize2;
-	    myToken1->startIndex.lineIndex = myToken1->endIndex.lineIndex;
-	} else {
-	    myToken1->startIndex.u.byteIndex = myToken1->startIndex.u.byteIndex + byteSize1 + byteSize2;
-	    myToken1->startIndex.lineIndex = myToken1->startIndex.lineIndex;
-	}
+	/*
+	 * The joined range starts where the second chunk starts. This
+	 * position is valid in the current tree as well as after the undo,
+	 * whatever its representation (mark, or line/byte pair): nothing
+	 * before it has changed.
+	 */
+	myToken1->startIndex = myToken2->startIndex;
 
 	myToken1->numSegments += myToken2->numSegments;
 	segments = malloc(myToken1->numSegments*sizeof(segments[0]));
@@ -4557,6 +4607,7 @@ TkBTreeInsertChars(
 		    assert(!info.tagInfoPtr);
 		    tagInfoPtr = segPtr->tagInfoPtr = MakeTagInfo(indexPtr->textPtr, segPtr);
 		    info.tagInfoPtr = tagInfoPtr;
+		    firstSegPtr = segPtr; /* revised_text d1aae4460 [a1e1030543] */
 		}
 		for (tagPtr = hyphenTagPtr; tagPtr; tagPtr = tagPtr->nextPtr) {
 		    segPtr->tagInfoPtr = TagSetAdd(segPtr->tagInfoPtr, tagPtr);
@@ -4633,13 +4684,14 @@ TkBTreeInsertChars(
 	 * Update line tag information.
 	 */
 
-	if (changeToLineCount == 0
-		&& (hyphenTagInfoPtr
-		    || (tagInfoPtr && linePtr->tagonPtr != tagInfoPtr)
-		    || linePtr->tagoffPtr != emptyTagInfoPtr)) {
+	if (hyphenTagInfoPtr
+		|| (changeToLineCount == 0
+		    && ((tagInfoPtr && linePtr->tagonPtr != tagInfoPtr)
+			|| linePtr->tagoffPtr != emptyTagInfoPtr))) {
 	    /*
 	     * In this case we have to recompute the line tag information, because
-	     * the line will be split before segPtr->nextPtr.
+	     * the line will be split before segPtr->nextPtr. The hyphen tags may
+	     * cover a part of any line only (revised_text 2ae37b236 [cddda7d44e]).
 	     */
 	    RecomputeLineTagInfo(linePtr, segPtr->nextPtr, sharedTextPtr);
 	}
@@ -4663,7 +4715,6 @@ TkBTreeInsertChars(
 	AddPixelCount(treePtr, newLinePtr, linePtr, changeToPixelInfo);
 	if (hyphenTagInfoPtr) {
 	    assert(TkTextTagSetContains(hyphenTagInfoPtr, tagInfoPtr));
-	    assert(linePtr->tagoffPtr == emptyTagInfoPtr);
 	    TagSetAssign(&newLinePtr->tagonPtr, hyphenTagInfoPtr);
 	    TagSetAssign(&newLinePtr->tagoffPtr, hyphenTagInfoPtr);
 	    newLinePtr->tagoffPtr = TagSetRemove(newLinePtr->tagoffPtr, tagInfoPtr, sharedTextPtr);
@@ -4678,6 +4729,27 @@ TkBTreeInsertChars(
     }
 
     /*
+     * After a soft hyphen the last chunk is a new segment: merge it with
+     * the char segment which follows the insertion point.
+     * (revised_text 759236914 [bbaa3c1e5f], Scidc 26.12.21)
+     */
+
+    if (lastSegPtr
+	    && lastSegPtr->typePtr == &tkTextCharType
+	    && lastSegPtr->nextPtr
+	    && lastSegPtr->nextPtr->typePtr == &tkTextCharType) {
+	TkTextSegment *joinedPtr = CleanupCharSegments(sharedTextPtr, lastSegPtr);
+
+	if (joinedPtr != lastSegPtr) {
+	    if (firstSegPtr == lastSegPtr) {
+		firstSegPtr = joinedPtr;
+	    }
+	    lastSegPtr = joinedPtr;
+	    TkBTreeIncrEpoch(tree);
+	}
+    }
+
+    /*
      * Update line tag information of last line.
      */
 
@@ -4685,11 +4757,7 @@ TkBTreeInsertChars(
 
     if (changeToLineCount == 0) {
 	if (hyphenTagInfoPtr) {
-	    assert(TkTextTagSetContains(hyphenTagInfoPtr, tagInfoPtr));
-	    linePtr->tagoffPtr = TagSetJoinNonIntersection(
-		    linePtr->tagoffPtr, linePtr->tagonPtr, hyphenTagInfoPtr, sharedTextPtr);
-	    linePtr->tagonPtr = TkTextTagSetJoin(linePtr->tagonPtr, hyphenTagInfoPtr);
-	    myTagInfoPtr = hyphenTagInfoPtr;
+	    RecomputeLineTagInfo(linePtr, NULL, sharedTextPtr); /* hyphen tags on a part only */
 	} else if (linePtr->tagonPtr != tagInfoPtr || linePtr->tagoffPtr != emptyTagInfoPtr) {
 	    linePtr->tagoffPtr = TagSetJoinNonIntersection(
 		    linePtr->tagoffPtr, linePtr->tagonPtr, tagInfoPtr, sharedTextPtr);
@@ -6541,9 +6609,9 @@ SplitSeg(
 
     for ( ; segPtr; segPtr = segPtr->nextPtr) {
 	if (segPtr->size > count) {
-	    if (splitInfo && segPtr->typePtr == &tkTextCharType) {
-		TkTextSegment *prevPtr;
+	    TkTextSegment *prevPtr;
 
+	    if (splitInfo && segPtr->typePtr == &tkTextCharType) {
 		if (splitInfo->tagInfoPtr
 		    	? TkTextTagSetIsEqual(segPtr->tagInfoPtr, splitInfo->tagInfoPtr)
 			: CanInsertLeft(indexPtr->textPtr, count, segPtr)) {
@@ -6559,17 +6627,21 @@ SplitSeg(
 		     */
 		    return SplitCharSegment(segPtr, count);
 		}
-		if ((prevPtr = segPtr->prevPtr)
-			&& prevPtr->typePtr == &tkTextCharType
-			&& (splitInfo->tagInfoPtr
-			    ? TkTextTagSetIsEqual(prevPtr->tagInfoPtr, splitInfo->tagInfoPtr)
-			    : CanInsertRight(indexPtr->textPtr, prevPtr, segPtr))) {
-		    /*
-		     * Append more content at the end of the preceding char segment.
-		     */
-		    splitInfo->tagInfoPtr = prevPtr->tagInfoPtr;
-		    return PrepareInsertIntoCharSeg(prevPtr, prevPtr->size, splitInfo);
-		}
+	    }
+	    if (splitInfo
+		    && count == 0
+		    && (prevPtr = segPtr->prevPtr)
+		    && prevPtr->typePtr == &tkTextCharType
+		    && (splitInfo->tagInfoPtr
+			? TkTextTagSetIsEqual(prevPtr->tagInfoPtr, splitInfo->tagInfoPtr)
+			: CanInsertRight(indexPtr->textPtr, prevPtr, segPtr))) {
+		/*
+		 * Append more content at the end of the preceding char segment, also
+		 * before a soft hyphen, an image, or a window.
+		 * (revised_text 54008fb78 [555b4c1130], Scidc 26.12.21)
+		 */
+		splitInfo->tagInfoPtr = prevPtr->tagInfoPtr;
+		return PrepareInsertIntoCharSeg(prevPtr, prevPtr->size, splitInfo);
 	    }
 	    if (count == 0) {
 		/*

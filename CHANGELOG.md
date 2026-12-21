@@ -6,6 +6,26 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 > mit der neuen Versionsnummer ergänzen – analog zum Versions-Bump in den drei Versionsdateien.
 > Reine Housekeeping-Commits ohne `bN` müssen nicht eingetragen werden.
 
+## 26.12.22
+
+- **b1** – **Text-Fork: neun Absturzursachen bei Undo, `replace`, weichen Trennstrichen und Umlauten**. Gefunden
+  mit Zufallsfolgen aus `insert`/`delete`/`replace`/`tag`/`mark`/`edit undo` unter ASan und mit den Upstream-Tests
+  der übrigen Nebenzweig-Korrekturen von `revised_text` (514 Tests, je einer in eigenem Prozess). (1) Undo einer
+  Gruppe aus mehreren Schritten verglich in `FindNewTopPosition` mit einem `topIndex`, dessen Zeile der erste
+  Schritt gelöscht hatte – die neue Position wird jetzt nach jedem Löschschritt gesetzt, wie in `DeleteIndexRange`
+  (eigene Korrektur). (2) Zwei Löschungen rückwärts (Rücktaste) wurden mit negativem Anfang zusammengelegt –
+  `TkBTreeJoinUndoDelete` aus 35be095ae/71143ee71. (3) `replace` über die oberste Zeile verglich beim Einfügen
+  mit dem gesicherten, nicht neu aufgebauten `topIndex` (eigene Korrektur). (1) und (3) greifen nur, solange das
+  Widget nicht angezeigt wird (verdeckter Reiter oder Bereich). (4) `count` – und damit `replace` – über einen
+  weichen Trennstrich brach ab (fe45aee0b). (5) Zeichen vor und nach einem weichen Trennstrich wurden nicht mit
+  den Nachbarn zusammengelegt (759236914, 54008fb78). (6) Zwei weiche Trennstriche hintereinander (d1aae4460).
+  (7) Weicher Trennstrich mit Zeilenumbruch in einer Zeile mit Tags (2ae37b236). (8) Indexrechnung in Bytes statt
+  Zeichen bei Umlauten, etwa `tag add` auf einem Umlaut vor einem Bild (b1086fc58). (9) Undo von `tag raise`
+  gab den Tag beim Zerstören des Widgets doppelt frei (fe2ad007a) – der Kommentareditor hebt Tags in einem Widget
+  mit Undo an. Weiche Trennstriche können aus PGN-Kommentaren kommen. Vorher stürzten 98 von 100 Zufallsläufen ab
+  (nicht angezeigtes Widget), jetzt keiner von 280. Neu: `test_text_undo_replace_trennstrich` (neun Fälle,
+  Gegenprobe: alle neun brechen am alten Stand ab).
+
 ## 26.12.21
 
 - **b1** – **Text-Fork: Undo nach einer Einfügung davor** (`revised_text` 6fdbb1b0e, [cef1ef9d52]). Eine Einfügung

@@ -3163,7 +3163,7 @@ TkTextIndexForwChars(
 			    }
 			} else {
 			    skipSpaces = false;
-			    charCount -= (type & COUNT_INDICES) ? n : 1;
+			    charCount -= 1; /* one char, also with COUNT_INDICES (revised_text b1086fc58) */
 			}
 		    }
 		} else if (type & COUNT_INDICES) {
@@ -3471,7 +3471,10 @@ TkTextIndexCount(
 		    }
 		} else if (segPtr->typePtr == &tkTextHyphenType) {
 		    if (type & (COUNT_HYPHENS|COUNT_INDICES)) {
-			count += CountCharsInSeg(segPtr);
+			/* revised_text fe45aee0b: a hyphen is one index, not
+			 * a char segment (assertion, Scidc 26.12.21). */
+			assert(segPtr->size == 1);
+			count += 1;
 		    }
 		} else if (type & COUNT_INDICES) {
 		    assert(segPtr->size == 1);
@@ -3714,8 +3717,6 @@ TkTextIndexBackChars(
 		const char *p = end;
 
 		while (true) {
-		    const char *q;
-
 		    if (charCount <= 0) {
 			if (skipSpaces) {
 			    while (p > start && p[-1] == ' ') {
@@ -3731,7 +3732,7 @@ TkTextIndexBackChars(
 		    if (p == start) {
 			break;
 		    }
-		    p = Tcl_UtfPrev(q = p, start);
+		    p = Tcl_UtfPrev(p, start);
 		    if (*p == ' ') {
 			if (!skipSpaces) {
 			    skipSpaces = trimmed;
@@ -3739,7 +3740,7 @@ TkTextIndexBackChars(
 			}
 		    } else {
 			skipSpaces = trimmed && *p == '\n';
-			charCount -= (type & COUNT_INDICES) ? q - p : 1;
+			charCount -= 1; /* one char (revised_text b1086fc58) */
 		    }
 		}
 	    } else if (type & COUNT_INDICES) {

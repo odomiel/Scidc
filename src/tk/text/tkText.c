@@ -3188,6 +3188,16 @@ TextReplaceCmd(
 	    0, viewUpdate, triggerWatch, false, userFlag, true);
 
     if (notDestroyed) {
+	if (!viewUpdate && !TkTextIndexRebuild(&textPtr->topIndex)) {
+	    /*
+	     * The caller has saved topIndex (TkTextIndexSave), but with
+	     * !viewUpdate DeleteIndexRange does not update it: its line may
+	     * have been freed by the deletion, and the insertion compares
+	     * against it in FindNewTopPosition. Rebuild it from the saved
+	     * line number before (Scidc 26.12.21).
+	     */
+	    TkTextSetYView(textPtr, &textPtr->topIndex, TK_TEXT_NOPIXELADJUST);
+	}
 	TkTextIndexRebuild(&indexTmp);
 	result = TextInsertCmd(textPtr, interp, objc - 4, objv + 4, &indexTmp,
 		viewUpdate, false, triggerWatch, userFlag, parseHyphens);
@@ -5392,6 +5402,19 @@ TextUndoRedoCallback(
 	undoInfo.token = token;
 	undoInfo.byteSize = atom->size;
 	token->undoType->undoProc(sharedTextPtr, &undoInfo, redoInfoPtr, atom->redo);
+
+	if (isDelete && textPosition) {
+	    /*
+	     * Set the new top position right after each deletion, as
+	     * DeleteIndexRange does: the deletion may have freed the line of
+	     * topIndex, and the next sub-atom compares against it in
+	     * FindNewTopPosition (assertion in TkBTreeLinesTo with an undo
+	     * atom of several items, Scidc 26.12.21).
+	     */
+
+	    SetNewTopPosition(sharedTextPtr, NULL, textPosition, true);
+	    InitPosition(sharedTextPtr, textPosition);
+	}
 
 	if (token->undoType->action == TK_TEXT_UNDO_TAG) {
 	    eventuallyRepick = true;
