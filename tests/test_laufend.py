@@ -475,6 +475,47 @@ class TestLaufend(unittest.TestCase):
         finally:
             INSTANZ.frage("destroy .__probeX")
 
+    def test_text_undo_einfuegung_davor(self):
+        """Seit 26.12.21-b1: revised_text 6fdbb1b0e [cef1ef9d52]. Eine Einfuegung
+        wurde im Undo-Stapel mit der vorigen zusammengelegt, wenn sie dort endete,
+        wo jene begann - obwohl sie jene verschoben hatte. "edit undo" entfernte
+        dann falsche Bereiche oder brach mit einer Zusicherung ab (Gegenprobe: die
+        Instanz stirbt). Auch mit den Voreinstellungen (-autoseparators 1), wie im
+        Kommentareditor. Dazu der Schutz in "edit info -undocommands" nach
+        "tag delete" (8a0ed796e, vorher Speicherzugriffsfehler)."""
+        T = ".__probeU.t"
+        try:
+            # Test text-27.48, mit -autoseparators 0
+            gut, text = INSTANZ.roh(
+                f"toplevel .__probeU; text {T} -undo 1 -autoseparators 0; "
+                f"{T} insert end ab; {T} insert 1.1 \"x\nz\"; {T} insert 2.0 w; "
+                f"{T} insert 1.0 \"\n\"; {T} edit undo; set r [list [{T} get 1.0 end-1c]]; "
+                f"{T} edit redo; lappend r [string map [list \\n |] [{T} get 1.0 end-1c]]")
+            self.assertTrue(gut, text)
+            self.assertEqual(text, "{} |ax|wzb")
+            # Test text-27.49, mit Voreinstellungen
+            gut, text = INSTANZ.roh(
+                f"destroy {T}; text {T} -undo 1; {T} insert end abc; "
+                f"{T} insert 1.1 \"\nz\"; {T} insert 2.0 w; {T} insert 1.0 \"\n\"; "
+                f"{T} edit undo; {T} get 1.0 end-1c")
+            self.assertTrue(gut, text)
+            self.assertEqual(text, "")
+            # Test text-27.50, mit Tags
+            gut, text = INSTANZ.roh(
+                f"destroy {T}; text {T} -undo 1 -autoseparators 0; "
+                f"{T} insert end lhld B; {T} insert 1.1 \"uu\na\" C; {T} insert 2.0 uodd; "
+                f"{T} insert 1.0 \"\n\" B; {T} edit undo; {T} get 1.0 end-1c")
+            self.assertTrue(gut, text)
+            self.assertEqual(text, "")
+            # edit info -undocommands nach tag delete
+            gut, text = INSTANZ.roh(
+                f"destroy {T}; text {T} -undo 1; {T} insert end abcdef; {T} edit reset; "
+                f"{T} tag add T1 1.0 1.2; {T} tag delete T1; "
+                f"llength [{T} edit info -undocommands]")
+            self.assertTrue(gut, text)
+        finally:
+            INSTANZ.frage("destroy .__probeU")
+
     def test_text_checksum(self):
         """Seit 26.12.20-b18. "$text checksum" stuerzte bei jedem Text ab:
         die Schleife lief ueber die letzte Zeile hinaus und dereferenzierte

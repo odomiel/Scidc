@@ -2586,16 +2586,16 @@ TkBTreeJoinUndoInsert(
     struct UndoTokenInsert *myToken1 = (UndoTokenInsert *) token1;
     struct UndoTokenInsert *myToken2 = (UndoTokenInsert *) token2;
 
-    if (UndoIndexIsEqual(&myToken1->endIndex, &myToken2->startIndex)) {
-	/* append to first token */
-	myToken1->endIndex = myToken2->endIndex;
-    } else if (UndoIndexIsEqual(&myToken1->startIndex, &myToken2->endIndex)) {
-	/* prepend to first token */
-	myToken1->startIndex = myToken2->startIndex;
-    } else {
+    /*
+     * Only an append can be joined: text inserted before the first token
+     * shifts it, then its recorded indices no longer designate it.
+     * (revised_text 6fdbb1b0e [cef1ef9d52], 26.12.21)
+     */
+
+    if (!UndoIndexIsEqual(&myToken1->endIndex, &myToken2->startIndex)) {
 	return false;
     }
-
+    myToken1->endIndex = myToken2->endIndex;
     return true;
 }
 

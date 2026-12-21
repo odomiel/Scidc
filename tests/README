@@ -541,6 +541,12 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.21-b1: test_text_undo_einfuegung_davor (Lage 3) -- Undo einer
+Einfuegung, der eine Einfuegung davor folgt (revised_text text-27.48 bis
+27.50), auch mit den Voreinstellungen des Kommentareditors; dazu
+"edit info -undocommands" nach "tag delete". Am alten Stand entfernt
+"edit undo" den falschen Bereich bzw. bricht ab.
+
 Seit 26.12.20-b22: test_text_korrekturen_aus_revised_text (Lage 3) --
 fuenf Korrekturen aus revised_text, nach dessen Tests textIndex-19.15,
 textIndex-19.16, btree-14r.3 und text-39r.15. Am alten Stand stuerzen zwei

@@ -6,6 +6,18 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 > mit der neuen Versionsnummer ergänzen – analog zum Versions-Bump in den drei Versionsdateien.
 > Reine Housekeeping-Commits ohne `bN` müssen nicht eingetragen werden.
 
+## 26.12.21
+
+- **b1** – **Text-Fork: Undo nach einer Einfügung davor** (`revised_text` 6fdbb1b0e, [cef1ef9d52]). Eine Einfügung
+  wurde im Undo-Stapel mit der vorigen zusammengelegt, wenn sie dort endete, wo jene begann – obwohl sie jene
+  verschoben hatte. `edit undo` entfernte dann falsche Bereiche oder brach mit einer Zusicherung ab, auch mit den
+  Voreinstellungen des Kommentareditors. Zusammengelegt wird nur noch Anhängen. Dazu der Schutz in
+  `edit info -undocommands` nach `tag delete` (8a0ed796e; vorher Speicherzugriffsfehler, von Scidc nicht benutzt).
+  Von den sieben durchgesehenen Undo-/Use-after-free-Zusammenführungen sind die übrigen für Scidc nicht erreichbar:
+  `-elide`, `delete -marks`/`-inclusive` und `-steadymarks` mit Undo benutzt Scidc nicht, und die Stücke-Korrektur
+  der Anzeige (e35eb0d4f) gilt nur mit `TK_LAYOUT_WITH_BASE_CHUNKS` (macOS). Neu:
+  `test_text_undo_einfuegung_davor` nach text-27.48 bis 27.50 (Gegenprobe: falscher Bereich entfernt).
+
 ## 26.12.20
 
 - **b22** – **Fünf Korrekturen aus dem Original des Text-Forks** (`tcltk/tk`, Zweig `revised_text`, seit der Basis

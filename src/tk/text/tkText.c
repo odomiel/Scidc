@@ -9392,6 +9392,12 @@ MakeStackInfoValue(
     for (i = sharedTextPtr->undoTagListCount - 1; i >= 0; --i) {
 	const TkTextTag *tagPtr = sharedTextPtr->undoTagList[i];
 
+	if (!tagPtr) {
+	    /* Slot of a released token (e.g. tag delete), the list is not
+	     * compacted (revised_text 8a0ed796e, 26.12.21). */
+	    continue;
+	}
+
 	if (tagPtr->recentTagAddRemoveToken && !tagPtr->recentTagAddRemoveTokenIsNull) {
 	    Tcl_ListObjAppendElement(interp, resultPtr,
 		    GetCommand(sharedTextPtr, tagPtr->recentTagAddRemoveToken));
