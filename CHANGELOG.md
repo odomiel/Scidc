@@ -8,6 +8,18 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 
 ## 26.12.22
 
+- **b2** – **Text-Fork: Cursor bei `-padx 0`, Randfarbe, Neuzeichnen** (die beiden letzten, kosmetischen Punkte aus
+  `revised_text`, Bug 6e16952a49 und d2331df5a6). (1) Bei `-padx 0` war der Cursor unsichtbar: seine Breite wurde
+  auf den Innenabstand begrenzt. Jetzt ist er immer `-insertwidth` breit, die linke Hälfte wird abgeschnitten – wie
+  Upstream in der späteren Fassung; 8ea887e51 allein (Mindestbreite 1) zeichnete im Fork weiterhin nichts.
+  (2) `-lmargincolor` malte einen Streifen in den Innenabstand, auch ohne linken Rand (ff4381409). Upstream beginnt
+  dabei bei `padX` ohne Rahmen und endet einen Pixel vor dem Text; hier wird genau der Rand gefüllt.
+  (3) `RegionIntersects` zählte eine Zeile, die genau am Anfang der ungültigen Region endet, mit (63094426b,
+  fddf4eebf) – im Fork ohne messbare Wirkung (105 Konstellationen, dieselben Zeilen neu gezeichnet), aber
+  folgerichtig. Scidc benutzt weder `-padx 0` an Textfeldern noch `-lmargincolor`; mit den Vorgaben (`-padx 1`,
+  Cursorbreite 2) zeichnet alles wie vorher (201 Upstream-Tests aus `textDisp.test` an beiden Ständen gleich).
+  Neu: `test_text_cursor_und_randfarbe`, misst die Bildpunkte über `XGetImage` (Gegenprobe: drei von vier Fällen rot).
+
 - **b1** – **Text-Fork: neun Absturzursachen bei Undo, `replace`, weichen Trennstrichen und Umlauten**. Gefunden
   mit Zufallsfolgen aus `insert`/`delete`/`replace`/`tag`/`mark`/`edit undo` unter ASan und mit den Upstream-Tests
   der übrigen Nebenzweig-Korrekturen von `revised_text` (514 Tests, je einer in eigenem Prozess). (1) Undo einer

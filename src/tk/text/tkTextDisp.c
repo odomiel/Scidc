@@ -1047,7 +1047,7 @@ RegionIntersects(
     int y1,
     int y2)
 {
-    return y1 < region->y2 && region->y1 <= y2;
+    return y1 < region->y2 && region->y1 < y2; /* y2 is outside (revised_text 63094426b, fddf4eebf) */
 }
 
 static void ClearRegion(DRegion* region) { region->y1 = region->y2 = 0; }
@@ -6363,12 +6363,16 @@ DisplayDLine(
     rMargin = (sValuePtr->wrapMode == TEXT_WRAPMODE_NONE) ? 0 : sValuePtr->rMargin;
     xIndent = GetLeftLineMargin(dlPtr, sValuePtr);
 
-    if (sValuePtr->lMarginColor != NULL) {
-        Tk_Fill3DRectangle(textPtr->tkwin, pixmap, sValuePtr->lMarginColor, 0, 0,
-                xIndent + dInfoPtr->x - dInfoPtr->curXPixelOffset,
-                dlPtr->height, 0, TK_RELIEF_FLAT);
+    if (xIndent > dInfoPtr->curXPixelOffset && sValuePtr->lMarginColor != NULL) {
+	/*
+	 * Paint the margin only, not the padding left of it (bug 6e16952a49, as
+	 * revised_text ff4381409; but upstream starts at padX ignoring the border,
+	 * and stops one pixel short of the text -- Scidc 26.12.22).
+	 */
+        Tk_Fill3DRectangle(textPtr->tkwin, pixmap, sValuePtr->lMarginColor, dInfoPtr->x, 0,
+                xIndent - dInfoPtr->curXPixelOffset, dlPtr->height, 0, TK_RELIEF_FLAT);
     }
-    if (sValuePtr->rMarginColor != NULL) {
+    if (rMargin > 0 && sValuePtr->rMarginColor != NULL) {
         Tk_Fill3DRectangle(textPtr->tkwin, pixmap, sValuePtr->rMarginColor,
                 dInfoPtr->maxX - rMargin + dInfoPtr->curXPixelOffset,
                 0, rMargin, dlPtr->height, 0, TK_RELIEF_FLAT);

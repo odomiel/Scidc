@@ -541,6 +541,14 @@ verify_asan_link_order=0:log_path=...): ohne Instrumentierung, aber mit
 Aufrufstapel bei ungueltigem free(). Ueber die ganze Lage 3 meldete das
 danach noch zwei Stellen (mstl::backtrace, vector::release), beide behoben.
 
+Seit 26.12.22-b2: test_text_cursor_und_randfarbe (Lage 3) -- liest die
+Bildpunkte eines Textfelds der Instanz mit XGetImage (ctypes auf libX11):
+Cursor bei -padx 0 sichtbar, -lmargincolor nur auf dem Rand, nicht im
+Innenabstand. Das Fenster steht mit -topmost bei +0+0; der Cursor wird ueber
+-insertunfocussed solid ohne Fokus gezeichnet, dem Benutzer wird also kein
+Fokus genommen. Kein "update" im send-Skript: der Test wartet, bis die
+Instanz in ihrer Ereignisschleife gezeichnet hat.
+
 Seit 26.12.22-b1: test_text_undo_replace_trennstrich (Lage 3) -- neun
 kuerzeste Folgen gegen den Text-Fork, aus Zufallslaeufen und aus den
 Upstream-Tests von revised_text: Undo einer Gruppe, Ruecktaste und Undo,

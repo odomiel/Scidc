@@ -2609,7 +2609,7 @@ TkTextGetCursorBbox(
     assert(w);
     assert(h);
 
-    cursorExtent = MIN(textPtr->padX, textPtr->insertWidth/2);
+    cursorExtent = MAX(1, textPtr->insertWidth/2); /* independent of -padx (revised_text 8ea887e51 ff.) */
     TkTextMarkSegToIndex(textPtr, textPtr->insertMarkPtr, &index);
 
     if (!TkTextIndexBbox(textPtr, &index, false, x, y, w, h, &charWidth, &thisChar)) {
@@ -2660,7 +2660,7 @@ TkTextGetCursorBbox(
 	/* NOTE: the block cursor extent is always rounded towards zero. */
 	*w = charWidth + 2*cursorExtent;
     } else {
-	*w = MIN(textPtr->insertWidth, textPtr->padX + cursorExtent);
+	*w = textPtr->insertWidth; /* as in TkTextGetCursorWidth */
     }
 
     *x -= cursorExtent;
@@ -2690,7 +2690,7 @@ TkTextGetCursorWidth(
     int *extent)		/* Extent of cursor to left side, can be NULL. */
 {
     int width;
-    int cursorExtent = MIN(textPtr->padX, textPtr->insertWidth/2);
+    int cursorExtent = MAX(1, textPtr->insertWidth/2); /* independent of -padx (revised_text 8ea887e51 ff.) */
 
     if (extent) {
 	*extent = -cursorExtent;
@@ -2703,7 +2703,7 @@ TkTextGetCursorWidth(
 	    return 0; /* cursor is not visible at all */
 	}
     } else {
-	width = MIN(textPtr->insertWidth, textPtr->padX + cursorExtent);
+	width = textPtr->insertWidth; /* with -padx 0 the left half is clipped, but the cursor stays visible */
     }
 
     return width;
@@ -2741,7 +2741,7 @@ TkTextInsertDisplayProc(
 {
     int halfWidth = textPtr->insertWidth/2;
     int width = TkTextGetCursorWidth(textPtr, &x, NULL);
-    int rightSideWidth = width + halfWidth - textPtr->insertWidth;
+    int rightSideWidth = MAX(1, width + halfWidth - textPtr->insertWidth);
 
     if ((x + rightSideWidth) < 0) {
 	/*

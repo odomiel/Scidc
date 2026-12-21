@@ -597,6 +597,75 @@ class TestLaufend(unittest.TestCase):
         finally:
             INSTANZ.frage("destroy .__probeR")
 
+    def test_text_cursor_und_randfarbe(self):
+        """Seit 26.12.22-b2, Bug 6e16952a49 von revised_text, gemessen an den
+        Bildpunkten des Fensters (XGetImage): (1) bei -padx 0 war der Cursor
+        unsichtbar, seine Breite wurde auf den Innenabstand begrenzt (wie
+        Upstream 8ea887e51 ff.: immer -insertwidth, die linke Haelfte wird
+        abgeschnitten). (2) -lmargincolor malte einen Streifen in den
+        Innenabstand, auch ohne linken Rand (ff4381409, mit genauer Flaeche).
+        Gegenprobe am alten Stand: beide Faelle rot. Hinter dem Cursor stehen
+        Leerzeichen: je nach Schriftaufbereitung ragt sonst die Kantenglaettung
+        des ersten Zeichens in die rechte Cursorspalte."""
+        import ctypes
+        try:
+            X = ctypes.CDLL("libX11.so.6")
+        except OSError:
+            self.skipTest("libX11 nicht ladbar")
+        X.XOpenDisplay.restype = ctypes.c_void_p
+        X.XGetImage.restype = ctypes.c_void_p
+        X.XGetImage.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_int,
+                                ctypes.c_uint, ctypes.c_uint, ctypes.c_ulong, ctypes.c_int]
+        X.XGetPixel.restype = ctypes.c_ulong
+        X.XGetPixel.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_int]
+        anzeige = X.XOpenDisplay(None)
+        if not anzeige:
+            self.skipTest("keine Anzeige")
+        X.XCloseDisplay.argtypes = [ctypes.c_void_p]
+
+        def zeile(kennung, breite):
+            time.sleep(0.6)  # die Instanz zeichnet in ihrer Ereignisschleife
+            bild = X.XGetImage(anzeige, int(kennung, 16), 0, 0, breite, 8, 0xffffffff, 2)
+            self.assertTrue(bild, "XGetImage")
+            return [X.XGetPixel(bild, x, 6) for x in range(breite)]
+
+        def rot(v):
+            return (v >> 16) & 0xff > 0xc0 and (v >> 8) & 0xff < 0x40 and v & 0xff < 0x40
+
+        def blau(v):
+            return v & 0xff > 0xc0 and (v >> 16) & 0xff < 0x40 and (v >> 8) & 0xff < 0x40
+
+        T = ".__probeC.t"
+        try:
+            for padx, erwartet in (("0", [0]), ("1", [0, 1])):
+                with self.subTest(cursor_padx=padx):
+                    kennung = INSTANZ.frage(
+                        f"destroy .__probeC; toplevel .__probeC; wm geometry .__probeC +0+0; "
+                        f"wm attributes .__probeC -topmost 1; "
+                        f"text {T} -font {{Courier -12}} -width 10 -height 3 -bd 0 "
+                        f"-highlightthickness 0 -padx {padx} -pady 0 -insertwidth 2 "
+                        f"-insertofftime 0 -insertbackground #ff0000 -insertunfocussed solid "
+                        f"-background #ffffff; pack {T}; {T} insert end {{  abc}}; "
+                        f"{T} mark set insert 1.0; winfo id {T}")
+                    werte = zeile(kennung, 6)
+                    spalten = [x for x, v in enumerate(werte) if rot(v)]
+                    self.assertEqual(spalten, erwartet, [hex(v) for v in werte])
+            for rand, erwartet in (("0", []), ("8", list(range(7, 15)))):
+                with self.subTest(randfarbe_lmargin=rand):
+                    kennung = INSTANZ.frage(
+                        f"destroy .__probeC; toplevel .__probeC; wm geometry .__probeC +0+0; "
+                        f"wm attributes .__probeC -topmost 1; "
+                        f"text {T} -font {{Courier -12}} -width 10 -height 3 -bd 2 "
+                        f"-highlightthickness 1 -padx 4 -pady 0 -insertwidth 2 "
+                        f"-background #ffffff; pack {T}; "
+                        f"{T} tag configure M -lmargin1 {rand} -lmargin2 {rand} "
+                        f"-lmargincolor #0000ff; {T} insert end abc M; winfo id {T}")
+                    spalten = [x for x, v in enumerate(zeile(kennung, 16)) if blau(v)]
+                    self.assertEqual(spalten, erwartet)
+        finally:
+            INSTANZ.frage("destroy .__probeC")
+            X.XCloseDisplay(anzeige)
+
     def test_text_checksum(self):
         """Seit 26.12.20-b18. "$text checksum" stuerzte bei jedem Text ab:
         die Schleife lief ueber die letzte Zeile hinaus und dereferenzierte
