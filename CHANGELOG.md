@@ -6,6 +6,16 @@ Versionierte Änderungen, neueste zuerst. Versionsschema **`JJ.MM.TT bN`** (Jahr
 > mit der neuen Versionsnummer ergänzen – analog zum Versions-Bump in den drei Versionsdateien.
 > Reine Housekeeping-Commits ohne `bN` müssen nicht eingetragen werden.
 
+## 26.12.29
+
+- **b1** – **Abhängigkeits-Updates**: Tcl/Tk 9.0.4 → 9.0.5 (`build-tcltk.sh`: neue Vorgabeversion und URLs auf den
+  direkten SourceForge-Mirror umgestellt, dazu SHA256-Prüfung der Tarballs; `deps/tcltk` neu gebaut, kompletter
+  Neubau von Scidc und grüne Prüfreihe gegen 9.0.5). zziplib 0.13.80 → 0.13.81 (die fünf im Baum liegenden
+  geänderten Dateien `err.c`, `fetch.h`, `format.h`, `plugin.c`, `zip.c` übernommen, Versionsstring in
+  `_config.h`; Änderungen betreffen Fehlertexte, Zip64-Extra-Blöcke und Windows-only-Code). Arasan-Engine im
+  Downloadkatalog v26.1 → v27.0 (`tools/make-engine-catalog.py`, fünf Varianten mit neuer SHA-256). Tcl/Tk 9.1
+  bleibt zurückgestellt. hyph-utf8: CTAN 2026-02-21 geprüft – Musterkörper identisch mit 2024-02-28, kein Update nötig.
+
 ## 26.12.22
 
 - **b2** – **Text-Fork: Cursor bei `-padx 0`, Randfarbe, Neuzeichnen** (die beiden letzten, kosmetischen Punkte aus

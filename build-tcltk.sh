@@ -6,13 +6,14 @@
 #     bash build-tcltk.sh [version] [prefix]
 #
 # unterstützte Versionen:
-#     9.0.4  (Standard - Mindestanforderung von Scidc)
+#     9.0.5  (Standard - Mindestanforderung von Scidc)
+#     9.0.4  (vorige Version)
 #     8.6.18 (nur noch fuer Vergleichszwecke; Scidc laeuft damit nicht mehr)
 #
 # Beispiele:
-#     bash build-tcltk.sh               # baut Tcl/Tk 9.0.4 nach deps/tcltk
+#     bash build-tcltk.sh               # baut Tcl/Tk 9.0.5 nach deps/tcltk
 #     bash build-tcltk.sh 8.6.18        # baut Tcl/Tk 8.6.18 nach deps/tcltk
-#     bash build-tcltk.sh 9.0.4 ~/tcl9  # baut nach ~/tcl9 (Entwickler-Installation)
+#     bash build-tcltk.sh 9.0.5 ~/tcl9  # baut nach ~/tcl9 (Entwickler-Installation)
 #
 # Ohne <prefix> wird nach deps/tcltk gebaut (Quelle für die AppImage, deshalb
 # ohne rpath — AppRun setzt die Pfade selbst). Mit <prefix> entsteht eine
@@ -28,23 +29,35 @@ set -e
 # --- Konfiguration -------------------------------------------------------------
 
 # Standardversion
-DEFAULT_VERSION="9.0.4"
+DEFAULT_VERSION="9.0.5"
 
 # Versions-spezifische URLs und Optionen
 declare -A TCL_URLS=(
     ["8.6.18"]="https://sourceforge.net/projects/tcl/files/Tcl/8.6.18/tcl8.6.18-src.tar.gz/download"
     ["9.0.4"]="https://sourceforge.net/projects/tcl/files/Tcl/9.0.4/tcl9.0.4-src.tar.gz/download"
+    ["9.0.5"]="https://prdownloads.sourceforge.net/tcl/tcl9.0.5-src.tar.gz"
 )
 
 declare -A TK_URLS=(
     ["8.6.18"]="https://sourceforge.net/projects/tcl/files/Tcl/8.6.18/tk8.6.18-src.tar.gz/download"
     ["9.0.4"]="https://sourceforge.net/projects/tcl/files/Tcl/9.0.4/tk9.0.4-src.tar.gz/download"
+    ["9.0.5"]="https://prdownloads.sourceforge.net/tcl/tk9.0.5-src.tar.gz"
+)
+
+# Offizielle SHA256 der SourceForge-Tarballs (ueber zwei Mirrors gegengeprueft)
+declare -A TCL_SHA256=(
+    ["9.0.5"]="30976086a2aa577dca715736085d089ba32b4171f4fdac1798e115cf1b4e678d"
+)
+
+declare -A TK_SHA256=(
+    ["9.0.5"]="89034276e316d4b0df9c94f3e7437e574d574751fc74880fc8bf0fffed69c629"
 )
 
 # Tcl Version aus Tcl URL extrahieren (für Header-Pfad)
 declare -A TCL_SHORT_VERSION=(
     ["8.6.18"]="8.6"
     ["9.0.4"]="9.0"
+    ["9.0.5"]="9.0"
 )
 
 # --- Argument parsing ----------------------------------------------------------
@@ -127,6 +140,10 @@ echo "--- Lade Tcl ${VERSION} herunter ---"
 
 TCL_ARCHIVE="${BUILDDIR}/tcl-${VERSION}-src.tar.gz"
 wget -q --show-progress -O "${TCL_ARCHIVE}" "${TCL_URL}"
+if [ -n "${TCL_SHA256[$VERSION]:-}" ]; then
+    echo "${TCL_SHA256[$VERSION]}  ${TCL_ARCHIVE}" | sha256sum -c - \
+        || { echo "Fehler: SHA256-Pruefung fuer Tcl ${VERSION} fehlgeschlagen"; exit 1; }
+fi
 
 cd "${BUILDDIR}"
 tar xzf "${TCL_ARCHIVE}"
@@ -179,6 +196,10 @@ echo "--- Lade Tk ${VERSION} herunter ---"
 cd "${BUILDDIR}"
 TK_ARCHIVE="${BUILDDIR}/tk-${VERSION}-src.tar.gz"
 wget -q --show-progress -O "${TK_ARCHIVE}" "${TK_URL}"
+if [ -n "${TK_SHA256[$VERSION]:-}" ]; then
+    echo "${TK_SHA256[$VERSION]}  ${TK_ARCHIVE}" | sha256sum -c - \
+        || { echo "Fehler: SHA256-Pruefung fuer Tk ${VERSION} fehlgeschlagen"; exit 1; }
+fi
 
 tar xzf "${TK_ARCHIVE}"
 TK_SRC_DIR="tk${VERSION}/unix"

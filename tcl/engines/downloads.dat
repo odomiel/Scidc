@@ -111,19 +111,19 @@ set ::engine::download::Catalog {
 		Author		"Jon Dart"
 		Homepage	https://www.arasanchess.org
 		Repo		jdart1/arasan-chess
-		Version		"26.1"
-		Tag			v26.1
+		Version		"27.0"
+		Tag			v27.0
 		Protocol	UCI
 		Archive		tar.gz
 		Extract		all
 		Target		arasanx-64
 		Extra		{}
 		Builds {
-			{avx512 {avx512f} arasan-linux-binaries-26.1.tar.gz 33c0c4f8f70c3ed5e4aa086b9cffd542ad7af616ab4adc9662e9b56fcff91ac5 29388688 {26.1/arasanx-64-avx512}}
-			{avx2-bmi2 {avx2 bmi2} arasan-linux-binaries-26.1.tar.gz 33c0c4f8f70c3ed5e4aa086b9cffd542ad7af616ab4adc9662e9b56fcff91ac5 29388688 {26.1/arasanx-64-avx2-bmi2}}
-			{avx2 {avx2} arasan-linux-binaries-26.1.tar.gz 33c0c4f8f70c3ed5e4aa086b9cffd542ad7af616ab4adc9662e9b56fcff91ac5 29388688 {26.1/arasanx-64-avx2}}
-			{modern {sse4_1 popcnt} arasan-linux-binaries-26.1.tar.gz 33c0c4f8f70c3ed5e4aa086b9cffd542ad7af616ab4adc9662e9b56fcff91ac5 29388688 {26.1/arasanx-64-modern}}
-			{generic {} arasan-linux-binaries-26.1.tar.gz 33c0c4f8f70c3ed5e4aa086b9cffd542ad7af616ab4adc9662e9b56fcff91ac5 29388688 {26.1/arasanx-64}}
+			{avx512 {avx512f} arasan-linux-binaries-27.0.tar.gz 8bee952f1564e28b845fb888890d060e350caf88b033abee1d3f9dd9c7efb2f3 51038613 {27.0/arasanx-64-avx512}}
+			{avx2-bmi2 {avx2 bmi2} arasan-linux-binaries-27.0.tar.gz 8bee952f1564e28b845fb888890d060e350caf88b033abee1d3f9dd9c7efb2f3 51038613 {27.0/arasanx-64-avx2-bmi2}}
+			{avx2 {avx2} arasan-linux-binaries-27.0.tar.gz 8bee952f1564e28b845fb888890d060e350caf88b033abee1d3f9dd9c7efb2f3 51038613 {27.0/arasanx-64-avx2}}
+			{modern {sse4_1 popcnt} arasan-linux-binaries-27.0.tar.gz 8bee952f1564e28b845fb888890d060e350caf88b033abee1d3f9dd9c7efb2f3 51038613 {27.0/arasanx-64-modern}}
+			{generic {} arasan-linux-binaries-27.0.tar.gz 8bee952f1564e28b845fb888890d060e350caf88b033abee1d3f9dd9c7efb2f3 51038613 {27.0/arasanx-64}}
 		}
 	}
 }

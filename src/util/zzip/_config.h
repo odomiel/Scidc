@@ -2,7 +2,7 @@
 #define _ZZIP__CONFIG_H 1
 
 /* zzip/_config.h - manually configured for Linux x86_64 / GCC */
-/* Generated for zziplib 0.13.80 */
+/* Generated for zziplib 0.13.81 */
 
 /* Define if pointers to integers require aligned access */
 /* #undef ZZIP_HAVE_ALIGNED_ACCESS_REQUIRED */
@@ -175,7 +175,7 @@
 
 /* Version number of package */
 #ifndef ZZIP_VERSION
-#define ZZIP_VERSION "0.13.80"
+#define ZZIP_VERSION "0.13.81"
 #endif
 
 /* io-wrap needs to wrap systemcalls */
