@@ -15,7 +15,7 @@ Scidc reads and writes several chess database formats and ships with built-in
 chess engine support for game analysis. Engines are not bundled; they can be
 fetched from their original projects from within the application.
 
-Deutsche Fassung: [LIESMICH](LIESMICH)
+Deutsche Fassung: [LIESMICH.md](LIESMICH.md)
 
 ## Contents
 

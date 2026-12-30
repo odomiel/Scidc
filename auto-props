@@ -41,7 +41,7 @@ copyright       = svn:eol-style=native; svn:mime-type=text/plain
 COPYRIGHT       = svn:eol-style=native; svn:mime-type=text/plain
 description-pak = svn:eol-style=native; svn:mime-type=text/plain
 license.terms   = svn:eol-style=native; svn:mime-type=text/plain
-LIESMICH        = svn:eol-style=native; svn:mime-type=text/plain
+LIESMICH.md     = svn:eol-style=native; svn:mime-type=text/plain
 magic           = svn:eol-style=LF; svn:mime-type=text/plain
 Makefile        = svn:eol-style=LF; svn:mime-type=text/x-makefile
 Makefile.*      = svn:eol-style=LF; svn:mime-type=text/x-makefile
