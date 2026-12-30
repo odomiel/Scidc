@@ -8,8 +8,8 @@
 
 [![Release](https://img.shields.io/github/v/release/odomiel/Scidc?include_prereleases)](https://github.com/odomiel/Scidc/releases)
 [![License](https://img.shields.io/badge/license-GPL--2.0-blue)](COPYING)
-[![Platform](https://img.shields.io/badge/platform-Linux%20x86__64-lightgrey)]()
-[![Tcl/Tk](https://img.shields.io/badge/Tcl%2FTk-9.0-8A2BE2)]()
+[![Platform](https://img.shields.io/badge/platform-Linux%20x86__64-lightgrey)](#installation)
+[![Tcl/Tk](https://img.shields.io/badge/Tcl%2FTk-9.0-8A2BE2)](#building-from-source)
 
 Scidc reads and writes several chess database formats and ships with built-in
 chess engine support for game analysis. Engines are not bundled; they can be

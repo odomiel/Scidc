@@ -8,8 +8,8 @@
 
 [![Release](https://img.shields.io/github/v/release/odomiel/Scidc?include_prereleases)](https://github.com/odomiel/Scidc/releases)
 [![Lizenz](https://img.shields.io/badge/license-GPL--2.0-blue)](COPYING)
-[![Plattform](https://img.shields.io/badge/platform-Linux%20x86__64-lightgrey)]()
-[![Tcl/Tk](https://img.shields.io/badge/Tcl%2FTk-9.0-8A2BE2)]()
+[![Plattform](https://img.shields.io/badge/platform-Linux%20x86__64-lightgrey)](#installation)
+[![Tcl/Tk](https://img.shields.io/badge/Tcl%2FTk-9.0-8A2BE2)](#aus-dem-quellcode-bauen)
 
 Scidc liest und schreibt mehrere Schachdatenbank-Formate und bringt eine
 Anbindung für Schach-Engines zur Partienanalyse mit. Engines sind nicht im
