@@ -1,6 +1,6 @@
-<div align="center">
-
-<img src="https://raw.githubusercontent.com/odomiel/Scidc/master/icons/Scidb-Logo-cropped-104x104.png" alt="Scidc logo" width="96">
+<p align="center">
+  <img src="https://raw.githubusercontent.com/odomiel/Scidc/master/icons/Scidb-Logo-cropped-104x104.png" alt="Scidc logo" width="96">
+</p>
 
 # Scidc
 
@@ -10,8 +10,6 @@
 [![License](https://img.shields.io/badge/license-GPL--2.0-blue)](COPYING)
 [![Platform](https://img.shields.io/badge/platform-Linux%20x86__64-lightgrey)]()
 [![Tcl/Tk](https://img.shields.io/badge/Tcl%2FTk-9.0-8A2BE2)]()
-
-</div>
 
 Scidc reads and writes several chess database formats and ships with built-in
 chess engine support for game analysis. Engines are not bundled; they can be
